@@ -1,12 +1,75 @@
-@import 'tailwindcss';
-@import 'fumadocs-ui/css/neutral.css';
-@import 'fumadocs-ui/css/preset.css';
+@import "tailwindcss";
+@import "fumadocs-ui/css/catppuccin.css";
+@import "fumadocs-ui/css/preset.css";
+
+@theme {
+    --color-brand-pink: #f06b9a;
+    --color-brand-purple: #a78bfa;
+    --color-fd-article: hsl(220, 23%, 99%);
+    --font-display:
+        var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
+    --font-mono:
+        var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+
+.dark {
+    --color-fd-article: hsl(240, 22%, 11%);
+    --color-fd-background: hsl(240deg, 23%, 9%);
+    --color-fd-card: hsl(240deg, 23%, 9%);
+}
+
+/* Floating content card + flat sidebar, mirroring the solar theme's layout
+   but using the active (Catppuccin) palette. */
+@variant md {
+    #nd-docs-layout,
+    #nd-notebook-layout {
+        #nd-page {
+            @apply relative md:px-9 xl:px-12;
+        }
+
+        #nd-page:before {
+            content: "";
+            @apply absolute inset-0 -z-1 m-4 mb-2 rounded-xl border bg-fd-article shadow-xl;
+        }
+
+        [data-toc-popover-trigger],
+        [data-toc-popover-content] {
+            @apply px-4;
+        }
+    }
+}
+
+/* Sidebar blends into the page background instead of being a darker panel. */
+#nd-sidebar[data-collapsed="false"] {
+    border: none;
+    @apply bg-fd-background;
+}
+
+/* pink → purple brand gradient, shared by the hero accent + tiling preview */
+.accent-grad {
+    background-image: linear-gradient(
+        120deg,
+        var(--color-brand-pink) 0%,
+        var(--color-brand-purple) 100%
+    );
+}
+
+.text-gradient {
+    background-image: linear-gradient(
+        120deg,
+        var(--color-brand-pink) 0%,
+        var(--color-brand-purple) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
 
 html {
-  scrollbar-gutter: stable;
+    scrollbar-gutter: stable;
 }
 
 html > body[data-scroll-locked] {
-  margin-right: 0px !important;
-  --removed-body-scroll-bar-size: 0px !important;
+    margin-right: 0px !important;
+    --removed-body-scroll-bar-size: 0px !important;
 }
