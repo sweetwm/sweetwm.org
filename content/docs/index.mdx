@@ -4,11 +4,59 @@ description: Dynamic tiling Wayland compositor inspired by XMonad and DWM
 icon: BookOpen
 ---
 
-Welcome to the docs! You can start writing documents in `/content/docs`.
+**Sweets** is a fast, minimal, dynamic tiling Wayland compositor built on
+[wlroots](https://gitlab.freedesktop.org/wlroots/wlroots) and configured in
+**Lua**. Windows tile automatically into a master/stack layout, and you drive
+everything from the keyboard — with mouse move and resize when you want it.
 
-## What is Next?
+It draws on ideas from XMonad and DWM: a small, predictable core, dynamic tiling,
+and configuration that lives in plain text rather than a settings UI.
+
+## Highlights
 
 <Cards>
-  <Card title="Learn more about Next.js" href="https://nextjs.org/docs" />
-  <Card title="Learn more about Fumadocs" href="https://fumadocs.dev" />
+  <Card title="Dynamic tiling">
+    A master/stack layout that reflows as windows open and close, with gaps,
+    borders, and per-monitor workspaces.
+  </Card>
+  <Card title="Configured in Lua">
+    The global `sweets` table sets behavior, devices, monitors, and bindings. A
+    broken config never crashes the compositor.
+  </Card>
+  <Card title="Runtime control">
+    Query and command the compositor over a Unix socket with the `sweetsctl`
+    CLI.
+  </Card>
+  <Card title="Fail-safe reload">
+    Sweets watches your config and reloads it automatically; a bad edit keeps
+    the last good configuration.
+  </Card>
 </Cards>
+
+## Get started
+
+<Cards>
+  <Card title="Run Sweets" href="/docs/running/launching">
+    Launch nested for testing, or as a real Wayland session.
+  </Card>
+  <Card title="Configuration" href="/docs/configuration/basic-configuration">
+    How the Lua config loads, layers, and reloads.
+  </Card>
+  <Card title="Key Bindings" href="/docs/configuration/key-bindings">
+    Bind keys to actions, plus the packaged defaults.
+  </Card>
+  <Card title="IPC" href="/docs/ipc">
+    Control Sweets at runtime with `sweetsctl`.
+  </Card>
+</Cards>
+
+## Current limitations
+
+<Callout type="warn">
+  - No XWayland — native Wayland apps only.
+  - Layer-shell launchers receive keyboard focus. Dedicated screen lockers
+    should use `ext-session-lock-v1`; legacy layer-shell lockers are not treated
+    as secure locks.
+</Callout>
+
+Sweets is licensed under the [GPL-3.0](https://github.com/naurissteins/Sweets/blob/main/LICENSE).
