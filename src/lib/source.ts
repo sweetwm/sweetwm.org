@@ -1,13 +1,38 @@
+import { createElement } from 'react';
 import { docs } from 'collections/server';
 import { loader } from 'fumadocs-core/source';
-import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
+import { icons } from 'lucide-react';
+import type { IconType } from 'react-icons';
+import { SiArchlinux } from 'react-icons/si';
 import { docsContentRoute, docsImageRoute, docsRoute } from './shared';
+
+const reactIcons: Record<string, IconType> = {
+  Archlinux: SiArchlinux,
+  SiArchlinux: SiArchlinux,
+};
+
+function resolveIcon(icon?: string) {
+  if (!icon) return;
+
+  const ReactIcon = reactIcons[icon];
+  if (ReactIcon) {
+    return createElement(ReactIcon);
+  }
+
+  const LucideIcon = icons[icon as keyof typeof icons];
+  if (!LucideIcon) {
+    console.warn(`[docs-icon] Unknown icon detected: ${icon}.`);
+    return;
+  }
+
+  return createElement(LucideIcon);
+}
 
 // See https://fumadocs.dev/docs/headless/source-api for more info
 export const source = loader({
   baseUrl: docsRoute,
   source: docs.toFumadocsSource(),
-  plugins: [lucideIconsPlugin()],
+  icon: resolveIcon,
 });
 
 export function getPageImage(page: (typeof source)['$inferPage']) {
