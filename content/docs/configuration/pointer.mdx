@@ -1,0 +1,44 @@
+---
+title: Pointer
+description: When Sweets moves the pointer automatically after keyboard-driven focus and workspace changes.
+icon: MousePointer2
+---
+
+`sweets.pointer{ ... }` controls when Sweets moves the pointer automatically
+after a keyboard-driven focus or workspace change, so the cursor and keyboard
+focus stay together.
+
+```lua
+sweets.pointer({
+  follow_focus = true,
+  follow_workspace = true,
+  follow_new_window = true,
+  hide_when_following = false,
+})
+```
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `follow_focus` | bool | `true` | Move the pointer to the focused window after keyboard focus actions or keybind closes |
+| `follow_workspace` | bool | `true` | Move the pointer onto the focused window after workspace switches (or the output center if the workspace is empty) |
+| `follow_new_window` | bool | `true` | Move the pointer to newly opened windows |
+| `hide_when_following` | bool | `false` | Hide the cursor after an automatic pointer move until real pointer input |
+
+## `hide_when_following`
+
+Only affects automatic pointer moves that are still enabled. Moving the mouse,
+clicking, or scrolling shows the cursor again.
+
+## `follow_workspace`
+
+Disabling `follow_workspace` only stops the cursor warp. Keyboard-driven
+workspace switches still make the selected output/workspace active, so newly
+spawned windows open there even when the pointer remains on another monitor.
+Real pointer input updates the active output back to the monitor under the
+cursor.
+
+<Callout type="info">
+  Switching to a workspace focuses the window you last used there (most recently
+  focused), not always the master. With `follow_workspace` on, the pointer lands
+  on that window so the cursor and keyboard focus stay together.
+</Callout>
