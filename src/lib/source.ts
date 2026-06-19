@@ -1,14 +1,33 @@
-import { createElement } from 'react';
-import { docs } from 'collections/server';
-import { loader } from 'fumadocs-core/source';
-import { icons } from 'lucide-react';
-import type { IconType } from 'react-icons';
-import { SiArchlinux } from 'react-icons/si';
-import { docsContentRoute, docsImageRoute, docsRoute } from './shared';
+import { createElement } from "react";
+import { docs } from "collections/server";
+import { loader } from "fumadocs-core/source";
+import { icons } from "lucide-react";
+import type { IconType } from "react-icons";
+import {
+  SiArchlinux,
+  SiDebian,
+  SiFedora,
+  SiNixos,
+  SiUbuntu,
+  SiVoidlinux,
+  SiFreebsd,
+} from "react-icons/si";
+import { docsContentRoute, docsImageRoute, docsRoute } from "./shared";
 
 const reactIcons: Record<string, IconType> = {
   Archlinux: SiArchlinux,
+  Debian: SiDebian,
+  Fedora: SiFedora,
+  Nixos: SiNixos,
+  Ubuntu: SiUbuntu,
+  Voidlinux: SiVoidlinux,
+  Freebsd: SiFreebsd,
   SiArchlinux: SiArchlinux,
+  SiDebian: SiDebian,
+  SiFedora: SiFedora,
+  SiNixos: SiNixos,
+  SiUbuntu: SiUbuntu,
+  SiVoidlinux: SiVoidlinux,
 };
 
 function resolveIcon(icon?: string) {
@@ -35,26 +54,26 @@ export const source = loader({
   icon: resolveIcon,
 });
 
-export function getPageImage(page: (typeof source)['$inferPage']) {
-  const segments = [...page.slugs, 'image.png'];
+export function getPageImage(page: (typeof source)["$inferPage"]) {
+  const segments = [...page.slugs, "image.png"];
 
   return {
     segments,
-    url: `${docsImageRoute}/${segments.join('/')}`,
+    url: `${docsImageRoute}/${segments.join("/")}`,
   };
 }
 
-export function getPageMarkdownUrl(page: (typeof source)['$inferPage']) {
-  const segments = [...page.slugs, 'content.md'];
+export function getPageMarkdownUrl(page: (typeof source)["$inferPage"]) {
+  const segments = [...page.slugs, "content.md"];
 
   return {
     segments,
-    url: `${docsContentRoute}/${segments.join('/')}`,
+    url: `${docsContentRoute}/${segments.join("/")}`,
   };
 }
 
-export async function getLLMText(page: (typeof source)['$inferPage']) {
-  const processed = await page.data.getText('processed');
+export async function getLLMText(page: (typeof source)["$inferPage"]) {
+  const processed = await page.data.getText("processed");
 
   return `# ${page.data.title} (${page.url})
 

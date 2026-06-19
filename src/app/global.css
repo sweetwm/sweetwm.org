@@ -16,6 +16,8 @@
     --color-fd-article: hsl(240, 22%, 11%);
     --color-fd-background: hsl(240deg, 23%, 9%);
     --color-fd-card: hsl(240deg, 23%, 9%);
+    --color-fd-border: hsl(240deg, 21%, 15%);
+    --color-fd-secondary: hsl(240deg, 21%, 15%);
 }
 
 /* Floating content card + flat sidebar, mirroring the solar theme's layout

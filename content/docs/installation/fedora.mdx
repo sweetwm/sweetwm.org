@@ -1,0 +1,19 @@
+---
+title: Fedora
+description: Install Sweets from the prebuilt RPM package on Fedora and similar RPM-based systems
+icon: Fedora
+---
+
+## RPM Package
+
+Download the latest RPM package for your architecture from the [GitHub releases](https://github.com/naurissteins/Sweets/releases). Use `sweets-<version>.x86_64.rpm` on x86_64 systems and `sweets-<version>.aarch64.rpm` on aarch64 systems.
+
+```bash
+wget -O /tmp/sweets-0.1.0-1.x86_64.rpm https://github.com/naurissteins/Sweets/releases/download/0.1.0/sweets-0.1.0-1.x86_64.rpm
+```
+
+Install package:
+
+```bash
+sudo dnf install /tmp/sweets-0.1.0-1.x86_64.rpm
+```

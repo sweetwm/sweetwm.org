@@ -2,5 +2,14 @@
   "title": "Installation",
   "icon": "Package",
   "defaultOpen": true,
-  "pages": ["arch-linux"]
+  "pages": [
+    "arch-linux",
+    "nixos",
+    "fedora",
+    "debian",
+    "ubuntu",
+    "void-linux",
+    "freebsd",
+    "build-from-source"
+  ]
 }
