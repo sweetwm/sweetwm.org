@@ -1,0 +1,6 @@
+{
+  "title": "Installation",
+  "icon": "Package",
+  "defaultOpen": true,
+  "pages": ["arch-linux"]
+}
