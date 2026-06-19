@@ -1,0 +1,91 @@
+---
+title: Monitors, Workspaces & Environment
+description: Output rules, workspace pinning, and environment variables — sweets.monitor, sweets.workspace, and sweets.env.
+icon: Monitor
+---
+
+These blocks describe your physical outputs, pin workspaces to specific
+monitors, and export environment variables to the programs Sweets launches.
+
+## `sweets.monitor(name, { ... })`
+
+Monitor rules are optional. If an output has no rule, Sweets enables it with the
+backend-preferred mode and automatic placement.
+
+```lua
+sweets.monitor("DP-4", {
+  position = { 0, 0 },
+  scale = 1.5,
+  mode = { 3840, 2160 },
+  refresh_hz = 60,
+  transform = "normal",
+})
+```
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `position` | table | auto | Layout position `{ x, y }` in logical coordinates |
+| `scale` | num | backend | Output scale, 0.1–16 |
+| `mode` | table | preferred | Resolution `{ width, height }`, 1–32767 pixels |
+| `refresh_hz` | num | backend | Refresh rate in Hz; requires `mode` |
+| `transform` | string | `normal` | Rotation/flip: `normal`, `90`, `180`, `270`, `flipped`, `flipped-90`, `flipped-180`, `flipped-270` |
+| `enabled` | bool | `true` | Set `false` to start the output powered off (DPMS-style) |
+
+<Callout type="info">
+  Names must match the wlroots output name exactly, such as `DP-4`, `HDMI-A-1`,
+  or `eDP-1`. Use `sweetsctl outputs` or the compositor log to discover names.
+</Callout>
+
+When a fixed output mode with the requested resolution exists, Sweets picks the
+closest matching refresh rate. If the backend advertises no fixed modes, Sweets
+requests a custom mode. If no advertised mode matches the requested resolution,
+Sweets logs an error and falls back to the preferred mode for that output.
+
+## `sweets.workspace(number, { ... })`
+
+Workspace rules are optional. If a workspace has no monitor rule, it follows the
+current output as before.
+
+```lua
+sweets.workspace(1, { monitor = "DP-4" })
+sweets.workspace(2, { monitor = "DP-2" })
+sweets.workspace(3, { monitor = "DP-1" })
+```
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `monitor` | string | current | Output name that owns the workspace |
+
+`number` is `1`–`10`. When a pinned monitor is connected, switching to that
+workspace selects the owning monitor and shows the workspace there. Moving a
+window to a pinned workspace moves it to that monitor's copy of the workspace.
+If the configured monitor is disconnected, Sweets falls back to the current
+output so the workspace remains reachable. A pin behaves the same in both
+`workspace_mode` values; it just fixes that workspace's home monitor.
+
+## `sweets.env(name, value)`
+
+Adds an environment variable for commands launched by Sweets.
+
+```lua
+sweets.env("MOZ_ENABLE_WAYLAND", "1")
+sweets.env("GTK_IM_MODULE", "fcitx")
+sweets.env("QT_QPA_PLATFORM", "wayland;xcb")
+```
+
+Both arguments must be strings. `name` must be non-empty and cannot contain `=`,
+and neither argument can contain embedded NUL bytes. If the same name is
+configured more than once, the later value wins.
+
+Environment entries are applied during startup and after a successful config
+reload, so future `spawn` actions inherit them. A failed reload keeps the
+previous configuration and environment active.
+
+<Callout type="warn">
+  Configuration sections reject unknown fields, wrong value types, invalid
+  ranges, and invalid colors. A failed reload keeps the complete previous
+  configuration active, so a typo cannot partially apply a section. Border
+  fields formerly placed in `sweets.layout` must be moved to `sweets.border`,
+  and the former `sweets.layout({ gaps = ... })` field must be replaced with
+  `sweets.gaps`.
+</Callout>
