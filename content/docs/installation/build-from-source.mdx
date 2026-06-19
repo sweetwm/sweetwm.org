@@ -1,19 +1,173 @@
 ---
 title: Build from Source
-description: Compile from a local checkout on Arch, Debian, Ubuntu
+description: Compile and install Sweets from a local checkout, with the build and runtime dependencies for Arch, Fedora, and Debian/Ubuntu.
 icon: Hammer
 ---
 
+Sweets builds with [Meson](https://mesonbuild.com/) and Ninja against
+**wlroots 0.20**. This page covers the dependencies, the build, a quick nested
+test, and a system install.
+
+<Callout type="warn">
+  Sweets requires **wlroots 0.20** specifically — wlroots makes breaking changes
+  between minor releases. Arch packages it as `wlroots0.20`. On distributions
+  that do not yet package 0.20, build and install
+  [wlroots 0.20](https://gitlab.freedesktop.org/wlroots/wlroots) from source
+  first, then build Sweets.
+</Callout>
+
+## Dependencies
+
+| Dependency | Why it's needed |
+| --- | --- |
+| `meson`, `ninja`, `pkg-config`, a C compiler | Build system and toolchain (C11) |
+| `wayland-scanner` | Generates protocol headers at build time |
+| `wlroots-0.20` | Backend, renderer, scene graph, protocols |
+| `wayland` / `wayland-protocols` | Core Wayland server libraries |
+| `libxkbcommon` | Keyboard keymaps |
+| `pixman` | Pixel-region math |
+| `libinput` | Physical input devices |
+| `lua` 5.4 | Configuration (`sweets.lua`) |
+
+Runtime extras for a complete desktop (optional, but recommended):
+
+| Package | Why it's needed |
+| --- | --- |
+| `xdg-desktop-portal` | Portal frontend used by sandboxed and toolkit apps |
+| `xdg-desktop-portal-wlr` | Screenshot and screencast backend (wlr-screencopy) |
+| `xdg-desktop-portal-gtk` | File-chooser, settings, and other portal fallbacks |
+| `foot` | Terminal opened by the default `MOD+Return` binding |
+| `wireplumber`, `brightnessctl`, `playerctl` | Targets of the default media-key bindings |
+
+<Callout type="info">
+  Sweets installs its own portal preferences
+  (`xdg-desktop-portal/sweets-portals.conf`), routing screenshot/screencast to
+  the wlroots backend and everything else to GTK. The portals only need to be
+  installed — no manual config is required.
+</Callout>
+
 ## Arch Linux
-On Arch-based systems:
 
 ```bash
-sudo pacman -S --needed 
+# Build dependencies
+sudo pacman -S --needed base-devel meson ninja pkgconf \
+  wlroots0.20 wayland wayland-protocols libxkbcommon pixman lua54 libinput
+
+# Runtime extras (recommended)
+sudo pacman -S --needed xdg-desktop-portal xdg-desktop-portal-wlr \
+  xdg-desktop-portal-gtk foot wireplumber brightnessctl playerctl
 ```
 
-## Debian/Ubuntu
-On Debian/Ubuntu-based systems:
+<Callout type="info">
+  Meson resolves Lua through the `lua5.4` pkg-config file, which on Arch is
+  provided by the `lua54` package (not `lua`).
+</Callout>
+
+## Fedora
 
 ```bash
-sudo apt install 
+# Build dependencies
+sudo dnf install gcc meson ninja-build pkgconf-pkg-config wayland-devel \
+  wayland-protocols-devel wlroots-devel libxkbcommon-devel pixman-devel \
+  lua-devel libinput-devel
+
+# Runtime extras (recommended)
+sudo dnf install xdg-desktop-portal xdg-desktop-portal-wlr \
+  xdg-desktop-portal-gtk foot wireplumber brightnessctl playerctl
 ```
+
+## Debian / Ubuntu
+
+```bash
+# Build dependencies
+sudo apt install build-essential meson ninja-build pkg-config libwayland-bin \
+  libwayland-dev wayland-protocols libxkbcommon-dev libpixman-1-dev \
+  liblua5.4-dev libinput-dev
+
+# Runtime extras (recommended)
+sudo apt install xdg-desktop-portal xdg-desktop-portal-wlr \
+  xdg-desktop-portal-gtk foot wireplumber brightnessctl playerctl
+```
+
+<Callout type="warn">
+  Current Debian and Ubuntu releases do not ship `wlroots 0.20`. Build it from
+  source (it uses the same Meson workflow) and install it before configuring
+  Sweets, otherwise `meson setup` will fail to find `wlroots-0.20`.
+</Callout>
+
+## Build
+
+<Steps>
+  <Step>
+    Clone the repository:
+
+    ```bash
+    git clone https://github.com/naurissteins/Sweets.git
+    cd Sweets
+    ```
+  </Step>
+
+  <Step>
+    Configure and compile:
+
+    ```bash
+    meson setup build
+    ninja -C build
+    ```
+
+    The compositor lands at `build/sweets` and the CLI at `build/sweetsctl`.
+  </Step>
+
+  <Step>
+    Confirm it built:
+
+    ```bash
+    ./build/sweets -V    # print version
+    ```
+  </Step>
+</Steps>
+
+## Test it nested
+
+Run the freshly built binary from inside your current Wayland or X session and
+it opens as a nested window — safe to click into and experiment with:
+
+```bash
+./build/sweets -d        # -d enables debug logging
+```
+
+Press `Super` + `Return` for a terminal. See [Running Sweets](/docs/running/launching)
+for the full nested workflow and default bindings.
+
+## Install system-wide
+
+```bash
+sudo meson install -C build
+```
+
+This installs the `sweets` and `sweetsctl` binaries, the default
+`sweets.lua`, the portal preferences, and the systemd user session target.
+
+To run from a free virtual terminal:
+
+```bash
+sweets
+```
+
+<Callout type="info">
+  To add a **Sweets** entry to your display manager, install the packaged session
+  launcher and desktop file from the source tree:
+
+  ```bash
+  sudo install -Dm755 packaging/sweets-session /usr/local/bin/sweets-session
+  sudo install -Dm644 packaging/sweets.desktop \
+    /usr/share/wayland-sessions/sweets.desktop
+  ```
+
+  Then pick **Sweets** at the login screen.
+</Callout>
+
+## Next steps
+
+- [Running Sweets](/docs/running/launching) — nested testing and real sessions
+- [Configuration](/docs/configuration/basic-configuration) — the Lua API and defaults
