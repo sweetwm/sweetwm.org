@@ -1,4 +1,70 @@
 ---
 title: Basic Configuration
-description: test
+description: How Sweets loads, layers, and reloads your Lua configuration.
+icon: Cog
 ---
+
+Sweets is configured in **Lua**. On startup it loads the packaged defaults
+first, then layers your user config on top.
+
+## Load order
+
+<Steps>
+  <Step>
+    **Packaged defaults** are loaded first:
+
+    ```sh
+    /usr/share/sweets/sweets.lua
+    ```
+
+    Or the equivalent `sweets/sweets.lua` under the Meson install `datadir`.
+  </Step>
+
+  <Step>
+    **Your user config** is loaded next, when present:
+
+    ```sh
+    $XDG_CONFIG_HOME/sweets/sweets.lua
+    ```
+
+    Falling back to `~/.config/sweets/sweets.lua` when `XDG_CONFIG_HOME` is
+    unset.
+  </Step>
+</Steps>
+
+User settings and bindings layer over the packaged defaults. Binding the same
+key combo again replaces the earlier default binding.
+
+## Fail-safe behavior
+
+A broken config never crashes the compositor:
+
+- If the user file is **missing**, Sweets uses the packaged defaults as-is.
+- If no Lua file provides **any bindings**, Sweets falls back to a tiny
+  emergency C binding set so the compositor stays controllable.
+- If an existing Lua file contains an **error**, Sweets logs it and keeps the
+  previous configuration — the emergency defaults at startup, or the last good
+  config on reload.
+
+## Automatic reload
+
+Sweets watches the packaged defaults and your user config while it runs. Saving
+`sweets.lua`, creating it after startup, replacing it atomically, or deleting it
+automatically triggers a fail-safe reload after a short debounce.
+
+<Callout type="info">
+  Manual reload is always available with `MOD` + `Shift` + `R` or
+  `sweetsctl reload`.
+</Callout>
+
+## The `sweets` table
+
+The global `sweets` table is available to your config script. Each section of
+the API configures a different part of the compositor:
+
+| Call | Configures |
+| --- | --- |
+| [`sweets.general{ ... }`](/docs/configuration/general) | Modifier key, background, workspace and cross-monitor behavior |
+
+More sections — layout, gaps, borders, keyboard, cursor, bindings — are
+documented on their own pages as they are added.

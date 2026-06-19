@@ -1,0 +1,106 @@
+---
+title: General
+description: The sweets.general block — modifier key, background, and workspace behavior.
+icon: SlidersHorizontal
+---
+
+`sweets.general{ ... }` sets the global behavior of the compositor: the modifier
+key bindings expand to, the empty-desktop background, and how workspaces and
+directional actions behave across monitors.
+
+```lua
+sweets.general {
+  mod_key = "SUPER",
+  background = "#12121c",
+  workspace_mode = "shared",
+  workspace_move_follow = false,
+  focus_cross_monitor = true,
+  move_cross_monitor = true,
+  drag_center_cursor = true,
+}
+```
+
+## Options
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `mod_key` | string | `SUPER` | Modifier the `MOD` token expands to in binds |
+| `background` | string | `#12121c` | Empty-desktop fill color, `#RRGGBB[AA]` |
+| `workspace_mode` | string | `shared` | How workspaces relate to monitors: `shared` or `per_monitor` |
+| `workspace_move_follow` | bool | `false` | Follow a window to its new workspace after `workspace_move` |
+| `focus_cross_monitor` | bool | `true` | Directional focus crosses into the next monitor when there is no window that way on the current one |
+| `move_cross_monitor` | bool | `true` | Directional window movement crosses into the next monitor when the window is at the edge |
+| `drag_center_cursor` | bool | `true` | A started `MOD` + drag recenters the window under the cursor |
+
+## `mod_key`
+
+Accepts `SUPER` (a.k.a. `LOGO` / `MOD4`), `ALT` (`MOD1`), `CTRL`, or `SHIFT`.
+This is the modifier the `MOD` token expands to in your key bindings.
+
+## `background`
+
+The solid color drawn behind everything where no window or wallpaper client
+covers the screen. It spans the whole output layout and updates on reload.
+
+## `workspace_mode`
+
+Chooses the multi-monitor workspace model:
+
+- **`shared`** (default): one global set of workspaces, each shown on at most
+  one monitor at a time. Switching to a workspace that is already visible on
+  another monitor just moves focus to that monitor. Switching to a hidden
+  workspace that still has windows returns it — and focus — to its home monitor
+  (the one its windows live on); a hidden workspace with no windows appears on
+  the current monitor instead. On startup each monitor opens on a distinct
+  workspace (monitor 1 → 1, monitor 2 → 2, …).
+- **`per_monitor`** (dwm-style): every monitor owns an independent set of
+  workspaces, and `MOD` + `N` switches the current monitor to its own
+  workspace `N`.
+
+<Callout type="info">
+  A `monitor` pin (see `sweets.workspace`) acts as a fixed home in either mode.
+  Changing `workspace_mode` takes effect cleanly on a fresh start; switching it
+  on a running compositor via reload keeps existing windows but only guarantees
+  that each monitor lands on a distinct workspace.
+</Callout>
+
+## `workspace_move_follow`
+
+Controls what happens after the `workspace_move` action. By default (`false`)
+the focused window moves to the target workspace and you stay where you are.
+With `true`, focus follows the window to its new workspace (and, in `shared`
+mode, to that workspace's monitor), so the moved window stays focused — like
+Hyprland's `movetoworkspace` versus `movetoworkspacesilent`.
+
+## `focus_cross_monitor`
+
+Controls the directional focus actions (`focus_left`, `focus_right`, `focus_up`,
+`focus_down`). With it on (default), pressing a direction when there is no window
+that way on the current monitor moves focus to the adjacent monitor in that
+direction and activates it. With it off, directional focus stays within the
+current monitor.
+
+When focus crosses to another monitor it restores the last-focused window on
+that monitor's active workspace, unless that window is not a sensible landing for
+the travel direction — for example, entering a monitor whose master column is on
+the far side lands on the nearest stacked window (topmost) rather than jumping
+past it to the master. If the last-focused window was already the nearest one for
+that direction, it is restored exactly.
+
+## `move_cross_monitor`
+
+Controls the directional move actions (`move_left`, `move_right`, `move_up`,
+`move_down`). Moving a tiled window swaps it with its neighbor in that direction.
+When there is no neighbor that way (the window is at the edge of the layout) and
+this is on (default), the window crosses to the adjacent monitor in that
+direction and lands on the edge it entered from — moving right makes it the
+master/front of the next monitor, moving left appends it to the far end. With it
+off, a window at the edge stays put. The window keeps focus and the destination
+monitor becomes active. Floating windows are not moved by these actions.
+
+<Callout type="info">
+  Focus follows the mouse: the window under the pointer always gains keyboard
+  focus as you move it, including across monitors and workspaces. Hovering empty
+  space or a panel keeps the last window focused, and it never steals the
+  keyboard from a launcher like rofi.
+</Callout>
