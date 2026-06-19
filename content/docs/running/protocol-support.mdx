@@ -1,0 +1,107 @@
+---
+title: Protocol Support
+description: Activation, foreign toplevels, pointer constraints, input methods, and virtual input device protocols.
+icon: Plug
+---
+
+Sweets implements a range of Wayland protocols for activation, cross-client
+window relationships, pointer control, and input methods. This page summarizes
+each one and how Sweets handles it.
+
+## XDG Activation
+
+Sweets implements `xdg-activation-v1`. Launchers, portals, notifications, and
+applications can request activation for a mapped XDG toplevel.
+
+Current policy: if the requested surface belongs to a managed window and the
+session is unlocked, Sweets switches to that window's workspace and focuses it.
+Requests for unmapped, unmanaged, or non-XDG surfaces are ignored.
+
+## XDG Foreign
+
+Sweets implements `xdg-foreign` v1 and v2. Applications and portals can export an
+XDG toplevel from one client and import it from another, which lets helper
+windows, dialogs, and embedded flows establish parent/child relationships even
+when they are split across processes.
+
+```sh
+# smoke test
+wayland-info | rg 'zxdg_(exporter|importer)_v[12]'
+```
+
+## Relative Pointer and Pointer Constraints
+
+Sweets implements `relative-pointer-v1` and `pointer-constraints-v1`.
+Applications such as games, virtual machines, remote desktop clients, and 3D
+tools can request relative pointer events and lock or confine the pointer while
+their surface has pointer focus.
+
+Current policy: Sweets activates constraints for the pointer-focused root surface
+on `seat0`. Locked pointers keep the compositor cursor stationary while relative
+motion continues to the client. Confined pointers clamp cursor motion to the
+client's constraint region. Compositor-owned move/resize grabs do not send
+relative pointer motion to clients.
+
+## Text Input and Input Methods
+
+Sweets implements `text-input-v3` and `input-method-v2`, the protocol pair used
+by input method frameworks such as Fcitx5 and IBus for compose/preedit text,
+candidate windows, and surrounding-text updates.
+
+Current behavior: normal XDG windows and keyboard-interactive layer-shell
+surfaces can receive text-input focus, one input method can bind to `seat0`, IME
+keyboard grabs work after compositor keybindings, and input-method popup surfaces
+are placed near the client's cursor rectangle. Session lock clears IME focus so
+lock surfaces receive raw keyboard input.
+
+```sh
+# smoke test
+fcitx5 -d
+WAYLAND_DISPLAY=$WAYLAND_DISPLAY foot
+```
+
+Then focus a text field in a Wayland app and switch to an input method that shows
+preedit/candidate UI.
+
+## Virtual Keyboards
+
+Sweets implements `virtual-keyboard-v1`, so on-screen keyboards, accessibility
+tools, remote-control tools, and some input-method setups can inject keyboard
+events into `seat0`.
+
+Virtual keyboards go through the same routing as physical keyboards: compositor
+keybindings first, then shortcut inhibition and IME policy, then focused-client
+delivery. Session lock still takes priority.
+
+```sh
+# smoke test
+wayland-info | rg zwp_virtual_keyboard_manager_v1
+```
+
+For an interactive test, use an on-screen keyboard client such as `wvkbd` if it
+is installed, then focus a text field and type from the on-screen keyboard.
+
+## Virtual Pointers
+
+Sweets implements `virtual-pointer-v1`, so remote-control, accessibility, and
+automation tools can inject pointer motion, buttons, and scroll events into
+`seat0`.
+
+Virtual pointers go through the normal cursor path: output activation,
+focus-follows-mouse, pointer constraints, interactive move/resize, click focus,
+and focused-client delivery all behave the same as with physical pointers.
+
+```sh
+# smoke test
+wayland-info | rg zwlr_virtual_pointer_manager_v1
+```
+
+## Keyboard Shortcut Inhibition
+
+Sweets implements `keyboard-shortcuts-inhibit-v1`. Apps such as virtual machines,
+remote desktop clients, and some games can ask Sweets to pass keyboard shortcuts
+through while their surface has focus.
+
+Current policy is simple: Sweets honors inhibitors for the focused surface on
+`seat0`. While active, Sweets skips compositor keybindings and forwards key
+events to the client. Session lock still takes priority.
