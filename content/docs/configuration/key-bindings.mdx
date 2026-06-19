@@ -1,0 +1,108 @@
+---
+title: Key Bindings
+description: Bind keys to actions with sweets.bind, plus the packaged default and media-key bindings.
+icon: Keyboard
+---
+
+`sweets.bind(spec, action [, arg])` maps a key combination to a compositor
+action.
+
+## `sweets.bind(spec, action [, arg])`
+
+`spec` is a `+`-separated string of modifiers and one key, e.g.
+`"MOD+Shift+Return"`. `MOD` expands to `mod_key`; other modifiers are `Shift`,
+`Ctrl`, `Alt`, `Super`. The key name is matched case-insensitively (so `q` and
+`Q` are the same key; use `Shift` for the shifted action). Keys use xkb names
+(`Return`, `space`, `1`, `q`, …), including the `XF86` multimedia keysyms such as
+`XF86AudioRaiseVolume`, `XF86AudioMute`, and `XF86MonBrightnessUp` for media keys
+(see [Media keys](#media-keys)).
+
+```lua
+sweets.bind("MOD+Return", "spawn", "foot")
+sweets.bind("MOD+q", "close")
+sweets.bind("MOD+Shift+q", "quit")
+```
+
+### Actions
+
+| Action | Arg | Description |
+| --- | --- | --- |
+| `spawn` | command string | Run a shell command |
+| `close` | — | Close the focused window |
+| `quit` | — | Exit the compositor |
+| `reload` | — | Reload this config (fail-safe) |
+| `focus_next` | — | Focus the next window (cycle) |
+| `focus_prev` | — | Focus the previous window (cycle) |
+| `focus_left` | — | Focus the nearest tiled window left (crosses monitors, see `focus_cross_monitor`) |
+| `focus_right` | — | Focus the nearest tiled window right (crosses monitors, see `focus_cross_monitor`) |
+| `focus_up` | — | Focus the nearest tiled window up (crosses monitors, see `focus_cross_monitor`) |
+| `focus_down` | — | Focus the nearest tiled window down (crosses monitors, see `focus_cross_monitor`) |
+| `move_left` | — | Move the focused window left, swapping neighbors (crosses monitors, see `move_cross_monitor`) |
+| `move_right` | — | Move the focused window right, swapping neighbors (crosses monitors, see `move_cross_monitor`) |
+| `move_up` | — | Move the focused window up, swapping neighbors (crosses monitors, see `move_cross_monitor`) |
+| `move_down` | — | Move the focused window down, swapping neighbors (crosses monitors, see `move_cross_monitor`) |
+| `toggle_floating` | — | Toggle floating on the focused window |
+| `fullscreen` | — | Toggle fullscreen on the focused window (alias `toggle_fullscreen`) |
+| `maximize` | — | Toggle the focused window to the full usable area, keeping outer gaps and borders (alias `toggle_maximize`) |
+| `workspace` | number `1`–`10` | Switch to a workspace (see `workspace_mode`) |
+| `workspace_move` | number `1`–`10` | Move the focused window to workspace (see `workspace_move_follow`) |
+
+Default bindings come from the packaged Lua config. A user config can replace any
+single default by binding the same key combo again; defaults that are not rebound
+stay active.
+
+<Callout type="info">
+  If neither the packaged defaults nor the user config provide bindings, Sweets
+  uses only the emergency C set: `MOD+Return`, `MOD+q`, `MOD+Shift+q`, and
+  `MOD+Shift+r`.
+</Callout>
+
+## Default bindings
+
+These bindings are defined by the packaged Lua config and remain active unless
+the user config replaces them.
+
+| Binding | Action |
+| --- | --- |
+| `MOD+Return` | spawn `foot` |
+| `MOD+q` | close focused window |
+| `MOD+Shift+q` | quit the compositor |
+| `MOD+Shift+r` | reload config |
+| `MOD+j` / `MOD+k` | focus next / previous (cycle) |
+| `MOD+h` / `MOD+l` | focus left / right (directional) |
+| `MOD+Arrows` | focus left / right / up / down (directional) |
+| `MOD+Shift+h` / `MOD+Shift+l` | move focused window left / right |
+| `MOD+Shift+j` / `MOD+Shift+k` | move focused window down / up |
+| `MOD+Shift+Arrows` | move focused window left / right / up / down |
+| `MOD+Space` | toggle floating on focused window |
+| `MOD+f` | toggle fullscreen on focused window |
+| `MOD+Shift+f` | toggle maximize (full usable area) on focused window |
+| `MOD+[1-9]`, `MOD+0` | switch workspace (`MOD+0` is 10) |
+| `MOD+Shift+[1-9]`, `MOD+Shift+0` | move focused window to workspace |
+
+`MOD` is the configured `mod_key` (default `SUPER`).
+
+## Media keys
+
+The packaged config also binds the `XF86` multimedia keys to external helper
+commands via `spawn`. They have no modifier, so they work straight from a
+laptop's volume/brightness/playback keys. Each needs the matching tool installed;
+rebind or remove them in your user config if you use different tools.
+
+| Binding | Action (default command) | Tool |
+| --- | --- | --- |
+| `XF86AudioRaiseVolume` | raise volume 5% (capped at 100%) | wpctl |
+| `XF86AudioLowerVolume` | lower volume 5% | wpctl |
+| `XF86AudioMute` | toggle output mute | wpctl |
+| `XF86AudioMicMute` | toggle microphone mute | wpctl |
+| `XF86MonBrightnessUp` | raise backlight 5% | brightnessctl |
+| `XF86MonBrightnessDown` | lower backlight 5% | brightnessctl |
+| `XF86AudioPlay` / `XF86AudioPause` | play / pause | playerctl |
+| `XF86AudioNext` / `XF86AudioPrev` | next / previous track | playerctl |
+| `XF86AudioStop` | stop playback | playerctl |
+
+<Callout type="info">
+  The volume and mute binds use `wpctl` (PipeWire/WirePlumber). On a PulseAudio
+  system, rebind them to the `pactl` equivalents shown in the packaged
+  `sweets.lua`.
+</Callout>
