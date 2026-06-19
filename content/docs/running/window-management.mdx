@@ -1,0 +1,62 @@
+---
+title: Window Management
+description: How Sweets moves, resizes, and decorates windows, and how taskbars and switchers integrate.
+icon: AppWindow
+---
+
+Sweets is a dynamic tiling compositor: windows tile automatically, and you can
+move, resize, and float them with the keyboard or the mouse.
+
+## Move and resize
+
+- **Move:** hold `Super` and drag a window with the left mouse button. A
+  floating window keeps its new position; a tiled window snaps back into its
+  slot on release.
+- **Resize:** hold `Super` and drag with the right mouse button. A floating
+  window resizes freely (the nearest corner follows the cursor). On a tiled
+  window the drag moves the master/stack split horizontally and trades height
+  with the neighbouring stacked window vertically. Tiled resize keeps the last
+  complete frame visible while clients redraw, so partially updated buffers do
+  not leave empty regions in the new slots. Apps that drag their own titlebars
+  work too.
+
+<Callout type="info">
+  For the full drag-to-reorder mechanics and the `drag_center_cursor` option,
+  see [Mouse Bindings](/docs/configuration/mouse-bindings).
+</Callout>
+
+## Borders and decorations
+
+- Each window has a border; the focused window's border is highlighted. Width
+  and colors are configurable — see [Layout](/docs/configuration/layout).
+- Sweets draws the frame, so clients are asked to drop their own titlebars
+  (server-side decorations via `xdg-decoration`).
+
+## Pointer behavior
+
+- Switching workspaces moves the pointer to the center of the selected output,
+  so keyboard-driven workspace changes and the pointer's current output stay in
+  sync before launching the next app.
+- Opening a new window moves the pointer to the center of that new window.
+- Keyboard focus movement (`Super` + `J`/`K`/`H`/`L` and `Super` + `Arrows`)
+  moves the pointer to the center of the newly focused window.
+
+Pointer follow and optional hide-after-follow behavior are configurable in
+[`sweets.pointer{ ... }`](/docs/configuration/pointer).
+
+## Taskbars and window switchers
+
+Sweets implements `wlr-foreign-toplevel-management-unstable-v1`, so taskbars,
+launchers, and window switchers can list normal windows and request common
+actions. The current integration reports title, app-id, output, focused state,
+fullscreen, and maximized state. Clients may request activate, close,
+fullscreen, and maximize.
+
+<Callout type="info">
+  Sweets does not have a minimized-window model yet. Minimize requests are
+  accepted but immediately reported back as not minimized.
+</Callout>
+
+Sweets also implements `ext-workspace-v1`. Panels that support it can list the
+10 configured workspaces per output and request activation. Workspaces are
+static for now: create, remove, assign, and deactivate requests are ignored.
