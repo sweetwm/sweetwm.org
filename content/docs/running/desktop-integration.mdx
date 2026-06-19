@@ -1,0 +1,135 @@
+---
+title: Desktop Integration
+description: Clipboard, screenshots, idle, gamma, screen lockers, and xdg-desktop-portal support.
+icon: Workflow
+---
+
+Sweets speaks the standard wlroots desktop protocols, so external clipboard
+managers, screenshot tools, idle daemons, color-temperature tools, and screen
+lockers work without compositor-side configuration.
+
+## Clipboard Managers and Primary Selection
+
+Sweets supports normal Wayland clipboard selection, primary selection, and the
+data-control protocols used by clipboard managers.
+
+Advertised globals:
+
+- `wl_data_device_manager`
+- `zwlr_data_control_manager_v1`
+- `ext_data_control_manager_v1`
+- `zwp_primary_selection_device_manager_v1`
+
+```sh
+# smoke tests
+printf 'hello from sweets\n' | wl-copy
+wl-paste
+
+printf 'primary hello\n' | wl-copy --primary
+wl-paste --primary
+```
+
+Clipboard managers that use either legacy `wlr-data-control` or newer
+`ext-data-control` can observe and restore selections.
+
+## Screenshots and screen capture
+
+Sweets implements the standard wlroots screen-capture protocols, so external
+tools work without any compositor-side configuration:
+
+- Legacy `wlr-screencopy` (`zwlr_screencopy_manager_v1`) — `grim`, `slurp`,
+  `wf-recorder`, older OBS.
+- Modern `ext-image-copy-capture` with an output capture source — current
+  versions of `grim`, `hyprshot`, and other up-to-date screenshot tools.
+
+```sh
+grim screenshot.png                          # whole output
+hyprshot -m region --raw | satty --filename - # region into an editor
+```
+
+<Callout type="info">
+  There is no built-in keybind or IPC command for screenshots yet; bind your
+  tool of choice in `sweets.lua`, e.g.
+  `sweets.bind("MOD+Print", "spawn", "grim ...")`.
+</Callout>
+
+## Idle tools
+
+Sweets implements `ext-idle-notify-v1` and `idle-inhibit-v1`, so tools such as
+`swayidle` can observe user inactivity and apps such as video players can block
+idle behavior while they need to stay active. Keyboard and pointer input reset
+the idle timer.
+
+Sweets also implements `wlr-output-power-management-unstable-v1`. Tools such as
+`wlopm` can power outputs directly, and `sweetsctl` exposes the same behavior for
+scripts:
+
+```sh
+sweetsctl output DP-1 power off
+sweetsctl output DP-1 power on
+sweetsctl output all power off
+```
+
+A simple idle recipe:
+
+```sh
+swayidle -w \
+  timeout 300 'sweetsctl output all power off' \
+  resume 'sweetsctl output all power on'
+```
+
+<Callout type="info">
+  Output power changes are runtime-only and are not written back to
+  `sweets.lua`. Reloading config or restarting Sweets restores the file-backed
+  monitor state.
+</Callout>
+
+## Night Light and Gamma
+
+Sweets implements `wlr-gamma-control-unstable-v1`, so tools such as `wlsunset`
+and `gammastep` can adjust output color temperature.
+
+```sh
+# smoke test
+wayland-info | rg zwlr_gamma_control_manager_v1
+```
+
+## Screen Lockers
+
+Sweets implements `ext-session-lock-v1`, so screen lockers such as Veila can take
+over the session securely. While locked, Sweets covers every output with an
+opaque black scene, routes keyboard and pointer input only to lock surfaces, and
+keeps newly mapped normal windows behind the lock.
+
+<Callout type="warn">
+  If the locker exits without sending an unlock request, Sweets keeps the
+  session locked and leaves the black covers in place. Starting a new
+  session-lock client can replace that abandoned lock.
+</Callout>
+
+### Save dialogs and screen sharing (xdg-desktop-portal)
+
+Tools like satty open a **Save** dialog through `xdg-desktop-portal`, and
+browsers/OBS use it for screen sharing. Sweets wires this up automatically, but
+only for a real session started through `sweets-session` (display manager or
+`sweets-session` on a TTY):
+
+- The session launcher exports `XDG_CURRENT_DESKTOP=sweets` and
+  `SWEETS_SESSION=1`.
+- On startup Sweets syncs `WAYLAND_DISPLAY` / `XDG_CURRENT_DESKTOP` into the
+  D-Bus/systemd activation environment and starts `sweets-session.target`, which
+  brings up `graphical-session.target` (the portal requires it).
+- `sweets-portals.conf` routes the portal to backends for the `sweets` desktop:
+  file dialogs to `xdg-desktop-portal-gtk`, screenshot/screencast to
+  `xdg-desktop-portal-wlr`.
+
+Install these with `dev/install-local` (or `meson install`). You need
+`xdg-desktop-portal` plus `xdg-desktop-portal-gtk` (file dialogs) and
+`xdg-desktop-portal-wlr` (screen sharing) installed. Nested/dev runs deliberately
+skip all of this so they never disturb the host session's portals.
+
+<Callout type="info">
+  If a save dialog fails with `Could not activate ... portal.Desktop` after a
+  prior session of a different compositor, the activation environment was stale;
+  relaunching through `sweets-session` resyncs it.
+</Callout>
