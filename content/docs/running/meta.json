@@ -2,5 +2,5 @@
   "title": "Running",
   "icon": "Rocket",
   "defaultOpen": true,
-  "pages": ["launching", "window-management", "protocol-support", "desktop-integration"]
+  "pages": ["window-management", "protocol-support", "desktop-integration"]
 }
