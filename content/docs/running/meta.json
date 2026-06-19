@@ -1,0 +1,6 @@
+{
+  "title": "Running",
+  "icon": "Rocket",
+  "defaultOpen": true,
+  "pages": ["launching"]
+}

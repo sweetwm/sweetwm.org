@@ -1,0 +1,6 @@
+{
+  "title": "Configuration",
+  "icon": "Cog",
+  "defaultOpen": true,
+  "pages": ["basic-configuration"]
+}
