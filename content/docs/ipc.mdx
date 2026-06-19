@@ -44,6 +44,7 @@ prints the response and exits non-zero on `ERR`.
 | `views` | one line per window: output, workspace, app-id, floating/focused |
 | `inputs` | one line per input device: kind, pointer type, libinput state, quoted name |
 | `input <name>` | detailed info for the single device matching a case-insensitive name substring |
+| `input <name> <setting> <value>` | change one physical libinput pointer setting until config reload, reconnect, or restart |
 | `workspace <1-10>` | switch the current output to that workspace |
 | `focus next` | focus the next window |
 | `focus prev` | focus the previous window |
@@ -66,6 +67,8 @@ sweetsctl output DP-1 power off
 sweetsctl output all power on
 sweetsctl inputs
 sweetsctl input ELAN
+sweetsctl input ELAN accel_speed -0.25
+sweetsctl input "Logitech USB Optical Mouse" accel_profile flat
 sweetsctl views
 sweetsctl workspace 2
 sweetsctl reload
@@ -166,4 +169,28 @@ accel_profile current=adaptive default=adaptive
 <Callout type="info">
   If the substring matches more than one device, Sweets replies with `ERR` and
   asks for a more specific substring.
+</Callout>
+
+### Live input tuning
+
+Use the same unique device-name substring to change one supported setting right
+away:
+
+```sh
+sweetsctl input ELAN tap true
+sweetsctl input ELAN natural_scroll true
+sweetsctl input ELAN accel_speed -0.25
+sweetsctl input "Logitech USB Optical Mouse" accel_profile flat
+```
+
+Boolean values accept `true` / `false` or `on` / `off`. The supported settings
+are `tap`, `tap_drag`, `tap_drag_lock`, `natural_scroll`, `left_handed`,
+`middle_emulation`, `disable_while_typing`, `accel_speed` (`-1.0` through
+`1.0`), and `accel_profile` (`adaptive` or `flat`). Sweets rejects settings a
+device cannot support.
+
+<Callout type="warning">
+  Live changes are deliberately temporary. A config reload, device reconnect,
+  or compositor restart resets the device and reapplies `sweets.input(...)`.
+  Use this command to find the comfortable value, then put it in Lua.
 </Callout>

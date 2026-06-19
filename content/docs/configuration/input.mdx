@@ -60,6 +60,22 @@ sweets.input("touchpad", { natural_scroll = true })
 sweets.input("mouse", { natural_scroll = false })
 ```
 
+## Live tuning
+
+Use `sweetsctl input TEXT` to inspect one unique device, then tune a setting
+without reloading the configuration:
+
+```sh
+sweetsctl input ELAN accel_speed -0.25
+sweetsctl input ELAN natural_scroll true
+sweetsctl input "Logitech USB Optical Mouse" accel_profile flat
+```
+
+The supported setting names and values are the same as the options below.
+These changes are temporary: saving or reloading Lua, reconnecting the device,
+or restarting Sweets resets it to the configured/default state. Once a value
+feels right, add it to the matching `sweets.input(...)` block.
+
 ## Options
 
 | Key | Type | Default | Description |
