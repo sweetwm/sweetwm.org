@@ -1,0 +1,169 @@
+---
+title: IPC
+description: Control Sweets at runtime over its Unix socket with the sweetsctl CLI.
+icon: Terminal
+---
+
+Sweets exposes a small control socket for querying state and dispatching
+commands. The bundled `sweetsctl` CLI is the easiest way to use it.
+
+## Socket
+
+The compositor listens on a Unix socket:
+
+```sh
+$XDG_RUNTIME_DIR/sweets-<WAYLAND_DISPLAY>.sock
+```
+
+and exports `SWEETS_SOCKET` to processes it spawns. `sweetsctl` finds the socket
+via `$SWEETS_SOCKET`, falling back to deriving the path from `$WAYLAND_DISPLAY`.
+
+## Protocol
+
+One request per connection: the client sends a single command line, the server
+replies and closes. Responses begin with `OK` or `ERR <message>`; query data
+follows on subsequent lines. Unknown commands are rejected (`ERR`). `sweetsctl`
+prints the response and exits non-zero on `ERR`.
+
+## Commands
+
+| Command | Reply |
+| --- | --- |
+| `version` | compositor version |
+| `config` | active general/layout settings, one `key value` per line |
+| `outputs` | one line per output: name, mode, position, scale, active workspace |
+| `output <name>` | detailed geometry for one output (`key value` per line) |
+| `output <name> scale <factor>` | set the output scale (0.1–16) at runtime |
+| `output <name> mode <w> <h> [hz]` | set the output mode at runtime |
+| `output <name> position <x> <y>` | set the output's layout position at runtime |
+| `output <name> transform <t>` | set the output transform (`normal`, `90`, `180`, `270`, `flipped`, `flipped-90`, `flipped-180`, `flipped-270`) |
+| `output <name> power <on\|off>` | power the output on or off (DPMS-style) |
+| `output all power <on\|off>` | power all connected outputs on or off |
+| `output <name> enabled <true\|false>` | raw alias for output power state |
+| `workspaces` | active + non-empty workspaces with window counts |
+| `views` | one line per window: output, workspace, app-id, floating/focused |
+| `inputs` | one line per input device: kind, pointer type, libinput state, quoted name |
+| `input <name>` | detailed info for the single device matching a case-insensitive name substring |
+| `workspace <1-10>` | switch the current output to that workspace |
+| `focus next` | focus the next window |
+| `focus prev` | focus the previous window |
+| `close` | close the focused window |
+| `reload` | manually reload the Lua config (fail-safe) |
+| `quit` | exit the compositor |
+
+## Examples
+
+```sh
+sweetsctl version
+sweetsctl config
+sweetsctl outputs
+sweetsctl output DP-1
+sweetsctl output DP-1 scale 1.5
+sweetsctl output DP-1 mode 2560 1440 144
+sweetsctl output DP-1 position 0 0
+sweetsctl output DP-1 transform 90
+sweetsctl output DP-1 power off
+sweetsctl output all power on
+sweetsctl inputs
+sweetsctl input ELAN
+sweetsctl views
+sweetsctl workspace 2
+sweetsctl reload
+```
+
+<Callout type="info">
+  Setting `scale`, `mode`, `position`, `transform`, `power`, or `enabled`
+  updates the in-memory monitor config and applies it to the connected output
+  immediately. The change is runtime-only: it is not written back to
+  `sweets.lua`, so `reload` (or restart) reverts to the file. `output all
+  power ...` affects connected outputs only. An unsupported mode falls back to
+  the preferred mode and replies `ERR`. Powering an output off keeps its windows
+  assigned; they reappear when it is powered on again.
+</Callout>
+
+Sweets also reloads `sweets.lua` automatically when the file changes. The IPC
+command is useful as a fallback, for scripts, or after changing files the
+automatic watcher does not know about yet.
+
+## Query output
+
+### `output <name>`
+
+Reports the live geometry of a single output, e.g.:
+
+```
+OK
+output DP-1
+enabled true
+position 0,0
+size 2560x1440
+refresh 144.000
+scale 1.00
+transform normal
+usable 0,32 2560x1408
+active_workspace 1
+master 50.0
+```
+
+### `config`
+
+Reports the live values after any reloads, e.g.:
+
+```
+OK
+mod_key SUPER
+background #12121C
+gap_inner 8
+gap_outer 8
+smart_gaps true
+master 50
+new_window master
+border_width 2
+border_focused #C27AFF
+border_unfocused #333338
+pointer_follow_focus true
+pointer_follow_workspace true
+pointer_follow_new_window true
+pointer_hide_when_following false
+```
+
+### `inputs`
+
+Reports connected input devices. Physical libinput pointers include the same
+`touchpad` / `mouse` type used by `sweets.input(selector, { ... })`:
+
+```
+OK
+input keyboard libinput=true name="AT Translated Set 2 keyboard"
+input pointer type=touchpad libinput=true name="ELAN1200:00 04F3:30BA Touchpad"
+input pointer type=mouse libinput=true name="Logitech USB Optical Mouse"
+```
+
+Use a unique part of the quoted name with `sweets.input("name:TEXT", { ... })`.
+Use the same unique substring with `input <name>` to inspect one device:
+
+```
+OK
+kind pointer
+type touchpad
+name "ELAN1200:00 04F3:30BA Touchpad"
+libinput true
+sysname event4
+id bus=0x0018 vendor=0x04f3 product=0x30ba
+tap_fingers 3
+tap supported=true current=true default=false
+tap_drag supported=true current=true default=true
+tap_drag_lock supported=true current=false default=false
+natural_scroll supported=true current=true default=false
+left_handed supported=true current=false default=false
+middle_emulation supported=false
+disable_while_typing supported=true current=true default=true
+accel supported=true current=-0.250 default=0.000
+accel_profiles flat adaptive
+accel_profile current=adaptive default=adaptive
+```
+
+<Callout type="info">
+  If the substring matches more than one device, Sweets replies with `ERR` and
+  asks for a more specific substring.
+</Callout>
