@@ -1,0 +1,87 @@
+---
+title: Input Devices
+description: Keyboard repeat and numlock, plus cursor size and theme — sweets.keyboard and sweets.cursor.
+icon: Keyboard
+---
+
+These blocks configure the keyboards and the pointer cursor image. Both re-apply
+to every connected device on hot reload.
+
+## `sweets.keyboard{ ... }`
+
+Keyboard settings apply to every connected keyboard and re-apply on reload.
+
+```lua
+sweets.keyboard({
+  numlock = true,
+  repeat_rate = 25,
+  repeat_delay = 600,
+})
+```
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `numlock` | bool | `true` | Lock the numpad on at startup so the keypad types digits without pressing Num Lock; set `false` to leave it off |
+| `repeat_rate` | int | `25` | Held-key repeats per second (0–1000). Higher repeats faster; `0` disables key repeat |
+| `repeat_delay` | int | `600` | Milliseconds a key is held before repeating begins (0–10000). Lower starts repeating sooner |
+
+Sweets locks Num Lock on for each keyboard as it connects, so the numpad works
+from the start of a session. Set `numlock = false` to keep the previous behavior
+where Num Lock starts off.
+
+`repeat_rate` and `repeat_delay` control held-key repeat, sent to clients over
+the Wayland keyboard protocol. To make backspace (or any key) clear faster, raise
+`repeat_rate` and/or lower `repeat_delay`, e.g. `repeat_rate = 50` and
+`repeat_delay = 250`. Both re-apply to every connected keyboard on reload.
+
+## `sweets.cursor{ ... }`
+
+Cursor settings control the pointer image size and xcursor theme.
+
+```lua
+sweets.cursor({
+  size = 24,
+  -- theme = "Adwaita",
+})
+```
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | integer | `24` | Cursor size in logical pixels (1–256) |
+| `theme` | string | backend | Installed xcursor theme name; omit to use the backend default theme |
+
+Changes apply on automatic or manual hot reload. An unknown theme name falls
+back to whatever the xcursor library resolves.
+
+### How client cursors follow
+
+`size` and `theme` set the compositor-drawn cursor (empty desktop, window
+borders). They also drive client cursors through two mechanisms:
+
+1. **`cursor-shape-v1`** (preferred). Modern clients (Zed, recent GTK and Qt,
+   SDL3, …) ask for a *named* cursor shape and Sweets draws it from the
+   configured theme at the correct size and per-output scale. These clients
+   always match the compositor cursor, including on fractionally scaled outputs,
+   and update live on hot reload.
+2. **`XCURSOR_SIZE` / `XCURSOR_THEME`** env vars (fallback). Clients that draw
+   their own xcursor instead of using `cursor-shape-v1` read these. Sweets
+   exports them so spawned programs inherit a matching cursor. They are read at
+   startup, so only programs launched afterward pick up a change — already
+   running clients keep their cursor until they restart.
+
+A few GTK/Electron/Firefox builds still take the cursor theme and size from
+GSettings (`org.gnome.desktop.interface cursor-theme` / `cursor-size`) via the
+desktop portal. If such an app does not follow the mechanisms above, set the same
+values there too:
+
+```sh
+gsettings set org.gnome.desktop.interface cursor-theme 'breeze_cursors'
+gsettings set org.gnome.desktop.interface cursor-size 24
+```
+
+<Callout type="info">
+  Sweets does not write GSettings itself, to avoid mutating global desktop
+  state. Clients drawing their own xcursor on a fractionally scaled output may
+  not multiply `XCURSOR_SIZE` by the scale, so their cursor can look small;
+  `cursor-shape-v1` avoids this because the compositor does the scaling.
+</Callout>

@@ -2,5 +2,5 @@
   "title": "Configuration",
   "icon": "Cog",
   "defaultOpen": true,
-  "pages": ["basic-configuration", "general", "layout"]
+  "pages": ["basic-configuration", "general", "layout", "input-devices"]
 }
