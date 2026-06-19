@@ -1,0 +1,88 @@
+---
+title: Layout
+description: Tiling layout, gaps, and window borders — sweets.layout, sweets.gaps, and sweets.border.
+icon: LayoutGrid
+---
+
+These three blocks shape how tiled windows are arranged and drawn: the
+master/stack split, the spacing between windows, and the borders around them.
+
+## `sweets.layout{ ... }`
+
+Controls the master/stack tiling behavior.
+
+```lua
+sweets.layout {
+  master = 50,
+  new_window = "master",
+  reorder_ratio = 0.1,
+}
+```
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `master` | int | `50` | Master column width, 1–99 percent (starting value; adjustable at runtime) |
+| `new_window` | string | `master` | Placement of a newly opened window: `master` or `stack` |
+| `reorder_ratio` | number | `0.1` | Drag-to-reorder threshold, 0.1–0.9 |
+
+### `new_window`
+
+Controls where a freshly opened window lands. `master` (dwm-style, default)
+makes it the new master and pushes the old master into the stack, so the layout
+reshuffles on every open. `stack` keeps the existing master untouched and
+appends the window to the bottom of the stack (the first window on an empty
+workspace is the master either way). An invalid value is a config error.
+
+### `reorder_ratio`
+
+Tunes how far you must drag a tiled window (with `MOD` + left drag) before it
+takes a neighbor's place on release. It is the fraction of the neighboring
+window you must cross, measured from the edge you approach it from, so it behaves
+the same in every direction regardless of the master split. Lower values reorder
+sooner (a short drag is enough); higher values require dragging deeper into the
+neighbor, which avoids accidental swaps. Out-of-range values are a config error.
+
+## `sweets.gaps{ ... }`
+
+Controls the spacing around tiled windows.
+
+```lua
+sweets.gaps {
+  inner = 8,
+  outer = 8,
+  smart = false,
+}
+```
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `inner` | int | `8` | Pixels between tiled windows, 0–4096 |
+| `outer` | int | `8` | Pixels between tiled windows and usable-area edges, 0–4096 |
+| `smart` | bool | `false` | Remove outer gaps when exactly one tiled window is visible |
+
+Smart gaps count tiled windows on the active workspace. Floating windows do not
+affect the count. With one tiled window, only the outer margin is removed; with
+two or more, the configured inner and outer gaps apply normally.
+
+## `sweets.border{ ... }`
+
+Controls the border drawn around each window.
+
+```lua
+sweets.border {
+  width = 2,
+  focused = "#C27AFF",
+  unfocused = "#333338",
+}
+```
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `width` | int | `2` | Window border thickness in pixels, 0–64 (0 disables) |
+| `focused` | string | `#C27AFF` | Border color of the focused window |
+| `unfocused` | string | `#333338` | Border color of unfocused windows |
+
+<Callout type="info">
+  Colors are `#RRGGBB` or `#RRGGBBAA` hex (the `#` is optional); a missing alpha
+  is opaque.
+</Callout>
