@@ -94,11 +94,16 @@ They keep their initial target surface until release, support multiple contacts,
 and update idle activity like pointer and keyboard input. Tapping an XDG window
 focuses it.
 
-Tablet tools currently use absolute pointer fallback: pen motion moves the
-cursor and tip/button events become regular pointer button events. This makes
-styluses useful in normal applications without advertising incomplete drawing
-tablet support. Pressure, tilt, tablet-pad controls, and `tablet-v2` delivery
-are intentionally deferred.
+Sweets advertises `tablet-v2` for tablet-aware Wayland applications. Pen motion,
+tip and stylus buttons, pressure, distance, tilt, rotation, slider, and wheel
+axes are delivered through the native tablet protocol. Tablet pads attached to
+the same libinput device group forward pad buttons, rings, and strips to that
+application too.
+
+On surfaces that do not bind `tablet-v2`, a tablet remains useful through the
+pointer fallback: pen motion moves the cursor and tip/button events become
+regular pointer events. `sweetsctl inputs` lists a separate `tablet_pad` entry
+when the hardware exposes one.
 
 ## `sweets.bindswitch(selector, command)`
 
