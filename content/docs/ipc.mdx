@@ -133,13 +133,16 @@ pointer_hide_when_following false
 ### `inputs`
 
 Reports connected input devices. Physical libinput pointers include the same
-`touchpad` / `mouse` type used by `sweets.input(selector, { ... })`:
+`touchpad` / `mouse` type used by `sweets.input(selector, { ... })`; touch,
+tablet, and switch devices are listed too:
 
 ```
 OK
 input keyboard libinput=true name="AT Translated Set 2 keyboard"
 input pointer type=touchpad libinput=true name="ELAN1200:00 04F3:30BA Touchpad"
 input pointer type=mouse libinput=true name="Logitech USB Optical Mouse"
+input touch libinput=true name="ELAN Touchscreen"
+input switch libinput=true name="Lid Switch"
 ```
 
 Use a unique part of the quoted name with `sweets.input("name:TEXT", { ... })`.

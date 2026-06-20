@@ -1,11 +1,12 @@
 ---
 title: Input Devices
-description: Keyboard repeat and numlock, plus cursor size and theme — sweets.keyboard and sweets.cursor.
+description: Keyboard, cursor, touch, tablet, and switch-device support.
 icon: Keyboard
 ---
 
-These blocks configure the keyboards and the pointer cursor image. Both re-apply
-to every connected device on hot reload.
+These blocks configure the keyboards and the pointer cursor image. Sweets also
+routes touchscreen input, offers a pointer-compatible tablet fallback, and can
+run explicit commands for hardware switch events.
 
 ## `sweets.keyboard{ ... }`
 
@@ -85,3 +86,37 @@ gsettings set org.gnome.desktop.interface cursor-size 24
   not multiply `XCURSOR_SIZE` by the scale, so their cursor can look small;
   `cursor-shape-v1` avoids this because the compositor does the scaling.
 </Callout>
+
+## Touchscreens and tablet tools
+
+Touchscreen contacts are delivered natively through the Wayland touch protocol.
+They keep their initial target surface until release, support multiple contacts,
+and update idle activity like pointer and keyboard input. Tapping an XDG window
+focuses it.
+
+Tablet tools currently use absolute pointer fallback: pen motion moves the
+cursor and tip/button events become regular pointer button events. This makes
+styluses useful in normal applications without advertising incomplete drawing
+tablet support. Pressure, tilt, tablet-pad controls, and `tablet-v2` delivery
+are intentionally deferred.
+
+## `sweets.bindswitch(selector, command)`
+
+Hardware switch events do nothing by default. Bind an explicit command when a
+device changes state:
+
+```lua
+sweets.bindswitch("lid:closed", "veila")
+sweets.bindswitch("lid:closed", "sweetsctl output all power off")
+sweets.bindswitch("lid:open", "sweetsctl output all power on")
+```
+
+| Selector | Trigger |
+| --- | --- |
+| `lid:closed` / `lid:open` | Laptop lid closes or opens |
+| `tablet_mode:on` / `tablet_mode:off` | Convertible/tablet-mode switch changes |
+| `keypad_slide:on` / `keypad_slide:off` | Hardware keypad-slide switch changes |
+
+`on` and `off` are accepted as aliases for every switch state. Multiple commands
+can match the same event and run in config order. Commands are spawned detached,
+just like `sweets.bind(..., "spawn", command)`.
