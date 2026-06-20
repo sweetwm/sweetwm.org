@@ -21,13 +21,19 @@ sweets.pointer({
 | --- | --- | --- | --- |
 | `follow_focus` | bool | `true` | Move the pointer to the focused window after keyboard focus actions or keybind closes |
 | `follow_workspace` | bool | `true` | Move the pointer onto the focused window after workspace switches (or the output center if the workspace is empty) |
-| `follow_new_window` | bool | `true` | Move the pointer to newly opened windows |
+| `follow_new_window` | bool | `true` | Move the pointer to newly opened windows (except the first window on an empty workspace) |
 | `hide_when_following` | bool | `false` | Hide the cursor after an automatic pointer move until real pointer input |
 
 ## `hide_when_following`
 
 Only affects automatic pointer moves that are still enabled. Moving the mouse,
 clicking, or scrolling shows the cursor again.
+
+## `follow_new_window`
+
+The pointer is left in place for the very first window on an empty workspace,
+where a warp would feel unnecessary. It still follows windows that open
+alongside existing ones.
 
 ## `follow_workspace`
 
