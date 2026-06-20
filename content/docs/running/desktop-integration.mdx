@@ -84,6 +84,32 @@ swayidle -w \
   monitor state.
 </Callout>
 
+## Display Configuration
+
+Sweets implements `wlr-output-management-unstable-v1`, so output configuration
+clients can inspect and apply a complete monitor layout. `wlr-randr` is useful
+for terminal-driven changes, while `wdisplays` provides a graphical editor.
+
+```sh
+# confirm the protocol and inspect the current layout
+wayland-info | rg zwlr_output_manager_v1
+wlr-randr
+
+# open a graphical layout editor, if installed
+wdisplays
+```
+
+The protocol validates a complete requested configuration with the backend
+before applying it, so unsupported combinations are rejected without a partial
+monitor rearrangement. Successful changes update the live output state and
+`sweetsctl outputs` immediately.
+
+<Callout type="info">
+  Display-client changes are runtime-only. Sweets keeps them for the running
+  session, but does not write `sweets.lua`; a config reload or restart restores
+  the Lua monitor rules.
+</Callout>
+
 ## Night Light and Gamma
 
 Sweets implements `wlr-gamma-control-unstable-v1`, so tools such as `wlsunset`

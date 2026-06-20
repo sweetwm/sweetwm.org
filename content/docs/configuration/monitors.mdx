@@ -38,3 +38,7 @@ When a fixed output mode with the requested resolution exists, Sweets picks the
 closest matching refresh rate. If the backend advertises no fixed modes, Sweets
 requests a custom mode. If no advertised mode matches the requested resolution,
 Sweets logs an error and falls back to the preferred mode for that output.
+
+Sweets also exposes `wlr-output-management-unstable-v1`, so `wlr-randr` and
+`wdisplays` can change the live monitor layout. Those client-driven changes are
+not written to Lua; reloading configuration returns to the rules on this page.
