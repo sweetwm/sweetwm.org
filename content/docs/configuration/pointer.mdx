@@ -11,6 +11,7 @@ focus stay together.
 ```lua
 sweets.pointer({
   follow_focus = true,
+  follow_focus_restore = true,
   follow_workspace = true,
   follow_new_window = true,
   hide_when_following = false,
@@ -19,8 +20,9 @@ sweets.pointer({
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
-| `follow_focus` | bool | `true` | Move the pointer to the focused window after keyboard focus actions or keybind closes |
-| `follow_workspace` | bool | `true` | Move the pointer onto the focused window after workspace switches (or the output center if the workspace is empty) |
+| `follow_focus` | bool | `true` | Move the pointer onto a window when keyboard focus moves to it |
+| `follow_focus_restore` | bool | `true` | When following focus, restore the pointer to its last position on the window; set `false` to always center it |
+| `follow_workspace` | bool | `true` | Restore the pointer to its last position on the focused window after workspace switches (centering on it, or the output center, as fallbacks) |
 | `follow_new_window` | bool | `true` | Move the pointer to newly opened windows (except the first window on an empty workspace) |
 | `hide_when_following` | bool | `false` | Hide the cursor after an automatic pointer move until real pointer input |
 
@@ -28,6 +30,19 @@ sweets.pointer({
 
 Only affects automatic pointer moves that are still enabled. Moving the mouse,
 clicking, or scrolling shows the cursor again.
+
+## `follow_focus`
+
+When keyboard focus moves to a window and `follow_focus_restore` is on (the
+default), Sweets restores the pointer to where it last sat within that window.
+Each window remembers the pointer offset recorded when focus last left it with
+the pointer over it, so returning to a window puts the cursor back near the same
+spot (for example its top-right corner) instead of its center. Windows that have
+no remembered position yet, or that resized while unfocused, fall back to
+centering (clamped to the window).
+
+Set `follow_focus_restore = false` to keep the older behavior, where focusing a
+window always moves the pointer to its center.
 
 ## `follow_new_window`
 
@@ -48,3 +63,9 @@ cursor.
   focused), not always the master. With `follow_workspace` on, the pointer lands
   on that window so the cursor and keyboard focus stay together.
 </Callout>
+
+Sweets remembers where the pointer sat within the focused window when you left a
+workspace, and restores it to that spot when you return. If the pointer was not
+over the focused window, the window changed, or there is no remembered position,
+it falls back to centering on the focused window (or the output center on an
+empty workspace).
