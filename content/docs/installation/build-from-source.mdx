@@ -151,6 +151,8 @@ Every normal Sweets run gets its own private log file:
 remains the convenient path for `tail -f`. Sweets retains the newest ten
 session logs and limits each default session log to 20 MiB. If that limit is
 reached, logging continues on stderr rather than using more disk space.
+Repeated DRM page-flip busy errors are condensed into periodic summaries, so a
+temporary display-driver issue does not flood the session log.
 
 Use `-l <path>` to write to one explicit custom log file instead. That mode
 does not create a session archive, symlink, retention cleanup, or size cap.
