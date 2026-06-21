@@ -2,5 +2,5 @@
   "title": "Configuration",
   "icon": "Cog",
   "defaultOpen": true,
-  "pages": ["basic-configuration", "general", "layout", "input-devices", "pointer", "input", "monitors", "workspaces", "environment", "key-bindings", "mouse-bindings"]
+  "pages": ["basic-configuration", "general", "layout", "input-devices", "pointer", "input", "monitors", "workspaces", "environment", "startup", "key-bindings", "mouse-bindings"]
 }
