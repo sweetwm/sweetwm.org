@@ -73,6 +73,7 @@ sweets.border {
   width = 2,
   focused = "#C27AFF",
   unfocused = "#333338",
+  urgent = "#F7768E",
 }
 ```
 
@@ -81,6 +82,13 @@ sweets.border {
 | `width` | int | `2` | Window border thickness in pixels, 0–64 (0 disables) |
 | `focused` | string | `#C27AFF` | Border color of the focused window |
 | `unfocused` | string | `#333338` | Border color of unfocused windows |
+| `urgent` | string | `#F7768E` | Border color of an unfocused window demanding attention |
+
+<Callout type="info">
+  A window demanding attention (an X11 window setting the ICCCM urgency hint or
+  `_NET_WM_STATE_DEMANDS_ATTENTION`) is drawn with the `urgent` color instead of
+  stealing focus. Focusing the window clears the state.
+</Callout>
 
 <Callout type="info">
   Colors are `#RRGGBB` or `#RRGGBBAA` hex (the `#` is optional); a missing alpha
