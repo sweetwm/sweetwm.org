@@ -14,6 +14,7 @@ sweets.rule({ app_id = "org.wezfurlong.wezterm", workspace = 2 })
 sweets.rule({ title = "Picture-in-Picture", floating = true, focus = false })
 sweets.rule({ backend = "xwayland", app_id = "steam", monitor = "DP-1" })
 sweets.rule({ app_id = "org.gnome.Nautilus", floating = true, size = { 900, 700 } })
+sweets.rule({ title = "Picture-in-Picture", floating = true, size = { 480, 270 }, position = "top-right" })
 ```
 
 ## Options
@@ -27,7 +28,8 @@ sweets.rule({ app_id = "org.gnome.Nautilus", floating = true, size = { 900, 700 
 | `monitor` | string | current | Output name to open the window on |
 | `floating` | bool | layout | `true` floats the window, `false` forces tiling |
 | `focus` | bool | auto | `false` opens the window without taking focus |
-| `size` | table | natural | Open size `{ width, height }` in pixels; floating windows only |
+| `size` | table | natural | Open size `{ width, height }`; each value is pixels when `> 1` or a fraction of the output when `<= 1`. Floating windows only |
+| `position` | string | `center` | Anchor on the output: `center`, `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom`, `bottom-right`. Floating windows only |
 
 A rule must set at least one matcher (`app_id`, `title`, or `backend`);
 otherwise configuration is rejected. `app_id`, `title`, and `monitor` cannot be
@@ -62,6 +64,16 @@ normally take it (a focus value of `true` is the same as omitting the field).
 windows. Pair it with `floating = true` (or a window that already floats); on a
 tiled window the size is ignored. The window opens centered at the requested
 size, clamped to its output, and you can resize it freely afterward.
+
+Each `size` value is read as **pixels** when it is greater than `1`, or as a
+**fraction of the output** when it is `1` or less. So `{ 900, 700 }` is 900×700
+pixels, while `{ 0.5, 0.5 }` is half the monitor's width and height — handy when
+a rule should scale across monitors of different resolutions.
+
+`position` (floating windows only) anchors the window to one of nine spots on
+its output. Edge and corner anchors inset by the configured outer gap; `center`
+is the default and matches a rule with no `position`. Combine it with `size` to
+open, say, a small player pinned to the `top-right`.
 
 If a rule names a `monitor` that is currently disconnected, Sweets ignores that
 field and falls back to the current output, so the window stays reachable.
