@@ -1,16 +1,17 @@
 ---
 title: Key Bindings
-description: Bind keys to actions with sweets.bind, plus the packaged default and media-key bindings.
+description: Bind keys and multi-key sequences with sweets.bind, plus the packaged default and media-key bindings.
 icon: Keyboard
 ---
 
-`sweets.bind(spec, action [, arg])` maps a key combination to a compositor
-action.
+`sweets.bind(spec, action [, arg])` maps a key combination or short key
+sequence to a compositor action.
 
 ## `sweets.bind(spec, action [, arg])`
 
-`spec` is a `+`-separated string of modifiers and one key, e.g.
-`"MOD+Shift+Return"`. `MOD` expands to `mod_key`; other modifiers are `Shift`,
+`spec` is one or more whitespace-separated key combinations. A combination is a
+`+`-separated string of modifiers and one key, e.g. `"MOD+Shift+Return"`.
+`MOD` expands to `mod_key`; other modifiers are `Shift`,
 `Ctrl`, `Alt`, `Super`. The key name is matched case-insensitively (so `q` and
 `Q` are the same key; use `Shift` for the shifted action). Keys use xkb names
 (`Return`, `space`, `1`, `q`, …), including the `XF86` multimedia keysyms such as
@@ -22,6 +23,23 @@ sweets.bind("MOD+Return", "spawn", "foot")
 sweets.bind("MOD+q", "close")
 sweets.bind("MOD+Shift+q", "quit")
 ```
+
+### Key sequences
+
+Put spaces between steps to create Emacs/Vim-style sequences. For example,
+release `MOD` after `b`, then press `f` or `c`:
+
+```lua
+sweets.bind("MOD+b f", "spawn", "firefox")
+sweets.bind("MOD+b c", "spawn", "chromium")
+```
+
+The first step is consumed while Sweets waits for the next one. A sequence times
+out after one second; an unmatched next key also cancels it and is consumed.
+Pressing `Escape` is therefore a harmless way to cancel a pending sequence.
+Sequences may contain up to eight steps, and each step may have its own
+modifiers. One sequence cannot be the prefix of another binding: use distinct
+bindings rather than combining, for example, `"MOD+b"` and `"MOD+b f"`.
 
 ### Actions
 
@@ -77,6 +95,7 @@ the user config replaces them.
 | `MOD+Space` | toggle floating on focused window |
 | `MOD+f` | toggle fullscreen on focused window |
 | `MOD+Shift+f` | toggle maximize (full usable area) on focused window |
+| `MOD+b`, then `f` / `c` | spawn Firefox / Chromium |
 | `MOD+[1-9]`, `MOD+0` | switch workspace (`MOD+0` is 10) |
 | `MOD+Shift+[1-9]`, `MOD+Shift+0` | move focused window to workspace |
 
