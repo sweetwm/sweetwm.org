@@ -29,7 +29,7 @@ sweets.rule({ title = "Picture-in-Picture", floating = true, size = { 480, 270 }
 | `floating` | bool | layout | `true` floats the window, `false` forces tiling |
 | `focus` | bool | auto | `false` opens the window without taking focus |
 | `size` | table | natural | Open size `{ width, height }`; each value is pixels when `> 1` or a fraction of the output when `<= 1`. Floating windows only |
-| `position` | string | `center` | Anchor on the output: `center`, `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom`, `bottom-right`. Floating windows only |
+| `position` | string \| table | `center` | An anchor name (`center`, `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom`, `bottom-right`) or `{ x, y }` coordinates for the window's top-left. Floating windows only |
 
 A rule must set at least one matcher (`app_id`, `title`, or `backend`);
 otherwise configuration is rejected. `app_id`, `title`, and `monitor` cannot be
@@ -70,10 +70,16 @@ Each `size` value is read as **pixels** when it is greater than `1`, or as a
 pixels, while `{ 0.5, 0.5 }` is half the monitor's width and height — handy when
 a rule should scale across monitors of different resolutions.
 
-`position` (floating windows only) anchors the window to one of nine spots on
-its output. Edge and corner anchors inset by the configured outer gap; `center`
-is the default and matches a rule with no `position`. Combine it with `size` to
-open, say, a small player pinned to the `top-right`.
+`position` (floating windows only) places the window in one of two ways:
+
+- An **anchor name** snaps it to one of nine spots on its output. Edge and
+  corner anchors inset by the configured outer gap; `center` is the default and
+  matches a rule with no `position`. Combine it with `size` to open, say, a small
+  player pinned to the `top-right`.
+- **`{ x, y }` coordinates** set the window's top-left precisely. Each value is
+  pixels when `> 1` or a fraction of the output when between `0` and `1` — so
+  `{ 100, 0.25 }` is 100px from the left and a quarter of the way down. The
+  window is clamped to stay on its output.
 
 If a rule names a `monitor` that is currently disconnected, Sweets ignores that
 field and falls back to the current output, so the window stays reachable.
