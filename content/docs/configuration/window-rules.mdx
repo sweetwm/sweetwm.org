@@ -30,6 +30,7 @@ sweets.rule({ title = "Picture-in-Picture", floating = true, size = { 480, 270 }
 | `focus` | bool | auto | `false` opens the window without taking focus |
 | `size` | table | natural | Open size `{ width, height }`; each value is pixels when `> 1` or a fraction of the output when `<= 1`. Floating windows only |
 | `position` | string \| table | `center` | An anchor name (`center`, `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom`, `bottom-right`) or `{ x, y }` coordinates for the window's top-left. Floating windows only |
+| `maximized` | bool | `false` | `true` opens the window maximized |
 
 A rule must set at least one matcher (`app_id`, `title`, or `backend`);
 otherwise configuration is rejected. `app_id`, `title`, and `monitor` cannot be
@@ -80,6 +81,11 @@ a rule should scale across monitors of different resolutions.
   pixels when `> 1` or a fraction of the output when between `0` and `1` — so
   `{ 100, 0.25 }` is 100px from the left and a quarter of the way down. The
   window is clamped to stay on its output.
+
+`maximized = true` opens the window maximized (covering the usable area). It
+works for tiled or floating windows, and any `size`/`position` becomes the
+geometry the window restores to when it leaves maximized. A client that does not
+honor the maximized state keeps its own size.
 
 If a rule names a `monitor` that is currently disconnected, Sweets ignores that
 field and falls back to the current output, so the window stays reachable.
