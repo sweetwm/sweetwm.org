@@ -59,6 +59,10 @@ bindings rather than combining, for example, `"MOD+b"` and `"MOD+b f"`.
 | `move_right` | — | Move the focused window right, swapping neighbors (crosses monitors, see `move_cross_monitor`) |
 | `move_up` | — | Move the focused window up, swapping neighbors (crosses monitors, see `move_cross_monitor`) |
 | `move_down` | — | Move the focused window down, swapping neighbors (crosses monitors, see `move_cross_monitor`) |
+| `resize_grow` | — | Grow the focused tiled window horizontally |
+| `resize_shrink` | — | Shrink the focused tiled window horizontally |
+| `resize_grow_vertical` | — | Grow the focused stack window vertically |
+| `resize_shrink_vertical` | — | Shrink the focused stack window vertically |
 | `toggle_floating` | — | Toggle floating on the focused window |
 | `fullscreen` | — | Toggle fullscreen on the focused window (alias `toggle_fullscreen`) |
 | `maximize` | — | Toggle the focused window to the full usable area, keeping outer gaps and borders (alias `toggle_maximize`) |
@@ -95,6 +99,9 @@ the user config replaces them.
 | `MOD+Space` | toggle floating on focused window |
 | `MOD+f` | toggle fullscreen on focused window |
 | `MOD+Shift+f` | toggle maximize (full usable area) on focused window |
+| `MOD+=` / `MOD+-` | grow / shrink the focused tiled window horizontally |
+| `MOD+Shift+=` / `MOD+Shift+-` | grow / shrink the focused stack window vertically |
+| `MOD+KP_Add` / `MOD+KP_Subtract` | horizontal resize (with Shift: vertical resize) |
 | `MOD+b`, then `f` / `c` | spawn Firefox / Chromium |
 | `MOD+[1-9]`, `MOD+0` | switch workspace (`MOD+0` is 10) |
 | `MOD+Shift+[1-9]`, `MOD+Shift+0` | move focused window to workspace |

@@ -42,6 +42,18 @@ the same in every direction regardless of the master split. Lower values reorder
 sooner (a short drag is enough); higher values require dragging deeper into the
 neighbor, which avoids accidental swaps. Out-of-range values are a config error.
 
+### Keyboard resizing
+
+The default `MOD+=` and `MOD+-` bindings grow or shrink the focused tiled
+window by changing the master/stack split in 5-percent steps. If the focused
+window is the master, grow makes the master column wider; if it is in the stack,
+grow makes the stack column wider.
+
+`MOD+Shift+=` and `MOD+Shift+-` resize vertically instead. They transfer space
+between the focused stack window and an adjacent stack neighbor. Vertical resize
+has no effect for the master or when there is only one stack window. The keypad
+`KP_Add` and `KP_Subtract` bindings provide the same controls.
+
 ## `sweets.gaps{ ... }`
 
 Controls the spacing around tiled windows.
