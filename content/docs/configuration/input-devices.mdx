@@ -10,13 +10,18 @@ run explicit commands for hardware switch events.
 
 ## `sweets.keyboard{ ... }`
 
-Keyboard settings apply to every connected keyboard and re-apply on reload.
+Keyboard settings apply to physical keyboards and re-apply on reload.
 
 ```lua
 sweets.keyboard({
   numlock = true,
   repeat_rate = 25,
   repeat_delay = 600,
+  layout = "us,lv",
+  variant = ",apostrophe",
+  options = "grp:alt_shift_toggle,caps:escape",
+  model = "pc105",
+  rules = "evdev",
 })
 ```
 
@@ -25,6 +30,11 @@ sweets.keyboard({
 | `numlock` | bool | `true` | Lock the numpad on at startup so the keypad types digits without pressing Num Lock; set `false` to leave it off |
 | `repeat_rate` | int | `25` | Held-key repeats per second (0–1000). Higher repeats faster; `0` disables key repeat |
 | `repeat_delay` | int | `600` | Milliseconds a key is held before repeating begins (0–10000). Lower starts repeating sooner |
+| `layout` | string | XKB default | XKB layout, or comma-separated layouts such as `us,lv` |
+| `variant` | string | XKB default | XKB variant, using an empty entry for a layout with no variant, e.g. `,apostrophe` |
+| `options` | string | XKB default | Comma-separated XKB options such as `grp:alt_shift_toggle,caps:escape`; `""` explicitly clears them |
+| `model` | string | XKB default | XKB model, normally `pc105` |
+| `rules` | string | XKB default | XKB rules file, normally `evdev` |
 
 Sweets locks Num Lock on for each keyboard as it connects, so the numpad works
 from the start of a session. Set `numlock = false` to keep the previous behavior
@@ -34,6 +44,13 @@ where Num Lock starts off.
 the Wayland keyboard protocol. To make backspace (or any key) clear faster, raise
 `repeat_rate` and/or lower `repeat_delay`, e.g. `repeat_rate = 50` and
 `repeat_delay = 250`. Both re-apply to every connected keyboard on reload.
+
+`layout`, `variant`, `options`, `model`, and `rules` use standard XKB names.
+Omit a field to retain the system XKB default, normally derived from
+`XKB_DEFAULT_*`. Sweets validates that the complete keymap can compile before
+accepting a reload, so an invalid layout keeps the active configuration and
+keymap. Virtual keyboards retain the keymap supplied by their client or input
+method.
 
 ## `sweets.cursor{ ... }`
 
