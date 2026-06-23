@@ -1,0 +1,67 @@
+---
+title: Window Rules
+description: Place and shape matching XDG and XWayland windows when they first map.
+icon: AppWindow
+---
+
+`sweets.rule({ ... })` matches a window by exact `app_id`, `title`, and an
+optional `backend`, then applies placement and behavior when the window first
+maps. Rules are optional. A window with no matching rule opens on the current
+workspace as usual.
+
+```lua
+sweets.rule({ app_id = "org.wezfurlong.wezterm", workspace = 2 })
+sweets.rule({ title = "Picture-in-Picture", floating = true, focus = false })
+sweets.rule({ backend = "xwayland", app_id = "steam", monitor = "DP-1" })
+```
+
+## Options
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `app_id` | string | — | Exact `app_id` (Wayland) or X11 class to match |
+| `title` | string | — | Exact window title to match |
+| `backend` | string | any | Restrict to `xdg` or `xwayland` windows |
+| `workspace` | num | current | Workspace `1`–`10` to open the window on |
+| `monitor` | string | current | Output name to open the window on |
+| `floating` | bool | layout | `true` floats the window, `false` forces tiling |
+| `focus` | bool | auto | `false` opens the window without taking focus |
+
+A rule must set at least one matcher (`app_id`, `title`, or `backend`);
+otherwise configuration is rejected. `app_id`, `title`, and `monitor` cannot be
+empty strings.
+
+## Matching
+
+Matching is **exact**, not substring or pattern. All present matchers must hold:
+a rule with both `app_id` and `title` only fires when both match exactly. When
+several rules match the same window they apply in config order, and a later
+rule's fields override an earlier rule's — so you can layer a broad rule and a
+specific one.
+
+<Callout type="info">
+  Run `sweetsctl views` to read each window's real `app_id` and quoted `title`.
+  Titles often contain dynamic text (for example `Page — Firefox`), so an exact
+  `title` rule is best reserved for stable titles like `Picture-in-Picture`.
+</Callout>
+
+## Placement and focus
+
+When `workspace` or `monitor` sends a window somewhere that is not currently
+visible, Sweets **follows** the window: it switches to that workspace or output
+so the window is shown rather than mapped off-screen. If the target is already
+visible on another output, that output simply becomes active.
+
+`focus` only suppresses auto-focus — `focus = false` opens a window without
+giving it keyboard focus. It cannot grant focus to a window that would not
+normally take it (a focus value of `true` is the same as omitting the field).
+
+If a rule names a `monitor` that is currently disconnected, Sweets ignores that
+field and falls back to the current output, so the window stays reachable.
+
+## Applying changes
+
+Rules are evaluated once, when a window first maps. For XWayland windows the
+`title` and `app_id` may be set slightly after the window appears, which can make
+`title`-based rules unreliable for those clients. After editing rules, reload the
+configuration and reopen the window to apply the change.
