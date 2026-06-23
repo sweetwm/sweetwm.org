@@ -13,6 +13,7 @@ workspace as usual.
 sweets.rule({ app_id = "org.wezfurlong.wezterm", workspace = 2 })
 sweets.rule({ title = "Picture-in-Picture", floating = true, focus = false })
 sweets.rule({ backend = "xwayland", app_id = "steam", monitor = "DP-1" })
+sweets.rule({ app_id = "org.gnome.Nautilus", floating = true, size = { 900, 700 } })
 ```
 
 ## Options
@@ -26,6 +27,7 @@ sweets.rule({ backend = "xwayland", app_id = "steam", monitor = "DP-1" })
 | `monitor` | string | current | Output name to open the window on |
 | `floating` | bool | layout | `true` floats the window, `false` forces tiling |
 | `focus` | bool | auto | `false` opens the window without taking focus |
+| `size` | table | natural | Open size `{ width, height }` in pixels; floating windows only |
 
 A rule must set at least one matcher (`app_id`, `title`, or `backend`);
 otherwise configuration is rejected. `app_id`, `title`, and `monitor` cannot be
@@ -55,6 +57,11 @@ visible on another output, that output simply becomes active.
 `focus` only suppresses auto-focus — `focus = false` opens a window without
 giving it keyboard focus. It cannot grant focus to a window that would not
 normally take it (a focus value of `true` is the same as omitting the field).
+
+`size` applies to **floating** windows only — the tiler owns the size of tiled
+windows. Pair it with `floating = true` (or a window that already floats); on a
+tiled window the size is ignored. The window opens centered at the requested
+size, clamped to its output, and you can resize it freely afterward.
 
 If a rule names a `monitor` that is currently disconnected, Sweets ignores that
 field and falls back to the current output, so the window stays reachable.
