@@ -31,6 +31,7 @@ prints the response and exits non-zero on `ERR`.
 | --- | --- |
 | `version` | compositor version |
 | `config` | active general/layout settings, one `key value` per line |
+| `config-error` | last config load/reload failure, if any (`key value` per line) |
 | `outputs` | one line per output: name, mode, position, scale, active workspace |
 | `output <name>` | detailed geometry for one output (`key value` per line) |
 | `output <name> scale <factor>` | set the output scale (0.1–16) at runtime |
@@ -130,6 +131,34 @@ pointer_follow_workspace true
 pointer_follow_new_window true
 pointer_hide_when_following false
 ```
+
+### `config-error`
+
+Reports the most recent config load or reload failure, so a status bar can show
+it without scraping the log. The compositor keeps running on the last good
+configuration; this is the same error the on-screen bar displays.
+
+When the current config is valid:
+
+```
+OK
+error false
+```
+
+After a failed load or reload, `error true` is followed by the failing file, the
+1-based line (omitted when unknown), and the full message:
+
+```
+OK
+error true
+file /home/ns/.config/sweets/sweets.lua
+line 9
+message /home/ns/.config/sweets/sweets.lua:9: '}' expected (to close '{' at line 6) near '='
+```
+
+The error clears the moment a later edit reloads cleanly. Poll this after a
+`reload`, or pair it with the bar described in
+[Error reporting](/docs/configuration/basic-configuration).
 
 ### `inputs`
 
