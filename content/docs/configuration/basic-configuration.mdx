@@ -62,7 +62,8 @@ failed reload.
 <Callout type="info">
   The bar is drawn by a small helper, `sweets-nag`, installed alongside the
   compositor. You can preview it at any time with
-  `echo "example error" | sweets-nag`.
+  `echo "example error" | sweets-nag`. Its colors and font are configurable
+  through [`sweets.notify{ ... }`](/docs/configuration/notify).
 </Callout>
 
 ## Automatic reload
@@ -85,6 +86,7 @@ the API configures a different part of the compositor:
 | --- | --- |
 | [`sweets.general{ ... }`](/docs/configuration/general) | Modifier key, background, workspace and cross-monitor behavior |
 | [`sweets.layout{ ... }`](/docs/configuration/layout) | Master/stack tiling, gaps, and window borders |
+| [`sweets.notify{ ... }`](/docs/configuration/notify) | Colors and font of the on-screen config-error bar |
 | [`sweets.keyboard{ ... }` / `sweets.cursor{ ... }`](/docs/configuration/input-devices) | Keyboard repeat and numlock, cursor size and theme |
 | [`sweets.pointer{ ... }`](/docs/configuration/pointer) | Automatic pointer-follow after focus and workspace changes |
 | [`sweets.input(...)`](/docs/configuration/input) | libinput pointer device settings, globally or per-device |
