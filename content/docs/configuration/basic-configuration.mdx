@@ -50,13 +50,14 @@ A broken config never crashes the compositor:
 
 When a config fails to load or reload — a syntax error, an unknown field, or an
 invalid value such as a malformed color — Sweets shows a red bar across the top
-of the focused monitor with the failing file, line, and message. The compositor
-keeps running on the last good configuration the whole time.
+of every monitor with the failing file, line, and message. The compositor keeps
+running on the last good configuration the whole time.
 
 The bar clears itself automatically the moment a later edit reloads cleanly, so
 fixing and saving the file makes it disappear. You can also dismiss it manually
-by clicking it, or with the `dismiss_error` key binding; a dismissed bar returns
-on the next failed reload.
+by clicking any monitor's bar, or with the `dismiss_error` key binding; both
+clear the bar on every monitor at once, and a dismissed bar returns on the next
+failed reload.
 
 <Callout type="info">
   The bar is drawn by a small helper, `sweets-nag`, installed alongside the
