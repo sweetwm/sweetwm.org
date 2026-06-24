@@ -62,6 +62,23 @@ ordinary workspaces. It is private compositor state, not one of the numbered
 workspaces, and it appears as a dimmed overlay on the active output. Its windows
 use the global `sweets.gaps{ ... }` values.
 
+## `sweets.special{ ... }`
+
+Controls the private special workspace overlay.
+
+```lua
+sweets.special {
+  dim = "#000000A6",
+}
+```
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `dim` | string | `#000000A6` | Dimmer color behind special workspace windows, `#RRGGBB[AA]` |
+
+The alpha channel controls the dim strength. For example, `#00000080` is a
+medium black dim, while `#181825CC` gives a stronger tinted overlay.
+
 ## `sweets.gaps{ ... }`
 
 Controls the spacing around tiled windows.
