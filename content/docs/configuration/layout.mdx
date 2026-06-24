@@ -1,11 +1,11 @@
 ---
 title: Layout
-description: Tiling layout, gaps, and window borders — sweets.layout, sweets.gaps, and sweets.border.
+description: Tiling layout, scratchpad, gaps, and window borders.
 icon: LayoutGrid
 ---
 
-These three blocks shape how tiled windows are arranged and drawn: the
-master/stack split, the spacing between windows, and the borders around them.
+These blocks shape how tiled windows are arranged and drawn: the master/stack
+split, scratchpad overlay, spacing between windows, and borders around them.
 
 ## `sweets.layout{ ... }`
 
@@ -53,6 +53,27 @@ grow makes the stack column wider.
 between the focused stack window and an adjacent stack neighbor. Vertical resize
 has no effect for the master or when there is only one stack window. The keypad
 `KP_Add` and `KP_Subtract` bindings provide the same controls.
+
+## `sweets.scratchpad{ ... }`
+
+Controls the shared scratchpad overlay shown by `MOD+s`.
+
+```lua
+sweets.scratchpad {
+  opacity = 0.65,
+  master = 50,
+}
+```
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `opacity` | number | `0.65` | Dark-overlay opacity, 0 (clear) to 1 (opaque) |
+| `master` | int | `50` | Scratchpad master column width, 1–99 percent |
+
+Scratchpad windows use the same master/stack tiler as ordinary workspaces, but
+with their own starting master width. They also use the global
+`sweets.gaps{ ... }` values. Both settings apply when the config is reloaded;
+there is no need to close the scratchpad first.
 
 ## `sweets.gaps{ ... }`
 
