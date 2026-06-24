@@ -42,9 +42,27 @@ A broken config never crashes the compositor:
 - If the user file is **missing**, Sweets uses the packaged defaults as-is.
 - If no Lua file provides **any bindings**, Sweets falls back to a tiny
   emergency C binding set so the compositor stays controllable.
-- If an existing Lua file contains an **error**, Sweets logs it and keeps the
+- If an existing Lua file contains an **error**, Sweets logs it, keeps the
   previous configuration — the emergency defaults at startup, or the last good
-  config on reload.
+  config on reload — and shows the error on screen (see below).
+
+## Error reporting
+
+When a config fails to load or reload — a syntax error, an unknown field, or an
+invalid value such as a malformed color — Sweets shows a red bar across the top
+of the focused monitor with the failing file, line, and message. The compositor
+keeps running on the last good configuration the whole time.
+
+The bar clears itself automatically the moment a later edit reloads cleanly, so
+fixing and saving the file makes it disappear. You can also dismiss it manually
+by clicking it, or with the `dismiss_error` key binding; a dismissed bar returns
+on the next failed reload.
+
+<Callout type="info">
+  The bar is drawn by a small helper, `sweets-nag`, installed alongside the
+  compositor. You can preview it at any time with
+  `echo "example error" | sweets-nag`.
+</Callout>
 
 ## Automatic reload
 
