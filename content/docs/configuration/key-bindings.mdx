@@ -64,12 +64,15 @@ bindings rather than combining, for example, `"MOD+b"` and `"MOD+b f"`.
 | `resize_grow_vertical` | — | Grow the focused stack window vertically |
 | `resize_shrink_vertical` | — | Shrink the focused stack window vertically |
 | `toggle_floating` | — | Toggle floating on the focused window |
-| `scratchpad_toggle` | — | Show or hide the shared scratchpad overlay |
-| `scratchpad_move` | — | Move the focused window into the shared scratchpad workspace |
+| `special_toggle` | — | Show or hide the private special workspace overlay |
+| `special_move` | — | Move the focused window into the private special workspace |
 | `fullscreen` | — | Toggle fullscreen on the focused window (alias `toggle_fullscreen`) |
 | `maximize` | — | Toggle the focused window to the full usable area, keeping outer gaps and borders (alias `toggle_maximize`) |
 | `workspace` | number `1`–`10` | Switch to a workspace (see `workspace_mode`) |
 | `workspace_move` | number `1`–`10` | Move the focused window to workspace (see `workspace_move_follow`) |
+
+`scratchpad_toggle` and `scratchpad_move` are accepted compatibility aliases for
+the special-workspace actions.
 
 Default bindings come from the packaged Lua config. A user config can replace any
 single default by binding the same key combo again; defaults that are not rebound
@@ -99,8 +102,8 @@ the user config replaces them.
 | `MOD+Shift+j` / `MOD+Shift+k` | move focused window down / up |
 | `MOD+Shift+Arrows` | move focused window left / right / up / down |
 | `MOD+Space` | toggle floating on focused window |
-| `MOD+s` | show or hide the scratchpad |
-| `MOD+Shift+s` | move focused window to the scratchpad |
+| `MOD+s` | show or hide the special workspace |
+| `MOD+Shift+s` | move focused window to the special workspace |
 | `MOD+f` | toggle fullscreen on focused window |
 | `MOD+Shift+f` | toggle maximize (full usable area) on focused window |
 | `MOD+=` / `MOD+-` | grow / shrink the focused tiled window horizontally |
@@ -112,10 +115,10 @@ the user config replaces them.
 
 `MOD` is the configured `mod_key` (default `SUPER`).
 
-The scratchpad is a modal, tiled overlay on the active output. Its dimmed
-backdrop keeps the current workspace visible underneath; every assigned window
-appears together using the normal master/stack layout and gap settings.
-Windows mapped while it is open join that same tiled scratchpad automatically.
+The special workspace is a private, modal workspace shown as a dimmed overlay on
+the active output. Every assigned window appears together using the normal
+master/stack layout and gap settings. Windows mapped while it is open join the
+same special workspace automatically.
 
 ## Media keys
 

@@ -1,11 +1,12 @@
 ---
 title: Layout
-description: Tiling layout, scratchpad, gaps, and window borders.
+description: Tiling layout, special workspace, gaps, and window borders.
 icon: LayoutGrid
 ---
 
 These blocks shape how tiled windows are arranged and drawn: the master/stack
-split, scratchpad overlay, spacing between windows, and borders around them.
+split, special workspace overlay, spacing between windows, and borders around
+them.
 
 ## `sweets.layout{ ... }`
 
@@ -44,36 +45,22 @@ neighbor, which avoids accidental swaps. Out-of-range values are a config error.
 
 ### Keyboard resizing
 
-The default `MOD+=` and `MOD+-` bindings grow or shrink the focused tiled
-window by changing the master/stack split in 5-percent steps. If the focused
-window is the master, grow makes the master column wider; if it is in the stack,
-grow makes the stack column wider.
+The default `MOD+=` and `MOD+-` bindings grow or shrink the focused tiled window
+by changing the master/stack split in 5-percent steps. If the focused window is
+the master, grow makes the master column wider; if it is in the stack, grow
+makes the stack column wider.
 
 `MOD+Shift+=` and `MOD+Shift+-` resize vertically instead. They transfer space
 between the focused stack window and an adjacent stack neighbor. Vertical resize
 has no effect for the master or when there is only one stack window. The keypad
 `KP_Add` and `KP_Subtract` bindings provide the same controls.
 
-## `sweets.scratchpad{ ... }`
+### Special workspace
 
-Controls the shared scratchpad overlay shown by `MOD+s`.
-
-```lua
-sweets.scratchpad {
-  opacity = 0.65,
-  master = 50,
-}
-```
-
-| Key | Type | Default | Description |
-| --- | --- | --- | --- |
-| `opacity` | number | `0.65` | Dark-overlay opacity, 0 (clear) to 1 (opaque) |
-| `master` | int | `50` | Scratchpad master column width, 1–99 percent |
-
-Scratchpad windows use the same master/stack tiler as ordinary workspaces, but
-with their own starting master width. They also use the global
-`sweets.gaps{ ... }` values. Both settings apply when the config is reloaded;
-there is no need to close the scratchpad first.
+The special workspace shown by `MOD+s` uses the same master/stack tiler as
+ordinary workspaces. It is private compositor state, not one of the numbered
+workspaces, and it appears as a dimmed overlay on the active output. Its windows
+use the global `sweets.gaps{ ... }` values.
 
 ## `sweets.gaps{ ... }`
 
