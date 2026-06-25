@@ -111,6 +111,48 @@ every surface it presents, so the data tracks each output's real refresh.
 wayland-info | rg wp_presentation
 ```
 
+## Single-Pixel Buffer
+
+Sweets implements `single-pixel-buffer-v1`. Clients can create a 1×1 buffer of a
+single solid color without allocating shared memory, which compositors, portals,
+and some toolkits use for cheap solid fills and placeholder surfaces. There is
+nothing to configure; the scene graph renders these buffers like any other.
+
+```sh
+# smoke test
+wayland-info | rg wp_single_pixel_buffer_manager_v1
+```
+
+## Alpha Modifier
+
+Sweets implements `alpha-modifier-v1`. A client can ask the compositor to apply a
+constant opacity to one of its surfaces, instead of pre-multiplying alpha into
+every frame it submits. The scene graph applies the per-surface factor
+automatically, so there is nothing to configure.
+
+```sh
+# smoke test
+wayland-info | rg wp_alpha_modifier_v1
+```
+
+## Pointer Gestures
+
+Sweets implements `pointer-gestures-v1`. Multi-finger touchpad gestures — swipe,
+pinch, and hold — are forwarded to the application under the pointer, so native
+clients get browser swipe-back, GTK pinch-zoom, and similar interactions.
+
+Current policy: Sweets relays every swipe/pinch/hold begin, update, and end from
+the seat cursor straight to the pointer-focused client; wlroots delivers each
+gesture only to that client. Sweets does not bind gestures to compositor actions,
+so nothing is intercepted. The gesture events themselves only originate from a
+physical multi-finger touchpad via libinput, though the global is always
+advertised.
+
+```sh
+# smoke test
+wayland-info | rg zwp_pointer_gestures_v1
+```
+
 ## Explicit Synchronization
 
 Sweets implements `linux-drm-syncobj-v1`. Instead of implicit, driver-guessed
