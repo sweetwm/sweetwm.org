@@ -17,6 +17,7 @@ sweets.general {
   focus_cross_monitor = true,
   move_cross_monitor = true,
   drag_center_cursor = true,
+  allow_tearing = false,
 }
 ```
 
@@ -31,6 +32,7 @@ sweets.general {
 | `focus_cross_monitor` | bool | `true` | Directional focus crosses into the next monitor when there is no window that way on the current one |
 | `move_cross_monitor` | bool | `true` | Directional window movement crosses into the next monitor when the window is at the edge |
 | `drag_center_cursor` | bool | `true` | A started `MOD` + drag recenters the window under the cursor |
+| `allow_tearing` | bool | `false` | Permit tearing page-flips for a fullscreen window that requests async presentation (lower latency for games) |
 
 ## `mod_key`
 
@@ -104,3 +106,20 @@ monitor becomes active. Floating windows are not moved by these actions.
   space or a panel keeps the last window focused, and it never steals the
   keyboard from a launcher like rofi.
 </Callout>
+
+## `allow_tearing`
+
+Master switch for screen tearing, off by default. Tearing lets a frame reach the
+screen the instant it is ready instead of waiting for the next refresh, which
+trims input latency for games that run with vsync off — at the cost of a visible
+horizontal seam when frames change mid-scan.
+
+With it on, Sweets only tears when a **fullscreen** window asks for it through the
+`tearing-control-v1` protocol (most games expose this as a "tearing" or "immediate
+/ uncapped" option), and only when the driver accepts a tearing page-flip for that
+frame — anything else falls back to a normal vsynced flip. It pairs naturally with
+[`adaptive_sync`](/docs/configuration/monitors#adaptive-sync-vrr): VRR removes
+tearing inside the refresh window, and tearing covers frames that miss it.
+
+Tearing page-flips only happen on the DRM/KMS backend, so there is nothing to see
+when running Sweets nested inside another compositor.

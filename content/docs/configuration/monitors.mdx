@@ -15,6 +15,7 @@ sweets.monitor("DP-4", {
   mode = { 3840, 2160 },
   refresh_hz = 60,
   transform = "normal",
+  adaptive_sync = true,
 })
 ```
 
@@ -28,11 +29,25 @@ sweets.monitor("DP-4", {
 | `refresh_hz` | num | backend | Refresh rate in Hz; requires `mode` |
 | `transform` | string | `normal` | Rotation/flip: `normal`, `90`, `180`, `270`, `flipped`, `flipped-90`, `flipped-180`, `flipped-270` |
 | `enabled` | bool | `true` | Set `false` to start the output powered off (DPMS-style) |
+| `adaptive_sync` | bool | off | Enable variable refresh rate (VRR / FreeSync / G-Sync) when the output and backend support it |
 
 <Callout type="info">
   Names must match the wlroots output name exactly, such as `DP-4`, `HDMI-A-1`,
   or `eDP-1`. Use `sweetsctl outputs` or the compositor log to discover names.
 </Callout>
+
+## Adaptive sync (VRR)
+
+`adaptive_sync = true` asks the output to use a variable refresh rate so frames
+are shown the moment they are ready — useful for gaming and smooth video. It only
+takes effect when both the display and the backend support it; on hardware that
+does not, Sweets logs a warning, leaves the mode untouched, and runs at the fixed
+refresh rate. If a driver accepts the setting but later rejects the commit, Sweets
+retries once without VRR so a working mode is never lost.
+
+Toggle it at runtime over IPC with `sweetsctl output <name> adaptive_sync on|off`,
+and read the effective state from the `adaptive_sync` line of
+`sweetsctl output <name>`.
 
 When a fixed output mode with the requested resolution exists, Sweets picks the
 closest matching refresh rate. If the backend advertises no fixed modes, Sweets
