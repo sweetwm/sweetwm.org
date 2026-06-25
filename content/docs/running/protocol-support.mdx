@@ -201,8 +201,17 @@ DRM synchronization timelines and a DRM device is available — in practice the
 DRM/KMS backend on a capable GPU. When that support is missing (for example a
 software renderer or a nested session whose parent lacks it), the global is
 simply not exposed and clients fall back to implicit sync. The scene graph
-handles the per-surface acquire and release fences; there is nothing to
-configure.
+handles the per-surface acquire and release fences.
+
+It can be turned off with the
+[`explicit_sync`](/docs/configuration/general#explicit_sync) general setting
+(default on). Keep it on for NVIDIA.
+
+<Callout type="warn">
+  **Intel Arc (DG2) on i915** currently glitches under explicit sync — windows
+  flash/stretch on resize and the log floods with `… cannot be scanned out`. Set
+  `explicit_sync = false` on those systems. AMD and NVIDIA are unaffected.
+</Callout>
 
 ```sh
 # smoke test (DRM/KMS session)

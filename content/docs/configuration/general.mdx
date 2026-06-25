@@ -131,13 +131,22 @@ when running Sweets nested inside another compositor.
 On by default. When the GPU and backend support DRM synchronization timelines,
 Sweets advertises `linux-drm-syncobj-v1` so clients can hand it explicit
 buffer-ready and buffer-release fences instead of relying on implicit sync. This
-generally improves correctness and latency, most visibly on NVIDIA.
+improves correctness and latency and is **strongly recommended on NVIDIA**, where
+implicit sync is prone to flicker.
 
-Set it to `false` only as a workaround: some GPU/driver combinations have flaky
-page-flip timing under explicit sync (occasional atomic-commit "device busy"
-retries, especially on high-bandwidth outputs). Turning it off makes Sweets fall
-back to implicit sync. When disabled, the log shows `explicit sync disabled by
+Set it to `false` as a workaround on GPU/driver combinations where explicit sync
+misbehaves. Turning it off makes Sweets fall back to implicit sync, which is solid
+on Mesa (Intel/AMD). When disabled, the log shows `explicit sync disabled by
 config` at startup.
+
+<Callout type="warn">
+  **Intel Arc (DG2) on the i915 driver:** explicit sync currently triggers a
+  visible glitch — windows flash and stretch while being resized, and the log
+  fills with `connector …: … cannot be scanned out`. It comes from the
+  direct-scanout path rejecting the client buffer format every frame. If you see
+  this on an Arc GPU, set `explicit_sync = false`. AMD and NVIDIA are unaffected;
+  this is specific to Arc + i915 + Mesa.
+</Callout>
 
 This is decided once at startup, so changing it takes effect on the next session
 (a hot reload will not create or remove the global).
