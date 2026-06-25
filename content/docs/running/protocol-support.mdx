@@ -111,6 +111,24 @@ every surface it presents, so the data tracks each output's real refresh.
 wayland-info | rg wp_presentation
 ```
 
+## Foreign Toplevel Listing
+
+Sweets publishes the list of open windows so taskbars, docks, and window
+switchers can show and act on them. It implements both the older
+`zwlr_foreign_toplevel_management_v1` and the modern `ext-foreign-toplevel-list`,
+side by side, so clients can use whichever they support.
+
+Each XDG toplevel appears as a handle on both managers, created when the window
+maps and removed when it unmaps, with title and app-id kept in sync. The zwlr
+manager also carries state (focused, fullscreen, maximized, per-output) and
+accepts activate/close/fullscreen/maximize requests; `ext-foreign-toplevel-list`
+is listing-only by design, so it just mirrors title and app-id.
+
+```sh
+# smoke test
+wayland-info | rg 'foreign_toplevel'
+```
+
 ## Server-Side Decorations
 
 Sweets draws window borders itself, so it asks clients not to draw their own
