@@ -111,6 +111,23 @@ every surface it presents, so the data tracks each output's real refresh.
 wayland-info | rg wp_presentation
 ```
 
+## Server-Side Decorations
+
+Sweets draws window borders itself, so it asks clients not to draw their own
+title bars. It implements both `xdg-decoration` (the modern protocol) and KDE's
+obsolete `org_kde_kwin_server_decoration` (for clients, including some GTK
+builds, that only speak the old one).
+
+Current policy: both default to server-side. For xdg-decoration Sweets forces
+server-side mode on every toplevel and re-asserts it if a client renegotiates.
+For KDE server-decoration it advertises a server-side default mode, which is the
+signal those clients read to drop their client-side decorations.
+
+```sh
+# smoke test
+wayland-info | rg 'decoration'
+```
+
 ## Single-Pixel Buffer
 
 Sweets implements `single-pixel-buffer-v1`. Clients can create a 1×1 buffer of a
