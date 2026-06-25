@@ -18,6 +18,7 @@ sweets.general {
   move_cross_monitor = true,
   drag_center_cursor = true,
   allow_tearing = false,
+  explicit_sync = true,
 }
 ```
 
@@ -33,6 +34,7 @@ sweets.general {
 | `move_cross_monitor` | bool | `true` | Directional window movement crosses into the next monitor when the window is at the edge |
 | `drag_center_cursor` | bool | `true` | A started `MOD` + drag recenters the window under the cursor |
 | `allow_tearing` | bool | `false` | Permit tearing page-flips for a fullscreen window that requests async presentation (lower latency for games) |
+| `explicit_sync` | bool | `true` | Advertise `linux-drm-syncobj` explicit GPU sync when supported; set `false` to work around flaky driver page-flip timing |
 
 ## `mod_key`
 
@@ -123,3 +125,19 @@ tearing inside the refresh window, and tearing covers frames that miss it.
 
 Tearing page-flips only happen on the DRM/KMS backend, so there is nothing to see
 when running Sweets nested inside another compositor.
+
+## `explicit_sync`
+
+On by default. When the GPU and backend support DRM synchronization timelines,
+Sweets advertises `linux-drm-syncobj-v1` so clients can hand it explicit
+buffer-ready and buffer-release fences instead of relying on implicit sync. This
+generally improves correctness and latency, most visibly on NVIDIA.
+
+Set it to `false` only as a workaround: some GPU/driver combinations have flaky
+page-flip timing under explicit sync (occasional atomic-commit "device busy"
+retries, especially on high-bandwidth outputs). Turning it off makes Sweets fall
+back to implicit sync. When disabled, the log shows `explicit sync disabled by
+config` at startup.
+
+This is decided once at startup, so changing it takes effect on the next session
+(a hot reload will not create or remove the global).
