@@ -1,6 +1,6 @@
 ---
 title: Desktop Integration
-description: Clipboard, screenshots, idle, gamma, screen lockers, and xdg-desktop-portal support.
+description: Clipboard, screenshots, idle, gamma, screen lockers, sandbox restrictions, and xdg-desktop-portal support.
 icon: Workflow
 ---
 
@@ -162,3 +162,21 @@ skip all of this so they never disturb the host session's portals.
   prior session of a different compositor, the activation environment was stale;
   relaunching through `sweets-session` resyncs it.
 </Callout>
+
+## Sandboxed applications (security context)
+
+Sweets implements `security-context-v1`. Sandbox runtimes such as Flatpak attach
+a security context to the nested Wayland socket they give a sandboxed app, which
+lets Sweets recognise that client as sandboxed.
+
+Sandboxed clients are denied the **privileged** Wayland protocols — screen and
+window capture, clipboard `data-control`, `layer-shell`, the session locker,
+gamma and output management, virtual keyboard/pointer input injection,
+input-method, and the window-management protocols. A sandboxed app therefore
+cannot silently screenshot your screen, read your clipboard, inject input, or
+spoof a lock screen. Ordinary protocols (app windows, outputs, scaling) stay
+available, so normal Flatpak apps keep working.
+
+This is enforced compositor-side and needs no configuration. Screen sharing from
+a sandboxed app still works through `xdg-desktop-portal`, which brokers capture
+on the app's behalf with your consent rather than handing it the raw protocol.
