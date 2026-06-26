@@ -49,12 +49,15 @@ Pointer follow and optional hide-after-follow behavior are configurable in
 Sweets implements `wlr-foreign-toplevel-management-unstable-v1`, so taskbars,
 launchers, and window switchers can list normal windows and request common
 actions. The current integration reports title, app-id, output, focused state,
-fullscreen, and maximized state. Clients may request activate, close,
-fullscreen, and maximize.
+fullscreen, maximized, and minimized state. Clients may request activate, close,
+fullscreen, maximize, and minimize.
 
 <Callout type="info">
-  Sweets does not have a minimized-window model yet. Minimize requests are
-  accepted but immediately reported back as not minimized.
+  Minimizing a window hides it from the layout and focus while keeping its
+  taskbar entry. A minimized window is restored when the taskbar requests it (a
+  minimize toggle or an activate request), with the `unminimize` key action, or
+  with the `unminimize` IPC command. The `minimize`/`unminimize` key actions and
+  IPC commands act on the focused and last-minimized window respectively.
 </Callout>
 
 Sweets also implements `ext-workspace-v1`. Panels that support it can list the

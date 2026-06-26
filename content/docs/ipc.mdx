@@ -42,7 +42,7 @@ prints the response and exits non-zero on `ERR`.
 | `output all power <on\|off>` | power all connected outputs on or off |
 | `output <name> enabled <true\|false>` | raw alias for output power state |
 | `workspaces` | active + non-empty workspaces with window counts |
-| `views` | one line per window: output, workspace, app-id, floating/focused, and quoted title |
+| `views` | one line per window: output, workspace, app-id, floating/minimized/focused, and quoted title |
 | `inputs` | one line per input device: kind, pointer type, libinput state, quoted name |
 | `input <name>` | detailed info for the single device matching a case-insensitive name substring |
 | `input <name> <setting> <value>` | change one physical libinput pointer setting until config reload, reconnect, or restart |
@@ -50,6 +50,8 @@ prints the response and exits non-zero on `ERR`.
 | `focus next` | focus the next window |
 | `focus prev` | focus the previous window |
 | `close` | close the focused window |
+| `minimize` | minimize the focused window (hide from layout and focus, keep taskbar entry) |
+| `unminimize` | restore the last minimized window on the active workspace |
 | `reload` | manually reload the Lua config (fail-safe) |
 | `quit` | exit the compositor |
 

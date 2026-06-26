@@ -69,6 +69,8 @@ bindings rather than combining, for example, `"MOD+b"` and `"MOD+b f"`.
 | `special_move` | — | Move the focused window into the private special workspace |
 | `fullscreen` | — | Toggle fullscreen on the focused window (alias `toggle_fullscreen`) |
 | `maximize` | — | Toggle the focused window to the full usable area, keeping outer gaps and borders (alias `toggle_maximize`) |
+| `minimize` | — | Minimize the focused window: hide it from the layout and focus, keeping its taskbar entry |
+| `unminimize` | — | Restore the most-recently-focused minimized window on the active workspace (alias `restore`) |
 | `workspace` | number `1`–`10` | Switch to a workspace (see `workspace_mode`) |
 | `workspace_move` | number `1`–`10` | Move the focused window to workspace (see `workspace_move_follow`) |
 
@@ -108,6 +110,8 @@ the user config replaces them.
 | `MOD+Shift+s` | move focused window to the special workspace |
 | `MOD+f` | toggle fullscreen on focused window |
 | `MOD+Shift+f` | toggle maximize (full usable area) on focused window |
+| `MOD+m` | minimize focused window |
+| `MOD+Shift+m` | restore the last minimized window |
 | `MOD+=` / `MOD+-` | grow / shrink the focused tiled window horizontally |
 | `MOD+Shift+=` / `MOD+Shift+-` | grow / shrink the focused stack window vertically |
 | `MOD+KP_Add` / `MOD+KP_Subtract` | horizontal resize (with Shift: vertical resize) |

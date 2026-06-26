@@ -41,6 +41,9 @@ tools work without any compositor-side configuration:
   `wf-recorder`, older OBS.
 - Modern `ext-image-copy-capture` with an output capture source — current
   versions of `grim`, `hyprshot`, and other up-to-date screenshot tools.
+- Per-window capture via `ext-foreign-toplevel-image-capture` — lets a client
+  capture a single application window (paired with `ext-foreign-toplevel-list`)
+  instead of a whole output, for window-only screen sharing.
 
 ```sh
 grim screenshot.png                          # whole output
