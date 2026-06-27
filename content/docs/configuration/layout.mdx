@@ -10,13 +10,14 @@ them.
 
 ## `sweets.layout{ ... }`
 
-Controls the master/stack tiling behavior.
+Controls tiling behavior and the layout new workspaces start in.
 
 ```lua
 sweets.layout {
   master = 50,
   new_window = "master",
   reorder_ratio = 0.1,
+  default = "tile",
 }
 ```
 
@@ -25,6 +26,31 @@ sweets.layout {
 | `master` | int | `50` | Master column width, 1–99 percent (starting value; adjustable at runtime) |
 | `new_window` | string | `master` | Placement of a newly opened window: `master` or `stack` |
 | `reorder_ratio` | number | `0.1` | Drag-to-reorder threshold, 0.1–0.9 |
+| `default` | string | `tile` | Layout new workspaces start in: `tile` or `monocle` |
+
+### Layouts
+
+Each workspace has its own layout, so different workspaces (and the special
+workspace) can use different arrangements at the same time. New workspaces start
+in `default`; change a workspace's layout at runtime with the `layout` and
+`cycle_layout` actions (see [Key bindings](/docs/configuration/key-bindings)).
+
+- **`tile`** — master/stack: one master column beside a vertical stack. This is
+  the layout the `master`, `new_window`, `reorder_ratio`, drag-reorder, and
+  keyboard-resize controls below apply to.
+- **`monocle`** — every window fills the whole usable area and only the focused
+  one is shown, like a stack of full-screen cards. Switching focus
+  (`focus_next`/`focus_prev`) brings the next window to the front. The
+  master/stack split and resize controls do nothing in monocle; gaps and borders
+  still apply.
+
+These actions are not bound by default. Bind them yourself, for example:
+
+```lua
+sweets.bind("MOD+e", "cycle_layout")
+sweets.bind("MOD+t", "layout", "tile")
+sweets.bind("MOD+w", "layout", "monocle")
+```
 
 ### `new_window`
 
@@ -57,10 +83,10 @@ has no effect for the master or when there is only one stack window. The keypad
 
 ### Special workspace
 
-The special workspace shown by `MOD+s` uses the same master/stack tiler as
-ordinary workspaces. It is private compositor state, not one of the numbered
-workspaces, and it appears as a dimmed overlay on the active output. Its windows
-use the global `sweets.gaps{ ... }` values.
+The special workspace shown by `MOD+s` tiles like ordinary workspaces and starts
+in the same `default` layout. It is private compositor state, not one of the
+numbered workspaces, and it appears as a dimmed overlay on the active output. Its
+windows use the global `sweets.gaps{ ... }` values.
 
 ## `sweets.special{ ... }`
 
