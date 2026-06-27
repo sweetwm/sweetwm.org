@@ -33,7 +33,7 @@ sweets.general {
 | `focus_cross_monitor` | bool | `true` | Directional focus crosses into the next monitor when there is no window that way on the current one |
 | `move_cross_monitor` | bool | `true` | Directional window movement crosses into the next monitor when the window is at the edge |
 | `drag_center_cursor` | bool | `true` | A started `MOD` + drag recenters the window under the cursor |
-| `allow_tearing` | bool | `false` | Permit tearing page-flips for a fullscreen window that requests async presentation (lower latency for games) |
+| `allow_tearing` | bool | `false` | Permit tearing page-flips for a fullscreen window that requests async presentation or tags itself a game (lower latency for games) |
 | `explicit_sync` | bool | `true` | Advertise `linux-drm-syncobj` explicit GPU sync when supported; set `false` to work around flaky driver page-flip timing |
 
 ## `mod_key`
@@ -116,10 +116,11 @@ screen the instant it is ready instead of waiting for the next refresh, which
 trims input latency for games that run with vsync off — at the cost of a visible
 horizontal seam when frames change mid-scan.
 
-With it on, Sweets only tears when a **fullscreen** window asks for it through the
+With it on, Sweets tears for a **fullscreen** window when either it asks through the
 `tearing-control-v1` protocol (most games expose this as a "tearing" or "immediate
-/ uncapped" option), and only when the driver accepts a tearing page-flip for that
-frame — anything else falls back to a normal vsynced flip. It pairs naturally with
+/ uncapped" option) or it tags itself as a game through `content-type-v1` — and only
+when the driver accepts a tearing page-flip for that frame. Anything else falls back
+to a normal vsynced flip. It pairs naturally with
 [`adaptive_sync`](/docs/configuration/monitors#adaptive-sync-vrr): VRR removes
 tearing inside the refresh window, and tearing covers frames that miss it.
 

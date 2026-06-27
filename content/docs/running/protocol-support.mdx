@@ -129,6 +129,25 @@ is listing-only by design, so it just mirrors title and app-id.
 wayland-info | rg 'foreign_toplevel'
 ```
 
+## Toplevel Icon
+
+Sweets implements `xdg-toplevel-icon-v1`. A client can give an individual window
+its own icon — either a themed icon name or pixel buffers — overriding the
+default icon derived from its app-id (useful when one app shows several windows
+that each want a distinct icon).
+
+Sweets draws no title bars, so it does not paint the icon itself. Instead it
+records the per-window **icon name** and exposes it through the IPC `views`
+query as `icon="<name>"`, so an IPC-driven bar or dock can render it. Buffer-only
+icons (no name) are accepted but not surfaced, since the text IPC cannot carry
+raw pixels. The compositor advertises a conventional set of preferred icon sizes
+(16–64 px).
+
+```sh
+# smoke test
+wayland-info | rg xdg_toplevel_icon_manager_v1
+```
+
 ## Server-Side Decorations
 
 Sweets draws window borders itself, so it asks clients not to draw their own
@@ -227,12 +246,30 @@ vsync, trading a possible tearing seam for lower latency.
 Current policy: the hint is honored only when the global
 [`allow_tearing`](/docs/configuration/general#allow_tearing) switch is on, the
 requesting window is fullscreen and driving the output, and the backend accepts a
-tearing page-flip for that frame. Any frame that does not meet all three falls
-back to a normal vsynced flip. Tearing requires the DRM/KMS backend.
+tearing page-flip for that frame. A fullscreen surface tagged a game through
+`content-type-v1` (see below) counts as requesting tearing too, so games that set
+a content type but never speak `tearing-control-v1` still get the low-latency
+path. Any frame that does not meet these conditions falls back to a normal vsynced
+flip. Tearing requires the DRM/KMS backend.
 
 ```sh
 # smoke test
 wayland-info | rg wp_tearing_control_manager_v1
+```
+
+## Content Type
+
+Sweets implements `content-type-v1`. A client can tag a surface with the kind of
+content it shows — `photo`, `video`, or `game` — so the compositor can make
+presentation decisions that fit. A fullscreen surface tagged `game` is treated as
+wanting low-latency presentation: when [`allow_tearing`](/docs/configuration/general#allow_tearing)
+is on it triggers a tearing page-flip even without an explicit
+`tearing-control-v1` hint. Other content types are advertised for clients but do
+not currently change presentation.
+
+```sh
+# smoke test
+wayland-info | rg wp_content_type_manager_v1
 ```
 
 ## Keyboard Shortcut Inhibition
