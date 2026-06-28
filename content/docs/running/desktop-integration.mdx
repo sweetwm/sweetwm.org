@@ -32,7 +32,17 @@ wl-paste --primary
 Clipboard managers that use either legacy `wlr-data-control` or newer
 `ext-data-control` can observe and restore selections.
 
-## Screenshots and screen capture
+## Drag and Drop
+
+The same `wl_data_device_manager` global powers client drag-and-drop. You can
+drag files, text, or other content between native Wayland applications — for
+example dragging a folder out of a file manager and dropping it into a browser
+upload field or a text editor. Both pointer drags and touch drags are supported,
+and the drag icon (when the source provides one) follows the cursor or touch
+point above all windows.
+
+Keyboard focus does not change while a drag is in progress; the window that was
+focused before the drag keeps focus once you drop.
 
 Sweets implements the standard wlroots screen-capture protocols, so external
 tools work without any compositor-side configuration:

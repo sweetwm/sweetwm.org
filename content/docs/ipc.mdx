@@ -56,7 +56,7 @@ streaming [event lines](#events) until the client disconnects.
 | `minimize` | minimize the focused window (hide from layout and focus, keep taskbar entry) |
 | `unminimize` | restore the last minimized window on the active workspace |
 | `reload` | manually reload the Lua config (fail-safe) |
-| `subscribe <event>...` | keep the connection open and stream [events](#events) (`focus`, `view`, `workspace`, `layout`, or `all`) |
+| `subscribe <event>...` | keep the connection open and stream [events](#events) (`focus`, `view`, `workspace`, `layout`, `title`, or `all`) |
 | `quit` | exit the compositor |
 
 ## Examples
@@ -80,6 +80,7 @@ sweetsctl views
 sweetsctl workspace 2
 sweetsctl reload
 sweetsctl subscribe focus view workspace layout
+sweetsctl subscribe focus title
 ```
 
 <Callout type="info">
@@ -257,6 +258,12 @@ connection stays open. Press <kbd>Ctrl-C</kbd> (or close the socket) to stop.
 | `event view` | a window is mapped, unmapped, minimized, or restored |
 | `event workspace` | the active workspace changes on an output |
 | `event layout` | a workspace's layout changes (e.g. tile ↔ monocle) |
+| `event title` | a window's title changes |
+
+`title` is split out from `view` on purpose: titles change often (every shell
+command, every browser tab), so a bar that only tracks the window *set* can
+subscribe to `view` and avoid being woken on every title tick, while a bar that
+displays the focused title subscribes to `title` too.
 
 Events are **notifications, not state**: each line tells you *what kind of thing*
 changed, and the bar re-queries the detail it cares about. This keeps the event
@@ -277,4 +284,10 @@ indicator like `[2/5]`: `workspaces` reports `windows=N layout=monocle`, and
 <Callout type="info">
   A subscriber that stops reading is dropped once its backlog grows too large, so
   a stuck bar can never make the compositor buffer without bound. Just reconnect.
+</Callout>
+
+<Callout type="info">
+  `title` events currently fire for native Wayland (xdg-shell) windows. XWayland
+  windows don't yet push title changes; a bar can still pick them up by
+  re-querying `views` on the next `focus` or `view` event.
 </Callout>
