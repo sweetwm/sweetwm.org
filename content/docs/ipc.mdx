@@ -44,7 +44,7 @@ streaming [event lines](#events) until the client disconnects.
 | `output <name> power <on\|off>` | power the output on or off (DPMS-style) |
 | `output all power <on\|off>` | power all connected outputs on or off |
 | `output <name> enabled <true\|false>` | raw alias for output power state |
-| `workspaces` | active + non-empty workspaces with window counts |
+| `workspaces` | active + non-empty workspaces with window counts, layout, and master position, plus a `special` line for the special workspace |
 | `views` | one line per window: output, workspace, app-id, floating/minimized/focused, optional `icon="<name>"` (xdg-toplevel-icon override, when set), and quoted title |
 | `inputs` | one line per input device: kind, pointer type, libinput state, quoted name |
 | `input <name>` | detailed info for the single device matching a case-insensitive name substring |

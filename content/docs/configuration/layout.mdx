@@ -18,15 +18,17 @@ sweets.layout {
   new_window = "master",
   reorder_ratio = 0.1,
   default = "tile",
+  master_position = "left",
 }
 ```
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
-| `master` | int | `50` | Master column width, 1–99 percent (starting value; adjustable at runtime) |
+| `master` | int | `50` | Master size, 1–99 percent (starting value; adjustable at runtime) |
 | `new_window` | string | `master` | Placement of a newly opened window: `master` or `stack` |
 | `reorder_ratio` | number | `0.1` | Drag-to-reorder threshold, 0.1–0.9 |
 | `default` | string | `tile` | Layout new workspaces start in: `tile` or `monocle` |
+| `master_position` | string | `left` | Side the master area sits on: `left`, `right`, `top`, or `bottom` |
 
 ### Layouts
 
@@ -35,9 +37,9 @@ workspace) can use different arrangements at the same time. New workspaces start
 in `default`; change a workspace's layout at runtime with the `layout` and
 `cycle_layout` actions (see [Key bindings](/docs/configuration/key-bindings)).
 
-- **`tile`** — master/stack: one master column beside a vertical stack. This is
-  the layout the `master`, `new_window`, `reorder_ratio`, drag-reorder, and
-  keyboard-resize controls below apply to.
+- **`tile`** — master/stack: one master area beside the stack. This is the
+  layout the `master`, `new_window`, `reorder_ratio`, `master_position`,
+  drag-reorder, and keyboard-resize controls below apply to.
 - **`monocle`** — every window fills the whole usable area and only the focused
   one is shown, like a stack of full-screen cards. Switching focus
   (`focus_next`/`focus_prev`) brings the next window to the front. The
@@ -50,6 +52,27 @@ These actions are not bound by default. Bind them yourself, for example:
 sweets.bind("MOD+e", "cycle_layout")
 sweets.bind("MOD+t", "layout", "tile")
 sweets.bind("MOD+w", "layout", "monocle")
+```
+
+### Master position
+
+`master_position` chooses which side of the screen the master area occupies.
+`left` (default) and `right` keep a vertical stack beside the master column;
+`top` and `bottom` rotate the layout so the master is a full-width row with the
+stack tiled in a row across the remaining space. The `master` percentage applies
+along the split axis either way (column width for `left`/`right`, row height for
+`top`/`bottom`).
+
+Master position is per-workspace, seeded from `master_position`. Change it at
+runtime with the `master_position` and `cycle_master_position` actions (see
+[Key bindings](/docs/configuration/key-bindings)). They are not bound by default:
+
+```lua
+sweets.bind("MOD+m", "cycle_master_position")
+sweets.bind("MOD+Left", "master_position", "left")
+sweets.bind("MOD+Right", "master_position", "right")
+sweets.bind("MOD+Up", "master_position", "top")
+sweets.bind("MOD+Down", "master_position", "bottom")
 ```
 
 ### `new_window`
@@ -73,20 +96,30 @@ neighbor, which avoids accidental swaps. Out-of-range values are a config error.
 
 The default `MOD+=` and `MOD+-` bindings grow or shrink the focused tiled window
 by changing the master/stack split in 5-percent steps. If the focused window is
-the master, grow makes the master column wider; if it is in the stack, grow
-makes the stack column wider.
+the master, grow makes the master area larger; if it is in the stack, grow makes
+the stack area larger.
 
-`MOD+Shift+=` and `MOD+Shift+-` resize vertically instead. They transfer space
-between the focused stack window and an adjacent stack neighbor. Vertical resize
-has no effect for the master or when there is only one stack window. The keypad
+`MOD+Shift+=` and `MOD+Shift+-` resize along the other axis instead, transferring
+space between the focused stack window and an adjacent stack neighbor. The keypad
 `KP_Add` and `KP_Subtract` bindings provide the same controls.
+
+The two resize axes follow the master position: the resize key whose direction
+matches the master/stack split adjusts the master size, and the cross-axis key
+resizes the stack pair. With `top`/`bottom` master the vertical keys drive the
+master split and the horizontal keys resize the stack. Stack resize has no effect
+for the master or when there is only one stack window.
 
 ### Special workspace
 
 The special workspace shown by `MOD+s` tiles like ordinary workspaces and starts
-in the same `default` layout. It is private compositor state, not one of the
-numbered workspaces, and it appears as a dimmed overlay on the active output. Its
-windows use the global `sweets.gaps{ ... }` values.
+in the same `default` layout and `master_position`. It is private compositor
+state, not one of the numbered workspaces, and it appears as a dimmed overlay on
+the active output. Its windows use the global `sweets.gaps{ ... }` values.
+
+While it is open and focused, the layout actions (`layout`, `cycle_layout`,
+`master_position`, `cycle_master_position`) and the resize controls act on the
+special workspace, so it can hold its own arrangement independent of the numbered
+workspace beneath it.
 
 ## `sweets.special{ ... }`
 

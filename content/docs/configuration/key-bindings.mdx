@@ -60,13 +60,15 @@ bindings rather than combining, for example, `"MOD+b"` and `"MOD+b f"`.
 | `move_right` | — | Move the focused window right, swapping neighbors (crosses monitors, see `move_cross_monitor`) |
 | `move_up` | — | Move the focused window up, swapping neighbors (crosses monitors, see `move_cross_monitor`) |
 | `move_down` | — | Move the focused window down, swapping neighbors (crosses monitors, see `move_cross_monitor`) |
-| `resize_grow` | — | Grow the focused tiled window horizontally |
-| `resize_shrink` | — | Shrink the focused tiled window horizontally |
-| `resize_grow_vertical` | — | Grow the focused stack window vertically |
-| `resize_shrink_vertical` | — | Shrink the focused stack window vertically |
+| `resize_grow` | — | Grow the focused tiled window along the horizontal axis (master or stack, depending on `master_position`) |
+| `resize_shrink` | — | Shrink the focused tiled window along the horizontal axis |
+| `resize_grow_vertical` | — | Grow the focused tiled window along the vertical axis |
+| `resize_shrink_vertical` | — | Shrink the focused tiled window along the vertical axis |
 | `toggle_floating` | — | Toggle floating on the focused window |
 | `layout` | layout name | Set the active workspace's layout: `tile` or `monocle` |
 | `cycle_layout` | — | Switch the active workspace to the next layout (wraps) |
+| `master_position` | position name | Set the active workspace's master side: `left`, `right`, `top`, or `bottom` |
+| `cycle_master_position` | — | Rotate the active workspace's master side (left → right → top → bottom, wraps) |
 | `special_toggle` | — | Show or hide the private special workspace overlay |
 | `special_move` | — | Move the focused window into the private special workspace |
 | `fullscreen` | — | Toggle fullscreen on the focused window (alias `toggle_fullscreen`) |
