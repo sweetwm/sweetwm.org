@@ -33,6 +33,15 @@ drop on the left half of the master to become master, on a stack slot's upper or
 lower half to land above or below it — and the `reorder_ratio` layout option
 controls how far you must drag before the placement shifts.
 
+## Resizing windows
+
+A floating window resizes freely from the grabbed corner. A tiled window instead
+drags the split divider under that edge, so the resize stays gap-free: in `tile`
+the `MOD` + right drag moves the master/stack boundary (and the boundary between
+two stacked windows); in `dwindle` it moves whichever divider the grabbed edge
+borders — any window, any depth — with a corner drag moving both at once. See
+[Layout](/docs/configuration/layout) for the matching keyboard resize actions.
+
 <Callout type="info">
   Dropping onto another monitor re-homes the window to that monitor's active
   workspace. A floating window stays wherever you drop it. Applications can also

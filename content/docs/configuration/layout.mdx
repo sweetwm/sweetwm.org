@@ -47,9 +47,17 @@ in `default`; change a workspace's layout at runtime with the `layout` and
   still apply.
 - **`dwindle`** — fibonacci split: each new window halves the remaining space,
   alternating between a vertical and a horizontal cut, so windows spiral inward.
-  The first window takes the left half, the next the top of what's left, and so
-  on. Every window stays visible. The splits are a fixed 50/50; the master and
-  resize controls do nothing in dwindle, while gaps and borders still apply.
+  The first window takes the left column, the next the top of what's left, and so
+  on. Every window stays visible. The first split honors the `master` percentage,
+  so the horizontal resize controls (`resize_grow`/`resize_shrink`) widen and
+  narrow the master column just like in `tile`. The vertical resize controls
+  resize the divider the **focused** window borders, at any depth — horizontal
+  actions (`resize_grow`/`resize_shrink`) move the vertical divider beside it,
+  vertical actions (`resize_grow_vertical`/`resize_shrink_vertical`) the
+  horizontal one. Resizing a deep window adjusts its own split, not the master.
+  The pointer (`MOD`+right-drag) works the same way and additionally lets a
+  corner drag move both dividers at once. Each split remembers its own ratio.
+  Gaps and borders apply throughout.
 
 These actions are not bound by default. Bind them yourself, for example:
 
