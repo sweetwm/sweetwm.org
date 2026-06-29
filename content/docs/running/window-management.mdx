@@ -32,6 +32,26 @@ move, resize, and float them with the keyboard or the mouse.
 - Sweets draws the frame, so clients are asked to drop their own titlebars
   (server-side decorations via `xdg-decoration`).
 
+## Fullscreen
+
+- Toggle fullscreen on the focused window with `Super` + `F` (the `fullscreen`
+  key action). The window covers its output above every other layer.
+- While a window is fullscreen, newly opened windows still map onto the
+  workspace but stay behind it and **do not steal keyboard focus** — the
+  fullscreen window keeps focus until you exit fullscreen, so a stray launch
+  never interrupts a fullscreen session. A window that explicitly asks for
+  attention (xdg-activation, or a window rule with `focus = true`) is still
+  honored.
+- A fullscreen window owns keyboard focus on its workspace: the focus-movement
+  keys (`focus_next`/`focus_prev` and the directional `focus_left`/`_right`/
+  `_up`/`_down`) will not move focus to a window hidden behind it. On a
+  multi-monitor setup directional focus can still cross to another output, so a
+  fullscreen window on one screen never traps focus to that screen.
+- The window-movement keys (`move_left`/`_right`/`_up`/`_down`) do nothing while
+  a window is fullscreen: it covers its output, so there is no visible reorder,
+  and the pointer is left where it is rather than being recentered. Exit
+  fullscreen to rearrange.
+
 ## Pointer behavior
 
 - Switching workspaces moves the pointer to the center of the selected output,
