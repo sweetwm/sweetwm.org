@@ -27,7 +27,7 @@ sweets.layout {
 | `master` | int | `50` | Master size, 1–99 percent (starting value; adjustable at runtime) |
 | `new_window` | string | `master` | Placement of a newly opened window: `master` or `stack` |
 | `reorder_ratio` | number | `0.1` | Drag-to-reorder threshold, 0.1–0.9 |
-| `default` | string | `tile` | Layout new workspaces start in: `tile` or `monocle` |
+| `default` | string | `tile` | Layout new workspaces start in: `tile`, `monocle`, or `dwindle` |
 | `master_position` | string | `left` | Side the master area sits on: `left`, `right`, `top`, or `bottom` |
 
 ### Layouts
@@ -45,6 +45,11 @@ in `default`; change a workspace's layout at runtime with the `layout` and
   (`focus_next`/`focus_prev`) brings the next window to the front. The
   master/stack split and resize controls do nothing in monocle; gaps and borders
   still apply.
+- **`dwindle`** — fibonacci split: each new window halves the remaining space,
+  alternating between a vertical and a horizontal cut, so windows spiral inward.
+  The first window takes the left half, the next the top of what's left, and so
+  on. Every window stays visible. The splits are a fixed 50/50; the master and
+  resize controls do nothing in dwindle, while gaps and borders still apply.
 
 These actions are not bound by default. Bind them yourself, for example:
 
@@ -52,6 +57,7 @@ These actions are not bound by default. Bind them yourself, for example:
 sweets.bind("MOD+e", "cycle_layout")
 sweets.bind("MOD+t", "layout", "tile")
 sweets.bind("MOD+w", "layout", "monocle")
+sweets.bind("MOD+d", "layout", "dwindle")
 ```
 
 ### Master position
