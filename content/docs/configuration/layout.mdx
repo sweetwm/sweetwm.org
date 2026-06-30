@@ -27,7 +27,7 @@ sweets.layout {
 | `master` | int | `50` | Master size, 1–99 percent (starting value; adjustable at runtime) |
 | `new_window` | string | `master` | Placement of a newly opened window: `master` or `stack` |
 | `reorder_ratio` | number | `0.1` | Drag-to-reorder threshold, 0.1–0.9 |
-| `default` | string | `tile` | Layout new workspaces start in: `tile`, `monocle`, or `dwindle` |
+| `default` | string | `tile` | Layout new workspaces start in: `tile`, `monocle`, `dwindle`, or `centered` |
 | `master_position` | string | `left` | Side the master area sits on: `left`, `right`, `top`, or `bottom` |
 
 ### Layouts
@@ -58,6 +58,17 @@ in `default`; change a workspace's layout at runtime with the `layout` and
   The pointer (`MOD`+right-drag) works the same way and additionally lets a
   corner drag move both dividers at once. Each split remembers its own ratio.
   Gaps and borders apply throughout.
+- **`centered`** — centered master: the master window sits in a centered column
+  taking the `master` percentage of the width, with stack windows split into a
+  left and a right column on either side. New stack windows alternate
+  right, left, right, left… so the side columns stay balanced. Within each column
+  windows stack evenly top to bottom. With one window the master fills the area;
+  with two it degrades to a plain two-column split (master beside a single stack).
+  Best on wide and 4K displays. Every window stays visible. The horizontal resize
+  controls (`resize_grow`/`resize_shrink`) widen and narrow the master column
+  like in `tile`; per-column vertical resize is not wired yet, and
+  `master_position` is ignored (always horizontal-centered). Gaps and borders
+  apply throughout.
 
 These actions are not bound by default. Bind them yourself, for example:
 
@@ -66,6 +77,7 @@ sweets.bind("MOD+e", "cycle_layout")
 sweets.bind("MOD+t", "layout", "tile")
 sweets.bind("MOD+w", "layout", "monocle")
 sweets.bind("MOD+d", "layout", "dwindle")
+sweets.bind("MOD+c", "layout", "centered")
 ```
 
 ### Master position

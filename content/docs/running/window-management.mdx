@@ -36,21 +36,37 @@ move, resize, and float them with the keyboard or the mouse.
 
 - Toggle fullscreen on the focused window with `Super` + `F` (the `fullscreen`
   key action). The window covers its output above every other layer.
-- While a window is fullscreen, newly opened windows still map onto the
-  workspace but stay behind it and **do not steal keyboard focus** — the
-  fullscreen window keeps focus until you exit fullscreen, so a stray launch
-  never interrupts a fullscreen session. A window that explicitly asks for
-  attention (xdg-activation, or a window rule with `focus = true`) is still
-  honored.
-- A fullscreen window owns keyboard focus on its workspace: the focus-movement
-  keys (`focus_next`/`focus_prev` and the directional `focus_left`/`_right`/
-  `_up`/`_down`) will not move focus to a window hidden behind it. On a
-  multi-monitor setup directional focus can still cross to another output, so a
-  fullscreen window on one screen never traps focus to that screen.
+- Bringing another window onto a workspace that already has a fullscreen **or
+  maximized** window — whether by **opening** a new window there or **moving** one
+  in from another workspace or monitor — depends on **who put the existing window
+  into that mode**:
+  - If *you* toggled it (`Super` + `F` for fullscreen, `Super` + `Shift` + `F`
+    for maximize), the mode **exits and the arriving window takes focus** — so
+    launching or moving something onto a fullscreen or maximized terminal drops
+    you straight onto it instead of hiding it behind.
+  - If the *client itself* requested fullscreen/maximize (games, fullscreen
+    video players) — or a window rule opened it with `fullscreen = true` /
+    `maximized = true` — the window **keeps the screen and focus**, and the
+    arriving window joins in the background. This prevents a stray launch or move
+    from yanking you out of a game or video.
+- A window that explicitly asks for attention (xdg-activation, or a window rule
+  with `focus = true`) is still focused regardless.
+- A fullscreen **or maximized** window owns keyboard focus on its workspace: the
+  focus-movement keys (`focus_next`/`focus_prev` and the directional
+  `focus_left`/`_right`/`_up`/`_down`) will not move focus to a window hidden
+  behind it. On a multi-monitor setup directional focus can still cross to
+  another output, so such a window on one screen never traps focus to that
+  screen.
+- Moving focus back onto a monitor whose workspace has a fullscreen or maximized
+  window lands on that window, not a window hidden behind it — so returning from
+  another monitor always restores focus to the window you can actually see.
 - The window-movement keys (`move_left`/`_right`/`_up`/`_down`) do nothing while
-  a window is fullscreen: it covers its output, so there is no visible reorder,
-  and the pointer is left where it is rather than being recentered. Exit
-  fullscreen to rearrange.
+  a window is fullscreen or maximized: it covers its workspace, so there is no
+  visible reorder, and the pointer is left where it is rather than being
+  recentered. Exit the mode to rearrange.
+- Focus-follows-mouse does not pull keyboard focus away from a focused fullscreen
+  window: with the pointer over another output's window, the fullscreen window
+  keeps focus. Use the focus keys (or click) to leave it deliberately.
 
 ## Pointer behavior
 
