@@ -62,13 +62,16 @@ in `default`; change a workspace's layout at runtime with the `layout` and
   taking the `master` percentage of the width, with stack windows split into a
   left and a right column on either side. New stack windows alternate
   right, left, right, left… so the side columns stay balanced. Within each column
-  windows stack evenly top to bottom. With one window the master fills the area;
-  with two it degrades to a plain two-column split (master beside a single stack).
-  Best on wide and 4K displays. Every window stays visible. The horizontal resize
-  controls (`resize_grow`/`resize_shrink`) widen and narrow the master column
-  like in `tile`, and a `MOD`+right-drag on the edge a window shares with the
-  master resizes it with the pointer (the dragged edge tracks the cursor as the
-  master grows symmetrically). Per-column vertical resize is not wired yet, and
+  windows stack top to bottom, evenly by default. With one window the master fills
+  the area; with two it degrades to a plain two-column split (master beside a
+  single stack). Best on wide and 4K displays. Every window stays visible. The
+  horizontal resize controls (`resize_grow`/`resize_shrink`) widen and narrow the
+  master column like in `tile`, and a `MOD`+right-drag on the edge a window shares
+  with the master resizes it with the pointer (the dragged edge tracks the cursor
+  as the master grows symmetrically). The vertical resize controls
+  (`resize_grow_vertical`/`resize_shrink_vertical`) and a `MOD`+right-drag on the
+  top or bottom edge of a side-column window resize it against its neighbor in
+  that column, so each column's heights are adjustable independently.
   `master_position` is ignored (always horizontal-centered). Gaps and borders
   apply throughout.
 
