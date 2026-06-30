@@ -66,7 +66,9 @@ in `default`; change a workspace's layout at runtime with the `layout` and
   with two it degrades to a plain two-column split (master beside a single stack).
   Best on wide and 4K displays. Every window stays visible. The horizontal resize
   controls (`resize_grow`/`resize_shrink`) widen and narrow the master column
-  like in `tile`; per-column vertical resize is not wired yet, and
+  like in `tile`, and a `MOD`+right-drag on the edge a window shares with the
+  master resizes it with the pointer (the dragged edge tracks the cursor as the
+  master grows symmetrically). Per-column vertical resize is not wired yet, and
   `master_position` is ignored (always horizontal-centered). Gaps and borders
   apply throughout.
 
