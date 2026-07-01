@@ -27,7 +27,7 @@ sweets.layout {
 | `master` | int | `50` | Master size, 1–99 percent (starting value; adjustable at runtime) |
 | `new_window` | string | `master` | Placement of a newly opened window: `master` or `stack` |
 | `reorder_ratio` | number | `0.1` | Drag-to-reorder threshold, 0.1–0.9 |
-| `default` | string | `tile` | Layout new workspaces start in: `tile`, `monocle`, `dwindle`, or `centered` |
+| `default` | string | `tile` | Layout new workspaces start in: `tile`, `monocle`, `dwindle`, `centered`, or `grid` |
 | `master_position` | string | `left` | Side the master area sits on: `left`, `right`, `top`, or `bottom` |
 
 ### Layouts
@@ -74,6 +74,22 @@ in `default`; change a workspace's layout at runtime with the `layout` and
   that column, so each column's heights are adjustable independently.
   `master_position` is ignored (always horizontal-centered). Gaps and borders
   apply throughout.
+- **`grid`** — even grid: windows fill a grid of roughly `ceil(sqrt(n))` columns,
+  row by row, every window the same size. When the last row is short its windows
+  stretch to fill the full width, so the grid always reaches every edge with no
+  leftover gap. Best when you have several equally important windows. A
+  `MOD`+right-drag resizes cells against their neighbors: a left or right edge
+  moves the column divider between the window and its row neighbor, a top or
+  bottom edge moves the shared divider between that row and the adjacent one, and
+  a corner drag moves both. The keyboard resize actions work too:
+  `resize_grow`/`resize_shrink` move the focused cell's column divider (its right
+  neighbor, or its left when it is last in the row) and
+  `resize_grow_vertical`/`resize_shrink_vertical` move the divider between its row
+  and the one below (or above, for the bottom row), always enlarging or shrinking
+  the focused cell. The `grid_balance` action resets every row and column back to
+  even, undoing all resizing in one keystroke. There is no master, so the
+  master/stack controls do nothing and `master_position` is ignored; gaps and
+  borders apply throughout.
 
 These actions are not bound by default. Bind them yourself, for example:
 
@@ -83,6 +99,7 @@ sweets.bind("MOD+t", "layout", "tile")
 sweets.bind("MOD+w", "layout", "monocle")
 sweets.bind("MOD+d", "layout", "dwindle")
 sweets.bind("MOD+c", "layout", "centered")
+sweets.bind("MOD+g", "layout", "grid")
 ```
 
 ### Master position
@@ -151,6 +168,11 @@ While it is open and focused, the layout actions (`layout`, `cycle_layout`,
 `master_position`, `cycle_master_position`) and the resize controls act on the
 special workspace, so it can hold its own arrangement independent of the numbered
 workspace beneath it.
+
+The special workspace stacks above regular windows and top-layer surfaces such
+as panels, but below overlay-layer surfaces. Launchers like rofi (which use the
+overlay layer by default) open in front of it and stay clickable while it is
+open; apps launched from them land on the special workspace.
 
 ## `sweets.special{ ... }`
 

@@ -39,7 +39,10 @@ A floating window resizes freely from the grabbed corner. A tiled window instead
 drags the split divider under that edge, so the resize stays gap-free: in `tile`
 the `MOD` + right drag moves the master/stack boundary (and the boundary between
 two stacked windows); in `dwindle` it moves whichever divider the grabbed edge
-borders — any window, any depth — with a corner drag moving both at once. See
+borders — any window, any depth — with a corner drag moving both at once; in
+`grid` a side edge moves the column divider between the window and its neighbor
+in that row, while a top or bottom edge moves the shared divider between its row
+and the adjacent row, and a corner drag moves both. See
 [Layout](/docs/configuration/layout) for the matching keyboard resize actions.
 
 <Callout type="info">
