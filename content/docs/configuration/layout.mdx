@@ -93,16 +93,21 @@ in `default`; change a workspace's layout at runtime with the `layout` and
 - **`columns`** — equal-width columns: every window becomes a full-height column
   side by side, left to right in open order, each the same width by default (the
   last column takes any rounding remainder so the columns always reach both
-  edges). Unlike `grid` it never wraps to a second row and unlike `tile` there is
-  no master, so it stays a single row however many windows you open. Best on wide
-  and 4K displays for a few side-by-side windows. Every window stays visible.
-  Columns are resizable against their neighbor: the horizontal resize controls
-  (`resize_grow`/`resize_shrink`) widen and narrow the focused column (against the
-  column to its right, or its left when it is the last one), and a
-  `MOD`+right-drag on a column's left or right edge resizes it against that
-  neighbor with the pointer. Since columns are full-height the vertical resize
-  controls do nothing, and there is no master, so the master/stack controls do
-  nothing and `master_position` is ignored; gaps and borders apply throughout.
+  edges). Unlike `grid` it never wraps and unlike `tile` there is no master, so it
+  stays a single band however many windows you open. Best on wide and 4K displays
+  for a few side-by-side windows. Every window stays visible. `master_position`
+  reorients the band: `left` (default) and `right` give vertical columns side by
+  side, `top` and `bottom` give full-width rows stacked instead, and the `right`
+  and `bottom` variants reverse the open order so the first window sits at the far
+  edge. Because columns only have two orientations, `cycle_master_position`
+  toggles straight between columns and rows (one press per flip); use an explicit
+  `master_position "right"` or `"bottom"` bind if you want the reversed order. Bands are resizable against their neighbor along the run axis: the resize
+  controls (`resize_grow`/`resize_shrink` for columns,
+  `resize_grow_vertical`/`resize_shrink_vertical` for rows) grow and shrink the
+  focused band against the next one (or the previous one when it is last), and a
+  `MOD`+right-drag on the leading or trailing edge does the same with the pointer.
+  Resizing across the other axis does nothing. There is no master, so the
+  master/stack controls do nothing; gaps and borders apply throughout.
 
 These actions are not bound by default. Bind them yourself, for example:
 
@@ -123,7 +128,8 @@ sweets.bind("MOD+n", "layout", "columns")
 `top` and `bottom` rotate the layout so the master is a full-width row with the
 stack tiled in a row across the remaining space. The `master` percentage applies
 along the split axis either way (column width for `left`/`right`, row height for
-`top`/`bottom`).
+`top`/`bottom`). The `columns` layout also honors it as an orientation control —
+see its entry above — while the other layouts ignore it.
 
 Master position is per-workspace, seeded from `master_position`. Change it at
 runtime with the `master_position` and `cycle_master_position` actions (see
