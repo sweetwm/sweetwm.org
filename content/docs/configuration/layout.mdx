@@ -27,7 +27,7 @@ sweets.layout {
 | `master` | int | `50` | Master size, 1–99 percent (starting value; adjustable at runtime) |
 | `new_window` | string | `master` | Placement of a newly opened window: `master` or `stack` |
 | `reorder_ratio` | number | `0.1` | Drag-to-reorder threshold, 0.1–0.9 |
-| `default` | string | `tile` | Layout new workspaces start in: `tile`, `monocle`, `dwindle`, `centered`, or `grid` |
+| `default` | string | `tile` | Layout new workspaces start in: `tile`, `monocle`, `dwindle`, `centered`, `grid`, or `columns` |
 | `master_position` | string | `left` | Side the master area sits on: `left`, `right`, `top`, or `bottom` |
 
 ### Layouts
@@ -90,6 +90,19 @@ in `default`; change a workspace's layout at runtime with the `layout` and
   even, undoing all resizing in one keystroke. There is no master, so the
   master/stack controls do nothing and `master_position` is ignored; gaps and
   borders apply throughout.
+- **`columns`** — equal-width columns: every window becomes a full-height column
+  side by side, left to right in open order, each the same width by default (the
+  last column takes any rounding remainder so the columns always reach both
+  edges). Unlike `grid` it never wraps to a second row and unlike `tile` there is
+  no master, so it stays a single row however many windows you open. Best on wide
+  and 4K displays for a few side-by-side windows. Every window stays visible.
+  Columns are resizable against their neighbor: the horizontal resize controls
+  (`resize_grow`/`resize_shrink`) widen and narrow the focused column (against the
+  column to its right, or its left when it is the last one), and a
+  `MOD`+right-drag on a column's left or right edge resizes it against that
+  neighbor with the pointer. Since columns are full-height the vertical resize
+  controls do nothing, and there is no master, so the master/stack controls do
+  nothing and `master_position` is ignored; gaps and borders apply throughout.
 
 These actions are not bound by default. Bind them yourself, for example:
 
@@ -100,6 +113,7 @@ sweets.bind("MOD+w", "layout", "monocle")
 sweets.bind("MOD+d", "layout", "dwindle")
 sweets.bind("MOD+c", "layout", "centered")
 sweets.bind("MOD+g", "layout", "grid")
+sweets.bind("MOD+n", "layout", "columns")
 ```
 
 ### Master position
