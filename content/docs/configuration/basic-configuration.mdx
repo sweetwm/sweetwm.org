@@ -35,6 +35,10 @@ first, then layers your user config on top.
 User settings and bindings layer over the packaged defaults. Binding the same
 key combo again replaces the earlier default binding.
 
+Either file can pull in additional Lua files with
+[`sweets.include(...)`](/docs/configuration/splitting-config), so you can split a
+large config into focused pieces.
+
 ## Fail-safe behavior
 
 A broken config never crashes the compositor:
@@ -98,3 +102,4 @@ the API configures a different part of the compositor:
 | [`sweets.bind(...)`](/docs/configuration/key-bindings) | Key bindings, default bindings, and media keys |
 | [`sweets.bindswitch(...)`](/docs/configuration/input-devices) | Commands for lid, tablet-mode, and keypad hardware switches |
 | [Mouse bindings](/docs/configuration/mouse-bindings) | Built-in `MOD` + drag to move and resize windows |
+| [`sweets.include(...)`](/docs/configuration/splitting-config) | Load another Lua file, for splitting config across files |
