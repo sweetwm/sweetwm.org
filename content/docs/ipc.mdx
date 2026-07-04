@@ -65,6 +65,7 @@ streaming [event lines](#events) until the client disconnects.
 ```sh
 sweetsctl version
 sweetsctl config
+sweetsctl config-sources
 sweetsctl outputs
 sweetsctl output DP-1
 sweetsctl output DP-1 scale 1.5
@@ -94,9 +95,10 @@ sweetsctl subscribe focus title
   assigned; they reappear when it is powered on again.
 </Callout>
 
-Sweets also reloads `sweets.lua` automatically when the file changes. The IPC
-command is useful as a fallback, for scripts, or after changing files the
-automatic watcher does not know about yet.
+Sweets also reloads `sweets.lua` automatically when it — or any
+[included file](/docs/configuration/splitting-config) — changes. The IPC command
+is useful as a fallback or for scripts; `config-sources` lists exactly which
+files the watcher is tracking.
 
 ## Query output
 
@@ -159,6 +161,45 @@ source /home/ns/.config/sweets/parts/rules.lua
 
 Paths are absolute and canonical. `count 0` with no `source` lines means no
 config file was found and the compositor is running on built-in defaults.
+
+#### Status-bar recipe: a config-health module
+
+Pairing `config-error` with `config-sources` gives a bar a small "is my config
+OK" indicator: show a warning when the last reload failed, and list the loaded
+files in the tooltip so a hover reveals exactly what is active. This
+[Waybar](https://github.com/Alexays/Waybar) `custom` module does both — it reads
+the two queries and prints one JSON line (using `jq` so the multi-line tooltip is
+escaped into valid JSON):
+
+```sh title="~/.config/sweets/scripts/config-health.sh"
+#!/bin/sh
+# config-error -> health; config-sources -> tooltip file list
+err=$(sweetsctl config-error)
+if printf '%s' "$err" | grep -q '^error true'; then
+  msg=$(printf '%s' "$err" | sed -n 's/^message //p')
+  jq -cn --arg t "config ⚠" --arg tip "$msg" \
+    '{text:$t, class:"error", tooltip:$tip}'
+else
+  files=$(sweetsctl config-sources | sed -n 's/^source //p')
+  count=$(printf '%s\n' "$files" | grep -c .)
+  tip=$(printf 'config OK — %s files\n%s' "$count" "$files")
+  jq -cn --arg t "config ✔" --arg tip "$tip" \
+    '{text:$t, class:"ok", tooltip:$tip}'
+fi
+```
+
+```jsonc title="~/.config/waybar/config.jsonc"
+"custom/config": {
+  "exec": "~/.config/sweets/scripts/config-health.sh",
+  "return-type": "json",
+  "interval": 5,
+  "on-click": "sweetsctl reload"
+}
+```
+
+Because the file set only changes on a reload, a short `interval` (or a
+`signal`-driven refresh after `sweetsctl reload`) is plenty — there is no event
+to subscribe to for config changes.
 
 ### `config-error`
 
