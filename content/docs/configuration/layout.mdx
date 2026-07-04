@@ -27,7 +27,7 @@ sweets.layout {
 | `master` | int | `50` | Master size, 1–99 percent (starting value; adjustable at runtime) |
 | `new_window` | string | `master` | Placement of a newly opened window: `master` or `stack` |
 | `reorder_ratio` | number | `0.1` | Drag-to-reorder threshold, 0.1–0.9 |
-| `default` | string | `tile` | Layout new workspaces start in: `tile`, `monocle`, `dwindle`, `centered`, `grid`, `columns`, or `deck` |
+| `default` | string | `tile` | Layout new workspaces start in: `tile`, `monocle`, `dwindle`, `centered`, `grid`, `columns`, `deck`, or `tabbed` |
 | `master_position` | string | `left` | Side the master area sits on: `left`, `right`, `top`, or `bottom` |
 
 ### Layouts
@@ -120,6 +120,18 @@ in `default`; change a workspace's layout at runtime with the `layout` and
   master/stack divider does the same with the pointer. Because the stack is a
   single slot there is nothing to resize within it, so the cross-axis controls do
   nothing. Gaps and borders apply throughout.
+- **`tabbed`** — sway/i3-style tabs: every window fills one slot below a tab
+  strip along the top, and only the focused window is shown, like `monocle` with
+  a title bar. The strip draws one tab per window with its title, the focused
+  tab highlighted, so you can see everything open at a glance. Switching focus
+  (`focus_next`/`focus_prev`, which walk the tabs in open order) brings the next
+  window to the front and moves the highlight. You can also drive the strip with
+  the pointer: **click a tab** to focus its window, or **scroll the wheel over the
+  strip** to cycle tabs (scroll down for the next tab). Opening more windows never
+  shrinks the visible window; tabs just get narrower. There is no master, so the
+  master/stack and resize controls do nothing and `master_position` is ignored.
+  Style the strip with [`sweets.tabbar{ ... }`](#sweetstabbar--) below; gaps and
+  borders apply throughout.
 
 These actions are not bound by default. Bind them yourself, for example:
 
@@ -132,6 +144,7 @@ sweets.bind("MOD+c", "layout", "centered")
 sweets.bind("MOD+g", "layout", "grid")
 sweets.bind("MOD+n", "layout", "columns")
 sweets.bind("MOD+k", "layout", "deck")
+sweets.bind("MOD+b", "layout", "tabbed")
 ```
 
 ### Master position
@@ -275,4 +288,42 @@ sweets.border {
 <Callout type="info">
   Colors are `#RRGGBB` or `#RRGGBBAA` hex (the `#` is optional); a missing alpha
   is opaque.
+</Callout>
+
+## `sweets.tabbar{ ... }`
+
+Styles the tab strip drawn by the [`tabbed`](#layouts) layout. It has no effect
+on other layouts.
+
+```lua
+sweets.tabbar {
+  height = 24,
+  font = "Sans 10",
+  active_bg = "#C27AFF",
+  active_fg = "#FFFFFF",
+  inactive_bg = "#212127",
+  inactive_fg = "#B7B7C2",
+}
+```
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `height` | int | `24` | Tab strip height in pixels, 8–256 |
+| `font` | string | `Sans 10` | Pango font description for tab titles |
+| `active_bg` | string | `#C27AFF` | Background of the focused tab |
+| `active_fg` | string | `#FFFFFF` | Title color of the focused tab |
+| `inactive_bg` | string | `#212127` | Background of unfocused tabs |
+| `inactive_fg` | string | `#B7B7C2` | Title color of unfocused tabs |
+
+<Callout type="info">
+  Titles are ellipsized to fit their tab and rendered at the output scale, so
+  they stay crisp on HiDPI displays. If the usable area is too short to fit the
+  strip plus a window, the strip is dropped and the layout falls back to a plain
+  full-area stack.
+</Callout>
+
+<Callout type="info">
+  `font` is a Pango font description such as `"JetBrains Mono 11"` or
+  `"Sans Bold 10"`. Colors are `#RRGGBB` or `#RRGGBBAA` hex (the `#` is
+  optional); a missing alpha is opaque.
 </Callout>
