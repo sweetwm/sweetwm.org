@@ -72,9 +72,10 @@ failed reload.
 
 ## Automatic reload
 
-Sweets watches the packaged defaults and your user config while it runs. Saving
-`sweets.lua`, creating it after startup, replacing it atomically, or deleting it
-automatically triggers a fail-safe reload after a short debounce.
+Sweets watches the packaged defaults, your user config, and every
+[included file](/docs/configuration/splitting-config) while it runs. Saving any
+of them, creating `sweets.lua` after startup, replacing it atomically, or
+deleting it automatically triggers a fail-safe reload after a short debounce.
 
 <Callout type="info">
   Manual reload is always available with `MOD` + `Shift` + `R` or

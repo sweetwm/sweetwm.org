@@ -62,9 +62,8 @@ a file in `parts/` that includes `"extra.lua"` finds `parts/extra.lua`.
 - **Errors point at the real file.** A syntax error or bad value inside an
   included file is reported with that file's name and line number.
 
-<Callout type="warn">
-  Automatic hot reload currently watches your top-level `sweets.lua` only.
-  Editing an included file does **not** trigger a reload on its own — save
-  `sweets.lua`, or reload manually with `MOD` + `Shift` + `R` or
-  `sweetsctl reload`, to pick up the change.
+<Callout type="info">
+  Automatic hot reload watches every included file too, not just `sweets.lua`.
+  Saving any file in the include tree triggers a fail-safe reload, so you can
+  edit `bindings.lua` on its own and see the change apply immediately.
 </Callout>
