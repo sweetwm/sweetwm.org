@@ -34,6 +34,7 @@ streaming [event lines](#events) until the client disconnects.
 | --- | --- |
 | `version` | compositor version |
 | `config` | active general/layout settings, one `key value` per line |
+| `config-sources` | files the running config was built from (main plus every include) |
 | `config-error` | last config load/reload failure, if any (`key value` per line) |
 | `outputs` | one line per output: name, mode, position, scale, active workspace |
 | `output <name>` | detailed geometry for one output (`key value` per line) |
@@ -139,6 +140,25 @@ pointer_follow_workspace true
 pointer_follow_new_window true
 pointer_hide_when_following false
 ```
+
+### `config-sources`
+
+Lists every Lua file the running config was built from — the main file plus each
+[`sweets.include`](/docs/configuration/splitting-config) target, in load order.
+This is exactly the set the [reload watcher](/docs/configuration/basic-configuration)
+tracks, so it is handy for confirming an include actually took effect:
+
+```
+OK
+count 4
+source /usr/share/sweets/sweets.lua
+source /home/ns/.config/sweets/sweets.lua
+source /home/ns/.config/sweets/parts/binds.lua
+source /home/ns/.config/sweets/parts/rules.lua
+```
+
+Paths are absolute and canonical. `count 0` with no `source` lines means no
+config file was found and the compositor is running on built-in defaults.
 
 ### `config-error`
 
