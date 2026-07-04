@@ -127,9 +127,11 @@ in `default`; change a workspace's layout at runtime with the `layout` and
   (`focus_next`/`focus_prev`, which walk the tabs in open order) brings the next
   window to the front and moves the highlight. You can also drive the strip with
   the pointer: **click a tab** to focus its window, or **scroll the wheel over the
-  strip** to cycle tabs (scroll down for the next tab). Opening more windows never
-  shrinks the visible window; tabs just get narrower. There is no master, so the
-  master/stack and resize controls do nothing and `master_position` is ignored.
+  strip** to cycle tabs (scroll down for the next tab). `move_left`/`move_right`
+  reorder the focused window within the strip. A tab whose window asks for
+  attention is drawn in the urgent color until you focus it. Opening more windows
+  never shrinks the visible window; tabs just get narrower. There is no master, so
+  the master/stack and resize controls do nothing and `master_position` is ignored.
   Style the strip with [`sweets.tabbar{ ... }`](#sweetstabbar--) below; gaps and
   borders apply throughout.
 
@@ -303,6 +305,8 @@ sweets.tabbar {
   active_fg = "#FFFFFF",
   inactive_bg = "#212127",
   inactive_fg = "#B7B7C2",
+  urgent_bg = "#F7768E",
+  urgent_fg = "#FFFFFF",
 }
 ```
 
@@ -314,12 +318,15 @@ sweets.tabbar {
 | `active_fg` | string | `#FFFFFF` | Title color of the focused tab |
 | `inactive_bg` | string | `#212127` | Background of unfocused tabs |
 | `inactive_fg` | string | `#B7B7C2` | Title color of unfocused tabs |
+| `urgent_bg` | string | `#F7768E` | Background of a tab whose window wants attention |
+| `urgent_fg` | string | `#FFFFFF` | Title color of an urgent tab |
 
 <Callout type="info">
   Titles are ellipsized to fit their tab and rendered at the output scale, so
   they stay crisp on HiDPI displays. If the usable area is too short to fit the
   strip plus a window, the strip is dropped and the layout falls back to a plain
-  full-area stack.
+  full-area stack. The urgent color applies to a background tab only; focusing it
+  clears the urgency, so the focused tab always uses `active_*`.
 </Callout>
 
 <Callout type="info">
