@@ -57,6 +57,7 @@ streaming [event lines](#events) until the client disconnects.
 | `minimize` | minimize the focused window (hide from layout and focus, keep taskbar entry) |
 | `unminimize` | restore the last minimized window on the active workspace |
 | `reload` | manually reload the Lua config (fail-safe) |
+| `action <name> [arg]` | run any [window-manager action](#actions) — the same set the keybinds use (focus/move by direction, toggles, resize, layout, workspaces, scratchpad, spawn) |
 | `subscribe <event>...` | keep the connection open and stream [events](#events) (`focus`, `view`, `workspace`, `layout`, `title`, or `all`) |
 | `quit` | exit the compositor |
 
@@ -81,6 +82,11 @@ sweetctl input "Logitech USB Optical Mouse" accel_profile flat
 sweetctl views
 sweetctl workspace 2
 sweetctl reload
+sweetctl action toggle_floating
+sweetctl action focus_left
+sweetctl action workspace 3
+sweetctl action layout tabbed
+sweetctl action spawn foot
 sweetctl subscribe focus view workspace layout
 sweetctl subscribe focus title
 ```
@@ -297,6 +303,59 @@ device cannot support.
   Live changes are deliberately temporary. A config reload, device reconnect,
   or compositor restart resets the device and reapplies `sweets.input(...)`.
   Use this command to find the comfortable value, then put it in Lua.
+</Callout>
+
+## Actions
+
+`action <name> [arg]` runs a window-manager command by name. The names and
+arguments are exactly the ones [`sweets.bind`](/docs/configuration/key-bindings)
+accepts, so anything reachable from a keybind is reachable from a script,
+launcher, or status bar without binding a key for it.
+
+```sh
+sweetctl action focus_right
+sweetctl action toggle_fullscreen
+sweetctl action workspace 3
+sweetctl action cycle_layout prev
+sweetctl action master_position right
+sweetctl action spawn foot -e htop
+```
+
+The reply is `OK`, or `ERR <message>` when the action name is unknown or its
+argument is missing or invalid (an out-of-range workspace, an unknown layout,
+and so on) — the compositor state is left untouched in that case.
+
+| Action | Argument | Effect |
+| --- | --- | --- |
+| `spawn` | command line | launch a detached process (rest of the line, spaces allowed) |
+| `close` | — | close the focused window |
+| `focus_next` / `focus_prev` | — | cycle focus in stacking order |
+| `focus_left` / `focus_right` / `focus_up` / `focus_down` | — | focus by direction |
+| `move_left` / `move_right` / `move_up` / `move_down` | — | move the focused window by direction |
+| `toggle_floating` | — | float/tile the focused window |
+| `toggle_fullscreen` / `toggle_maximize` | — | toggle window display mode |
+| `minimize` / `unminimize` | — | minimize the focused window / restore the last one |
+| `workspace` | `1`–`10` | switch the current output to that workspace |
+| `workspace_move` | `1`–`10` | move the focused window to that workspace |
+| `special_toggle` / `special_move` | — | show/hide the scratchpad / send the focused window to it |
+| `resize_grow` / `resize_shrink` | — | resize the master split (horizontal) |
+| `resize_grow_vertical` / `resize_shrink_vertical` | — | resize the focused window vertically |
+| `layout` | layout name | set the active workspace's layout |
+| `cycle_layout` | `next` (default) / `prev` | step through the layout cycle |
+| `master_position` | `left` / `right` / `top` / `bottom` | place the master area |
+| `cycle_master_position` | — | rotate the master area |
+| `grid_balance` | — | even out the grid layout |
+| `reload` / `quit` / `dismiss_error` | — | reload config / exit / dismiss the config-error bar |
+
+Tile-only actions (master resize, `master_position`, `grid_balance`) no-op when
+the active workspace is not that layout, matching keybind behavior. See
+[Key bindings](/docs/configuration/key-bindings) for the full argument
+reference and aliases.
+
+<Callout type="info">
+  `action` targets the focused window and current output, exactly like a keybind
+  press. It does not take a window selector — to act on a specific window, focus
+  it first.
 </Callout>
 
 ## Events
