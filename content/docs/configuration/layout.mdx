@@ -18,6 +18,7 @@ sweets.layout {
   new_window = "master",
   reorder_ratio = 0.1,
   default = "tile",
+  tabs = false,
   master_position = "left",
   cycle = { "tile", "monocle", "dwindle" },
 }
@@ -28,7 +29,8 @@ sweets.layout {
 | `master` | int | `50` | Master size, 1–99 percent (starting value; adjustable at runtime) |
 | `new_window` | string | `master` | Placement of a newly opened window: `master` or `stack` |
 | `reorder_ratio` | number | `0.1` | Drag-to-reorder threshold, 0.1–0.9 |
-| `default` | string | `tile` | Layout new workspaces start in: `tile`, `monocle`, `dwindle`, `centered`, `grid`, `columns`, `deck`, or `tabbed` |
+| `default` | string | `tile` | Layout new workspaces start in: `tile`, `monocle`, `dwindle`, `centered`, `grid`, `columns`, or `deck` |
+| `tabs` | bool | `false` | Start new workspaces with the monocle tab strip on (see [monocle](#layouts)) |
 | `master_position` | string | `left` | Side the master area sits on: `left`, `right`, `top`, or `bottom` |
 | `cycle` | array | all layouts | Ordered set of layout names the `cycle_layout` action steps through |
 
@@ -46,7 +48,20 @@ in `default`; change a workspace's layout at runtime with the `layout` and
   one is shown, like a stack of full-screen cards. Switching focus
   (`focus_next`/`focus_prev`) brings the next window to the front. The
   master/stack split and resize controls do nothing in monocle; gaps and borders
-  still apply.
+  still apply. Because monocle only ever shows one window, `smart` gaps always
+  remove the outer margin here, whatever the tiled-window count.
+  - **Tabs** — monocle has an optional sway/i3-style tab strip, toggled with the
+    `toggle_tabs` action (or started on with `tabs = true`). With tabs on, the
+    strip draws one tab per window along the top with its title, the focused tab
+    highlighted, so you can see everything open at a glance; the visible window
+    fills the slot below it. **Left-click a tab** to focus its window,
+    **middle-click a tab** to close it, or **scroll the wheel over the strip** to
+    cycle tabs (scroll down for the next). `move_left`/`move_right` reorder the
+    focused window within the strip. A tab whose window asks for attention is
+    drawn in the urgent color until you focus it. Opening more windows never
+    shrinks the visible window; tabs just get narrower. Style the strip with
+    [`sweets.tabbar{ ... }`](#sweetstabbar--) below. `toggle_tabs` is a no-op on
+    every other layout.
 - **`dwindle`** — fibonacci split: each new window halves the remaining space,
   alternating between a vertical and a horizontal cut, so windows spiral inward.
   The first window takes the left column, the next the top of what's left, and so
@@ -122,21 +137,6 @@ in `default`; change a workspace's layout at runtime with the `layout` and
   master/stack divider does the same with the pointer. Because the stack is a
   single slot there is nothing to resize within it, so the cross-axis controls do
   nothing. Gaps and borders apply throughout.
-- **`tabbed`** — sway/i3-style tabs: every window fills one slot below a tab
-  strip along the top, and only the focused window is shown, like `monocle` with
-  a title bar. The strip draws one tab per window with its title, the focused
-  tab highlighted, so you can see everything open at a glance. Switching focus
-  (`focus_next`/`focus_prev`, which walk the tabs in open order) brings the next
-  window to the front and moves the highlight. You can also drive the strip with
-  the pointer: **left-click a tab** to focus its window, **middle-click a tab** to
-  close it, or **scroll the wheel over the strip** to cycle tabs (scroll down for
-  the next tab). `move_left`/`move_right`
-  reorder the focused window within the strip. A tab whose window asks for
-  attention is drawn in the urgent color until you focus it. Opening more windows
-  never shrinks the visible window; tabs just get narrower. There is no master, so
-  the master/stack and resize controls do nothing and `master_position` is ignored.
-  Style the strip with [`sweets.tabbar{ ... }`](#sweetstabbar--) below; gaps and
-  borders apply throughout.
 
 These actions are not bound by default. Bind them yourself, for example:
 
@@ -149,14 +149,14 @@ sweets.bind("MOD+c", "layout", "centered")
 sweets.bind("MOD+g", "layout", "grid")
 sweets.bind("MOD+n", "layout", "columns")
 sweets.bind("MOD+k", "layout", "deck")
-sweets.bind("MOD+b", "layout", "tabbed")
+sweets.bind("MOD+b", "toggle_tabs") -- monocle tab strip on/off
 ```
 
 ### Cycling layouts
 
 `cycle_layout` advances the active workspace to the next layout. By default it
 walks every layout in the order listed above (`tile` → `monocle` → `dwindle` → …
-→ `tabbed` → back to `tile`). Set `cycle` in `sweets.layout{ ... }` to restrict
+→ `deck` → back to `tile`). Set `cycle` in `sweets.layout{ ... }` to restrict
 and reorder that walk to just the layouts you use:
 
 ```lua
@@ -291,7 +291,9 @@ sweets.gaps {
 
 Smart gaps count tiled windows on the active workspace. Floating windows do not
 affect the count. With one tiled window, only the outer margin is removed; with
-two or more, the configured inner and outer gaps apply normally.
+two or more, the configured inner and outer gaps apply normally. The `monocle`
+layout is a special case: it always shows a single window, so smart gaps drop the
+outer margin no matter how many windows the workspace holds.
 
 ## `sweets.border{ ... }`
 
@@ -326,7 +328,7 @@ sweets.border {
 
 ## `sweets.tabbar{ ... }`
 
-Styles the tab strip drawn by the [`tabbed`](#layouts) layout. It has no effect
+Styles the [monocle tab strip](#layouts). It has no effect when tabs are off or
 on other layouts.
 
 ```lua
