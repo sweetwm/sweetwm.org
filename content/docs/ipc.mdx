@@ -430,28 +430,47 @@ sweetctl subscribe all
 The server replies `OK` once, then writes one line per event for as long as the
 connection stays open. Press <kbd>Ctrl-C</kbd> (or close the socket) to stop.
 
-| Event | Fires when |
+Each line is `event <name>` followed by a compact payload describing *what*
+changed, so a bar can update straight from the stream without an extra query:
+
+| Event | Line |
 | --- | --- |
-| `event focus` | the focused window changes |
-| `event view` | a window is mapped, unmapped, minimized, or restored |
-| `event workspace` | the active workspace changes on an output |
-| `event layout` | a workspace's layout changes (e.g. tile ↔ monocle) |
-| `event title` | a window's title changes |
+| `focus` | `event focus output=<name> ws=<N> app_id="<id>" title="<title>"` (or `event focus none`) |
+| `view` | `event view` — the window *set* changed (mapped, unmapped, minimized, or restored); re-query `views` |
+| `workspace` | `event workspace output=<name> index=<N>` |
+| `layout` | `event layout output=<name> index=<N> layout=<name>` |
+| `title` | `event title output=<name> ws=<N> app_id="<id>" title="<title>"` |
+
+`app_id` and `title` are always double-quoted and escaped exactly like the
+[`--json`](#json-output) strings, so a title with spaces, quotes, or newlines
+never breaks the line — one event is always one line. `app_id` is `""` when the
+client set none. The `output`/`ws` pair is present whenever the window is on a
+workspace.
 
 `title` is split out from `view` on purpose: titles change often (every shell
 command, every browser tab), so a bar that only tracks the window *set* can
 subscribe to `view` and avoid being woken on every title tick, while a bar that
-displays the focused title subscribes to `title` too.
+displays the focused title subscribes to `focus` and `title`.
 
-Events are **notifications, not state**: each line tells you *what kind of thing*
-changed, and the bar re-queries the detail it cares about. This keeps the event
-format stable and impossible to drift from the query format. A typical loop:
+`view` stays a bare notification — "the set changed, re-read it" — because no
+single window identifies the change. Everything else carries enough to redraw
+without a round trip:
+
+```sh
+# Print the focused window's title as it changes, no re-query needed
+sweetctl subscribe focus title | while read -r _ _ rest; do
+  echo "$rest"   # e.g. output=DP-1 ws=2 app_id="foot" title="~"
+done
+```
+
+When you do need fuller state (window list, counts), re-query — ideally the
+[`--json`](#json-output) form — on the matching event:
 
 ```sh
 # Re-render a workspace/window indicator on every relevant change
-sweetctl subscribe focus view workspace layout | while read -r _; do
-  sweetctl workspaces
-  sweetctl views
+sweetctl subscribe view workspace layout | while read -r _; do
+  sweetctl -j workspaces
+  sweetctl -j views
 done
 ```
 
