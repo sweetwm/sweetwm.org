@@ -28,6 +28,9 @@ prints the response and exits non-zero on `ERR`.
 The one exception is `subscribe`: that connection stays open and the server keeps
 streaming [event lines](#events) until the client disconnects.
 
+Pass [`-j`/`--json`](#json-output) before the command to get the read queries as
+machine-readable JSON instead of text.
+
 ## Commands
 
 | Command | Reply |
@@ -105,6 +108,61 @@ Sweets also reloads `sweets.lua` automatically when it — or any
 [included file](/docs/configuration/splitting-config) — changes. The IPC command
 is useful as a fallback or for scripts; `config-sources` lists exactly which
 files the watcher is tracking.
+
+## JSON output
+
+Add `-j` (or `--json`) *before* the command and the read queries emit a single
+JSON value on stdout instead of the line-oriented text — the shape scripts and
+status bars actually want to parse:
+
+```sh
+sweetctl -j outputs
+sweetctl -j views | jq '.[] | select(.focused) | .title'
+sweetctl -j workspaces | jq '.workspaces[] | select(.active) | .index'
+sweetctl -j config | jq -r .mod_key
+```
+
+The flag applies to every read query: `version`, `outputs`, `output <name>`,
+`workspaces`, `views`, `config`, `config-sources`, `config-error`, `inputs`, and
+`input <name>`. Arrays (`outputs`, `views`, `inputs`) come back as JSON arrays;
+everything else is a JSON object. Strings are properly escaped, so window titles
+and device names are always valid JSON.
+
+How the client behaves in `-j` mode, so it composes cleanly in a pipeline:
+
+- **Success** prints only the JSON document to **stdout** (the `OK` status line
+  is stripped), exit code `0`. Pipe straight into `jq`.
+- **Errors** print the message to **stderr** (not stdout) and exit non-zero, so a
+  failed query never feeds malformed data into a parser.
+- **Mutating commands** (`output ... scale`, `action ...`, `workspace`, `close`,
+  `reload`, …) accept `-j` too: on success they print nothing and exit `0`; on
+  failure the message goes to stderr with a non-zero exit. Use the exit code.
+
+<Callout type="info">
+  `-j` is for the one-shot queries. `subscribe` still streams the plain `event
+  <name>` lines; re-query the detail you need in JSON when an event fires.
+</Callout>
+
+Example shapes:
+
+```jsonc
+// sweetctl -j outputs
+[{"name":"DP-1","width":2560,"height":1440,"refresh":144.000,"x":0,"y":0,"scale":1.00,"workspace":1}]
+
+// sweetctl -j views
+[{"output":"DP-1","workspace":1,"app_id":"foot","title":"~","floating":false,
+  "minimized":false,"fullscreen":false,"maximized":false,"focused":true,"icon":"foot"}]
+
+// sweetctl -j workspaces
+{"workspaces":[{"output":"DP-1","index":1,"windows":2,"layout":"tile",
+  "master_position":"left","active":true}],"special":null}
+
+// sweetctl -j config-error   (when the config is valid)
+{"error":false}
+```
+
+Nullable fields are explicit: `app_id`, `icon`, and a window title-less client
+report `null`, and `special` is `null` when the scratchpad is empty.
 
 ## Query output
 
