@@ -119,7 +119,7 @@ application too.
 
 On surfaces that do not bind `tablet-v2`, a tablet remains useful through the
 pointer fallback: pen motion moves the cursor and tip/button events become
-regular pointer events. `sweetsctl inputs` lists a separate `tablet_pad` entry
+regular pointer events. `sweetctl inputs` lists a separate `tablet_pad` entry
 when the hardware exposes one.
 
 ## `sweets.bindswitch(selector, command)`
@@ -129,8 +129,8 @@ device changes state:
 
 ```lua
 sweets.bindswitch("lid:closed", "veila")
-sweets.bindswitch("lid:closed", "sweetsctl output all power off")
-sweets.bindswitch("lid:open", "sweetsctl output all power on")
+sweets.bindswitch("lid:closed", "sweetctl output all power off")
+sweets.bindswitch("lid:open", "sweetctl output all power on")
 ```
 
 | Selector | Trigger |

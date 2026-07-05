@@ -1,11 +1,11 @@
 ---
 title: IPC
-description: Control Sweets at runtime over its Unix socket with the sweetsctl CLI.
+description: Control Sweets at runtime over its Unix socket with the sweetctl CLI.
 icon: Terminal
 ---
 
 Sweets exposes a small control socket for querying state and dispatching
-commands. The bundled `sweetsctl` CLI is the easiest way to use it.
+commands. The bundled `sweetctl` CLI is the easiest way to use it.
 
 ## Socket
 
@@ -15,14 +15,14 @@ The compositor listens on a Unix socket:
 $XDG_RUNTIME_DIR/sweets-<WAYLAND_DISPLAY>.sock
 ```
 
-and exports `SWEETS_SOCKET` to processes it spawns. `sweetsctl` finds the socket
+and exports `SWEETS_SOCKET` to processes it spawns. `sweetctl` finds the socket
 via `$SWEETS_SOCKET`, falling back to deriving the path from `$WAYLAND_DISPLAY`.
 
 ## Protocol
 
 One request per connection: the client sends a single command line, the server
 replies and closes. Responses begin with `OK` or `ERR <message>`; query data
-follows on subsequent lines. Unknown commands are rejected (`ERR`). `sweetsctl`
+follows on subsequent lines. Unknown commands are rejected (`ERR`). `sweetctl`
 prints the response and exits non-zero on `ERR`.
 
 The one exception is `subscribe`: that connection stays open and the server keeps
@@ -63,26 +63,26 @@ streaming [event lines](#events) until the client disconnects.
 ## Examples
 
 ```sh
-sweetsctl version
-sweetsctl config
-sweetsctl config-sources
-sweetsctl outputs
-sweetsctl output DP-1
-sweetsctl output DP-1 scale 1.5
-sweetsctl output DP-1 mode 2560 1440 144
-sweetsctl output DP-1 position 0 0
-sweetsctl output DP-1 transform 90
-sweetsctl output DP-1 power off
-sweetsctl output all power on
-sweetsctl inputs
-sweetsctl input ELAN
-sweetsctl input ELAN accel_speed -0.25
-sweetsctl input "Logitech USB Optical Mouse" accel_profile flat
-sweetsctl views
-sweetsctl workspace 2
-sweetsctl reload
-sweetsctl subscribe focus view workspace layout
-sweetsctl subscribe focus title
+sweetctl version
+sweetctl config
+sweetctl config-sources
+sweetctl outputs
+sweetctl output DP-1
+sweetctl output DP-1 scale 1.5
+sweetctl output DP-1 mode 2560 1440 144
+sweetctl output DP-1 position 0 0
+sweetctl output DP-1 transform 90
+sweetctl output DP-1 power off
+sweetctl output all power on
+sweetctl inputs
+sweetctl input ELAN
+sweetctl input ELAN accel_speed -0.25
+sweetctl input "Logitech USB Optical Mouse" accel_profile flat
+sweetctl views
+sweetctl workspace 2
+sweetctl reload
+sweetctl subscribe focus view workspace layout
+sweetctl subscribe focus title
 ```
 
 <Callout type="info">
@@ -174,13 +174,13 @@ escaped into valid JSON):
 ```sh title="~/.config/sweets/scripts/config-health.sh"
 #!/bin/sh
 # config-error -> health; config-sources -> tooltip file list
-err=$(sweetsctl config-error)
+err=$(sweetctl config-error)
 if printf '%s' "$err" | grep -q '^error true'; then
   msg=$(printf '%s' "$err" | sed -n 's/^message //p')
   jq -cn --arg t "config ⚠" --arg tip "$msg" \
     '{text:$t, class:"error", tooltip:$tip}'
 else
-  files=$(sweetsctl config-sources | sed -n 's/^source //p')
+  files=$(sweetctl config-sources | sed -n 's/^source //p')
   count=$(printf '%s\n' "$files" | grep -c .)
   tip=$(printf 'config OK — %s files\n%s' "$count" "$files")
   jq -cn --arg t "config ✔" --arg tip "$tip" \
@@ -193,12 +193,12 @@ fi
   "exec": "~/.config/sweets/scripts/config-health.sh",
   "return-type": "json",
   "interval": 5,
-  "on-click": "sweetsctl reload"
+  "on-click": "sweetctl reload"
 }
 ```
 
 Because the file set only changes on a reload, a short `interval` (or a
-`signal`-driven refresh after `sweetsctl reload`) is plenty — there is no event
+`signal`-driven refresh after `sweetctl reload`) is plenty — there is no event
 to subscribe to for config changes.
 
 ### `config-error`
@@ -281,10 +281,10 @@ Use the same unique device-name substring to change one supported setting right
 away:
 
 ```sh
-sweetsctl input ELAN tap true
-sweetsctl input ELAN natural_scroll true
-sweetsctl input ELAN accel_speed -0.25
-sweetsctl input "Logitech USB Optical Mouse" accel_profile flat
+sweetctl input ELAN tap true
+sweetctl input ELAN natural_scroll true
+sweetctl input ELAN accel_speed -0.25
+sweetctl input "Logitech USB Optical Mouse" accel_profile flat
 ```
 
 Boolean values accept `true` / `false` or `on` / `off`. The supported settings
@@ -305,9 +305,9 @@ Status bars and scripts usually want to redraw when something changes instead of
 polling on a timer. `subscribe` turns a connection into a live event stream:
 
 ```sh
-sweetsctl subscribe focus view workspace layout
+sweetctl subscribe focus view workspace layout
 # or, for everything:
-sweetsctl subscribe all
+sweetctl subscribe all
 ```
 
 The server replies `OK` once, then writes one line per event for as long as the
@@ -332,9 +332,9 @@ format stable and impossible to drift from the query format. A typical loop:
 
 ```sh
 # Re-render a workspace/window indicator on every relevant change
-sweetsctl subscribe focus view workspace layout | while read -r _; do
-  sweetsctl workspaces
-  sweetsctl views
+sweetctl subscribe focus view workspace layout | while read -r _; do
+  sweetctl workspaces
+  sweetctl views
 done
 ```
 

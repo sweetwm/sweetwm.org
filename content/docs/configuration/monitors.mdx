@@ -33,7 +33,7 @@ sweets.monitor("DP-4", {
 
 <Callout type="info">
   Names must match the wlroots output name exactly, such as `DP-4`, `HDMI-A-1`,
-  or `eDP-1`. Use `sweetsctl outputs` or the compositor log to discover names.
+  or `eDP-1`. Use `sweetctl outputs` or the compositor log to discover names.
 </Callout>
 
 ## Adaptive sync (VRR)
@@ -45,9 +45,9 @@ does not, Sweets logs a warning, leaves the mode untouched, and runs at the fixe
 refresh rate. If a driver accepts the setting but later rejects the commit, Sweets
 retries once without VRR so a working mode is never lost.
 
-Toggle it at runtime over IPC with `sweetsctl output <name> adaptive_sync on|off`,
+Toggle it at runtime over IPC with `sweetctl output <name> adaptive_sync on|off`,
 and read the effective state from the `adaptive_sync` line of
-`sweetsctl output <name>`.
+`sweetctl output <name>`.
 
 When a fixed output mode with the requested resolution exists, Sweets picks the
 closest matching refresh rate. If the backend advertises no fixed modes, Sweets

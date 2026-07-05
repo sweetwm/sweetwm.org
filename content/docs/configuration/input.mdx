@@ -43,8 +43,8 @@ Call `sweets.input({ ... })` with no selector to target every device, or
 | `name:TEXT` | Case-insensitive device-name substring |
 
 <Callout type="info">
-  Use `sweetsctl inputs` to list connected input devices and pointer types.
-  Use `sweetsctl input TEXT` to inspect one device's supported / current /
+  Use `sweetctl inputs` to list connected input devices and pointer types.
+  Use `sweetctl input TEXT` to inspect one device's supported / current /
   default libinput settings.
 </Callout>
 
@@ -62,13 +62,13 @@ sweets.input("mouse", { natural_scroll = false })
 
 ## Live tuning
 
-Use `sweetsctl input TEXT` to inspect one unique device, then tune a setting
+Use `sweetctl input TEXT` to inspect one unique device, then tune a setting
 without reloading the configuration:
 
 ```sh
-sweetsctl input ELAN accel_speed -0.25
-sweetsctl input ELAN natural_scroll true
-sweetsctl input "Logitech USB Optical Mouse" accel_profile flat
+sweetctl input ELAN accel_speed -0.25
+sweetctl input ELAN natural_scroll true
+sweetctl input "Logitech USB Optical Mouse" accel_profile flat
 ```
 
 The supported setting names and values are the same as the options below.

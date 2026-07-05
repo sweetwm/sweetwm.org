@@ -74,21 +74,21 @@ idle behavior while they need to stay active. Keyboard and pointer input reset
 the idle timer.
 
 Sweets also implements `wlr-output-power-management-unstable-v1`. Tools such as
-`wlopm` can power outputs directly, and `sweetsctl` exposes the same behavior for
+`wlopm` can power outputs directly, and `sweetctl` exposes the same behavior for
 scripts:
 
 ```sh
-sweetsctl output DP-1 power off
-sweetsctl output DP-1 power on
-sweetsctl output all power off
+sweetctl output DP-1 power off
+sweetctl output DP-1 power on
+sweetctl output all power off
 ```
 
 A simple idle recipe:
 
 ```sh
 swayidle -w \
-  timeout 300 'sweetsctl output all power off' \
-  resume 'sweetsctl output all power on'
+  timeout 300 'sweetctl output all power off' \
+  resume 'sweetctl output all power on'
 ```
 
 <Callout type="info">
@@ -115,7 +115,7 @@ wdisplays
 The protocol validates a complete requested configuration with the backend
 before applying it, so unsupported combinations are rejected without a partial
 monitor rearrangement. Successful changes update the live output state and
-`sweetsctl outputs` immediately.
+`sweetctl outputs` immediately.
 
 <Callout type="info">
   Display-client changes are runtime-only. Sweets keeps them for the running
