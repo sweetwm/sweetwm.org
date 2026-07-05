@@ -31,10 +31,23 @@ streaming [event lines](#events) until the client disconnects.
 Pass [`-j`/`--json`](#json-output) before the command to get the read queries as
 machine-readable JSON instead of text.
 
+The server documents itself: `sweetctl help` lists every command it accepts, so
+the authoritative reference is always the running compositor, not this page.
+
+```sh
+sweetctl help              # every command, with a one-line summary
+sweetctl help output       # just the forms of one command
+sweetctl -j help           # the command list as JSON
+```
+
+`help <command>` filters to one command's forms; an unknown name replies `ERR`.
+`commands` is an alias for `help`.
+
 ## Commands
 
 | Command | Reply |
 | --- | --- |
+| `help` / `commands` | list every command with a one-line summary; `help <command>` details one |
 | `version` | compositor version |
 | `config` | active general/layout settings, one `key value` per line |
 | `config-sources` | files the running config was built from (main plus every include) |
