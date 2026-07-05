@@ -19,6 +19,7 @@ sweets.layout {
   reorder_ratio = 0.1,
   default = "tile",
   master_position = "left",
+  cycle = { "tile", "monocle", "dwindle" },
 }
 ```
 
@@ -29,6 +30,7 @@ sweets.layout {
 | `reorder_ratio` | number | `0.1` | Drag-to-reorder threshold, 0.1–0.9 |
 | `default` | string | `tile` | Layout new workspaces start in: `tile`, `monocle`, `dwindle`, `centered`, `grid`, `columns`, `deck`, or `tabbed` |
 | `master_position` | string | `left` | Side the master area sits on: `left`, `right`, `top`, or `bottom` |
+| `cycle` | array | all layouts | Ordered set of layout names the `cycle_layout` action steps through |
 
 ### Layouts
 
@@ -148,6 +150,35 @@ sweets.bind("MOD+g", "layout", "grid")
 sweets.bind("MOD+n", "layout", "columns")
 sweets.bind("MOD+k", "layout", "deck")
 sweets.bind("MOD+b", "layout", "tabbed")
+```
+
+### Cycling layouts
+
+`cycle_layout` advances the active workspace to the next layout. By default it
+walks every layout in the order listed above (`tile` → `monocle` → `dwindle` → …
+→ `tabbed` → back to `tile`). Set `cycle` in `sweets.layout{ ... }` to restrict
+and reorder that walk to just the layouts you use:
+
+```lua
+sweets.layout {
+  cycle = { "tile", "dwindle", "monocle" },
+}
+```
+
+Only the listed layouts take part, and the array order is the cycle order — so
+this example steps `tile` → `dwindle` → `monocle` → back to `tile`. The list must
+name at least one valid layout with no duplicates, or it is a config error that
+keeps the last valid config active. The `default` layout and the explicit
+`layout` action are independent of `cycle`; if the current workspace is on a
+layout that is not in the list, cycling jumps to the first entry.
+
+`cycle_layout` also takes an optional direction. The default is forward; pass
+`"prev"` to step backward through the same set, which pairs well with a
+`Shift` variant of the forward bind:
+
+```lua
+sweets.bind("MOD+w", "cycle_layout")
+sweets.bind("MOD+Shift+w", "cycle_layout", "prev")
 ```
 
 ### Master position
