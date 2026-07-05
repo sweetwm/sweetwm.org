@@ -26,3 +26,11 @@ window to a pinned workspace moves it to that monitor's copy of the workspace.
 If the configured monitor is disconnected, Sweets falls back to the current
 output so the workspace remains reachable. A pin behaves the same in both
 `workspace_mode` values; it just fixes that workspace's home monitor.
+
+## Limiting the number of workspaces
+
+Sweets always has ten workspaces internally. To use fewer, set
+[`workspace_count`](/docs/configuration/general#workspace_count) in
+`sweets.general`; workspaces above the limit become unreachable and are hidden
+from status bars. Pinning a workspace above the limit has no effect while the
+limit is in place.

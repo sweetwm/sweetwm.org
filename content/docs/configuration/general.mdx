@@ -13,6 +13,7 @@ sweets.general {
   mod_key = "SUPER",
   background = "#12121c",
   workspace_mode = "shared",
+  workspace_count = 10,
   workspace_move_follow = false,
   focus_cross_monitor = true,
   move_cross_monitor = true,
@@ -29,6 +30,7 @@ sweets.general {
 | `mod_key` | string | `SUPER` | Modifier the `MOD` token expands to in binds |
 | `background` | string | `#12121c` | Empty-desktop fill color, `#RRGGBB[AA]` |
 | `workspace_mode` | string | `shared` | How workspaces relate to monitors: `shared` or `per_monitor` |
+| `workspace_count` | int | `10` | Number of usable workspaces, `1`–`10`. Switching to or moving a window past this is ignored |
 | `workspace_move_follow` | bool | `false` | Follow a window to its new workspace after `workspace_move` |
 | `focus_cross_monitor` | bool | `true` | Directional focus crosses into the next monitor when there is no window that way on the current one |
 | `move_cross_monitor` | bool | `true` | Directional window movement crosses into the next monitor when the window is at the edge |
@@ -66,6 +68,33 @@ Chooses the multi-monitor workspace model:
   Changing `workspace_mode` takes effect cleanly on a fresh start; switching it
   on a running compositor via reload keeps existing windows but only guarantees
   that each monitor lands on a distinct workspace.
+</Callout>
+
+## `workspace_count`
+
+Limits how many of the ten workspaces are usable, from `1` to `10` (default
+`10`). Switching to — or moving a window to — a workspace above the limit is
+ignored, whether the request comes from a key binding, the IPC `workspace`
+command, or a panel. Workspaces above the limit are also marked hidden to
+`ext-workspace` clients, so status bars stop showing them.
+
+The count and your key bindings are independent: dropping the count to `5` does
+not delete the `MOD+6`…`MOD+0` binds — they simply become no-ops. For a clean
+setup, set `workspace_count` and shorten the bind loop to match:
+
+```lua
+sweets.general { workspace_count = 5 }
+
+for i = 1, 5 do
+  sweets.bind("MOD+" .. i, "workspace", i)
+  sweets.bind("MOD+Shift+" .. i, "workspace_move", i)
+end
+```
+
+<Callout type="info">
+  Lowering the count on a running compositor via reload is safe: any windows
+  left on a now-disabled workspace are moved onto the last enabled one, so
+  nothing is stranded out of reach.
 </Callout>
 
 ## `workspace_move_follow`
