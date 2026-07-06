@@ -102,7 +102,7 @@ sweetctl action toggle_floating
 sweetctl action focus_left
 sweetctl action workspace 3
 sweetctl action layout monocle
-sweetctl action toggle_tabs
+sweetctl action group
 sweetctl action spawn foot
 sweetctl subscribe focus view workspace layout
 sweetctl subscribe focus title
@@ -452,7 +452,7 @@ changed, so a bar can update straight from the stream without an extra query:
 | `focus` | `event focus output=<name> ws=<N> app_id="<id>" title="<title>"` (or `event focus none`) |
 | `view` | `event view` — the window *set* changed (mapped, unmapped, minimized, or restored); re-query `views` |
 | `workspace` | `event workspace output=<name> index=<N>` |
-| `layout` | `event layout output=<name> index=<N> layout=<name>` (adds ` tabs=on`/`off` when `layout=monocle`) |
+| `layout` | `event layout output=<name> index=<N> layout=<name>` |
 | `title` | `event title output=<name> ws=<N> app_id="<id>" title="<title>"` |
 
 `app_id` and `title` are always double-quoted and escaped exactly like the
