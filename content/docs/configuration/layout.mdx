@@ -168,8 +168,17 @@ tab** to focus its window. Press `group` again on any member to dissolve the
 group back into ordinary tiles. Floating, minimizing, fullscreening, or moving a
 window to another workspace removes it from its group.
 
+Within a group, `cycle_tab` moves focus between tabs (revealing each in turn),
+`move_tab` reorders the focused tab, and `eject` pulls the focused window out
+into its own tile without dissolving the rest of the group. `cycle_tab` and
+`move_tab` take an optional `next` (default) or `prev` direction and wrap.
+
 ```lua
-sweets.bind("MOD+t", "group") -- toggle a tabbed group on the focused window
+sweets.bind("MOD+t", "group")             -- toggle a tabbed group
+sweets.bind("MOD+Tab", "cycle_tab")       -- next tab in the group
+sweets.bind("MOD+Shift+Tab", "cycle_tab", "prev")
+sweets.bind("MOD+Shift+period", "move_tab")   -- reorder the focused tab
+sweets.bind("MOD+e", "eject")             -- pop the focused window out
 ```
 
 This subsumes the monocle tab strip (a group holding every window) and the deck

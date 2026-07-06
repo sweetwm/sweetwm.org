@@ -69,6 +69,9 @@ bindings rather than combining, for example, `"MOD+b"` and `"MOD+b f"`.
 | `cycle_layout` | `next` / `prev` (optional) | Step the active workspace through the [`cycle`](/docs/configuration/layout#cycling-layouts) set (default `next`, wraps) |
 | `toggle_tabs` | — | Toggle the [monocle tab strip](/docs/configuration/layout#layouts) on the active workspace (no-op off monocle) |
 | `group` | — | Toggle a [tabbed group](/docs/configuration/layout#tabbed-groups) on the focused tiled window: wrap it into a group (new windows then join as tabs) or dissolve the group it belongs to (alias `toggle_group`) |
+| `cycle_tab` | `next` / `prev` (optional) | Move focus to the next/prev tab within the focused window's [group](/docs/configuration/layout#tabbed-groups), wrapping (default `next`; no-op unless focused window is in a group) |
+| `move_tab` | `next` / `prev` (optional) | Reorder the focused tab one step within its group, wrapping (default `next`) |
+| `eject` | — | Pull the focused window out of its group back into its own tile, keeping focus (alias `tab_eject`) |
 | `master_position` | position name | Set the active workspace's master side: `left`, `right`, `top`, or `bottom` |
 | `cycle_master_position` | — | Rotate the active workspace's master side (left → right → top → bottom, wraps) |
 | `grid_balance` | — | Reset the active `grid` workspace to even rows and columns (no-op on other layouts) |
