@@ -334,6 +334,7 @@ on other layouts.
 ```lua
 sweets.tabbar {
   height = 24,
+  gap = 4,
   font = "Sans 10",
   active_bg = "#C27AFF",
   active_fg = "#FFFFFF",
@@ -347,6 +348,7 @@ sweets.tabbar {
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
 | `height` | int | `24` | Tab strip height in pixels, 8–256 |
+| `gap` | int | `4` | Horizontal spacing between tabs in pixels, 0–512 |
 | `font` | string | `Sans 10` | Pango font description for tab titles |
 | `active_bg` | string | `#C27AFF` | Background of the focused tab |
 | `active_fg` | string | `#FFFFFF` | Title color of the focused tab |
@@ -359,8 +361,10 @@ sweets.tabbar {
   Titles are ellipsized to fit their tab and rendered at the output scale, so
   they stay crisp on HiDPI displays. If the usable area is too short to fit the
   strip plus a window, the strip is dropped and the layout falls back to a plain
-  full-area stack. The urgent color applies to a background tab only; focusing it
-  clears the urgency, so the focused tab always uses `active_*`.
+  full-area stack. `gap` inserts horizontal space between adjacent tabs; it shrinks
+  automatically when the strip is too narrow so every tab keeps at least one pixel.
+  The urgent color applies to a background tab only; focusing it clears the
+  urgency, so the focused tab always uses `active_*`.
 </Callout>
 
 <Callout type="info">
