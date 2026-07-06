@@ -152,6 +152,29 @@ sweets.bind("MOD+k", "layout", "deck")
 sweets.bind("MOD+b", "toggle_tabs") -- monocle tab strip on/off
 ```
 
+### Tabbed groups
+
+Tabs are not limited to the monocle layout. The `group` action turns **any tiled
+window into a tabbed group** that occupies a single slot in whatever layout is
+active, so tiled and tabbed containers can be mixed on one workspace.
+
+Press `group` on a focused tiled window to wrap it into a group. While a grouped
+window is focused, **every new window opens as a tab inside that group** instead
+of taking its own tile; the rest of the layout is untouched. The group draws a
+tab strip along the top of its slot (one tab per member, styled by
+[`sweets.tabbar{ ... }`](#sweetstabbar--)) and shows only the focused member
+below it. Moving focus between members switches the visible tab; **left-click a
+tab** to focus its window. Press `group` again on any member to dissolve the
+group back into ordinary tiles. Floating, minimizing, fullscreening, or moving a
+window to another workspace removes it from its group.
+
+```lua
+sweets.bind("MOD+t", "group") -- toggle a tabbed group on the focused window
+```
+
+This subsumes the monocle tab strip (a group holding every window) and the deck
+layout (a group sharing the stack slot); those remain available for now.
+
 ### Cycling layouts
 
 `cycle_layout` advances the active workspace to the next layout. By default it

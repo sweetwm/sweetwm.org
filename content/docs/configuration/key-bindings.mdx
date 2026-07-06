@@ -68,6 +68,7 @@ bindings rather than combining, for example, `"MOD+b"` and `"MOD+b f"`.
 | `layout` | layout name | Set the active workspace's layout: `tile`, `monocle`, `dwindle`, `centered`, `grid`, `columns`, or `deck` |
 | `cycle_layout` | `next` / `prev` (optional) | Step the active workspace through the [`cycle`](/docs/configuration/layout#cycling-layouts) set (default `next`, wraps) |
 | `toggle_tabs` | — | Toggle the [monocle tab strip](/docs/configuration/layout#layouts) on the active workspace (no-op off monocle) |
+| `group` | — | Toggle a [tabbed group](/docs/configuration/layout#tabbed-groups) on the focused tiled window: wrap it into a group (new windows then join as tabs) or dissolve the group it belongs to (alias `toggle_group`) |
 | `master_position` | position name | Set the active workspace's master side: `left`, `right`, `top`, or `bottom` |
 | `cycle_master_position` | — | Rotate the active workspace's master side (left → right → top → bottom, wraps) |
 | `grid_balance` | — | Reset the active `grid` workspace to even rows and columns (no-op on other layouts) |
