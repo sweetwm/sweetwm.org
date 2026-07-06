@@ -71,7 +71,7 @@ sweetctl -j help           # the command list as JSON
 | `focus prev` | focus the previous window |
 | `close` | close the focused window |
 | `minimize` | minimize the focused window (hide from layout and focus, keep taskbar entry) |
-| `unminimize` | restore the last minimized window on the active workspace |
+| `unminimize` | restore the last minimized window from any workspace onto the current workspace |
 | `reload` | manually reload the Lua config (fail-safe) |
 | `action <name> [arg]` | run any [window-manager action](#actions) — the same set the keybinds use (focus/move by direction, toggles, resize, layout, workspaces, scratchpad, spawn) |
 | `subscribe <event>...` | keep the connection open and stream [events](#events) (`focus`, `view`, `workspace`, `layout`, `title`, or `all`) |
@@ -406,7 +406,7 @@ and so on) — the compositor state is left untouched in that case.
 | `move_left` / `move_right` / `move_up` / `move_down` | — | move the focused window by direction |
 | `toggle_floating` | — | float/tile the focused window |
 | `toggle_fullscreen` / `toggle_maximize` | — | toggle window display mode |
-| `minimize` / `unminimize` | — | minimize the focused window / restore the last one |
+| `minimize` / `unminimize` | — | minimize the focused window / restore the last one onto the current workspace |
 | `workspace` | `1`–`10` | switch the current output to that workspace |
 | `workspace_move` | `1`–`10` | move the focused window to that workspace |
 | `special_toggle` / `special_move` | — | show/hide the scratchpad / send the focused window to it |
