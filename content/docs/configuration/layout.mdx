@@ -117,18 +117,20 @@ in `default`; change a workspace's layout at runtime with the `layout` and
   `MOD`+right-drag on the leading or trailing edge does the same with the pointer.
   Resizing across the other axis does nothing. There is no master, so the
   master/stack controls do nothing; gaps and borders apply throughout.
-- **`deck`** — master plus a tabbed stack: the master takes its slot exactly like
-  `tile`, but the whole stack shares one slot and only the focused stack window is
-  shown, like a deck of cards behind the master. Opening more windows never
-  shrinks the stack, so it stays readable however many you pile up. Switching
-  focus (`focus_next`/`focus_prev`, or focusing a stack window directly) brings
-  that window to the front of the stack; the master stays put. The `master`
-  percentage and `master_position` place the split just like `tile`, and the
-  split resizes the same way: the resize controls (`resize_grow`/`resize_shrink`
-  along the split axis) widen and narrow the master, and a `MOD`+right-drag on the
-  master/stack divider does the same with the pointer. Because the stack is a
-  single slot there is nothing to resize within it, so the cross-axis controls do
-  nothing. Gaps and borders apply throughout.
+- **`deck`** — master plus a tabbed-stack [group](#tabbed-groups): the master
+  takes its slot exactly like `tile`, but the whole stack shares one slot with a
+  tab strip across the top (one tab per stack window) and only the focused stack
+  window shows below it. Opening more windows never shrinks the stack; the tabs
+  just get narrower. Switching focus (`focus_next`/`focus_prev`, or left-clicking
+  a stack tab) brings that window to the front of the stack; the master stays put.
+  With a stack window focused, `cycle_tab`/`move_tab` step and reorder the stack
+  tabs. The `master` percentage and `master_position` place the split just like
+  `tile`, and the split resizes the same way: the resize controls
+  (`resize_grow`/`resize_shrink` along the split axis) widen and narrow the
+  master, and a `MOD`+right-drag on the master/stack divider does the same with
+  the pointer. Because the stack is a single slot there is nothing to resize
+  within it, so the cross-axis controls do nothing. Gaps and borders apply
+  throughout.
 
 These actions are not bound by default. Bind them yourself, for example:
 
@@ -172,9 +174,10 @@ sweets.bind("MOD+Shift+period", "move_tab")   -- reorder the focused tab
 sweets.bind("MOD+e", "eject")             -- pop the focused window out
 ```
 
-The `monocle` layout is now just a group holding every window on the workspace,
-so it and per-window groups share one code path. The `deck` layout (a group
-sharing the stack slot) is still a standalone layout for now.
+The `monocle` and `deck` layouts are now just groups too — `monocle` is a group
+holding every window on the workspace, and `deck` is a group sharing the stack
+slot beside the master. They stay as named layouts for convenience, but they and
+per-window groups all share one code path.
 
 ### Cycling layouts
 
