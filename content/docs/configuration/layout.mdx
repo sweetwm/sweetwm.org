@@ -46,9 +46,10 @@ in `default`; change a workspace's layout at runtime with the `layout` and
   every window fills the usable area, a sway/i3-style tab strip runs along the top
   with one tab per window (the focused tab highlighted), and only the focused
   window shows below it. Switching focus (`focus_next`/`focus_prev`, or
-  `cycle_tab`) brings the next window to the front. **Left-click a tab** to focus
-  its window; `move_left`/`move_right` reorder the focused window within the
-  strip. A tab whose window wants attention is drawn in the urgent color until you
+  `cycle_tab`, or the mouse wheel over the strip) brings the next window to the
+  front. **Left-click a tab** to focus its window; `move_left`/`move_right`
+  reorder the focused window within the strip. A tab whose window wants attention
+  is drawn in the urgent color until you
   focus it. The master/stack split and resize controls do nothing in monocle;
   gaps and borders still apply. Style the strip with
   [`sweets.tabbar{ ... }`](#sweetstabbar--) below. Monocle is now just a whole
@@ -121,10 +122,10 @@ in `default`; change a workspace's layout at runtime with the `layout` and
   takes its slot exactly like `tile`, but the whole stack shares one slot with a
   tab strip across the top (one tab per stack window) and only the focused stack
   window shows below it. Opening more windows never shrinks the stack; the tabs
-  just get narrower. Switching focus (`focus_next`/`focus_prev`, or left-clicking
-  a stack tab) brings that window to the front of the stack; the master stays put.
-  With a stack window focused, `cycle_tab`/`move_tab` step and reorder the stack
-  tabs. The `master` percentage and `master_position` place the split just like
+  just get narrower. Switching focus (`focus_next`/`focus_prev`, left-clicking a
+  stack tab, or scrolling the wheel over the stack strip) brings that window to
+  the front of the stack; the master stays put. With a stack window focused,
+  `cycle_tab`/`move_tab` step and reorder the stack tabs. The `master` percentage and `master_position` place the split just like
   `tile`, and the split resizes the same way: the resize controls
   (`resize_grow`/`resize_shrink` along the split axis) widen and narrow the
   master, and a `MOD`+right-drag on the master/stack divider does the same with
@@ -157,9 +158,10 @@ of taking its own tile; the rest of the layout is untouched. The group draws a
 tab strip along the top of its slot (one tab per member, styled by
 [`sweets.tabbar{ ... }`](#sweetstabbar--)) and shows only the focused member
 below it. Moving focus between members switches the visible tab; **left-click a
-tab** to focus its window. Press `group` again on any member to dissolve the
-group back into ordinary tiles. Floating, minimizing, fullscreening, or moving a
-window to another workspace removes it from its group.
+tab** to focus its window, or **scroll the mouse wheel over the strip** to cycle
+that group's tabs (scroll down for the next). Press `group` again on any member to
+dissolve the group back into ordinary tiles. Floating, minimizing, fullscreening,
+or moving a window to another workspace removes it from its group.
 
 Within a group, `cycle_tab` moves focus between tabs (revealing each in turn),
 `move_tab` reorders the focused tab, and `eject` pulls the focused window out
