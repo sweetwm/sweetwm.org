@@ -171,18 +171,21 @@ drops where you release it (a group left with a single member dissolves back int
 an ordinary tile). `cycle_tab` and `move_tab` take an optional `next` (default) or
 `prev` direction and wrap.
 
-To relocate a group rather than break it up, `move_group_left`/`right`/`up`/`down`
-carry the **whole group** (every tab, with its active member) to the adjacent
-monitor in that direction, keeping it intact. On a window that isn't in an
-explicit group they fall back to the ordinary single-window `move_*`.
+A group moves as one window: the ordinary `move_left`/`right`/`up`/`down` carry
+the **whole group** (every tab, with its active member) — swapping slots on the
+workspace and crossing to the adjacent monitor at the edge, keeping it intact.
+To peel off just the focused tab, `move_eject_left`/`right`/`up`/`down` eject it
+from the group first, then move that lone window in the same direction (on an
+ungrouped window they behave like a plain `move_*`).
 
 ```lua
 sweets.bind("MOD+t", "group")             -- toggle a tabbed group
 sweets.bind("MOD+Tab", "cycle_tab")       -- next tab in the group
 sweets.bind("MOD+Shift+Tab", "cycle_tab", "prev")
 sweets.bind("MOD+Shift+period", "move_tab")   -- reorder the focused tab
-sweets.bind("MOD+e", "eject")             -- pop the focused window out
-sweets.bind("MOD+Ctrl+Shift+l", "move_group_right") -- move the group to the right monitor
+sweets.bind("MOD+e", "eject")             -- pop the focused window out in place
+sweets.bind("MOD+Shift+l", "move_right")  -- carry the whole group right
+sweets.bind("MOD+Alt+Shift+l", "move_eject_right") -- eject the tab and move it right
 ```
 
 The `monocle` and `deck` layouts are now just groups too — `monocle` is a group
