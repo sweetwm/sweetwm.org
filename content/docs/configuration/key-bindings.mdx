@@ -60,6 +60,10 @@ bindings rather than combining, for example, `"MOD+b"` and `"MOD+b f"`.
 | `move_right` | — | Move the focused window right, swapping neighbors (crosses monitors, see `move_cross_monitor`) |
 | `move_up` | — | Move the focused window up, swapping neighbors (crosses monitors, see `move_cross_monitor`) |
 | `move_down` | — | Move the focused window down, swapping neighbors (crosses monitors, see `move_cross_monitor`) |
+| `move_group_left` | — | Move the focused window's whole [tabbed group](/docs/configuration/layout#tabbed-groups) to the monitor on the left, keeping it intact (falls back to `move_left` when the focus is not in an explicit group) |
+| `move_group_right` | — | Move the focused window's whole tabbed group to the monitor on the right, keeping it intact (falls back to `move_right` when ungrouped) |
+| `move_group_up` | — | Move the focused window's whole tabbed group to the monitor above, keeping it intact (falls back to `move_up` when ungrouped) |
+| `move_group_down` | — | Move the focused window's whole tabbed group to the monitor below, keeping it intact (falls back to `move_down` when ungrouped) |
 | `resize_grow` | — | Grow the focused tiled window along the horizontal axis (master or stack, depending on `master_position`) |
 | `resize_shrink` | — | Shrink the focused tiled window along the horizontal axis |
 | `resize_grow_vertical` | — | Grow the focused tiled window along the vertical axis |

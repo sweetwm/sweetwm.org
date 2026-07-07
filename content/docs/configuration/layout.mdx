@@ -165,8 +165,16 @@ or moving a window to another workspace removes it from its group.
 
 Within a group, `cycle_tab` moves focus between tabs (revealing each in turn),
 `move_tab` reorders the focused tab, and `eject` pulls the focused window out
-into its own tile without dissolving the rest of the group. `cycle_tab` and
-`move_tab` take an optional `next` (default) or `prev` direction and wrap.
+into its own tile without dissolving the rest of the group. **`MOD` + left
+dragging** a grouped window does the same by pointer — it leaves the group and
+drops where you release it (a group left with a single member dissolves back into
+an ordinary tile). `cycle_tab` and `move_tab` take an optional `next` (default) or
+`prev` direction and wrap.
+
+To relocate a group rather than break it up, `move_group_left`/`right`/`up`/`down`
+carry the **whole group** (every tab, with its active member) to the adjacent
+monitor in that direction, keeping it intact. On a window that isn't in an
+explicit group they fall back to the ordinary single-window `move_*`.
 
 ```lua
 sweets.bind("MOD+t", "group")             -- toggle a tabbed group
@@ -174,6 +182,7 @@ sweets.bind("MOD+Tab", "cycle_tab")       -- next tab in the group
 sweets.bind("MOD+Shift+Tab", "cycle_tab", "prev")
 sweets.bind("MOD+Shift+period", "move_tab")   -- reorder the focused tab
 sweets.bind("MOD+e", "eject")             -- pop the focused window out
+sweets.bind("MOD+Ctrl+Shift+l", "move_group_right") -- move the group to the right monitor
 ```
 
 The `monocle` and `deck` layouts are now just groups too — `monocle` is a group

@@ -23,7 +23,10 @@ pinned at the exact point you grabbed.
 While the drag is active the window leaves the tiling and the remaining windows
 reflow to fill the gap, so the layout always stays gap-free — dragging a stack
 window collapses the stack onto the rest, and dragging the master promotes the
-top stack window to master in its place.
+top stack window to master in its place. Dragging a window that belongs to a
+[tabbed group](/docs/configuration/layout#tabbed-groups) pulls it out of the group as
+the drag begins, so the remaining tabs reflow behind it (a group left with a
+single member dissolves into an ordinary tile).
 
 ## Drop and reorder
 
