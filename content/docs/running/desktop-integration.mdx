@@ -173,6 +173,35 @@ skip all of this so they never disturb the host session's portals.
   relaunching through `sweets-session` resyncs it.
 </Callout>
 
+### Keyring and secrets (optional)
+
+Most password storage does not involve the compositor at all: native apps talk
+to a keyring daemon over the Secret Service D-Bus API
+(`org.freedesktop.secrets`) directly. Install and start something like
+`gnome-keyring` or KeePassXC and it just works — Sweets is not in that path.
+
+The `org.freedesktop.impl.portal.Secret` portal only matters for **sandboxed**
+apps (Flatpak, and other clients that reach a keyring through the portal instead
+of the raw D-Bus API). Sweets deliberately does **not** pin a Secret backend in
+`sweets-portals.conf`, so `xdg-desktop-portal` auto-selects whatever keyring is
+installed and the shipped default stays portable across systems that use a
+different keyring or none at all.
+
+If you run sandboxed apps that need the portal and want to force `gnome-keyring`,
+add the line yourself in your user portal config
+(`~/.config/xdg-desktop-portal/sweets-portals.conf`):
+
+```ini
+[preferred]
+default=gtk
+org.freedesktop.impl.portal.Screenshot=wlr
+org.freedesktop.impl.portal.ScreenCast=wlr
+org.freedesktop.impl.portal.Secret=gnome-keyring
+```
+
+`gnome-keyring` must be installed and its daemon running and unlocked for this
+backend to serve secrets.
+
 ## Sandboxed applications (security context)
 
 Sweets implements `security-context-v1`. Sandbox runtimes such as Flatpak attach
