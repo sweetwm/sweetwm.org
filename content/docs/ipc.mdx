@@ -101,7 +101,7 @@ sweetctl reload
 sweetctl action toggle_floating
 sweetctl action focus_left
 sweetctl action workspace 3
-sweetctl action layout monocle
+sweetctl action layout grid
 sweetctl action group
 sweetctl action spawn foot
 sweetctl subscribe focus view workspace layout
@@ -488,9 +488,9 @@ sweetctl subscribe view workspace layout | while read -r _; do
 done
 ```
 
-This is all a bar needs to track a [monocle](/docs/configuration/layout) stack
-indicator like `[2/5]`: `workspaces` reports `windows=N layout=monocle`, and
-`views` marks the visible (focused) window and its order.
+This is all a bar needs to track a stack indicator like `[2/5]` for a
+[tabbed group](/docs/configuration/layout#tabbed-groups): `workspaces` reports
+`windows=N`, and `views` marks the visible (focused) window and its order.
 
 <Callout type="info">
   A subscriber that stops reading is dropped once its backlog grows too large, so
