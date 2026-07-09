@@ -22,11 +22,17 @@ after Sweets has opened its Wayland socket and initialized IPC. They inherit
 `sweets.lua` changes the commands for the next Sweets session but does not
 launch, stop, or restart any programs in the current one.
 
-On a systemd host, each `exec_once` program is tracked in the
-`sweets-session.slice` and is stopped automatically when you log out — including
-daemons that fork into the background (idle daemons, wallpaper daemons). This
-keeps a daemon from surviving into your next login and competing with a freshly
-started copy.
+On a systemd host, each `exec_once` program in a real login session is tracked
+in a per-session slice (`sweets-session-<WAYLAND_DISPLAY>.slice`) and is stopped
+automatically when you log out — including daemons that fork into the background
+(idle daemons, wallpaper daemons). This keeps a daemon from surviving into your
+next login and competing with a freshly started copy.
+
+Only a real login session (started by `sweets-session` on a TTY or through a
+display manager) does this. A nested Sweets run started inside another Wayland
+session for development spawns its `exec_once` programs directly and never
+touches the systemd session units, so testing a nested instance can never stop
+the daemons of your outer session.
 
 On systems without systemd (for example Artix with runit/OpenRC/dinit),
 `exec_once` still starts every program normally; it just spawns them directly

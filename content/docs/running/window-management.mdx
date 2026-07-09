@@ -57,9 +57,26 @@ move, resize, and float them with the keyboard or the mouse.
   behind it. On a multi-monitor setup directional focus can still cross to
   another output, so such a window on one screen never traps focus to that
   screen.
+- Directional focus remembers where you were in a stack. When several windows
+  line up in the travel direction — like the stack column reached by pressing
+  `focus_right` from the master — focus returns to the **last window you used**
+  in that column rather than the geometrically nearest one. So focusing the
+  top-right window, stepping to the master, then coming back lands you on the
+  top-right window again, which keeps navigation predictable in tall stacks.
 - Moving focus back onto a monitor whose workspace has a fullscreen or maximized
   window lands on that window, not a window hidden behind it — so returning from
   another monitor always restores focus to the window you can actually see.
+- A window moved onto another monitor lands on the **edge it entered from**:
+  moving right makes it the master/front of that monitor and shifts the existing
+  windows back, while moving left drops it at the far end of the stack. This is a
+  first arrival — a round-trip back to a monitor it already lived on is governed
+  by slot memory below.
+- Moving a window across monitors remembers its place. When you send a stacked
+  window to another monitor with `move_left`/`_right`/`_up`/`_down` and later move
+  it back, it returns to the **same slot** it left — the top-right window comes
+  back to the top of the stack, not the bottom. If that slot no longer makes sense
+  (its old neighbor was closed, or you moved it somewhere else in between), it
+  lands at the **top of the stack** rather than the bottom.
 - The window-movement keys (`move_left`/`_right`/`_up`/`_down`) do nothing while
   a window is fullscreen or maximized: it covers its workspace, so there is no
   visible reorder, and the pointer is left where it is rather than being

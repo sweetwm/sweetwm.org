@@ -108,10 +108,17 @@ Hyprland's `movetoworkspace` versus `movetoworkspacesilent`.
 ## `focus_cross_monitor`
 
 Controls the directional focus actions (`focus_left`, `focus_right`, `focus_up`,
-`focus_down`). With it on (default), pressing a direction when there is no window
-that way on the current monitor moves focus to the adjacent monitor in that
-direction and activates it. With it off, directional focus stays within the
-current monitor.
+`focus_down`). With it on (default), pressing a direction moves focus to the
+adjacent monitor in that direction and activates it whenever the current monitor
+has no window *genuinely* aligned that way. With it off, directional focus stays
+within the current monitor.
+
+"Genuinely aligned" means the candidate window overlaps the travel axis — for a
+side-by-side master and stack, pressing `focus_right` from the master lands on
+the stack. When the master spans the full width along the top or bottom, the
+stack sits *below or above* it, not beside it, so `focus_right`/`focus_left`
+prefer the neighbouring monitor first. Only if that monitor is absent or empty
+does focus fall back to the nearest stack window on the current workspace.
 
 When focus crosses to another monitor it restores the last-focused window on
 that monitor's active workspace, unless that window is not a sensible landing for

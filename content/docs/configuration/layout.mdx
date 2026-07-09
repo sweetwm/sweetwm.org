@@ -28,7 +28,7 @@ sweets.layout {
 | `master` | int | `50` | Master size, 1–99 percent (starting value; adjustable at runtime) |
 | `new_window` | string | `master` | Placement of a newly opened window: `master` or `stack` |
 | `reorder_ratio` | number | `0.1` | Drag-to-reorder threshold, 0.1–0.9 |
-| `default` | string | `tile` | Layout new workspaces start in: `tile`, `dwindle`, `centered`, `grid`, or `columns` |
+| `default` | string | `tile` | Layout new workspaces start in: `tile`, `monocle`, `dwindle`, `centered`, `grid`, `columns`, or `deck` |
 | `master_position` | string | `left` | Side the master area sits on: `left`, `right`, `top`, or `bottom` |
 | `cycle` | array | all layouts | Ordered set of layout names the `cycle_layout` action steps through |
 
@@ -42,6 +42,15 @@ in `default`; change a workspace's layout at runtime with the `layout` and
 - **`tile`** — master/stack: one master area beside the stack. This is the
   layout the `master`, `new_window`, `reorder_ratio`, `master_position`,
   drag-reorder, and keyboard-resize controls below apply to.
+- **`monocle`** — one window at a time: every tiled window fills the whole usable
+  area, stacked on top of each other, with only the most recently focused one
+  shown. Switch focus (or the focus-cycling actions) to bring another window to
+  the front. Floating windows stay visible above the stack. There is no master
+  and no tab strip, so the master/stack controls do nothing and `master_position`
+  is ignored; gaps and borders apply. Maximizing a tiled window is a no-op here
+  since it already fills the area (fullscreen still works). For a monocle *with* a
+  tab strip, group every window on the workspace instead (see
+  [tabbed groups](#tabbed-groups)).
 - **`dwindle`** — fibonacci split: each new window halves the remaining space,
   alternating between a vertical and a horizontal cut, so windows spiral inward.
   The first window takes the left column, the next the top of what's left, and so
@@ -105,13 +114,22 @@ in `default`; change a workspace's layout at runtime with the `layout` and
   `MOD`+right-drag on the leading or trailing edge does the same with the pointer.
   Resizing across the other axis does nothing. There is no master, so the
   master/stack controls do nothing; gaps and borders apply throughout.
+- **`deck`** — dwm-style deck: a master/stack split like `tile`, but the whole
+  stack collapses into one shared slot and only the most recently focused stack
+  window is shown (the rest sit hidden behind it). The first window is the master;
+  switch focus into the stack to bring another stack window to the front. Floating
+  windows stay visible. `master_position` places the master area just like `tile`,
+  and the `master` percentage plus the horizontal resize controls
+  (`resize_grow`/`resize_shrink`, or a `MOD`+right-drag on the master/stack divider)
+  resize the master against the shared stack. The stack shares one slot, so there is
+  nothing within it to subdivide — the cross-axis stack resize does nothing. Gaps
+  and borders apply.
 
 <Callout type="info">
-  **`monocle`** (one window fills the workspace, tabs across the top) and a
-  dwm-style **`deck`** (master plus a single tabbed stack) are no longer separate
-  layouts — [tabbed groups](#tabbed-groups) do both. Group every window on a
-  workspace for a monocle, or group just the stack for a deck; either way the
-  group shares one slot with a tab strip.
+  A **tabbed deck** (master plus a stack that shows a tab strip) is not a separate
+  layout — [tabbed groups](#tabbed-groups) cover it. Group just the stack windows
+  and they share one slot with a tab strip. The bare `monocle` layout above has no
+  tab strip; group a whole workspace if you want monocle with tabs across the top.
 </Callout>
 
 These actions are not bound by default. Bind them yourself, for example:
