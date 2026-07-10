@@ -23,10 +23,9 @@ sweets.animations {
 ### Workspace-switch slide
 
 When you switch to another workspace on the same output, the outgoing workspace
-slides off to one side while the incoming one slides in from the other. The
-direction follows the workspace numbers: moving to a higher-numbered workspace
-enters from the right, a lower-numbered one from the left. The distance is the
-width of the output, so windows travel exactly one screen.
+slides off one edge while the incoming one slides in from the opposite edge, a
+full screen away. A higher-numbered workspace enters from the trailing edge
+(right or bottom), a lower-numbered one from the leading edge.
 
 The slide is paced by the monitor's refresh rate (vsync), so it stays smooth on
 high-refresh and 4K displays and never spins the CPU when idle. Windows keep
@@ -35,6 +34,14 @@ resized or re-laid-out during the switch.
 
 Set `workspace_switch = 0` to disable it and switch instantly. Triggering another
 switch mid-slide cancels the current one cleanly and starts the new slide.
+
+<Callout type="info">
+  **Multi-monitor.** The slide direction adapts to your monitor arrangement so a
+  workspace never slides across into a neighboring screen. On a single monitor it
+  slides horizontally; with monitors side by side it slides vertically (and with
+  monitors stacked vertically, horizontally). A monitor boxed in on both axes
+  switches instantly.
+</Callout>
 
 <Callout type="info">
   Only interactive workspace switches animate. Switches that happen as a side
