@@ -57,12 +57,15 @@ move, resize, and float them with the keyboard or the mouse.
   behind it. On a multi-monitor setup directional focus can still cross to
   another output, so such a window on one screen never traps focus to that
   screen.
-- Directional focus remembers where you were in a stack. When several windows
-  line up in the travel direction — like the stack column reached by pressing
-  `focus_right` from the master — focus returns to the **last window you used**
-  in that column rather than the geometrically nearest one. So focusing the
-  top-right window, stepping to the master, then coming back lands you on the
-  top-right window again, which keeps navigation predictable in tall stacks.
+- Directional focus remembers where you were in a branch. When several windows
+  share the edge you cross in the travel direction — the stack column reached by
+  pressing `focus_right` from the master in the Tile layout, or the windows along
+  a split in a nested layout like Dwindle — focus lands on the **nearest
+  tree-adjacent window** by default, and returns to the **last window you used**
+  in that branch if you have been there. So in Dwindle, `focus_right` from the
+  master goes to the top-right window, but if you last used the window below it
+  in that branch, focus returns there instead. This keeps navigation predictable
+  in both tall stacks and nested splits.
 - Moving focus back onto a monitor whose workspace has a fullscreen or maximized
   window lands on that window, not a window hidden behind it — so returning from
   another monitor always restores focus to the window you can actually see.
@@ -84,6 +87,13 @@ move, resize, and float them with the keyboard or the mouse.
 - Focus-follows-mouse does not pull keyboard focus away from a focused fullscreen
   window: with the pointer over another output's window, the fullscreen window
   keeps focus. Use the focus keys (or click) to leave it deliberately.
+- Focus-follows-mouse changes focus when the pointer moves **onto a different
+  window**, not on every motion within the window it already rests on. So an
+  explicit focus — keyboard navigation, or the window restored when you switch
+  back to a workspace — survives a stationary or jittering pointer; focus only
+  follows the mouse once it actually crosses onto another window. This matters
+  most with `pointer.follow_focus`/`follow_workspace` off, where the cursor does
+  not track keyboard focus.
 
 ## Pointer behavior
 
