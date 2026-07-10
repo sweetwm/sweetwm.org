@@ -1,0 +1,48 @@
+---
+title: Animations
+description: Motion when switching workspaces and (later) other transitions.
+icon: Sparkles
+---
+
+Sweets animates workspace switches with a horizontal slide. Animations are
+Sweets' own, built on the scene graph — there is no external effects dependency.
+This is the first animation; more transitions land in later releases.
+
+## `sweets.animations{ ... }`
+
+```lua
+sweets.animations {
+  workspace_switch = 220,
+}
+```
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `workspace_switch` | int | `220` | Workspace-switch slide duration in milliseconds, 0–5000 (`0` switches instantly) |
+
+### Workspace-switch slide
+
+When you switch to another workspace on the same output, the outgoing workspace
+slides off to one side while the incoming one slides in from the other. The
+direction follows the workspace numbers: moving to a higher-numbered workspace
+enters from the right, a lower-numbered one from the left. The distance is the
+width of the output, so windows travel exactly one screen.
+
+The slide is paced by the monitor's refresh rate (vsync), so it stays smooth on
+high-refresh and 4K displays and never spins the CPU when idle. Windows keep
+their arranged positions — only a temporary offset is animated — so nothing is
+resized or re-laid-out during the switch.
+
+Set `workspace_switch = 0` to disable it and switch instantly. Triggering another
+switch mid-slide cancels the current one cleanly and starts the new slide.
+
+<Callout type="info">
+  Only interactive workspace switches animate. Switches that happen as a side
+  effect of a config reload, monitor hotplug, or workspace reassignment apply
+  instantly, so the desktop never plays a slide you did not ask for.
+</Callout>
+
+<Callout type="info">
+  The slide animates window content. A group's tab strip switches with its
+  workspace rather than sliding along with the windows.
+</Callout>
