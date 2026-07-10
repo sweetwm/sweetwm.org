@@ -20,7 +20,7 @@ sweets.animations {
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
 | `workspace_switch` | int | `220` | Workspace-switch slide duration in milliseconds, 0–5000 (`0` switches instantly) |
-| `direction` | string | `"auto"` | Slide axis: `"auto"`, `"horizontal"`, or `"vertical"` |
+| `direction` | string | `"auto"` | Slide axis: `"auto"` (horizontal), `"horizontal"`, or `"vertical"` |
 
 ### Workspace-switch slide
 
@@ -43,18 +43,16 @@ switch mid-slide cancels the current one cleanly and starts the new slide.
 
 | Value | Behavior |
 | --- | --- |
-| `"auto"` | Slide on whichever axis is clear of other monitors, so the animation never spills onto a neighbor screen. Horizontal on a single monitor; vertical on a side-by-side row; horizontal on a vertically stacked pair. A monitor boxed in on both axes switches instantly. |
-| `"horizontal"` | Always slide left/right |
-| `"vertical"` | Always slide up/down |
-
-With monitors placed side by side, `"horizontal"` can briefly show the sliding
-workspace on the neighbor screen; `"auto"` avoids that by choosing the clear axis.
+| `"auto"` | Horizontal (the default) |
+| `"horizontal"` | Slide left/right |
+| `"vertical"` | Slide up/down |
 
 <Callout type="info">
-  **Multi-monitor.** Leave `direction` at `"auto"` to let the slide adapt to your
-  monitor arrangement so a workspace never slides across into a neighboring
-  screen. Set `"horizontal"` or `"vertical"` only when you want to force one axis
-  regardless of layout.
+  **Multi-monitor.** The sliding workspace is clipped to its own monitor: the
+  outgoing workspace slides off one edge and the incoming one slides in from the
+  opposite edge, and neither is ever drawn on a neighboring screen — on any axis,
+  in any monitor arrangement. Only the output whose workspace changed animates;
+  the others are untouched.
 </Callout>
 
 <Callout type="info">
