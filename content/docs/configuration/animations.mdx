@@ -4,23 +4,104 @@ description: Motion when switching workspaces and (later) other transitions.
 icon: Sparkles
 ---
 
-Sweets animates workspace switches with a horizontal slide. Animations are
-Sweets' own, built on the scene graph — there is no external effects dependency.
-This is the first animation; more transitions land in later releases.
+Sweets animates workspace switches with a slide, tiled windows sliding to their
+new spots when the layout changes, and windows animating in when they open and
+out when they close. Each window animation's **type**, **duration**, and easing
+**curve** is configurable. Animations are Sweets' own, built on the scene graph —
+there is no external effects dependency. More transitions land in later releases.
 
 ## `sweets.animations{ ... }`
 
 ```lua
+local ease_out = "0.33,1.0,0.68,1.0"
+
 sweets.animations {
-  workspace_switch = 220,
-  direction = "auto",
+  enabled = true,
+  workspace_switch = { duration = 220, direction = "auto", curve = ease_out },
+  window_move = { type = "slide", duration = 200, curve = ease_out },
+  window_open = { type = "fade", duration = 200, curve = ease_out },
+  window_close = { type = "fade", duration = 200, curve = ease_out },
 }
 ```
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
-| `workspace_switch` | int | `220` | Workspace-switch slide duration in milliseconds, 0–5000 (`0` switches instantly) |
-| `direction` | string | `"auto"` | Slide axis: `"auto"` (horizontal), `"horizontal"`, or `"vertical"` |
+| `enabled` | bool | `true` | Master switch. `false` makes every animation instant without changing the settings below |
+| `workspace_switch` | int \| table | `220` | Workspace-switch slide. Always a slide, so it takes no `type` |
+| `window_move` | int \| table | `slide, 200` | Tile-rearrange move when the layout changes shape |
+| `window_open` | int \| table | `fade, 200` | Window open (first-map) animation |
+| `window_close` | int \| table | `fade, 200` | Window close animation |
+
+### The integer and table forms
+
+Every animation key accepts **either** a plain integer — a duration shorthand in
+milliseconds that keeps the animation's default type and curve — **or** a table
+for full control:
+
+```lua
+window_open = 150,                                  -- just a duration
+window_open = { type = "slide", duration = 150, curve = "0.33,1.0,0.68,1.0" },
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `type` | string | Motion style (see below). Omit to keep the default. Not allowed on `workspace_switch` |
+| `duration` | int | Length in milliseconds, 0–5000 (`0` makes this one animation instant) |
+| `curve` | string \| table | Cubic Bézier control points (see below). Omit to keep `0.33,1.0,0.68,1.0` |
+
+The `workspace_switch` table also accepts `direction`, which selects `"auto"`
+(horizontal), `"horizontal"`, or `"vertical"`.
+
+### Types
+
+| Value | Meaning |
+| --- | --- |
+| `"fade"` | Fade opacity in/out in place, no motion |
+| `"slide"` | Slide in/out (also fades as it moves, so it never pops) |
+| `"none"` | Instant — no animation for this event |
+
+`window_open` and `window_close` accept `"fade"`, `"slide"`, or `"none"`.
+`window_move` accepts `"slide"` or `"none"` (a moving window is already visible,
+so `"fade"` does not apply). `workspace_switch` is always a slide.
+
+### Curves
+
+The easing curve controls the acceleration "feel" independently of duration.
+Every curve is a **cubic Bézier** timing function (the same model as CSS
+`cubic-bezier()`, Hyprland, and Mango). Pass four numbers as
+`"x1,y1,x2,y2"` (or a
+`{ x1, y1, x2, y2 }` table) — the two control points of a cubic Bézier whose
+endpoints are fixed at `(0,0)` and `(1,1)`:
+
+```lua
+local quick = "0.46,1.0,0.29,0.99"
+local bounce = { 0.34, 1.56, 0.64, 1.0 }
+
+window_open = { type = "slide", duration = 200, curve = quick },
+window_move = { curve = bounce },
+```
+
+Sweets does not reserve curve names. Use ordinary Lua variables, as above, to
+give curves meaningful names and reuse them. This keeps every control point
+visible and fully under your control.
+
+The `x` values (`x1`, `x2` — the control-point *times*) must stay within `0..1`.
+The `y` values may go past `1` (or below `0`) to make the animation **overshoot**
+its target and settle back — a springy/bouncy feel. The default curve is
+`0.33,1.0,0.68,1.0`; a linear curve is `0.0,0.0,1.0,1.0`.
+
+<Callout type="info">
+  Overshoot applies to motion (slide distance), not opacity — a fade can never be
+  more than fully opaque, so the fade portion is clamped to `0..1` while the slide
+  still overshoots.
+</Callout>
+
+### Turning animations off
+
+Set `enabled = false` to make everything instant with one switch — you do not
+have to zero each duration. Your per-animation durations are kept, so flipping it
+back to `true` restores them. `enabled` is the blanket toggle; a per-animation
+field like `workspace_switch = 0` disables just that one.
 
 ### Workspace-switch slide
 
@@ -35,11 +116,14 @@ their arranged positions — only a temporary offset is animated — so nothing 
 resized or re-laid-out during the switch.
 
 Set `workspace_switch = 0` to disable it and switch instantly. Triggering another
-switch mid-slide cancels the current one cleanly and starts the new slide.
+switch mid-slide smoothly retargets the current slide. If a window maps or a
+command changes window geometry, visibility, grouping, or layout during the
+slide, Sweets finishes the slide first and then applies the change. The command
+is never discarded or delayed.
 
 ### Slide direction
 
-`direction` picks the axis the workspaces slide along:
+`workspace_switch.direction` picks the axis the workspaces slide along:
 
 | Value | Behavior |
 | --- | --- |
@@ -62,6 +146,63 @@ switch mid-slide cancels the current one cleanly and starts the new slide.
 </Callout>
 
 <Callout type="info">
-  The slide animates window content. A group's tab strip switches with its
-  workspace rather than sliding along with the windows.
+  The slide animates window content and grouped-window tab strips together.
+</Callout>
+
+### Tile-rearrange move
+
+When the tiled layout changes shape — you open or close a window, resize the
+master area, or otherwise cause the remaining windows to re-divide the screen —
+each tiled window slides from its old spot to its new one instead of jumping.
+
+Like the workspace slide, it is paced by the monitor's refresh rate, so it stays
+smooth on high-refresh and 4K displays and never spins the CPU when idle. Only
+the window position is animated; a window that changes size snaps to its new size
+and slides into place (animated resizing comes later). Starting another rearrange
+mid-move retargets each window smoothly from wherever it currently is.
+
+Interactive `MOD`+right-drag resize is applied live without the tile-move
+animation. This keeps the divider attached to the pointer and prevents resized
+windows from temporarily leaving gaps or overlapping while client buffers catch
+up.
+
+Set `window_move = { type = "none" }` (or `window_move = 0`) to disable it and
+have windows jump to their new spots instantly. `window_move` only supports
+`"slide"` and `"none"`.
+
+<Callout type="info">
+  This first version covers the standard tiling layouts. Windows appearing for
+  the first time, floating windows, and the monocle/deck layouts do not animate
+  their moves yet.
+</Callout>
+
+### Window open
+
+When a window maps for the first time it animates in instead of appearing
+abruptly. With the default `"fade"` type its content fades in from transparent;
+with `"slide"` it also rises into place from a short offset below. Like the other
+animations it is paced by the monitor's refresh rate. The window's border appears
+immediately; only the content animates (border fading is a later refinement).
+
+Set `window_open = { type = "none" }` (or `window_open = 0`) to have windows
+appear instantly. Windows that map onto a workspace you are not currently viewing
+do not animate — there is nothing to see, so they simply appear when you switch to
+them.
+
+### Window close
+
+When a window closes, its last frame lingers in place and animates out while the
+remaining windows re-divide the screen, instead of vanishing abruptly. Sweets
+keeps a snapshot of the closed window alive for the animation, so it plays even
+though the application is already gone. With `"fade"` the snapshot fades; with
+`"slide"` it also sinks downward as it fades. The content and border animate
+together, paced by the monitor's refresh rate.
+
+Set `window_close = { type = "none" }` (or `window_close = 0`) to have closed
+windows disappear instantly.
+
+<Callout type="info">
+  The closing window's snapshot holds its slot until the surviving windows have
+  taken their new positions, then fades — so closing a window never flashes a
+  strip of empty background where it used to be.
 </Callout>
