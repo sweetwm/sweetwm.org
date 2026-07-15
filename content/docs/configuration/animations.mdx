@@ -20,9 +20,11 @@ sweets.animations {
     curve     = "0.33,1.0,0.68,1.0",  -- cubic-bézier easing
   },
   window_open = {
-    enabled  = true,
-    duration = 200,                   -- ms, 0–5000 (0 = instant)
-    curve    = "0.33,1.0,0.68,1.0",
+    enabled       = true,
+    type          = "fade",          -- "fade" | "zoom"
+    initial_scale = 0.8,              -- zoom only, 0.1–1.0
+    duration      = 200,              -- ms, 0–5000 (0 = instant)
+    curve         = "0.33,1.0,0.68,1.0",
   },
   window_move = {
     enabled  = true,
@@ -36,7 +38,7 @@ sweets.animations {
 | --- | --- | --- | --- |
 | `enabled` | bool | `true` | Master switch. `false` makes every animation instant without changing the settings below |
 | `workspace_switch` | table | — | The workspace-switch slide (see below) |
-| `window_open` | table | — | The window open fade (see below) |
+| `window_open` | table | — | The window-open fade or zoom effect (see below) |
 | `window_move` | table | — | The tiled move/resize animation (see below) |
 
 Each animation is its own table with its own `enabled`. The master `enabled` and
@@ -55,16 +57,25 @@ a block's `enabled` must both be on for that animation to play.
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
-| `enabled` | bool | `true` | Turn the window open fade on or off |
-| `duration` | int | `200` | Standalone fade length in milliseconds, 0–5000 (`0` = instant) |
+| `enabled` | bool | `true` | Turn the window-open effect on or off |
+| `type` | string | `"fade"` | Opening effect: `"fade"` or `"zoom"` |
+| `initial_scale` | number | `0.8` | Zoom starting scale, from `0.1` to `1.0`; ignored by fade |
+| `duration` | int | `200` | Standalone effect length in milliseconds, 0–5000 (`0` = instant) |
 | `curve` | string \| table | `"0.33,1.0,0.68,1.0"` | Cubic-bézier easing (see [Curves](#curves)) |
 
 When opening a tiled window also moves existing windows, the newcomer follows the
 `window_move` clock and curve instead: it is clipped to the area uncovered by the
-moving edge and fades in with that same progress. This keeps its content and border
-behind one shared seam rather than showing the final window underneath a still-
-resizing neighbor. The seam preserves the configured `sweets.gaps.inner` spacing
-for the whole glide, so the animated windows never touch when inner gaps are on.
+moving edge and applies the selected effect with that same progress. This keeps its
+content and border behind one shared seam rather than showing the final window
+underneath a still-resizing neighbor. The seam preserves the configured
+`sweets.gaps.inner` spacing for the whole glide, so the animated windows never touch
+when inner gaps are on.
+
+Zoom scales a temporary visual snapshot from the centre while the live window stays
+at its final logical geometry. Client input, layout state, and configure size are
+therefore stable throughout the effect. The snapshot includes the window content,
+subsurfaces, and border, follows workspace movement, and cannot receive pointer
+input.
 
 ### `window_move`
 
@@ -89,13 +100,23 @@ snapshot is cropped away by the expanding survivor and is released at move settl
 The frozen content stays aligned with the window's inner border throughout the
 transition, including when smart borders turn on as another window opens.
 
-Maximizing a tiled window uses the same duration and curve. The source tiled frame
-stays frozen outside the expanding window, while a moving cutout removes every
-background window directly beneath it. Semi-transparent clients therefore show the
-desktop background instead of tiled window content during the transition. The real
-background windows can synchronize to their hidden layout slots behind that frozen
-frame, and normal maximize occlusion takes ownership when the animation settles.
-Floating windows, hidden workspaces, interrupted layout transitions, and animation-
+Maximize, unmaximize, fullscreen, and unfullscreen use the same duration and curve.
+Switching directly between maximized and fullscreen animates between the two current
+output boxes, so the window contracts or expands from its visible frame instead of
+restarting at the top-left corner. Tiled backgrounds remain held across either mode;
+floating windows stay above maximize and are frozen beneath an entering fullscreen.
+When entering a display mode, the source frame stays frozen outside the expanding
+window while a moving cutout removes every background window directly beneath it.
+When returning to the layout, destination windows are hidden before geometry is
+committed, then their final tiled frame is captured after the transaction lands and
+revealed around the shrinking live window. Reversing the action mid-animation hands
+the current visual box directly to the new direction instead of restarting from a
+stale maximized or tiled slot. Semi-transparent clients
+therefore show the desktop background instead of overlapping window content in both
+directions. Fullscreen also freezes and masks the floating layer because fullscreen
+occludes it; maximize intentionally leaves floating windows live above the maximized
+client. Normal layout occlusion takes ownership when the animation settles. Hidden
+workspaces, floating focused windows, interrupted layout transitions, and animation-
 disabled configurations keep the immediate fallback path.
 
 Switching from `tile` to `monocle` keeps the master/stack partition closed. When the
@@ -249,18 +270,18 @@ The command is never discarded or delayed.
 
 ### Window open
 
-When a window maps for the first time, the whole window — content and border —
-fades in from transparent instead of appearing abruptly. Like the slide, the fade
-is paced by the monitor's refresh rate, so it stays smooth on high-refresh and 4K
-displays and never spins the CPU when idle.
+When a window maps for the first time, the whole window — content and border — uses
+the configured `fade` or `zoom` effect instead of appearing abruptly. Like the
+workspace slide, window-open effects are paced by the monitor's refresh rate, so
+they stay smooth on high-refresh and 4K displays and never spin the CPU when idle.
 
 Set `window_open = { enabled = false }` (or `duration = 0`) to have windows appear
 instantly. Windows that map onto a workspace you are not currently viewing do not
-fade — there is nothing to see, so they simply appear when you switch to them.
+animate — there is nothing to see, so they simply appear when you switch to them.
 
 <Callout type="info">
-  The default `duration` is short (200 ms) with an ease-out curve, so the fade is
-  quick; raise it if you want a more pronounced animation. Fully translucent
-  clients may briefly reach full opacity as the fade ends before their own
-  transparency re-applies.
+  Fade remains the default for compatibility. Set `type = "zoom"` for an 80% to
+  100% centred zoom, and adjust `initial_scale` for a subtler or stronger effect.
+  Fully translucent clients using fade may briefly reach full opacity as the fade
+  ends before their own transparency re-applies.
 </Callout>
