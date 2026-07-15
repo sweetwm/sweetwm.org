@@ -44,6 +44,11 @@ centering (clamped to the window).
 Set `follow_focus_restore = false` to keep the older behavior, where focusing a
 window always moves the pointer to its center.
 
+Closing the focused window follows the same timing: Sweets moves keyboard focus
+and the pointer to the next eligible window as soon as close is requested. It does
+not wait for the closing snapshot or window glide to finish, and it does not warp
+the pointer again at animation settle.
+
 ## `follow_new_window`
 
 The pointer is left in place for the very first window on an empty workspace,
