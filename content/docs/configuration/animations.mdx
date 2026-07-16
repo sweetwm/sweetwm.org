@@ -31,6 +31,11 @@ sweets.animations {
     duration = 250,                   -- ms, 0–5000 (0 = instant)
     curve    = "0.33,1.0,0.68,1.0",
   },
+  window_close = {
+    enabled  = true,
+    duration = 200,                   -- ms, 0–5000 (0 = instant)
+    curve    = "0.33,1.0,0.68,1.0",
+  },
 }
 ```
 
@@ -40,6 +45,7 @@ sweets.animations {
 | `workspace_switch` | table | — | The workspace-switch slide (see below) |
 | `window_open` | table | — | The window-open fade or zoom effect (see below) |
 | `window_move` | table | — | The tiled move/resize animation (see below) |
+| `window_close` | table | — | The window-close fade (see below) |
 
 Each animation is its own table with its own `enabled`. The master `enabled` and
 a block's `enabled` must both be on for that animation to play.
@@ -63,13 +69,15 @@ a block's `enabled` must both be on for that animation to play.
 | `duration` | int | `200` | Standalone effect length in milliseconds, 0–5000 (`0` = instant) |
 | `curve` | string \| table | `"0.33,1.0,0.68,1.0"` | Cubic-bézier easing (see [Curves](#curves)) |
 
-When opening a tiled window also moves existing windows, the newcomer follows the
-`window_move` clock and curve instead: it is clipped to the area uncovered by the
-moving edge and applies the selected effect with that same progress. This keeps its
-content and border behind one shared seam rather than showing the final window
-underneath a still-resizing neighbor. The seam preserves the configured
-`sweets.gaps.inner` spacing for the whole glide, so the animated windows never touch
-when inner gaps are on.
+When opening a tiled window also moves existing windows, the reveal edge follows
+the `window_move` clock while fade or zoom keeps the configured `window_open`
+duration and curve. The clocks are independent: a slow opening continues smoothly
+after a faster neighbor movement settles, without jumping backward or changing
+speed. The newcomer remains clipped to the area uncovered by the moving edge, so
+its content and border stay behind one shared seam rather than appearing underneath
+a still-resizing neighbor. The seam preserves the configured `sweets.gaps.inner`
+spacing for the whole glide, so the animated windows never touch when inner gaps
+are on.
 
 Zoom scales a temporary visual snapshot from the centre while the live window stays
 at its final logical geometry. Client input, layout state, and configure size are
@@ -100,11 +108,15 @@ snapshot is cropped away by the expanding survivor and is released at move settl
 The frozen content stays aligned with the window's inner border throughout the
 transition, including when smart borders turn on as another window opens.
 
-Maximize, unmaximize, fullscreen, and unfullscreen use the same duration and curve.
-Switching directly between maximized and fullscreen animates between the two current
-output boxes, so the window contracts or expands from its visible frame instead of
-restarting at the top-left corner. Tiled backgrounds remain held across either mode;
-floating windows stay above maximize and are frozen beneath an entering fullscreen.
+Maximize, unmaximize, and both directions of the compositor `fullscreen` action use
+the same duration and curve. Application-requested fullscreen changes are instant
+in both directions. Wayland does not identify video surfaces, so this request
+boundary keeps browser video and games responsive without disabling ordinary layout
+movement or animations explicitly requested through Sweets. Switching directly
+between maximized and fullscreen animates between the two current output boxes, so
+the window contracts or expands from its visible frame instead of restarting at the
+top-left corner. Tiled backgrounds remain held across either mode; floating windows
+stay above maximize and are frozen beneath an entering fullscreen.
 When entering a display mode, the source frame stays frozen outside the expanding
 window while a moving cutout removes every background window directly beneath it.
 When returning to the layout, destination windows are hidden before geometry is
@@ -189,6 +201,28 @@ Open and close glides keep `sweets.gaps.inner` visible between their moving edge
 When the focused window closes, keyboard focus and the focused border move to the
 next eligible window immediately. With pointer `follow_focus` enabled, the pointer
 moves there in the same step; the closing snapshot then finishes independently.
+
+### `window_close`
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | bool | `true` | Turn the window-close fade on or off |
+| `duration` | int | `200` | Fade length in milliseconds, 0–5000 (`0` = instant) |
+| `curve` | string \| table | `"0.33,1.0,0.68,1.0"` | Cubic-bézier easing (see [Curves](#curves)) |
+
+When a window closes, a temporary visual snapshot of it — content and border —
+fades out in place instead of vanishing abruptly. The fade starts the moment the
+window actually goes away (a close the application refuses, for example to show
+a "save changes?" dialog, never fades) and runs concurrently with the survivors'
+`window_move` glide, so neighbors reclaim the space while the old window melts
+away over them. The snapshot cannot receive pointer input, never leaves its
+monitor, and is released the instant the fade completes.
+
+Set `window_close = { enabled = false }` (or `duration = 0`) to have windows
+disappear instantly. Windows closing on a workspace you are not viewing never
+fade. Snapshots that only hold a vacated slot for anti-flash purposes — drag
+starts, minimize, a tiled window turning floating — stay at full opacity as
+before; only real closes fade.
 
 ### Turning animations off
 

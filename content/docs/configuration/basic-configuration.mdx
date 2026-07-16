@@ -104,3 +104,26 @@ the API configures a different part of the compositor:
 | [`sweets.bindswitch(...)`](/docs/configuration/input-devices) | Commands for lid, tablet-mode, and keypad hardware switches |
 | [Mouse bindings](/docs/configuration/mouse-bindings) | Built-in `MOD` + drag to move and resize windows |
 | [`sweets.include(...)`](/docs/configuration/splitting-config) | Load another Lua file, for splitting config across files |
+
+## The Lua environment
+
+Config code runs in a sandboxed Lua 5.4 environment. The compositor is
+security-sensitive system software, so `sweets.lua` gets the language, not the
+operating system:
+
+- **Available**: the base library, `string`, `table`, `math`, `utf8`, and a
+  reduced `os` with only `os.getenv`, `os.time`, `os.date`, `os.clock`, and
+  `os.difftime`.
+- **Not available**: `io`, `package` / `require`, `debug`, `dofile`,
+  `loadfile`, `load`, and the rest of `os` (`os.execute`, `os.exit`,
+  `os.setlocale`, `os.remove`, ...). Use
+  [`sweets.include(...)`](/docs/configuration/splitting-config) to load other
+  config files and [`sweets.exec_once(...)`](/docs/configuration/startup) or
+  [`sweets.bind(..., "spawn", ...)`](/docs/configuration/key-bindings) to run
+  programs.
+
+Loops and helper functions are fine — the full language is there. As a last
+line of defense, a config that runs away (for example `while true do end`)
+is aborted after a generous instruction budget and treated like any other
+config error: the compositor logs it, keeps the last good configuration, and
+shows the error bar.
