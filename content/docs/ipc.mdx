@@ -18,6 +18,30 @@ $XDG_RUNTIME_DIR/sweets-<WAYLAND_DISPLAY>.sock
 and exports `SWEETS_SOCKET` to processes it spawns. `sweetctl` finds the socket
 via `$SWEETS_SOCKET`, falling back to deriving the path from `$WAYLAND_DISPLAY`.
 
+### Trust model
+
+IPC is an owner-only control interface, not a multi-user authorization system.
+Any process running as the compositor's effective user can issue every IPC
+command, including spawning programs, changing outputs, closing windows, and
+stopping Sweets.
+
+Before publishing IPC, Sweets requires `XDG_RUNTIME_DIR` to be an absolute,
+real directory owned by its effective user, writable and searchable by that
+owner, and inaccessible to group and other users. The session launcher enforces
+the same contract before starting the compositor. If validation fails, the
+compositor does not create or export an IPC socket.
+
+The socket is explicitly set to mode `0600`, independent of the process umask.
+Every accepted connection must also report the same effective UID through
+kernel peer credentials (`SO_PEERCRED` on Linux or `getpeereid` on supported BSD
+platforms). Credential lookup failure, a mismatched UID, or a platform without
+a supported peer-credential API is denied. An inherited `SWEETS_SOCKET` is
+cleared and replaced only after the secure listener is ready.
+
+`sweetctl` applies the runtime-directory checks when deriving a socket from
+`WAYLAND_DISPLAY`. Setting `SWEETS_SOCKET` explicitly remains an intentional
+request to connect to that exact path.
+
 ## Protocol
 
 IPC is a bounded, line-framed stream protocol. A client sends exactly one
