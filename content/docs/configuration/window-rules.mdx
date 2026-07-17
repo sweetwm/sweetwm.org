@@ -28,8 +28,8 @@ sweets.rule({ title = "Picture-in-Picture", floating = true, size = { 480, 270 }
 | `monitor` | string | current | Output name to open the window on |
 | `floating` | bool | layout | `true` floats the window, `false` forces tiling |
 | `focus` | bool | auto | `false` opens the window without taking focus |
-| `size` | table | natural | Open size `{ width, height }`; each value is pixels when `> 1` or a fraction of the output when `<= 1`. Floating windows only |
-| `position` | string \| table | `center` | An anchor name (`center`, `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom`, `bottom-right`) or `{ x, y }` coordinates for the window's top-left. Floating windows only |
+| `size` | table | natural | Open size `{ width, height }`; each finite value must be greater than 0 and at most 32767, and is pixels when `> 1` or a fraction of the output when `<= 1`. Floating windows only |
+| `position` | string \| table | `center` | An anchor name (`center`, `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom`, `bottom-right`) or finite `{ x, y }` coordinates from 0 to 32767 for the window's top-left. Floating windows only |
 | `maximized` | bool | `false` | `true` opens the window maximized |
 | `fullscreen` | bool | `false` | `true` opens the window fullscreen (cannot combine with `maximized`) |
 

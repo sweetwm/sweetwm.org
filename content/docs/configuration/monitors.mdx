@@ -26,7 +26,7 @@ sweets.monitor("DP-4", {
 | `position` | table | auto | Layout position `{ x, y }` in logical coordinates |
 | `scale` | num | backend | Output scale, 0.1–16 |
 | `mode` | table | preferred | Resolution `{ width, height }`, 1–32767 pixels |
-| `refresh_hz` | num | backend | Refresh rate in Hz; requires `mode` |
+| `refresh_hz` | num | backend | Refresh rate in Hz, from 0.001 to 1000; requires `mode` |
 | `transform` | string | `normal` | Rotation/flip: `normal`, `90`, `180`, `270`, `flipped`, `flipped-90`, `flipped-180`, `flipped-270` |
 | `enabled` | bool | `true` | Set `false` to start the output powered off (DPMS-style) |
 | `adaptive_sync` | bool | off | Enable variable refresh rate (VRR / FreeSync / G-Sync) when the output and backend support it |

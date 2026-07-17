@@ -55,7 +55,7 @@ sweetctl -j help           # the command list as JSON
 | `outputs` | one line per output: name, mode, position, scale, active workspace |
 | `output <name>` | detailed geometry for one output (`key value` per line) |
 | `output <name> scale <factor>` | set the output scale (0.1–16) at runtime |
-| `output <name> mode <w> <h> [hz]` | set the output mode at runtime |
+| `output <name> mode <w> <h> [hz]` | set the output mode at runtime; optional refresh must be from 0.001 to 1000 Hz |
 | `output <name> position <x> <y>` | set the output's layout position at runtime |
 | `output <name> transform <t>` | set the output transform (`normal`, `90`, `180`, `270`, `flipped`, `flipped-90`, `flipped-180`, `flipped-270`) |
 | `output <name> power <on\|off>` | power the output on or off (DPMS-style) |
@@ -76,6 +76,9 @@ sweetctl -j help           # the command list as JSON
 | `action <name> [arg]` | run any [window-manager action](#actions) — the same set the keybinds use (focus/move by direction, toggles, resize, layout, workspaces, scratchpad, spawn) |
 | `subscribe <event>...` | keep the connection open and stream [events](#events) (`focus`, `view`, `workspace`, `layout`, `title`, or `all`) |
 | `quit` | exit the compositor |
+
+Numeric arguments must be complete finite values. `nan`, infinity, trailing
+characters, overflow, and underflow are rejected rather than approximated.
 
 ## Examples
 

@@ -111,19 +111,24 @@ Config code runs in a sandboxed Lua 5.4 environment. The compositor is
 security-sensitive system software, so `sweets.lua` gets the language, not the
 operating system:
 
-- **Available**: the base library, `string`, `table`, `math`, `utf8`, and a
-  reduced `os` with only `os.getenv`, `os.time`, `os.date`, `os.clock`, and
-  `os.difftime`.
-- **Not available**: `io`, `package` / `require`, `debug`, `dofile`,
-  `loadfile`, `load`, and the rest of `os` (`os.execute`, `os.exit`,
-  `os.setlocale`, `os.remove`, ...). Use
+- **Available**: the base library except protected calls, `string`, `table`,
+  `math`, `utf8`, and a reduced `os` with only `os.getenv`, `os.time`,
+  `os.date`, `os.clock`, and `os.difftime`.
+- **Not available**: `pcall`, `xpcall`, `io`, `package` / `require`, `debug`,
+  `dofile`, `loadfile`, `load`, and the rest of `os` (`os.execute`, `os.exit`,
+  `os.setlocale`, `os.remove`, ...). Protected calls are omitted so a config
+  cannot catch a resource-limit error and continue without its safety guard. Use
   [`sweets.include(...)`](/docs/configuration/splitting-config) to load other
   config files and [`sweets.exec_once(...)`](/docs/configuration/startup) or
   [`sweets.bind(..., "spawn", ...)`](/docs/configuration/key-bindings) to run
   programs.
 
+Every numeric option must resolve to a finite number. Values such as `0/0`,
+`math.huge`, and `-math.huge` are rejected before they can change compositor
+state.
+
 Loops and helper functions are fine — the full language is there. As a last
-line of defense, a config that runs away (for example `while true do end`)
-is aborted after a generous instruction budget and treated like any other
-config error: the compositor logs it, keeps the last good configuration, and
-shows the error bar.
+line of defense, each config load (including its included files) is limited to
+10 million Lua instructions and 16 MiB of Lua-managed memory. A config that runs
+away or exceeds either limit is treated like any other config error: the
+compositor logs it, keeps the last good configuration, and shows the error bar.
