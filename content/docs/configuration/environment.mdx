@@ -17,9 +17,16 @@ Both arguments must be strings. `name` must be non-empty and cannot contain `=`,
 and neither argument can contain embedded NUL bytes. If the same name is
 configured more than once, the later value wins.
 
-Environment entries are applied during startup and after a successful config
-reload, so future `spawn` actions inherit them. A failed reload keeps the
-previous configuration and environment active.
+Environment entries are applied during startup, so they override inherited
+values with the same names and future `spawn` actions inherit the configured
+values. An empty value such as `sweets.env("NAME", "")` exports `NAME` as an
+empty string; it does not unset the variable.
+
+Reload stages every environment change together. A successful reload updates
+configured values and unsets names that were managed by the previous config but
+are omitted from the new config. If parsing, environment application, or output
+validation fails, Sweets restores the exact environment from before the reload
+and keeps the previous configuration active.
 
 <Callout type="warn">
   Configuration sections reject unknown fields, wrong value types, invalid

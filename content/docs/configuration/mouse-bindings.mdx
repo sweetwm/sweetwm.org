@@ -52,5 +52,7 @@ and the adjacent row, and a corner drag moves both. See
   Dropping onto another monitor re-homes the window to that monitor's active
   workspace. A floating window stays wherever you drop it. Applications can also
   start a move or resize themselves (e.g. dragging a client-side titlebar), which
-  Sweets honors the same way.
+  Sweets honors the same way while the initiating pointer button remains held.
+  The request must carry that press's serial and originate from the same window;
+  stale, cross-window, or synthetic requests are ignored.
 </Callout>

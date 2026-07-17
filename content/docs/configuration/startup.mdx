@@ -22,8 +22,9 @@ after Sweets has opened its Wayland socket and initialized IPC. They inherit
 `sweets.lua` changes the commands for the next Sweets session but does not
 launch, stop, or restart any programs in the current one.
 
-On a systemd host, each `exec_once` program in a real login session is tracked
-in a per-session slice (`sweets-session-<WAYLAND_DISPLAY>.slice`) and is stopped
+When Sweets detects a systemd boot, a live systemd user manager, and
+`systemd-run`, each `exec_once` program in a real login session is tracked in a
+per-session slice (`sweets-session-<WAYLAND_DISPLAY>.slice`) and is stopped
 automatically when you log out — including daemons that fork into the background
 (idle daemons, wallpaper daemons). This keeps a daemon from surviving into your
 next login and competing with a freshly started copy.
@@ -34,10 +35,11 @@ session for development spawns its `exec_once` programs directly and never
 touches the systemd session units, so testing a nested instance can never stop
 the daemons of your outer session.
 
-On systems without systemd (for example Artix with runit/OpenRC/dinit),
-`exec_once` still starts every program normally; it just spawns them directly
-without the slice, so this automatic logout cleanup does not apply. A background
-daemon you start this way may need to be stopped by your own logout scripting.
+On systems without systemd (for example Artix with runit/OpenRC/dinit), or when
+the user manager or `systemd-run` is unavailable, `exec_once` still starts every
+program normally. It spawns them directly without the slice, so this automatic
+logout cleanup does not apply. A background daemon you start this way may need
+to be stopped by your own logout scripting.
 
 <Callout type="warn">
   When using the systemd-managed Sweets session, it also starts standard XDG

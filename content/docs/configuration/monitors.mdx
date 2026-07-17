@@ -24,7 +24,7 @@ sweets.monitor("DP-4", {
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
 | `position` | table | auto | Layout position `{ x, y }` in logical coordinates |
-| `scale` | num | backend | Output scale, 0.1–16 |
+| `scale` | num | `1.0` | Output scale, 0.1–16 |
 | `mode` | table | preferred | Resolution `{ width, height }`, 1–32767 pixels |
 | `refresh_hz` | num | backend | Refresh rate in Hz, from 0.001 to 1000; requires `mode` |
 | `transform` | string | `normal` | Rotation/flip: `normal`, `90`, `180`, `270`, `flipped`, `flipped-90`, `flipped-180`, `flipped-270` |
@@ -47,12 +47,15 @@ retries once without VRR so a working mode is never lost.
 
 Toggle it at runtime over IPC with `sweetctl output <name> adaptive_sync on|off`,
 and read the effective state from the `adaptive_sync` line of
-`sweetctl output <name>`.
+`sweetctl output <name>`. Runtime requests are strict: an unsupported setting
+returns an error and does not replace the active in-memory monitor rule.
 
 When a fixed output mode with the requested resolution exists, Sweets picks the
 closest matching refresh rate. If the backend advertises no fixed modes, Sweets
-requests a custom mode. If no advertised mode matches the requested resolution,
-Sweets logs an error and falls back to the preferred mode for that output.
+requests a custom mode. Initial output discovery can fall back to the preferred
+mode when no advertised mode matches. Runtime IPC changes and config reloads are
+strict: Sweets rejects an unavailable or backend-unsupported state and keeps the
+current output state and active configuration.
 
 Sweets also exposes `wlr-output-management-unstable-v1`, so `wlr-randr` and
 `wdisplays` can change the live monitor layout. Those client-driven changes are

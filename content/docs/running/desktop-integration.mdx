@@ -155,9 +155,15 @@ only for a real session started through `sweets-session` (display manager or
 
 - The session launcher exports `XDG_CURRENT_DESKTOP=sweets` and
   `SWEETS_SESSION=1`.
-- On startup Sweets syncs `WAYLAND_DISPLAY` / `XDG_CURRENT_DESKTOP` into the
-  D-Bus/systemd activation environment and starts `sweets-session.target`, which
-  brings up `graphical-session.target` (the portal requires it).
+- On startup Sweets asks `dbus-update-activation-environment` to sync
+  `WAYLAND_DISPLAY`, `XDG_CURRENT_DESKTOP`, and `XDG_SESSION_TYPE` into the
+  portable D-Bus activation environment.
+- When Sweets detects both a systemd boot and a live systemd user manager, the
+  same sync also updates systemd. Sweets then starts `sweets-session.target`
+  (which brings up `graphical-session.target`) and refreshes existing portal
+  services. These requests run in order; if the activation updater is missing,
+  Sweets can still start the target but skips portal refresh rather than
+  restarting portals with stale environment state.
 - `sweets-portals.conf` routes the portal to backends for the `sweets` desktop:
   file dialogs to `xdg-desktop-portal-gtk`, screenshot/screencast to
   `xdg-desktop-portal-wlr`.
@@ -166,6 +172,13 @@ Install these with `dev/install-local` (or `meson install`). You need
 `xdg-desktop-portal` plus `xdg-desktop-portal-gtk` (file dialogs) and
 `xdg-desktop-portal-wlr` (screen sharing) installed. Nested/dev runs deliberately
 skip all of this so they never disturb the host session's portals.
+
+On runit, OpenRC, dinit, and other non-systemd systems, Sweets never invokes
+`systemctl`, `systemd-run`, or systemd-specific D-Bus update flags. Portable
+D-Bus activation syncing still runs when `dbus-update-activation-environment`
+is installed; starting portal services remains the responsibility of the user
+session or service manager. The compositor log reports which integrations were
+requested and which were skipped.
 
 <Callout type="info">
   If a save dialog fails with `Could not activate ... portal.Desktop` after a

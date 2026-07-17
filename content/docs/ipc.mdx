@@ -99,6 +99,7 @@ sweetctl -j help           # the command list as JSON
 | `output <name> power <on\|off>` | power the output on or off (DPMS-style) |
 | `output all power <on\|off>` | power all connected outputs on or off |
 | `output <name> enabled <true\|false>` | raw alias for output power state |
+| `output <name> adaptive_sync <on\|off>` | enable or disable VRR when supported |
 | `workspaces` | active + non-empty workspaces with window counts, layout, and master position, plus a `special` line for the special workspace |
 | `views` | one line per window: output, workspace, app-id, any of `floating`/`minimized`/`fullscreen`/`maximized`/`focused`, optional `icon="<name>"` (xdg-toplevel-icon override, when set), and quoted title |
 | `inputs` | one line per input device: kind, pointer type, libinput state, quoted name |
@@ -150,13 +151,18 @@ sweetctl subscribe focus title
 ```
 
 <Callout type="info">
-  Setting `scale`, `mode`, `position`, `transform`, `power`, or `enabled`
-  updates the in-memory monitor config and applies it to the connected output
-  immediately. The change is runtime-only: it is not written back to
-  `sweets.lua`, so `reload` (or restart) reverts to the file. `output all
-  power ...` affects connected outputs only. An unsupported mode falls back to
-  the preferred mode and replies `ERR`. Powering an output off keeps its windows
-  assigned; they reappear when it is powered on again.
+  Setting `scale`, `mode`, `position`, `transform`, `power`, `enabled`, or
+  `adaptive_sync` stages the in-memory monitor rule, tests the connected output,
+  and publishes the rule only after the backend accepts it. A rejected request
+  replies `ERR` and leaves both the active rule and output unchanged. The change
+  is runtime-only: it is not written back to `sweets.lua`, so `reload` (or
+  restart) reverts to the file.
+
+  `output all power ...` affects connected outputs only and applies each output
+  independently. If only some outputs accept the request, it replies `ERR`,
+  reports `OK` or `ERR` for every connector, and keeps the successful changes.
+  Powering an output off keeps its windows assigned; they reappear when it is
+  powered on again.
 </Callout>
 
 Sweets also reloads `sweets.lua` automatically when it — or any
