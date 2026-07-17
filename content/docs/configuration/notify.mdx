@@ -38,5 +38,11 @@ or `"Noto Sans Bold 12"`.
   broken config (or run `echo test | sweetnag --bg "#1E2030"`) to preview them.
 </Callout>
 
+Sweets streams the message to `sweetnag` without pausing input or rendering. If
+a helper hangs, dismissing or replacing the bar gives it a short shutdown grace
+period and then forces it closed. The on-screen message is limited to 64 KiB;
+larger errors end with a truncation notice while the complete recorded error
+remains available through `sweetctl config-error`.
+
 The active values are reported by `sweetctl config` as `notify_background`,
 `notify_text`, `notify_accent`, and `notify_font`.

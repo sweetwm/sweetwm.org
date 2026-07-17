@@ -37,9 +37,13 @@ the daemons of your outer session.
 
 On systems without systemd (for example Artix with runit/OpenRC/dinit), or when
 the user manager or `systemd-run` is unavailable, `exec_once` still starts every
-program normally. It spawns them directly without the slice, so this automatic
-logout cleanup does not apply. A background daemon you start this way may need
-to be stopped by your own logout scripting.
+program normally. Sweets supervises the directly launched process session and,
+on a clean compositor shutdown, asks it to stop before applying a bounded forced
+termination. This also reaches descendants of a still-running command that
+remain in its process group. A command that exits after backgrounding a daemon,
+or a program that fully daemonizes into a new session, can escape portable
+tracking, so logout scripting may still be needed for such daemons. Systemd
+slices remain the stronger cleanup path, including after abnormal termination.
 
 <Callout type="warn">
   When using the systemd-managed Sweets session, it also starts standard XDG
