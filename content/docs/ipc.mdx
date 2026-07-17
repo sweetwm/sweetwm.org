@@ -20,13 +20,27 @@ via `$SWEETS_SOCKET`, falling back to deriving the path from `$WAYLAND_DISPLAY`.
 
 ## Protocol
 
-One request per connection: the client sends a single command line, the server
-replies and closes. Responses begin with `OK` or `ERR <message>`; query data
-follows on subsequent lines. Unknown commands are rejected (`ERR`). `sweetctl`
-prints the response and exits non-zero on `ERR`.
+IPC is a bounded, line-framed stream protocol. A client sends exactly one
+command terminated by a newline (`\n`). The command may contain at most 4096
+bytes before that newline and may not contain NUL bytes. Sweets waits for the
+complete frame before dispatching it; EOF before the newline, an oversized
+frame, and malformed subscription requests are rejected without executing a
+command. `sweetctl` adds the framing newline automatically.
 
-The one exception is `subscribe`: that connection stays open and the server keeps
-streaming [event lines](#events) until the client disconnects.
+For a normal request, the server replies and closes the connection. EOF is the
+response boundary. Responses begin with `OK` or `ERR <message>`; query data
+follows on subsequent lines. Unknown commands are rejected (`ERR`). A one-shot
+response is limited to 4 MiB. `sweetctl` prints the response and exits non-zero
+on `ERR`.
+
+The one exception is `subscribe`: after the initial `OK` line, that connection
+stays open and the server keeps streaming newline-terminated
+[event lines](#events) until the client disconnects. A subscriber that falls
+more than 1 MiB behind is disconnected so it cannot stall the compositor.
+
+Sweets accepts at most 64 simultaneous IPC connections. Incomplete requests and
+one-shot clients that do not consume their response are closed after 5 seconds.
+Established subscriptions are intentionally exempt from the idle timeout.
 
 Pass [`-j`/`--json`](#json-output) before the command to get the read queries as
 machine-readable JSON instead of text.
