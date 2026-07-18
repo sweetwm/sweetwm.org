@@ -157,6 +157,28 @@ temporary display-driver issue does not flood the session log.
 Use `-l <path>` to write to one explicit custom log file instead. That mode
 does not create a session archive, symlink, retention cleanup, or size cap.
 
+## Fatal crashes
+
+A normal build writes a short fatal-signal notice to stderr and the active
+session log for `SIGSEGV`, `SIGABRT`, `SIGBUS`, `SIGFPE`, or `SIGILL`. Sweets
+then restores the signal's default behavior, preserving its exit status and any
+core dump enabled by your operating system.
+
+Sweets deliberately does not build a backtrace inside the signal handler.
+Unwinding there is not reliably safe when memory, stack, or dynamic-loader
+state may already be damaged. Use the resulting core dump with a debugger for
+the full stack instead:
+
+```bash
+ulimit -c unlimited
+gdb ./build/sweets core
+(gdb) thread apply all bt full
+```
+
+The exact core-file location and retention policy depend on your operating
+system. AddressSanitizer builds leave fatal-signal handling to ASan so its more
+detailed report is not replaced by the normal Sweets notice.
+
 ## Install system-wide
 
 ```bash

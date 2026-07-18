@@ -53,9 +53,12 @@ returns an error and does not replace the active in-memory monitor rule.
 When a fixed output mode with the requested resolution exists, Sweets picks the
 closest matching refresh rate. If the backend advertises no fixed modes, Sweets
 requests a custom mode. Initial output discovery can fall back to the preferred
-mode when no advertised mode matches. Runtime IPC changes and config reloads are
-strict: Sweets rejects an unavailable or backend-unsupported state and keeps the
-current output state and active configuration.
+mode when no advertised mode matches. Reload skips the hardware transaction when
+the monitor rules are unchanged, so an unrelated save preserves an existing
+startup fallback. Runtime IPC changes, changed monitor rules, and reloads that
+replace IPC-edited monitor state are strict: Sweets rejects an unavailable or
+backend-unsupported state and keeps the current output state and active
+configuration.
 
 Sweets also exposes `wlr-output-management-unstable-v1`, so `wlr-randr` and
 `wdisplays` can change the live monitor layout. Those client-driven changes are
