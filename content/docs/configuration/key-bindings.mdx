@@ -4,19 +4,20 @@ description: Bind keys and multi-key sequences with sweets.bind, plus the packag
 icon: Keyboard
 ---
 
-`sweets.bind(spec, action [, arg])` maps a key combination or short key
-sequence to a compositor action.
+`sweets.bind(spec, action [, arg])` maps a key combination or short key sequence
+to a compositor action.
 
 ## `sweets.bind(spec, action [, arg])`
 
 `spec` is one or more whitespace-separated key combinations. A combination is a
-`+`-separated string of modifiers and one key, e.g. `"MOD+Shift+Return"`.
-`MOD` expands to `mod_key`; other modifiers are `Shift`,
-`Ctrl`, `Alt`, `Super`. The key name is matched case-insensitively (so `q` and
-`Q` are the same key; use `Shift` for the shifted action). Keys use xkb names
-(`Return`, `space`, `1`, `q`, …), including the `XF86` multimedia keysyms such as
-`XF86AudioRaiseVolume`, `XF86AudioMute`, and `XF86MonBrightnessUp` for media keys
-(see [Media keys](#media-keys)).
+`+`-separated string of modifiers and one key, such as `"MOD+Shift+Return"`.
+
+- `MOD` expands to `mod_key`. Other modifiers are `Shift`, `Ctrl`, `Alt`, and
+  `Super`.
+- Key names match case-insensitively, so `q` and `Q` are the same key. Use
+  `Shift` for the shifted action.
+- Keys use xkb names: `Return`, `space`, `1`, `q`, and the `XF86` multimedia
+  keysyms. See [Media keys](#media-keys).
 
 ```lua
 sweets.bind("MOD+Return", "spawn", "foot")
@@ -26,20 +27,21 @@ sweets.bind("MOD+Shift+q", "quit")
 
 ### Key sequences
 
-Put spaces between steps to create Emacs/Vim-style sequences. For example,
-release `MOD` after `b`, then press `f` or `c`:
+Put spaces between steps for Emacs/Vim-style sequences. Release `MOD` after `b`,
+then press `f` or `c`:
 
 ```lua
 sweets.bind("MOD+b f", "spawn", "firefox")
 sweets.bind("MOD+b c", "spawn", "chromium")
 ```
 
-The first step is consumed while Sweets waits for the next one. A sequence times
-out after one second; an unmatched next key also cancels it and is consumed.
-Pressing `Escape` is therefore a harmless way to cancel a pending sequence.
-Sequences may contain up to eight steps, and each step may have its own
-modifiers. One sequence cannot be the prefix of another binding: use distinct
-bindings rather than combining, for example, `"MOD+b"` and `"MOD+b f"`.
+The first step is consumed while Sweets waits for the next. A sequence times out
+after one second. An unmatched next key cancels it and is consumed, so `Escape`
+is a harmless way to cancel.
+
+Sequences may have up to eight steps, each with its own modifiers. One sequence
+cannot be the prefix of another binding — do not combine `"MOD+b"` and
+`"MOD+b f"`.
 
 ### Actions
 
@@ -49,61 +51,57 @@ bindings rather than combining, for example, `"MOD+b"` and `"MOD+b f"`.
 | `close` | — | Close the focused window |
 | `quit` | — | Exit the compositor |
 | `reload` | — | Reload this config (fail-safe) |
-| `dismiss_error` | — | Hide the config-error bar (it returns on the next failed reload) |
-| `focus_next` | — | Focus the next window (cycle) |
-| `focus_prev` | — | Focus the previous window (cycle) |
-| `focus_left` | — | Focus the nearest tiled window left (crosses monitors, see `focus_cross_monitor`) |
-| `focus_right` | — | Focus the nearest tiled window right (crosses monitors, see `focus_cross_monitor`) |
-| `focus_up` | — | Focus the nearest tiled window up (crosses monitors, see `focus_cross_monitor`) |
-| `focus_down` | — | Focus the nearest tiled window down (crosses monitors, see `focus_cross_monitor`) |
-| `move_left` | — | Move the focused window left, swapping neighbors (crosses monitors, see `move_cross_monitor`). A window in a [tabbed group](/docs/configuration/layout#tabbed-groups) carries the whole group |
-| `move_right` | — | Move the focused window right, swapping neighbors (crosses monitors, see `move_cross_monitor`). A window in a tabbed group carries the whole group |
-| `move_up` | — | Move the focused window up, swapping neighbors (crosses monitors, see `move_cross_monitor`). A window in a tabbed group carries the whole group |
-| `move_down` | — | Move the focused window down, swapping neighbors (crosses monitors, see `move_cross_monitor`). A window in a tabbed group carries the whole group |
-| `move_eject_left` | — | Eject the focused tab from its [tabbed group](/docs/configuration/layout#tabbed-groups), then move it left as a lone window (falls back to `move_left` when the focus is not in a group) |
-| `move_eject_right` | — | Eject the focused tab from its tabbed group, then move it right as a lone window (falls back to `move_right` when ungrouped) |
-| `move_eject_up` | — | Eject the focused tab from its tabbed group, then move it up as a lone window (falls back to `move_up` when ungrouped) |
-| `move_eject_down` | — | Eject the focused tab from its tabbed group, then move it down as a lone window (falls back to `move_down` when ungrouped) |
-| `resize_grow` | — | Grow the focused tiled window along the horizontal axis (master or stack, depending on `master_position`) |
-| `resize_shrink` | — | Shrink the focused tiled window along the horizontal axis |
-| `resize_grow_vertical` | — | Grow the focused tiled window along the vertical axis |
-| `resize_shrink_vertical` | — | Shrink the focused tiled window along the vertical axis |
+| `dismiss_error` | — | Hide the config-error bar |
+| `focus_next` / `focus_prev` | — | Focus the next / previous window (cycle) |
+| `focus_left` / `focus_right` / `focus_up` / `focus_down` | — | Focus the nearest tiled window that way |
+| `move_left` / `move_right` / `move_up` / `move_down` | — | Move the focused window, swapping neighbors |
+| `move_eject_left` / `move_eject_right` / `move_eject_up` / `move_eject_down` | — | Eject the focused tab from its group, then move it |
+| `resize_grow` / `resize_shrink` | — | Grow / shrink the focused tiled window horizontally |
+| `resize_grow_vertical` / `resize_shrink_vertical` | — | Grow / shrink it vertically |
 | `toggle_floating` | — | Toggle floating on the focused window |
-| `layout` | layout name | Set the active workspace's layout: `tile`, `dwindle`, `centered`, `grid`, or `columns` |
-| `cycle_layout` | `next` / `prev` (optional) | Step the active workspace through the [`cycle`](/docs/configuration/layout#cycling-layouts) set (default `next`, wraps) |
-| `group` | — | Toggle a [tabbed group](/docs/configuration/layout#tabbed-groups) on the focused tiled window: wrap it into a group (new windows then join as tabs) or dissolve the group it belongs to (alias `toggle_group`) |
-| `cycle_tab` | `next` / `prev` (optional) | Move focus to the next/prev tab within the focused window's [group](/docs/configuration/layout#tabbed-groups), wrapping (default `next`; no-op unless focused window is in a group) |
-| `move_tab` | `next` / `prev` (optional) | Reorder the focused tab one step within its group, wrapping (default `next`) |
-| `eject` | — | Pull the focused window out of its group back into its own tile, keeping focus (alias `tab_eject`) |
-| `master_position` | position name | Set the active workspace's master side: `left`, `right`, `top`, or `bottom` |
-| `cycle_master_position` | — | Rotate the active workspace's master side (left → right → top → bottom, wraps) |
-| `grid_balance` | — | Reset the active `grid` workspace to even rows and columns (no-op on other layouts) |
-| `special_toggle` | — | Show or hide the private special workspace overlay |
-| `special_move` | — | Move the focused window into the private special workspace |
-| `fullscreen` | — | Toggle fullscreen on the focused window (alias `toggle_fullscreen`) |
-| `maximize` | — | Toggle the focused window to the full usable area, keeping outer gaps and borders (alias `toggle_maximize`) |
-| `minimize` | — | Minimize the focused window: hide it from the layout and focus, keeping its taskbar entry |
-| `unminimize` | — | Restore the most-recently-focused minimized window from any workspace onto the current workspace (alias `restore`) |
-| `workspace` | number `1`–`10` | Switch to a workspace (see `workspace_mode`) |
-| `workspace_move` | number `1`–`10` | Move the focused window to workspace (see `workspace_move_follow`) |
+| `layout` | layout name | Set the workspace layout: `tile`, `dwindle`, `centered`, `grid`, or `columns` |
+| `cycle_layout` | `next` / `prev` | Step through the [`cycle`](/docs/configuration/layout#cycling-layouts) set (default `next`, wraps) |
+| `group` | — | Toggle a [tabbed group](/docs/configuration/layout#tabbed-groups) on the focused window (alias `toggle_group`) |
+| `cycle_tab` | `next` / `prev` | Move focus between tabs in the focused window's group (default `next`, wraps) |
+| `move_tab` | `next` / `prev` | Reorder the focused tab one step (default `next`, wraps) |
+| `eject` | — | Pull the focused window out of its group into its own tile (alias `tab_eject`) |
+| `master_position` | position name | Set the master side: `left`, `right`, `top`, or `bottom` |
+| `cycle_master_position` | — | Rotate the master side (left → right → top → bottom, wraps) |
+| `grid_balance` | — | Reset a `grid` workspace to even rows and columns |
+| `special_toggle` | — | Show or hide the special workspace overlay |
+| `special_move` | — | Move the focused window into the special workspace |
+| `fullscreen` | — | Toggle fullscreen (alias `toggle_fullscreen`) |
+| `maximize` | — | Toggle full usable area, keeping outer gaps and borders (alias `toggle_maximize`) |
+| `minimize` | — | Hide the focused window from layout and focus, keeping its taskbar entry |
+| `unminimize` | — | Restore the last minimized window onto the current workspace (alias `restore`) |
+| `workspace` | number `1`–`10` | Switch to a workspace |
+| `workspace_move` | number `1`–`10` | Move the focused window to a workspace |
 
-`scratchpad_toggle` and `scratchpad_move` are accepted compatibility aliases for
-the special-workspace actions.
+Notes on the directional actions:
 
-Default bindings come from the packaged Lua config. A user config can replace any
-single default by binding the same key combo again; defaults that are not rebound
-stay active.
+- Focus and move actions can cross monitors. See
+  [`focus_cross_monitor` and `move_cross_monitor`](/docs/configuration/general).
+- `move_*` on a window in a
+  [tabbed group](/docs/configuration/layout#tabbed-groups) carries the whole
+  group. `move_eject_*` peels off just the focused tab, and falls back to a
+  plain `move_*` when the window is ungrouped.
+- `cycle_tab`, `move_tab`, and `eject` are no-ops unless the focused window is
+  in a group.
+
+`scratchpad_toggle` and `scratchpad_move` are compatibility aliases for the
+special-workspace actions.
+
+Default bindings come from the packaged Lua config. A user config replaces any
+default by binding the same combo again. Defaults that are not rebound stay
+active.
 
 <Callout type="info">
-  If neither the packaged defaults nor the user config provide bindings, Sweets
-  uses only the emergency C set: `MOD+Return`, `MOD+q`, `MOD+Shift+q`, and
+  If neither the packaged defaults nor your config provide bindings, Sweets uses
+  only the emergency C set: `MOD+Return`, `MOD+q`, `MOD+Shift+q`, and
   `MOD+Shift+r`.
 </Callout>
 
 ## Default bindings
-
-These bindings are defined by the packaged Lua config and remain active unless
-the user config replaces them.
 
 | Binding | Action |
 | --- | --- |
@@ -114,40 +112,38 @@ the user config replaces them.
 | `MOD+Shift+e` | dismiss the config-error bar |
 | `MOD+j` / `MOD+k` | focus next / previous (cycle) |
 | `MOD+h` / `MOD+l` | focus left / right (directional) |
-| `MOD+Arrows` | focus left / right / up / down (directional) |
+| `MOD+Arrows` | focus left / right / up / down |
 | `MOD+Shift+h` / `MOD+Shift+l` | move focused window left / right |
 | `MOD+Shift+j` / `MOD+Shift+k` | move focused window down / up |
 | `MOD+Shift+Arrows` | move focused window left / right / up / down |
-| `MOD+Space` | toggle floating on focused window |
+| `MOD+Space` | toggle floating |
 | `MOD+s` | show or hide the special workspace |
 | `MOD+Shift+s` | move focused window to the special workspace |
-| `MOD+f` | toggle fullscreen on focused window |
-| `MOD+Shift+f` | toggle maximize (full usable area) on focused window |
+| `MOD+f` | toggle fullscreen |
+| `MOD+Shift+f` | toggle maximize |
 | `MOD+m` | minimize focused window |
 | `MOD+Shift+m` | restore the last minimized window |
-| `MOD+=` / `MOD+-` | grow / shrink the focused tiled window horizontally |
-| `MOD+Shift+=` / `MOD+Shift+-` | grow / shrink the focused stack window vertically |
-| `MOD+KP_Add` / `MOD+KP_Subtract` | horizontal resize (with Shift: vertical resize) |
+| `MOD+=` / `MOD+-` | grow / shrink horizontally |
+| `MOD+Shift+=` / `MOD+Shift+-` | grow / shrink vertically |
+| `MOD+KP_Add` / `MOD+KP_Subtract` | horizontal resize (with Shift: vertical) |
 | `MOD+b`, then `f` / `c` | spawn Firefox / Chromium |
 | `MOD+[1-9]`, `MOD+0` | switch workspace (`MOD+0` is 10) |
 | `MOD+Shift+[1-9]`, `MOD+Shift+0` | move focused window to workspace |
 
-`MOD` is the configured `mod_key` (default `SUPER`).
+`MOD` is the configured `mod_key`, default `SUPER`.
 
 The special workspace is a private, modal workspace shown as a dimmed overlay on
-the active output. Every assigned window appears together using the normal
-master/stack layout and gap settings. Windows mapped while it is open join the
-same special workspace automatically. Configure the dim color with
+the active output. Its windows use the normal layout and gap settings. Windows
+mapped while it is open join it automatically. Set the dim color with
 `sweets.special({ dim = "#000000A6" })`.
 
 ## Media keys
 
-The packaged config also binds the `XF86` multimedia keys to external helper
-commands via `spawn`. They have no modifier, so they work straight from a
-laptop's volume/brightness/playback keys. Each needs the matching tool installed;
-rebind or remove them in your user config if you use different tools.
+The packaged config binds the `XF86` multimedia keys to helper commands via
+`spawn`. They have no modifier, so they work straight from a laptop's keys. Each
+needs the matching tool installed.
 
-| Binding | Action (default command) | Tool |
+| Binding | Action | Tool |
 | --- | --- | --- |
 | `XF86AudioRaiseVolume` | raise volume 5% (capped at 100%) | wpctl |
 | `XF86AudioLowerVolume` | lower volume 5% | wpctl |
@@ -160,7 +156,6 @@ rebind or remove them in your user config if you use different tools.
 | `XF86AudioStop` | stop playback | playerctl |
 
 <Callout type="info">
-  The volume and mute binds use `wpctl` (PipeWire/WirePlumber). On a PulseAudio
-  system, rebind them to the `pactl` equivalents shown in the packaged
-  `sweets.lua`.
+  The volume binds use `wpctl` (PipeWire/WirePlumber). On PulseAudio, rebind
+  them to the `pactl` equivalents shown in the packaged `sweets.lua`.
 </Callout>

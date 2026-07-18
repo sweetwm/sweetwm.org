@@ -148,26 +148,25 @@ Every normal Sweets run gets its own private log file:
 ```
 
 `~/.local/state/sweets/sweets.log` is a symlink to the current session, so it
-remains the convenient path for `tail -f`. Sweets retains the newest ten
-session logs and limits each default session log to 20 MiB. If that limit is
-reached, logging continues on stderr rather than using more disk space.
-Repeated DRM page-flip busy errors are condensed into periodic summaries, so a
-temporary display-driver issue does not flood the session log.
+stays the convenient path for `tail -f`.
 
-Use `-l <path>` to write to one explicit custom log file instead. That mode
-does not create a session archive, symlink, retention cleanup, or size cap.
+Sweets keeps the newest ten session logs and caps each at 20 MiB. Past that
+limit, logging continues on stderr instead of using more disk. Repeated DRM
+page-flip busy errors are condensed into periodic summaries, so a temporary
+driver issue does not flood the log.
+
+Use `-l <path>` to write to one custom log file instead. That mode skips the
+session archive, symlink, retention cleanup, and size cap.
 
 ## Fatal crashes
 
-A normal build writes a short fatal-signal notice to stderr and the active
-session log for `SIGSEGV`, `SIGABRT`, `SIGBUS`, `SIGFPE`, or `SIGILL`. Sweets
-then restores the signal's default behavior, preserving its exit status and any
-core dump enabled by your operating system.
+A normal build writes a short fatal-signal notice to stderr and the session log
+for `SIGSEGV`, `SIGABRT`, `SIGBUS`, `SIGFPE`, or `SIGILL`. Sweets then restores
+the signal's default behavior, preserving its exit status and any core dump.
 
 Sweets deliberately does not build a backtrace inside the signal handler.
-Unwinding there is not reliably safe when memory, stack, or dynamic-loader
-state may already be damaged. Use the resulting core dump with a debugger for
-the full stack instead:
+Unwinding there is not safe when memory, stack, or loader state may already be
+damaged. Use the core dump with a debugger instead:
 
 ```bash
 ulimit -c unlimited
@@ -175,9 +174,9 @@ gdb ./build/sweets core
 (gdb) thread apply all bt full
 ```
 
-The exact core-file location and retention policy depend on your operating
-system. AddressSanitizer builds leave fatal-signal handling to ASan so its more
-detailed report is not replaced by the normal Sweets notice.
+Core-file location and retention depend on your operating system.
+AddressSanitizer builds leave fatal-signal handling to ASan, so its more
+detailed report is not replaced by the Sweets notice.
 
 ## Install system-wide
 

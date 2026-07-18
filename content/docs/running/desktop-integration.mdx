@@ -29,31 +29,33 @@ printf 'primary hello\n' | wl-copy --primary
 wl-paste --primary
 ```
 
-Clipboard managers that use either legacy `wlr-data-control` or newer
+Clipboard managers using either legacy `wlr-data-control` or newer
 `ext-data-control` can observe and restore selections.
 
 ## Drag and Drop
 
-The same `wl_data_device_manager` global powers client drag-and-drop. You can
-drag files, text, or other content between native Wayland applications — for
-example dragging a folder out of a file manager and dropping it into a browser
-upload field or a text editor. Both pointer drags and touch drags are supported,
-and the drag icon (when the source provides one) follows the cursor or touch
-point above all windows.
+The same `wl_data_device_manager` global powers client drag-and-drop. Drag
+files, text, or other content between native Wayland applications — a folder
+from a file manager into a browser upload field, for example.
 
-Keyboard focus does not change while a drag is in progress; the window that was
-focused before the drag keeps focus once you drop.
+Both pointer and touch drags work. The drag icon, when the source provides one,
+follows the cursor above all windows.
+
+Keyboard focus does not change during a drag. The window focused before the drag
+keeps focus after you drop.
+
+## Screenshots and screen capture
 
 Sweets implements the standard wlroots screen-capture protocols, so external
-tools work without any compositor-side configuration:
+tools work without configuration:
 
-- Legacy `wlr-screencopy` (`zwlr_screencopy_manager_v1`) — `grim`, `slurp`,
+- **Legacy `wlr-screencopy`** (`zwlr_screencopy_manager_v1`) — `grim`, `slurp`,
   `wf-recorder`, older OBS.
-- Modern `ext-image-copy-capture` with an output capture source — current
-  versions of `grim`, `hyprshot`, and other up-to-date screenshot tools.
-- Per-window capture via `ext-foreign-toplevel-image-capture` — lets a client
-  capture a single application window (paired with `ext-foreign-toplevel-list`)
-  instead of a whole output, for window-only screen sharing.
+- **Modern `ext-image-copy-capture`** with an output capture source — current
+  `grim`, `hyprshot`, and other up-to-date tools.
+- **Per-window capture** via `ext-foreign-toplevel-image-capture` — captures a
+  single application window instead of a whole output, for window-only screen
+  sharing. Paired with `ext-foreign-toplevel-list`.
 
 ```sh
 grim screenshot.png                          # whole output
@@ -61,21 +63,18 @@ hyprshot -m region --raw | satty --filename - # region into an editor
 ```
 
 <Callout type="info">
-  There is no built-in keybind or IPC command for screenshots yet; bind your
-  tool of choice in `sweets.lua`, e.g.
-  `sweets.bind("MOD+Print", "spawn", "grim ...")`.
+  There is no built-in screenshot keybind or IPC command yet. Bind your tool of
+  choice, e.g. `sweets.bind("MOD+Print", "spawn", "grim ...")`.
 </Callout>
 
 ## Idle tools
 
-Sweets implements `ext-idle-notify-v1` and `idle-inhibit-v1`, so tools such as
-`swayidle` can observe user inactivity and apps such as video players can block
-idle behavior while they need to stay active. Keyboard and pointer input reset
-the idle timer.
+Sweets implements `ext-idle-notify-v1` and `idle-inhibit-v1`. Tools like
+`swayidle` can observe inactivity, and apps like video players can block idle
+behavior. Keyboard and pointer input reset the idle timer.
 
 Sweets also implements `wlr-output-power-management-unstable-v1`. Tools such as
-`wlopm` can power outputs directly, and `sweetctl` exposes the same behavior for
-scripts:
+`wlopm` can power outputs directly, and `sweetctl` exposes the same for scripts:
 
 ```sh
 sweetctl output DP-1 power off
@@ -92,16 +91,15 @@ swayidle -w \
 ```
 
 <Callout type="info">
-  Output power changes are runtime-only and are not written back to
-  `sweets.lua`. Reloading config or restarting Sweets restores the file-backed
-  monitor state.
+  Output power changes are runtime-only and are not written to `sweets.lua`. A
+  reload or restart restores the file-backed monitor state.
 </Callout>
 
 ## Display Configuration
 
 Sweets implements `wlr-output-management-unstable-v1`, so output configuration
-clients can inspect and apply a complete monitor layout. `wlr-randr` is useful
-for terminal-driven changes, while `wdisplays` provides a graphical editor.
+clients can inspect and apply a complete monitor layout. Use `wlr-randr` for
+terminal changes or `wdisplays` for a graphical editor.
 
 ```sh
 # confirm the protocol and inspect the current layout
@@ -114,13 +112,11 @@ wdisplays
 
 The protocol validates a complete requested configuration with the backend
 before applying it, so unsupported combinations are rejected without a partial
-monitor rearrangement. Successful changes update the live output state and
-`sweetctl outputs` immediately.
+rearrangement. Successful changes update `sweetctl outputs` immediately.
 
 <Callout type="info">
-  Display-client changes are runtime-only. Sweets keeps them for the running
-  session, but does not write `sweets.lua`; a config reload or restart restores
-  the Lua monitor rules.
+  Display-client changes are runtime-only. Sweets keeps them for the session but
+  does not write `sweets.lua`. A reload or restart restores the Lua rules.
 </Callout>
 
 ## Night Light and Gamma
@@ -135,10 +131,10 @@ wayland-info | rg zwlr_gamma_control_manager_v1
 
 ## Screen Lockers
 
-Sweets implements `ext-session-lock-v1`, so screen lockers such as Veila can take
-over the session securely. While locked, Sweets covers every output with an
-opaque black scene, routes keyboard and pointer input only to lock surfaces, and
-keeps newly mapped normal windows behind the lock.
+Sweets implements `ext-session-lock-v1`, so lockers such as Veila can take over
+the session securely. While locked, Sweets covers every output with an opaque
+black scene, routes input only to lock surfaces, and keeps newly mapped windows
+behind the lock.
 
 <Callout type="warn">
   If the locker exits without sending an unlock request, Sweets keeps the
@@ -149,60 +145,53 @@ keeps newly mapped normal windows behind the lock.
 ### Save dialogs and screen sharing (xdg-desktop-portal)
 
 Tools like satty open a **Save** dialog through `xdg-desktop-portal`, and
-browsers/OBS use it for screen sharing. Sweets wires this up automatically, but
-only for a real session started through `sweets-session` (display manager or
-`sweets-session` on a TTY):
+browsers and OBS use it for screen sharing. Sweets wires this up automatically,
+but only for a real session started through `sweets-session`.
+
+What happens on startup:
 
 - The session launcher exports `XDG_CURRENT_DESKTOP=sweets` and
   `SWEETS_SESSION=1`.
-- On startup Sweets asks `dbus-update-activation-environment` to sync
-  `WAYLAND_DISPLAY`, `XDG_CURRENT_DESKTOP`, and `XDG_SESSION_TYPE` into the
-  portable D-Bus activation environment.
-- When Sweets detects both a systemd boot and a live systemd user manager, the
-  same sync also updates systemd. Sweets then starts `sweets-session.target`
-  (which brings up `graphical-session.target`) and refreshes existing portal
-  services. These requests run in order; if the activation updater is missing,
-  Sweets can still start the target but skips portal refresh rather than
-  restarting portals with stale environment state.
-- `sweets-portals.conf` routes the portal to backends for the `sweets` desktop:
-  file dialogs to `xdg-desktop-portal-gtk`, screenshot/screencast to
-  `xdg-desktop-portal-wlr`.
+- Sweets asks `dbus-update-activation-environment` to sync `WAYLAND_DISPLAY`,
+  `XDG_CURRENT_DESKTOP`, and `XDG_SESSION_TYPE` into the D-Bus activation
+  environment.
+- On a systemd boot with a live user manager, that sync also updates systemd.
+  Sweets then starts `sweets-session.target` and refreshes existing portal
+  services. If the activation updater is missing, Sweets starts the target but
+  skips the portal refresh rather than restarting portals with stale state.
+- `sweets-portals.conf` routes file dialogs to `xdg-desktop-portal-gtk` and
+  screenshot/screencast to `xdg-desktop-portal-wlr`.
 
-Install these with `dev/install-local` (or `meson install`). You need
-`xdg-desktop-portal` plus `xdg-desktop-portal-gtk` (file dialogs) and
-`xdg-desktop-portal-wlr` (screen sharing) installed. Nested/dev runs deliberately
-skip all of this so they never disturb the host session's portals.
+Install these with `dev/install-local` or `meson install`. You need
+`xdg-desktop-portal` plus `xdg-desktop-portal-gtk` and `xdg-desktop-portal-wlr`.
+Nested and dev runs skip all of this so they never disturb the host session.
 
 On runit, OpenRC, dinit, and other non-systemd systems, Sweets never invokes
-`systemctl`, `systemd-run`, or systemd-specific D-Bus update flags. Portable
-D-Bus activation syncing still runs when `dbus-update-activation-environment`
-is installed; starting portal services remains the responsibility of the user
-session or service manager. The compositor log reports which integrations were
-requested and which were skipped.
+`systemctl` or `systemd-run`. Portable D-Bus activation syncing still runs when
+`dbus-update-activation-environment` is installed. Starting portal services is
+left to the user session or service manager. The log reports which integrations
+were requested and which were skipped.
 
 <Callout type="info">
   If a save dialog fails with `Could not activate ... portal.Desktop` after a
-  prior session of a different compositor, the activation environment was stale;
-  relaunching through `sweets-session` resyncs it.
+  session of a different compositor, the activation environment was stale.
+  Relaunching through `sweets-session` resyncs it.
 </Callout>
 
 ### Keyring and secrets (optional)
 
-Most password storage does not involve the compositor at all: native apps talk
-to a keyring daemon over the Secret Service D-Bus API
-(`org.freedesktop.secrets`) directly. Install and start something like
-`gnome-keyring` or KeePassXC and it just works — Sweets is not in that path.
+Most password storage does not involve the compositor. Native apps talk to a
+keyring daemon over the Secret Service D-Bus API (`org.freedesktop.secrets`)
+directly. Install and start `gnome-keyring` or KeePassXC and it works — Sweets
+is not in that path.
 
 The `org.freedesktop.impl.portal.Secret` portal only matters for **sandboxed**
-apps (Flatpak, and other clients that reach a keyring through the portal instead
-of the raw D-Bus API). Sweets deliberately does **not** pin a Secret backend in
-`sweets-portals.conf`, so `xdg-desktop-portal` auto-selects whatever keyring is
-installed and the shipped default stays portable across systems that use a
-different keyring or none at all.
+apps that reach a keyring through the portal instead of raw D-Bus. Sweets
+deliberately does not pin a Secret backend, so `xdg-desktop-portal` auto-selects
+whatever keyring is installed and the default stays portable.
 
-If you run sandboxed apps that need the portal and want to force `gnome-keyring`,
-add the line yourself in your user portal config
-(`~/.config/xdg-desktop-portal/sweets-portals.conf`):
+To force `gnome-keyring`, add the line in your user portal config at
+`~/.config/xdg-desktop-portal/sweets-portals.conf`:
 
 ```ini
 [preferred]
@@ -212,23 +201,27 @@ org.freedesktop.impl.portal.ScreenCast=wlr
 org.freedesktop.impl.portal.Secret=gnome-keyring
 ```
 
-`gnome-keyring` must be installed and its daemon running and unlocked for this
-backend to serve secrets.
+`gnome-keyring` must be installed, running, and unlocked to serve secrets.
 
 ## Sandboxed applications (security context)
 
 Sweets implements `security-context-v1`. Sandbox runtimes such as Flatpak attach
-a security context to the nested Wayland socket they give a sandboxed app, which
+a security context to the nested Wayland socket they hand a sandboxed app, which
 lets Sweets recognise that client as sandboxed.
 
-Sandboxed clients are denied the **privileged** Wayland protocols — screen and
-window capture, clipboard `data-control`, `layer-shell`, the session locker,
-gamma and output management, virtual keyboard/pointer input injection,
-input-method, and the window-management protocols. A sandboxed app therefore
-cannot silently screenshot your screen, read your clipboard, inject input, or
-spoof a lock screen. Ordinary protocols (app windows, outputs, scaling) stay
-available, so normal Flatpak apps keep working.
+Sandboxed clients are denied the **privileged** protocols:
+
+- screen and window capture
+- clipboard `data-control`
+- `layer-shell` and the session locker
+- gamma and output management
+- virtual keyboard/pointer input injection and input-method
+- the window-management protocols
+
+So a sandboxed app cannot silently screenshot your screen, read your clipboard,
+inject input, or spoof a lock screen. Ordinary protocols — app windows, outputs,
+scaling — stay available, so normal Flatpak apps keep working.
 
 This is enforced compositor-side and needs no configuration. Screen sharing from
 a sandboxed app still works through `xdg-desktop-portal`, which brokers capture
-on the app's behalf with your consent rather than handing it the raw protocol.
+with your consent instead of handing over the raw protocol.

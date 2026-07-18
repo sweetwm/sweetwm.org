@@ -4,9 +4,8 @@ description: Output rules — resolution, scale, position, and transform — wit
 icon: Monitor
 ---
 
-`sweets.monitor(name, { ... })` describes a physical output. Monitor rules are
-optional. If an output has no rule, Sweets enables it with the backend-preferred
-mode and automatic placement.
+`sweets.monitor(name, { ... })` describes a physical output. Rules are optional.
+An output with no rule uses the backend-preferred mode and automatic placement.
 
 ```lua
 sweets.monitor("DP-4", {
@@ -26,40 +25,48 @@ sweets.monitor("DP-4", {
 | `position` | table | auto | Layout position `{ x, y }` in logical coordinates |
 | `scale` | num | `1.0` | Output scale, 0.1–16 |
 | `mode` | table | preferred | Resolution `{ width, height }`, 1–32767 pixels |
-| `refresh_hz` | num | backend | Refresh rate in Hz, from 0.001 to 1000; requires `mode` |
-| `transform` | string | `normal` | Rotation/flip: `normal`, `90`, `180`, `270`, `flipped`, `flipped-90`, `flipped-180`, `flipped-270` |
-| `enabled` | bool | `true` | Set `false` to start the output powered off (DPMS-style) |
-| `adaptive_sync` | bool | off | Enable variable refresh rate (VRR / FreeSync / G-Sync) when the output and backend support it |
+| `refresh_hz` | num | backend | Refresh rate in Hz, 0.001–1000; requires `mode` |
+| `transform` | string | `normal` | `normal`, `90`, `180`, `270`, `flipped`, `flipped-90`, `flipped-180`, `flipped-270` |
+| `enabled` | bool | `true` | Set `false` to start the output powered off |
+| `adaptive_sync` | bool | off | Enable variable refresh rate (VRR / FreeSync / G-Sync) |
 
 <Callout type="info">
   Names must match the wlroots output name exactly, such as `DP-4`, `HDMI-A-1`,
-  or `eDP-1`. Use `sweetctl outputs` or the compositor log to discover names.
+  or `eDP-1`. Run `sweetctl outputs` to discover names.
 </Callout>
 
 ## Adaptive sync (VRR)
 
-`adaptive_sync = true` asks the output to use a variable refresh rate so frames
-are shown the moment they are ready — useful for gaming and smooth video. It only
-takes effect when both the display and the backend support it; on hardware that
-does not, Sweets logs a warning, leaves the mode untouched, and runs at the fixed
-refresh rate. If a driver accepts the setting but later rejects the commit, Sweets
-retries once without VRR so a working mode is never lost.
+`adaptive_sync = true` asks the output for a variable refresh rate, so frames
+appear the moment they are ready. This helps gaming and video playback.
 
-Toggle it at runtime over IPC with `sweetctl output <name> adaptive_sync on|off`,
-and read the effective state from the `adaptive_sync` line of
-`sweetctl output <name>`. Runtime requests are strict: an unsupported setting
-returns an error and does not replace the active in-memory monitor rule.
+It needs support from both the display and the backend. Without it, Sweets logs
+a warning, leaves the mode untouched, and runs at a fixed refresh rate. If a
+driver accepts the setting but rejects the commit, Sweets retries once without
+VRR so a working mode is never lost.
 
-When a fixed output mode with the requested resolution exists, Sweets picks the
-closest matching refresh rate. If the backend advertises no fixed modes, Sweets
-requests a custom mode. Initial output discovery can fall back to the preferred
-mode when no advertised mode matches. Reload skips the hardware transaction when
-the monitor rules are unchanged, so an unrelated save preserves an existing
-startup fallback. Runtime IPC changes, changed monitor rules, and reloads that
-replace IPC-edited monitor state are strict: Sweets rejects an unavailable or
-backend-unsupported state and keeps the current output state and active
-configuration.
+Toggle it at runtime:
+
+```sh
+sweetctl output <name> adaptive_sync on|off
+```
+
+Read the effective state from the `adaptive_sync` line of `sweetctl output
+<name>`. Runtime requests are strict — an unsupported setting returns an error
+and leaves the active monitor rule alone.
+
+## Mode selection
+
+When a fixed mode with the requested resolution exists, Sweets picks the closest
+refresh rate. If the backend advertises no fixed modes, Sweets requests a custom
+mode. Initial discovery can fall back to the preferred mode when nothing
+matches.
+
+Reload skips the hardware transaction when monitor rules are unchanged, so an
+unrelated save preserves a startup fallback. Runtime IPC changes, changed rules,
+and reloads that replace IPC-edited state are strict: Sweets rejects an
+unavailable state and keeps the current one.
 
 Sweets also exposes `wlr-output-management-unstable-v1`, so `wlr-randr` and
-`wdisplays` can change the live monitor layout. Those client-driven changes are
-not written to Lua; reloading configuration returns to the rules on this page.
+`wdisplays` can change the live layout. Those changes are not written to Lua —
+reloading returns to the rules on this page.

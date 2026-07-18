@@ -5,7 +5,7 @@ icon: Sparkles
 ---
 
 Sweets animates workspace switches, window opening, closing, and tiled layout
-changes. The animations are Sweets' own, built on the scene graph — there is no
+changes. The animations are Sweets' own, built on the scene graph. There is no
 external effects dependency.
 
 ## `sweets.animations{ ... }`
@@ -21,7 +21,7 @@ sweets.animations {
   },
   window_open = {
     enabled       = true,
-    type          = "fade",          -- "fade" | "zoom"
+    type          = "fade",           -- "fade" | "zoom"
     initial_scale = 0.8,              -- zoom only, 0.1–1.0
     duration      = 200,              -- ms, 0–5000 (0 = instant)
     curve         = "0.33,1.0,0.68,1.0",
@@ -41,204 +41,159 @@ sweets.animations {
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
-| `enabled` | bool | `true` | Master switch. `false` makes every animation instant without changing the settings below |
-| `workspace_switch` | table | — | The workspace-switch slide (see below) |
-| `window_open` | table | — | The window-open fade or zoom effect (see below) |
-| `window_move` | table | — | The tiled move/resize animation (see below) |
-| `window_close` | table | — | The window-close fade (see below) |
+| `enabled` | bool | `true` | Master switch. `false` makes every animation instant |
+| `workspace_switch` | table | — | The workspace-switch slide |
+| `window_open` | table | — | The window-open fade or zoom |
+| `window_move` | table | — | The tiled move/resize animation |
+| `window_close` | table | — | The window-close fade |
 
-Each animation is its own table with its own `enabled`. The master `enabled` and
-a block's `enabled` must both be on for that animation to play.
+Each animation has its own `enabled`. The master switch and the block's switch
+must both be on for it to play.
 
 ### `workspace_switch`
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
-| `enabled` | bool | `true` | Turn just the workspace slide on or off |
-| `duration` | int | `220` | Slide length in milliseconds, 0–5000 (`0` = instant) |
-| `direction` | string | `"auto"` | Slide axis: `"auto"`, `"horizontal"`, or `"vertical"` |
-| `curve` | string \| table | `"0.33,1.0,0.68,1.0"` | Cubic-bézier easing (see [Curves](#curves)) |
+| `enabled` | bool | `true` | Turn the workspace slide on or off |
+| `duration` | int | `220` | Slide length in ms, 0–5000 (`0` = instant) |
+| `direction` | string | `"auto"` | `"auto"`, `"horizontal"`, or `"vertical"` |
+| `curve` | string \| table | `"0.33,1.0,0.68,1.0"` | Easing (see [Curves](#curves)) |
 
 ### `window_open`
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `enabled` | bool | `true` | Turn the window-open effect on or off |
-| `type` | string | `"fade"` | Opening effect: `"fade"` or `"zoom"` |
-| `initial_scale` | number | `0.8` | Zoom starting scale, from `0.1` to `1.0`; ignored by fade |
-| `duration` | int | `200` | Standalone effect length in milliseconds, 0–5000 (`0` = instant) |
-| `curve` | string \| table | `"0.33,1.0,0.68,1.0"` | Cubic-bézier easing (see [Curves](#curves)) |
+| `type` | string | `"fade"` | `"fade"` or `"zoom"` |
+| `initial_scale` | number | `0.8` | Zoom starting scale, `0.1`–`1.0`; ignored by fade |
+| `duration` | int | `200` | Effect length in ms, 0–5000 (`0` = instant) |
+| `curve` | string \| table | `"0.33,1.0,0.68,1.0"` | Easing (see [Curves](#curves)) |
 
 When opening a tiled window also moves existing windows, the reveal edge follows
-the `window_move` clock while fade or zoom keeps the configured `window_open`
-duration and curve. The clocks are independent: a slow opening continues smoothly
-after a faster neighbor movement settles, without jumping backward or changing
-speed. The newcomer remains clipped to the area uncovered by the moving edge, so
-its content and border stay behind one shared seam rather than appearing underneath
-a still-resizing neighbor. The seam preserves the configured `sweets.gaps.inner`
-spacing for the whole glide, so the animated windows never touch when inner gaps
-are on.
+the `window_move` clock while the fade or zoom keeps its own `window_open`
+duration. The two clocks are independent, so a slow open continues smoothly
+after a faster neighbor settles.
 
-Zoom scales a temporary visual snapshot from the centre while the live window stays
-at its final logical geometry. Client input, layout state, and configure size are
-therefore stable throughout the effect. The snapshot includes the window content,
-subsurfaces, and border, follows workspace movement, and cannot receive pointer
-input.
+The newcomer stays clipped to the area the moving edge uncovers, so it never
+appears underneath a still-resizing neighbor. The seam keeps
+`sweets.gaps.inner` spacing for the whole glide.
+
+Zoom scales a temporary snapshot from the centre while the live window stays at
+its final geometry. Client input, layout state, and configure size stay stable
+throughout. The snapshot covers content, subsurfaces, and border, and cannot
+receive pointer input.
 
 ### `window_move`
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `enabled` | bool | `true` | Turn the tiled move/resize animation on or off |
-| `duration` | int | `250` | Animation length in milliseconds, 0–5000 (`0` = instant) |
-| `curve` | string \| table | `"0.33,1.0,0.68,1.0"` | Cubic-bézier easing (see [Curves](#curves)) |
+| `duration` | int | `250` | Animation length in ms, 0–5000 (`0` = instant) |
+| `curve` | string \| table | `"0.33,1.0,0.68,1.0"` | Easing (see [Curves](#curves)) |
 
-When the layout changes — you open or close a tiled window, switch layouts, or
-resize the master area — the affected windows slide and resize smoothly to their
-new slots instead of snapping. A displaced neighbor keeps covering the space a new
-window will occupy while that window fades in, so no desktop background flashes
-through. Each animated window remains confined to its source monitor, including its
-surface, border, and popups, so the transition cannot appear on a neighboring
-monitor. Window content is clipped at its natural resolution during the transition,
-not stretched through intermediate sizes, so text and terminal cells keep their
-shape. A rare mixed-axis change (one dimension grows while the other shrinks) snaps
-the size while preserving the positional glide. Floating windows and interactive
-drag-resize are not affected. Closing uses the reverse transition: the closing
-snapshot is cropped away by the expanding survivor and is released at move settle.
-The frozen content stays aligned with the window's inner border throughout the
-transition, including when smart borders turn on as another window opens.
+When the layout changes — opening or closing a tiled window, switching layouts,
+resizing the master — the affected windows slide and resize to their new slots
+instead of snapping.
 
-Maximize, unmaximize, and both directions of the compositor `fullscreen` action use
-the same duration and curve. Application-requested fullscreen changes are instant
-in both directions. Wayland does not identify video surfaces, so this request
-boundary keeps browser video and games responsive without disabling ordinary layout
-movement or animations explicitly requested through Sweets. Switching directly
-between maximized and fullscreen animates between the two current output boxes, so
-the window contracts or expands from its visible frame instead of restarting at the
-top-left corner. Tiled backgrounds remain held across either mode; floating windows
-stay above maximize and are frozen beneath an entering fullscreen.
-When entering a display mode, the source frame stays frozen outside the expanding
-window while a moving cutout removes every background window directly beneath it.
-When returning to the layout, destination windows are hidden before geometry is
-committed, then their final tiled frame is captured after the transaction lands and
-revealed around the shrinking live window. Reversing the action mid-animation hands
-the current visual box directly to the new direction instead of restarting from a
-stale maximized or tiled slot. Semi-transparent clients
-therefore show the desktop background instead of overlapping window content in both
-directions. Fullscreen also freezes and masks the floating layer because fullscreen
-occludes it; maximize intentionally leaves floating windows live above the maximized
-client. Normal layout occlusion takes ownership when the animation settles. Hidden
-workspaces, floating focused windows, interrupted layout transitions, and animation-
-disabled configurations keep the immediate fallback path.
+Behavior guarantees during a transition:
 
-Switching from `tile` to `monocle` keeps the master/stack partition closed. When the
-focused window belongs to the stack, every sibling row follows its moving horizontal
-or vertical split while retaining its own row or column. The focused window grows
-across the retreating master with only the configured inner gaps between them. On the
-reverse `monocle` → `tile` switch, the final master and stack cells stay frozen while
-the focused window shrinks through a moving cutout. This avoids dark resizing bands
-and keeps every destination cell stable. Both directions support left, right, top,
-and bottom master positions. With animations off, final geometry and visibility
-apply instantly.
+- A displaced neighbor keeps covering the space a new window will occupy, so no
+  desktop background flashes through.
+- Each animated window stays confined to its source monitor, including surface,
+  border, and popups.
+- Content is clipped at its natural resolution, not stretched, so text and
+  terminal cells keep their shape.
+- Configured gaps stay filled the whole time.
+- Floating windows and interactive drag-resize are unaffected.
 
-Shared-slot transitions and moves use the following visibility rules:
+A rare mixed-axis change, where one dimension grows while the other shrinks,
+snaps the size but keeps the positional glide.
 
-Leaving a shared-slot layout such as `deck` or `monocle` places the formerly hidden
-windows in their destination slots behind the visible window, then uncovers them
-along its moving edge. The old shared slot therefore stays filled for the whole
-transition instead of briefly exposing the desktop or revealing every window only
-at animation settle.
-Entering a shared-slot layout reverses that motion. Windows that will be hidden stay
-in their source slots while the future visible windows grow across them; their
-content and borders are progressively clipped behind those moving edges. During
-`tile` → `monocle`, sibling stack rows additionally follow the winner's moving split
-to fill the area vacated by the master. The reverse `monocle` → `tile` transition
-captures all final Tile cells except the focused winner, then reveals that stable
-frame around the shrinking window. This avoids both an uncovered corner beside the
-master and independently resizing every hidden row from its old Monocle buffer.
-During `columns` ↔ `deck`, the visible Deck stack window stays in contact with the
-moving master edge. It waits for an expanding master or follows a shrinking one, so
-its Columns slot cannot expose a wide strip of desktop during the transition.
-During `deck` → `monocle`, the other visible Deck partition stays frozen outside the
-growing winner instead of disappearing immediately. Hidden Deck stack members remain
-hidden. The reverse `monocle` → `deck` switch keeps its normal moving-edge reveal.
-During `grid` → `monocle`, only the focused Grid window grows. A frozen Grid frame
-stays visible outside its moving edges, while the area directly beneath the focused
-window is left clear; transparent clients therefore never show Grid seams through
-their content. The reverse switch uses the same mask around the shrinking window
-with final-size Grid cells. This avoids resizing and repaint flicker while keeping
-the configured gaps filled throughout both transitions.
-During `grid` → `deck`, the Deck master and focused stack window move live through
-two cutouts in a frozen Grid frame. Losing Grid cells retain their source geometry
-instead of resizing into the shared stack, and the two survivor source images are
-excluded from the snapshot to avoid duplicate content through transparent clients.
-The cover remains until both live windows settle. The reverse `deck` → `grid` switch
-uses the same two-window handoff in reverse: final-size Grid cells remain frozen behind
-the moving Deck master and focused stack window, preventing newly exposed cells from
-flickering between live content and the desktop.
-The same reverse handoff is used for `deck` → `dwindle`: completed Dwindle branches
-stay frozen behind the two moving Deck windows, filling irregular spiral gaps without
-making every branch resize live. The reverse `dwindle` → `deck` switch freezes the
-source Dwindle branches instead: only the future Deck master and focused stack window
-move through the two cutouts, so collapsing the spiral does not open transient gaps.
-When a non-master window is focused in `centered` or `dwindle`, the same frozen-frame
-transition is used for switching to and from `monocle`: only that focused window
-changes size while the master and remaining slots stay visually stable outside it.
-A focused master keeps the regular layout glide, since its source slot already forms
-a clean transition to Monocle.
-Rapid layout requests are coordinated per workspace. The current transition reaches
-one complete layout before another begins, while only the latest requested layout is
-kept. Reversing `monocle` → `tile` back to `monocle` therefore finishes the Tile
-partition and immediately runs the clean reverse transition instead of mixing both
-transactions mid-frame. Repeated cycle commands are not dropped: they update that
-single pending target, so an even number can cancel the pending switch and an odd
-number lands on the other layout. With animations disabled, requests remain
-immediate and bypass this coordination.
-Clients hidden behind Monocle may finish their resize after the visible transition.
-That hidden redraw does not hold a queued layout request: Sweets dispatches the
-return transition as soon as the visible motion and geometry transaction settle.
-Open and close glides keep `sweets.gaps.inner` visible between their moving edges.
-When the focused window closes, keyboard focus and the focused border move to the
-next eligible window immediately. With pointer `follow_focus` enabled, the pointer
-moves there in the same step; the closing snapshot then finishes independently.
+#### Layout switches
+
+Switching between layouts uses frozen frames and moving cutouts: the windows
+that are changing size move live, while the rest of the layout stays visually
+stable behind them. This applies to every layout pair — including shared-slot
+layouts like `monocle` and `deck` — and to all four master positions.
+
+The result is that a switch never exposes the desktop, never flickers between
+live content and background, and never resizes windows that are not involved.
+
+Rapid layout requests are coordinated per workspace. The current transition
+finishes one complete layout before the next begins, and only the latest
+requested layout is kept. Repeated cycle commands update that single pending
+target, so an even number cancels the switch and an odd number lands on the
+other layout.
+
+With animations disabled, requests are immediate and bypass this coordination.
+
+#### Maximize and fullscreen
+
+Maximize, unmaximize, and both directions of the compositor `fullscreen` action
+use the same duration and curve.
+
+Application-requested fullscreen changes are instant in both directions. Wayland
+does not identify video surfaces, so this boundary keeps browser video and games
+responsive without disabling ordinary layout animation.
+
+Switching directly between maximized and fullscreen animates between the two
+output boxes, so the window contracts or expands from its visible frame.
+Reversing mid-animation hands the current visual box to the new direction rather
+than restarting from a stale slot.
+
+Fullscreen freezes and masks the floating layer, since it occludes it. Maximize
+deliberately leaves floating windows live above the maximized client.
+
+#### Closing
+
+Closing uses the reverse transition. The closing snapshot is cropped away by the
+expanding survivor and released when the move settles.
+
+When the focused window closes, keyboard focus and the focused border move to
+the next eligible window immediately. With pointer `follow_focus` on, the
+pointer moves in the same step. The closing snapshot then finishes on its own.
 
 ### `window_close`
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `enabled` | bool | `true` | Turn the window-close fade on or off |
-| `duration` | int | `200` | Fade length in milliseconds, 0–5000 (`0` = instant) |
-| `curve` | string \| table | `"0.33,1.0,0.68,1.0"` | Cubic-bézier easing (see [Curves](#curves)) |
+| `duration` | int | `200` | Fade length in ms, 0–5000 (`0` = instant) |
+| `curve` | string \| table | `"0.33,1.0,0.68,1.0"` | Easing (see [Curves](#curves)) |
 
-When a window closes, a temporary visual snapshot of it — content and border —
-fades out in place instead of vanishing abruptly. The fade starts the moment the
-window actually goes away (a close the application refuses, for example to show
-a "save changes?" dialog, never fades) and runs concurrently with the survivors'
-`window_move` glide, so neighbors reclaim the space while the old window melts
-away over them. The snapshot cannot receive pointer input, never leaves its
-monitor, and is released the instant the fade completes.
+When a window closes, a temporary snapshot of its content and border fades out
+in place. The fade starts the moment the window actually goes away, so a close
+the application refuses — to show a "save changes?" dialog — never fades.
 
-Set `window_close = { enabled = false }` (or `duration = 0`) to have windows
-disappear instantly. Windows closing on a workspace you are not viewing never
-fade. Snapshots that only hold a vacated slot for anti-flash purposes — drag
-starts, minimize, a tiled window turning floating — stay at full opacity as
-before; only real closes fade.
+It runs concurrently with the survivors' `window_move` glide, so neighbors
+reclaim the space while the old window melts away over them. The snapshot cannot
+receive pointer input, never leaves its monitor, and is released when the fade
+completes.
+
+Set `window_close = { enabled = false }` or `duration = 0` for instant
+disappearance. Windows closing on a workspace you are not viewing never fade.
+
+Snapshots that only hold a vacated slot for anti-flash purposes — drag starts,
+minimize, a tiled window turning floating — stay at full opacity. Only real
+closes fade.
 
 ### Turning animations off
 
-The top-level `enabled = false` makes everything instant with one switch — you
-do not have to touch each block. Your settings are kept, so flipping it back to
-`true` restores them. Each block also has its own `enabled`, and both must be on
-for the animation to play; `workspace_switch = { enabled = false }` (or
-`duration = 0`) disables just the slide.
+The top-level `enabled = false` makes everything instant with one switch. Your
+settings are kept, so flipping it back to `true` restores them.
+
+Each block also has its own `enabled`, and both must be on for the animation to
+play. `workspace_switch = { enabled = false }` disables just the slide.
 
 ### Curves
 
-The `curve` controls the acceleration "feel" independently of duration. It is a
+The `curve` controls acceleration feel independently of duration. It is a
 **cubic-bézier** timing function — the same model as CSS `cubic-bezier()`,
-Hyprland, and Mango. Pass four numbers as `"x1,y1,x2,y2"` (or a
-`{ x1, y1, x2, y2 }` table): the two control points of a cubic bézier whose
-endpoints are fixed at `(0,0)` and `(1,1)`.
+Hyprland, and Mango.
+
+Pass four numbers as `"x1,y1,x2,y2"` or a `{ x1, y1, x2, y2 }` table. These are
+the two control points of a curve whose endpoints are fixed at `(0,0)` and
+`(1,1)`.
 
 ```lua
 local quick = "0.46,1.0,0.29,0.99"
@@ -250,33 +205,30 @@ sweets.animations {
 ```
 
 Sweets does not reserve curve names. Use ordinary Lua variables, as above, to
-give curves meaningful names and reuse them.
+name and reuse curves.
 
-The `x` values (`x1`, `x2` — the control-point *times*) must stay within `0..1`.
-The `y` values may go past `1` (or below `0`) to make the slide **overshoot** its
-target and settle back — a springy feel. The default `0.33,1.0,0.68,1.0` is an
-ease-out; a linear curve is `0.0,0.0,1.0,1.0`.
+The `x` values must stay within `0..1`. The `y` values may go past `1` or below
+`0` to make the slide **overshoot** and settle back, for a springy feel. The
+default `0.33,1.0,0.68,1.0` is an ease-out; linear is `0.0,0.0,1.0,1.0`.
 
 ### The slide
 
-When you switch to another workspace on the same output, the outgoing workspace
-slides off one edge while the incoming one slides in from the opposite edge, a
-full screen away. A higher-numbered workspace enters from the trailing edge
-(right or bottom), a lower-numbered one from the leading edge.
+When you switch workspaces on the same output, the outgoing workspace slides off
+one edge while the incoming one slides in from the opposite edge. A
+higher-numbered workspace enters from the trailing edge (right or bottom), a
+lower-numbered one from the leading edge.
 
-The slide is paced by the monitor's refresh rate (vsync), so it stays smooth on
+The slide is paced by the monitor's refresh rate, so it stays smooth on
 high-refresh and 4K displays and never spins the CPU when idle. Windows keep
-their arranged positions — only a temporary offset is animated — so nothing is
-resized or re-laid-out during the switch.
+their arranged positions — only a temporary offset animates — so nothing is
+re-laid-out.
 
-Triggering another switch mid-slide smoothly retargets the current slide. If a
-window maps or a command changes window geometry, visibility, grouping, or layout
-during the slide, Sweets finishes the slide first and then applies the change.
-The command is never discarded or delayed.
+Triggering another switch mid-slide retargets the current slide smoothly. If a
+command changes geometry, visibility, grouping, or layout during the slide,
+Sweets finishes the slide first and then applies it. The command is never
+discarded.
 
 ### Slide direction
-
-`direction` picks the axis the workspaces slide along:
 
 | Value | Behavior |
 | --- | --- |
@@ -285,17 +237,14 @@ The command is never discarded or delayed.
 | `"vertical"` | Slide up/down |
 
 <Callout type="info">
-  **Multi-monitor.** The sliding workspace is clipped to its own monitor: the
-  outgoing workspace slides off one edge and the incoming one slides in from the
-  opposite edge, and neither is ever drawn on a neighboring screen — on any axis,
-  in any monitor arrangement. Only the output whose workspace changed animates;
-  the others are untouched.
+  **Multi-monitor.** The sliding workspace is clipped to its own monitor and is
+  never drawn on a neighboring screen, on any axis or arrangement. Only the
+  output whose workspace changed animates.
 </Callout>
 
 <Callout type="info">
-  Only interactive workspace switches animate. Switches that happen as a side
-  effect of a config reload, monitor hotplug, or workspace reassignment apply
-  instantly, so the desktop never plays a slide you did not ask for.
+  Only interactive workspace switches animate. Switches caused by a config
+  reload, monitor hotplug, or workspace reassignment apply instantly.
 </Callout>
 
 <Callout type="info">
@@ -304,18 +253,16 @@ The command is never discarded or delayed.
 
 ### Window open
 
-When a window maps for the first time, the whole window — content and border — uses
-the configured `fade` or `zoom` effect instead of appearing abruptly. Like the
-workspace slide, window-open effects are paced by the monitor's refresh rate, so
-they stay smooth on high-refresh and 4K displays and never spin the CPU when idle.
+When a window maps for the first time, the whole window — content and border —
+uses the configured `fade` or `zoom` effect. Like the slide, it is paced by the
+monitor's refresh rate.
 
-Set `window_open = { enabled = false }` (or `duration = 0`) to have windows appear
-instantly. Windows that map onto a workspace you are not currently viewing do not
-animate — there is nothing to see, so they simply appear when you switch to them.
+Set `window_open = { enabled = false }` or `duration = 0` for instant
+appearance. Windows mapping onto a workspace you are not viewing do not animate.
 
 <Callout type="info">
-  Fade remains the default for compatibility. Set `type = "zoom"` for an 80% to
-  100% centred zoom, and adjust `initial_scale` for a subtler or stronger effect.
-  Fully translucent clients using fade may briefly reach full opacity as the fade
-  ends before their own transparency re-applies.
+  Fade is the default. Set `type = "zoom"` for an 80% to 100% centred zoom, and
+  adjust `initial_scale` for a subtler or stronger effect. Fully translucent
+  clients using fade may briefly reach full opacity as the fade ends, before
+  their own transparency re-applies.
 </Callout>

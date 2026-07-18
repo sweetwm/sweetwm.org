@@ -4,8 +4,7 @@ description: Start programs once when a Sweets session becomes ready.
 icon: Play
 ---
 
-Use `sweets.exec_once(command)` to start a program once for each Sweets
-session:
+`sweets.exec_once(command)` starts a program once per Sweets session.
 
 ```lua
 sweets.exec_once("waybar")
@@ -13,41 +12,38 @@ sweets.exec_once("veila")
 sweets.exec_once("awww-daemon")
 ```
 
-Each argument is a non-empty shell command. Commands run in the order written,
-after Sweets has opened its Wayland socket and initialized IPC. They inherit
-`WAYLAND_DISPLAY`, `SWEETS_SOCKET`, and variables configured with
-[`sweets.env(...)`](/docs/configuration/environment).
+Each argument is a non-empty shell command. Commands run in order, after Sweets
+opens its Wayland socket and initializes IPC. They inherit `WAYLAND_DISPLAY`,
+`SWEETS_SOCKET`, and any [`sweets.env`](/docs/configuration/environment)
+variables.
 
-`exec_once` commands run at compositor startup only. Saving or reloading
-`sweets.lua` changes the commands for the next Sweets session but does not
-launch, stop, or restart any programs in the current one.
+These run at startup only. Reloading `sweets.lua` changes the commands for the
+next session but does not launch, stop, or restart anything in the current one.
 
-When Sweets detects a systemd boot, a live systemd user manager, and
-`systemd-run`, each `exec_once` program in a real login session is tracked in a
-per-session slice (`sweets-session-<WAYLAND_DISPLAY>.slice`) and is stopped
-automatically when you log out — including daemons that fork into the background
-(idle daemons, wallpaper daemons). This keeps a daemon from surviving into your
-next login and competing with a freshly started copy.
+## Cleanup on logout
 
-Only a real login session (started by `sweets-session` on a TTY or through a
-display manager) does this. A nested Sweets run started inside another Wayland
-session for development spawns its `exec_once` programs directly and never
-touches the systemd session units, so testing a nested instance can never stop
-the daemons of your outer session.
+With systemd, each `exec_once` program in a real login session runs in a
+per-session slice (`sweets-session-<WAYLAND_DISPLAY>.slice`) and stops
+automatically at logout. This includes daemons that fork into the background, so
+none survive into your next login.
 
-On systems without systemd (for example Artix with runit/OpenRC/dinit), or when
-the user manager or `systemd-run` is unavailable, `exec_once` still starts every
-program normally. Sweets supervises the directly launched process session and,
-on a clean compositor shutdown, asks it to stop before applying a bounded forced
-termination. This also reaches descendants of a still-running command that
-remain in its process group. A command that exits after backgrounding a daemon,
-or a program that fully daemonizes into a new session, can escape portable
-tracking, so logout scripting may still be needed for such daemons. Systemd
-slices remain the stronger cleanup path, including after abnormal termination.
+This needs a systemd boot, a live user manager, and `systemd-run`. It also only
+applies to a real login session — one started by `sweets-session` on a TTY or
+through a display manager. A nested Sweets run spawns its programs directly and
+never touches systemd units, so testing nested cannot stop your outer session's
+daemons.
+
+Without systemd (Artix with runit/OpenRC/dinit, or a missing user manager),
+`exec_once` still starts every program. Sweets supervises the launched process
+session and asks it to stop on clean shutdown, then forces termination after a
+bound. This reaches descendants still in the process group.
+
+A command that exits after backgrounding a daemon, or one that fully daemonizes
+into a new session, escapes portable tracking. Such daemons may still need logout
+scripting. Systemd slices remain the stronger cleanup path.
 
 <Callout type="warn">
-  When using the systemd-managed Sweets session, it also starts standard XDG
-  desktop autostart entries. Configure a program in one place only: either its
-  `.desktop` autostart entry or `sweets.exec_once(...)`. Otherwise it can start
-  twice.
+  The systemd-managed session also starts standard XDG autostart entries.
+  Configure a program in one place only — its `.desktop` entry or
+  `sweets.exec_once(...)` — or it can start twice.
 </Callout>

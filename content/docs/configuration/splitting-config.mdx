@@ -4,9 +4,8 @@ description: Break a large sweets.lua into multiple files with sweets.include.
 icon: Files
 ---
 
-As your config grows, you can split it across several Lua files instead of one
-large `sweets.lua`. `sweets.include(...)` loads another file inline, exactly as
-if its contents were pasted at that point.
+`sweets.include(...)` loads another Lua file inline, as if its contents were
+pasted at that point. Use it to split a growing config across several files.
 
 ```lua
 sweets.include("bindings.lua")
@@ -14,8 +13,7 @@ sweets.include("rules.lua")
 sweets.include("monitors.lua")
 ```
 
-A common layout is a small top-level `sweets.lua` that only pulls in focused
-files:
+A common layout is a small top-level `sweets.lua` that pulls in focused files:
 
 ```lua title="~/.config/sweets/sweets.lua"
 sweets.general({ mod_key = "SUPER" })
@@ -33,37 +31,31 @@ for i = 1, 9 do
 end
 ```
 
-Included files share the same `sweets` table and the same global scope, so any
-Lua variable or function you define before an `include` is visible inside the
-included file, and vice versa.
+Included files share the same `sweets` table and global scope. Variables and
+functions defined before an `include` are visible inside it, and vice versa.
 
 ## Path resolution
 
-Paths are resolved **relative to the file that calls `include`**, not the
-current working directory:
+Paths resolve **relative to the file that calls `include`**, not the working
+directory.
 
-- A relative path like `"bindings.lua"` or `"parts/rules.lua"` is looked up next
-  to the including file.
+- A relative path like `"bindings.lua"` is looked up next to the including file.
 - An absolute path (`"/etc/sweets/shared.lua"`) is used as-is.
 - A leading `~` expands to your home directory.
 
-Because resolution is relative to the including file, nested includes just work:
-a file in `parts/` that includes `"extra.lua"` finds `parts/extra.lua`.
+Nested includes work naturally: a file in `parts/` that includes `"extra.lua"`
+finds `parts/extra.lua`.
 
 ## Safe by design
 
-- **Missing files are an error.** If an included file does not exist, the load
-  fails, the on-screen error bar appears, and Sweets keeps running on the last
-  good configuration. This catches typos immediately rather than silently
-  ignoring them.
-- **Cycles and repeats are ignored.** Each file is pulled in at most once per
-  load, so two files including each other — or the same file included twice —
-  will not loop. Deeply nested includes are capped as a final safeguard.
-- **Errors point at the real file.** A syntax error or bad value inside an
-  included file is reported with that file's name and line number.
+- **Missing files are an error.** The load fails, the on-screen error bar
+  appears, and Sweets keeps the last good config. Typos surface immediately.
+- **Cycles and repeats are ignored.** Each file loads at most once per load, so
+  mutual includes cannot loop. Nesting depth is capped as a final safeguard.
+- **Errors point at the real file.** Problems inside an included file report
+  that file's name and line number.
 
 <Callout type="info">
-  Automatic hot reload watches every included file too, not just `sweets.lua`.
-  Saving any file in the include tree triggers a fail-safe reload, so you can
-  edit `bindings.lua` on its own and see the change apply immediately.
+  Hot reload watches every included file, not just `sweets.lua`. Saving any file
+  in the tree triggers a fail-safe reload.
 </Callout>

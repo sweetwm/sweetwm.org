@@ -4,9 +4,9 @@ description: Keyboard, cursor, touch, tablet, and switch-device support.
 icon: Keyboard
 ---
 
-These blocks configure the keyboards and the pointer cursor image. Sweets also
-routes touchscreen input, offers a pointer-compatible tablet fallback, and can
-run explicit commands for hardware switch events.
+These blocks configure keyboards and the pointer cursor image. Sweets also
+routes touchscreen input, offers a tablet fallback, and can run commands for
+hardware switch events.
 
 ## `sweets.keyboard{ ... }`
 
@@ -27,34 +27,29 @@ sweets.keyboard({
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
-| `numlock` | bool | `true` | Lock the numpad on at startup so the keypad types digits without pressing Num Lock; set `false` to leave it off |
-| `repeat_rate` | int | `25` | Held-key repeats per second (0–1000). Higher repeats faster; `0` disables key repeat |
-| `repeat_delay` | int | `600` | Milliseconds a key is held before repeating begins (0–10000). Lower starts repeating sooner |
-| `layout` | string | XKB default | XKB layout, or comma-separated layouts such as `us,lv` |
-| `variant` | string | XKB default | XKB variant, using an empty entry for a layout with no variant, e.g. `,apostrophe` |
-| `options` | string | XKB default | Comma-separated XKB options such as `grp:alt_shift_toggle,caps:escape`; `""` explicitly clears them |
+| `numlock` | bool | `true` | Lock the numpad on at startup |
+| `repeat_rate` | int | `25` | Held-key repeats per second (0–1000); `0` disables repeat |
+| `repeat_delay` | int | `600` | Milliseconds before repeat begins (0–10000) |
+| `layout` | string | XKB default | XKB layout, or comma-separated such as `us,lv` |
+| `variant` | string | XKB default | XKB variant; empty entry for no variant, e.g. `,apostrophe` |
+| `options` | string | XKB default | Comma-separated XKB options; `""` clears them |
 | `model` | string | XKB default | XKB model, normally `pc105` |
 | `rules` | string | XKB default | XKB rules file, normally `evdev` |
 
-Sweets locks Num Lock on for each keyboard as it connects, so the numpad works
-from the start of a session. Set `numlock = false` to keep the previous behavior
-where Num Lock starts off.
+Sweets locks Num Lock on for each keyboard as it connects. Set `numlock = false`
+to leave it off.
 
-`repeat_rate` and `repeat_delay` control held-key repeat, sent to clients over
-the Wayland keyboard protocol. To make backspace (or any key) clear faster, raise
-`repeat_rate` and/or lower `repeat_delay`, e.g. `repeat_rate = 50` and
-`repeat_delay = 250`. Both re-apply to every connected keyboard on reload.
+To make backspace clear faster, raise `repeat_rate` and lower `repeat_delay` —
+for example `repeat_rate = 50` and `repeat_delay = 250`.
 
 `layout`, `variant`, `options`, `model`, and `rules` use standard XKB names.
-Omit a field to retain the system XKB default, normally derived from
-`XKB_DEFAULT_*`. Sweets validates that the complete keymap can compile before
-accepting a reload, so an invalid layout keeps the active configuration and
-keymap. Virtual keyboards retain the keymap supplied by their client or input
-method.
+Omit a field to keep the system default, normally from `XKB_DEFAULT_*`. Sweets
+verifies the keymap compiles before accepting a reload, so an invalid layout
+keeps the active config. Virtual keyboards keep the keymap from their client.
 
 ## `sweets.cursor{ ... }`
 
-Cursor settings control the pointer image size and xcursor theme.
+Controls the pointer image size and xcursor theme.
 
 ```lua
 sweets.cursor({
@@ -66,31 +61,28 @@ sweets.cursor({
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
 | `size` | integer | `24` | Cursor size in logical pixels (1–256) |
-| `theme` | string | backend | Installed xcursor theme name; omit to use the backend default theme |
+| `theme` | string | backend | Installed xcursor theme name |
 
-Changes apply on automatic or manual hot reload. An unknown theme name falls
-back to whatever the xcursor library resolves.
+Changes apply on hot reload. An unknown theme falls back to whatever the
+xcursor library resolves.
 
 ### How client cursors follow
 
-`size` and `theme` set the compositor-drawn cursor (empty desktop, window
-borders). They also drive client cursors through two mechanisms:
+`size` and `theme` set the compositor-drawn cursor. They reach client cursors
+two ways.
 
-1. **`cursor-shape-v1`** (preferred). Modern clients (Zed, recent GTK and Qt,
-   SDL3, …) ask for a *named* cursor shape and Sweets draws it from the
-   configured theme at the correct size and per-output scale. These clients
-   always match the compositor cursor, including on fractionally scaled outputs,
-   and update live on hot reload.
-2. **`XCURSOR_SIZE` / `XCURSOR_THEME`** env vars (fallback). Clients that draw
-   their own xcursor instead of using `cursor-shape-v1` read these. Sweets
-   exports them so spawned programs inherit a matching cursor. They are read at
-   startup, so only programs launched afterward pick up a change — already
-   running clients keep their cursor until they restart.
+**`cursor-shape-v1`** (preferred). Modern clients — Zed, recent GTK and Qt, SDL3
+— ask for a *named* shape, and Sweets draws it from the configured theme at the
+right size and per-output scale. These always match, including on fractionally
+scaled outputs, and update live on reload.
 
-A few GTK/Electron/Firefox builds still take the cursor theme and size from
-GSettings (`org.gnome.desktop.interface cursor-theme` / `cursor-size`) via the
-desktop portal. If such an app does not follow the mechanisms above, set the same
-values there too:
+**`XCURSOR_SIZE` / `XCURSOR_THEME`** (fallback). Clients that draw their own
+xcursor read these env vars. Sweets exports them so spawned programs inherit a
+matching cursor. They are read at startup, so only newly launched programs pick
+up a change.
+
+Some GTK/Electron/Firefox builds take the theme from GSettings via the desktop
+portal. If an app ignores both mechanisms above, set the same values there:
 
 ```sh
 gsettings set org.gnome.desktop.interface cursor-theme 'breeze_cursors'
@@ -100,32 +92,28 @@ gsettings set org.gnome.desktop.interface cursor-size 24
 <Callout type="info">
   Sweets does not write GSettings itself, to avoid mutating global desktop
   state. Clients drawing their own xcursor on a fractionally scaled output may
-  not multiply `XCURSOR_SIZE` by the scale, so their cursor can look small;
-  `cursor-shape-v1` avoids this because the compositor does the scaling.
+  not multiply `XCURSOR_SIZE` by the scale, so their cursor can look small.
+  `cursor-shape-v1` avoids this.
 </Callout>
 
 ## Touchscreens and tablet tools
 
-Touchscreen contacts are delivered natively through the Wayland touch protocol.
-They keep their initial target surface until release, support multiple contacts,
-and update idle activity like pointer and keyboard input. Tapping an XDG window
-focuses it.
+Touchscreen contacts are delivered through the Wayland touch protocol. They keep
+their initial target surface until release, support multiple contacts, and
+update idle activity. Tapping an XDG window focuses it.
 
-Sweets advertises `tablet-v2` for tablet-aware Wayland applications. Pen motion,
-tip and stylus buttons, pressure, distance, tilt, rotation, slider, and wheel
-axes are delivered through the native tablet protocol. Tablet pads attached to
-the same libinput device group forward pad buttons, rings, and strips to that
-application too.
+Sweets advertises `tablet-v2` for tablet-aware applications. Pen motion, tip and
+stylus buttons, pressure, distance, tilt, rotation, slider, and wheel axes all
+go through the native protocol. Tablet pads in the same libinput device group
+forward buttons, rings, and strips to that application.
 
-On surfaces that do not bind `tablet-v2`, a tablet remains useful through the
-pointer fallback: pen motion moves the cursor and tip/button events become
-regular pointer events. `sweetctl inputs` lists a separate `tablet_pad` entry
-when the hardware exposes one.
+On surfaces that do not bind `tablet-v2`, a pointer fallback applies: pen motion
+moves the cursor and tip events become pointer events. `sweetctl inputs` lists a
+separate `tablet_pad` entry when the hardware exposes one.
 
 ## `sweets.bindswitch(selector, command)`
 
-Hardware switch events do nothing by default. Bind an explicit command when a
-device changes state:
+Hardware switch events do nothing by default. Bind a command to a state change:
 
 ```lua
 sweets.bindswitch("lid:closed", "veila")
@@ -139,6 +127,6 @@ sweets.bindswitch("lid:open", "sweetctl output all power on")
 | `tablet_mode:on` / `tablet_mode:off` | Convertible/tablet-mode switch changes |
 | `keypad_slide:on` / `keypad_slide:off` | Hardware keypad-slide switch changes |
 
-`on` and `off` are accepted as aliases for every switch state. Multiple commands
-can match the same event and run in config order. Commands are spawned detached,
-just like `sweets.bind(..., "spawn", command)`.
+`on` and `off` work as aliases for every switch state. Multiple commands can
+match one event and run in config order. Commands are spawned detached, like
+`sweets.bind(..., "spawn", command)`.

@@ -4,7 +4,7 @@ description: Move and resize windows with MOD + drag, and how tiled drag-reorder
 icon: MousePointerClick
 ---
 
-Mouse bindings are built in and follow `mod_key`; they are not configurable yet.
+Mouse bindings are built in and follow `mod_key`. They are not configurable yet.
 
 | Binding | Action |
 | --- | --- |
@@ -13,46 +13,52 @@ Mouse bindings are built in and follow `mod_key`; they are not configurable yet.
 
 ## Moving windows
 
-Dragging a tiled window moves it freely under the cursor. By default
-(`drag_center_cursor`) the window recenters under the cursor the moment you grab
-it, so it follows balanced under the pointer (Hyprland-style) — grab a window
-dead-center and it barely moves, grab near a corner and it jumps so the cursor
-sits at its center. Set `drag_center_cursor = false` to instead keep the window
-pinned at the exact point you grabbed.
+Dragging a tiled window moves it freely under the cursor.
 
-While the drag is active the window leaves the tiling and the remaining windows
-reflow to fill the gap, so the layout always stays gap-free — dragging a stack
-window collapses the stack onto the rest, and dragging the master promotes the
-top stack window to master in its place. Dragging a window that belongs to a
-[tabbed group](/docs/configuration/layout#tabbed-groups) pulls it out of the group as
-the drag begins, so the remaining tabs reflow behind it (a group left with a
-single member dissolves into an ordinary tile).
+By default (`drag_center_cursor`) the window recenters under the cursor when you
+grab it, so it follows balanced under the pointer. Grab a window dead-center and
+it barely moves; grab near a corner and it jumps. Set `drag_center_cursor =
+false` to keep the window pinned at the exact grab point.
+
+While dragging, the window leaves the tiling and the rest reflow to fill the
+gap. The layout never shows a hole. Dragging a stack window collapses the stack;
+dragging the master promotes the top stack window in its place.
+
+Dragging a window in a [tabbed group](/docs/configuration/layout#tabbed-groups)
+pulls it out of the group as the drag begins. A group left with one member
+dissolves into an ordinary tile.
 
 ## Drop and reorder
 
-On release the dragged window is inserted into the layout where you dropped it,
-reordering the master/stack. The insert point follows the slot under the cursor —
-drop on the left half of the master to become master, on a stack slot's upper or
-lower half to land above or below it — and the `reorder_ratio` layout option
-controls how far you must drag before the placement shifts.
+On release the window is inserted where you dropped it, reordering the
+master/stack. The insert point follows the slot under the cursor:
+
+- Drop on the left half of the master to become master.
+- Drop on a stack slot's upper or lower half to land above or below it.
+
+The `reorder_ratio` layout option controls how far you must drag before the
+placement shifts.
 
 ## Resizing windows
 
-A floating window resizes freely from the grabbed corner. A tiled window instead
-drags the split divider under that edge, so the resize stays gap-free: in `tile`
-the `MOD` + right drag moves the master/stack boundary (and the boundary between
-two stacked windows); in `dwindle` it moves whichever divider the grabbed edge
-borders — any window, any depth — with a corner drag moving both at once; in
-`grid` a side edge moves the column divider between the window and its neighbor
-in that row, while a top or bottom edge moves the shared divider between its row
-and the adjacent row, and a corner drag moves both. See
-[Layout](/docs/configuration/layout) for the matching keyboard resize actions.
+A floating window resizes freely from the grabbed corner. A tiled window drags
+the split divider under that edge instead, so the resize stays gap-free.
+
+- **`tile`** — moves the master/stack boundary, or the boundary between two
+  stacked windows.
+- **`dwindle`** — moves whichever divider the grabbed edge borders, at any
+  depth. A corner drag moves both.
+- **`grid`** — a side edge moves the column divider within the row; a top or
+  bottom edge moves the divider between rows. A corner drag moves both.
+
+See [Layout](/docs/configuration/layout) for the keyboard resize actions.
 
 <Callout type="info">
   Dropping onto another monitor re-homes the window to that monitor's active
-  workspace. A floating window stays wherever you drop it. Applications can also
-  start a move or resize themselves (e.g. dragging a client-side titlebar), which
-  Sweets honors the same way while the initiating pointer button remains held.
-  The request must carry that press's serial and originate from the same window;
+  workspace. A floating window stays where you drop it.
+
+  Applications can start a move or resize themselves, such as dragging a
+  client-side titlebar. Sweets honors this while the pointer button stays held.
+  The request must carry that press's serial and come from the same window;
   stale, cross-window, or synthetic requests are ignored.
 </Callout>

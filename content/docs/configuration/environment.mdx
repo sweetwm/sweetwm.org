@@ -13,26 +13,23 @@ sweets.env("GTK_IM_MODULE", "fcitx")
 sweets.env("QT_QPA_PLATFORM", "wayland;xcb")
 ```
 
-Both arguments must be strings. `name` must be non-empty and cannot contain `=`,
-and neither argument can contain embedded NUL bytes. If the same name is
-configured more than once, the later value wins.
+Both arguments must be strings. `name` must be non-empty and cannot contain `=`.
+Neither argument can contain NUL bytes. If the same name is set twice, the later
+value wins.
 
-Environment entries are applied during startup, so they override inherited
-values with the same names and future `spawn` actions inherit the configured
-values. An empty value such as `sweets.env("NAME", "")` exports `NAME` as an
-empty string; it does not unset the variable.
+Variables are applied at startup, so they override inherited values and every
+`spawn` action inherits them. An empty value exports the name as an empty
+string; it does not unset it.
 
-Reload stages every environment change together. A successful reload updates
-configured values and unsets names that were managed by the previous config but
-are omitted from the new config. If parsing, environment application, or output
-validation fails, Sweets restores the exact environment from before the reload
-and keeps the previous configuration active.
+Reload stages all environment changes together. A successful reload applies the
+new values and unsets names the previous config managed but the new one omits.
+If anything fails, Sweets restores the exact prior environment and keeps the
+previous config active.
 
 <Callout type="warn">
-  Configuration sections reject unknown fields, wrong value types, invalid
-  ranges, and invalid colors. A failed reload keeps the complete previous
-  configuration active, so a typo cannot partially apply a section. Border
-  fields formerly placed in `sweets.layout` must be moved to `sweets.border`,
-  and the former `sweets.layout({ gaps = ... })` field must be replaced with
+  Config sections reject unknown fields, wrong types, invalid ranges, and
+  invalid colors. A failed reload keeps the entire previous config, so a typo
+  cannot partially apply a section. Border fields once in `sweets.layout` now
+  belong in `sweets.border`, and `sweets.layout({ gaps = ... })` is now
   `sweets.gaps`.
 </Callout>
