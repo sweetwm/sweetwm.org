@@ -145,7 +145,11 @@ With it on, Sweets tears for a **fullscreen** window when either:
 - it tags itself a game through `content-type-v1`.
 
 The driver must also accept a tearing page-flip for that frame. Anything else
-uses a normal vsynced flip.
+uses a normal vsynced flip. If the driver rejects the request but accepts the
+normal fallback, Sweets remembers that result for the current fullscreen
+surface. It retries only after the fullscreen surface, tearing eligibility, or
+output configuration changes, avoiding repeated atomic tests and error-log
+spam while keeping presentation smooth.
 
 It pairs well with
 [`adaptive_sync`](/docs/configuration/monitors#adaptive-sync-vrr). VRR removes
@@ -164,8 +168,10 @@ This improves correctness and latency. It is **strongly recommended on NVIDIA**,
 where implicit sync is prone to flicker.
 
 Set it to `false` where explicit sync misbehaves. Sweets falls back to implicit
-sync, which is solid on Mesa (Intel/AMD). The log then shows `explicit sync
-disabled by config` at startup.
+client synchronization, which is solid on Mesa (Intel/AMD). The setting controls
+client protocol advertisement; wlroots may still use compositor-internal
+renderer-to-KMS fences on a capable DRM backend. The log then shows `explicit
+sync disabled by config` at startup.
 
 <Callout type="warn">
   **Intel Arc (DG2) on i915:** explicit sync triggers a visible glitch. Windows

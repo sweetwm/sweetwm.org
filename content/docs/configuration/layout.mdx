@@ -348,6 +348,7 @@ Controls the border drawn around each window.
 ```lua
 sweets.border {
   width = 2,
+  radius = 0,
   smart = false,
   focused = "#C27AFF",
   unfocused = "#333338",
@@ -358,6 +359,7 @@ sweets.border {
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
 | `width` | int | `2` | Border thickness in pixels, 0–64 (0 disables) |
+| `radius` | int | `0` | Outer corner radius in logical pixels, 0–4096 (0 disables) |
 | `smart` | bool | `false` | Drop the border when one tiled window is on the workspace |
 | `focused` | string | `#C27AFF` | Focused window border |
 | `unfocused` | string | `#333338` | Unfocused window border |
@@ -368,6 +370,34 @@ edge, and the border returns when a second appears. The count matches
 [smart gaps](#sweetsgaps--), except that a [tabbed group](#tabbed-groups) holds
 more than one window, so it keeps its border. Fullscreen windows are always
 borderless.
+
+The radius shapes the outer border and clips client content to the matching
+inner curve. The effective outer radius is limited to half the smaller window
+dimension, and the inner radius is `max(radius - width, 0)`. Setting `width = 0`
+can therefore still round client content. Fullscreen, explicitly undecorated,
+and smart-border-suppressed windows stay square; maximized windows retain their
+radius. The setting applies to XDG toplevels and managed XWayland windows, not
+popups or unmanaged X11 surfaces.
+
+Saved window frames and built-in transitions preserve the same shape. This
+includes open and close effects, animated move and resize, layout transitions,
+mode changes, and workspace slides. A partial reveal keeps only the window's
+original corners rounded, so an occlusion or output cut stays square. During an
+animated resize, the changing window boundary remains rounded while the saved
+client frame is cropped to fit it.
+
+At fractional output scales, Sweets slightly overlaps the rendered border
+beneath the client edge. This prevents the wallpaper from showing through the
+two antialiased curves without changing the configured logical border width,
+the window input region, or the transparent center of a translucent client.
+
+<Callout type="warning">
+  Nonzero radius currently requires a Sweets build with experimental rounded
+  primitives and a supported renderer. An unsupported build starts safely with
+  radius `0` and reports a configuration error; an unsupported or invalid hot
+  reload keeps the previous valid configuration. Radius `0` works in every build
+  and preserves the square fast path.
+</Callout>
 
 <Callout type="info">
   A window demanding attention — an X11 window setting the ICCCM urgency hint or

@@ -14,6 +14,7 @@ sweets.rule({ title = "Picture-in-Picture", floating = true, focus = false })
 sweets.rule({ backend = "xwayland", app_id = "steam", monitor = "DP-1" })
 sweets.rule({ app_id = "org.gnome.Nautilus", floating = true, size = { 900, 700 } })
 sweets.rule({ title = "Picture-in-Picture", floating = true, size = { 480, 270 }, position = "top-right" })
+sweets.rule({ app_id = "org.example.OpaqueApp", blur = false })
 ```
 
 ## Options
@@ -27,6 +28,7 @@ sweets.rule({ title = "Picture-in-Picture", floating = true, size = { 480, 270 }
 | `monitor` | string | current | Output name to open on |
 | `floating` | bool | layout | `true` floats, `false` forces tiling |
 | `focus` | bool | auto | `false` opens without taking focus |
+| `blur` | bool | `true` | `false` excludes the window from backdrop blur |
 | `size` | table | natural | Open size `{ width, height }`. Floating only |
 | `position` | string \| table | `center` | Anchor name or `{ x, y }`. Floating only |
 | `maximized` | bool | `false` | Open maximized |
@@ -42,6 +44,14 @@ hold, so a rule with both `app_id` and `title` fires only when both match.
 
 When several rules match one window they apply in config order, and later fields
 override earlier ones. This lets you layer a broad rule and a specific one.
+
+For example, a broad backend rule can disable blur and a later application rule
+can opt one window back in:
+
+```lua
+sweets.rule({ backend = "xdg", blur = false })
+sweets.rule({ app_id = "foot", blur = true })
+```
 
 <Callout type="info">
   Run `sweetctl views` to read each window's real `app_id` and `title`. Titles

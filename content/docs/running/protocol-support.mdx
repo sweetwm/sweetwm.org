@@ -217,7 +217,8 @@ fall back to implicit sync.
 
 Turn it off with the
 [`explicit_sync`](/docs/configuration/general#explicit_sync) setting. Keep it on
-for NVIDIA.
+for NVIDIA. This controls the client protocol global; compositor-internal
+renderer-to-KMS fences may remain active when the global is disabled.
 
 <Callout type="warn">
   **Intel Arc (DG2) on i915** glitches under explicit sync — windows
@@ -247,7 +248,9 @@ The hint is honored only when all of these hold:
 A fullscreen surface tagged a game through `content-type-v1` counts as
 requesting tearing too, so games that never speak `tearing-control-v1` still get
 the low-latency path. Any other frame falls back to a normal vsynced flip.
-Tearing requires the DRM/KMS backend.
+After a rejected tearing flip succeeds through that fallback, Sweets backs off
+further async tests for the same fullscreen surface until its eligibility or
+the output configuration changes. Tearing requires the DRM/KMS backend.
 
 ```sh
 # smoke test

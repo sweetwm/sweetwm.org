@@ -1,0 +1,85 @@
+---
+title: Visual Effects
+description: Window and layer backdrop blur, modes, and reload behavior.
+icon: Sparkles
+---
+
+`sweets.blur{ ... }` controls backdrop blur for managed Wayland and XWayland
+windows and eligible layer-shell surfaces. It is off by default.
+
+```lua
+sweets.blur {
+  enabled = true,
+  optimized = true,
+  layers = false,
+  radius = 24,
+}
+```
+
+No `SWEETS_BLUR_*` environment variable is required. Those switches are private
+renderer diagnostics, not part of normal configuration.
+
+## Options
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | bool | `false` | Enable backdrop blur behind eligible managed windows |
+| `optimized` | bool | `true` | Use the cached base-scene path instead of dynamic scene sampling |
+| `layers` | bool | `false` | Also blur eligible top/overlay layer surfaces |
+| `radius` | number | `24` | Blur radius in logical pixels, from `0` through `64` |
+
+All values reload live. Invalid types, unknown fields, non-finite numbers, and
+out-of-range radii reject the complete reload and keep the previous effect
+active. `sweetctl config` reports the effective values as `blur_enabled`,
+`blur_optimized`, `blur_layers`, and `blur_radius`.
+
+<Callout type="info">
+  Blur is visible through transparent or translucent client content. An opaque
+  window still completely covers its backdrop, so applications such as Chromium
+  commonly show no blur unless their own background is transparent.
+</Callout>
+
+## Optimized and dynamic modes
+
+With `optimized = true`, each output caches the solid Sweets background plus
+background- and bottom-layer content. Moving, resizing, or focusing ordinary
+windows does not rebuild that cache. This is the recommended mode and has the
+lowest measured render cost.
+
+With `optimized = false`, each window samples the live scene behind it. This can
+include other managed windows and is the correctness fallback when the cached
+base-scene boundary is not suitable.
+
+Changing the mode or radius invalidates affected output state once. Enabling
+prepares the per-output resources before the config is committed; disabling
+releases them and repaints the unblurred scene. A preparation failure keeps the
+last valid config active.
+
+## Current eligibility
+
+Blur applies to visible, managed XDG and XWayland windows fully inside one
+output unless a matching window rule sets `blur = false`. It follows open fades,
+ordinary move/resize animation, and close fades. It is temporarily withdrawn
+during workspace slides, animated layout cover, and maximize/fullscreen cover,
+then restored when the transition settles. Fullscreen windows themselves are
+not blurred. Window-open `zoom` is currently incompatible; use
+`window_open.type = "fade"` when blur is enabled.
+
+With `layers = true`, mapped top and overlay layer-shell roots are blurred
+through their own stencil shape. Transparent holes remain unblurred, while any
+non-zero root alpha admits the configured blur at full strength. Background and
+bottom surfaces remain optimized-cache inputs and never blur themselves.
+Layer-shell popups are deliberately outside the root blur mask and do not blur
+independently. Fields such as `passes`, `noise`, `brightness`, `contrast`, and
+`saturation` remain unavailable.
+
+## Renderer fallback
+
+Backdrop blur requires the default bundled sweets-wlroots GLES2 renderer path.
+The explicit `-Dwlroots_provider=system` compatibility build, Pixman, an
+incompatible effects API, or a failed renderer resource cannot silently enable
+it.
+
+At startup, Sweets falls back to `enabled = false` and reports the precise
+reason in the log and config-error bar. During a hot reload, the unsupported
+request is rejected and the existing runtime config remains active.

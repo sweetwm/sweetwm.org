@@ -5,29 +5,31 @@ icon: Hammer
 ---
 
 Sweets builds with [Meson](https://mesonbuild.com/) and Ninja against
-**wlroots 0.20**. This page covers the dependencies, the build, a quick nested
-test, and a system install.
+**wlroots 0.20.2** and [SceneFX 0.5](https://github.com/wlrfx/scenefx).
+This page covers the dependencies, the build, a quick nested test, and a
+system install.
 
-<Callout type="warn">
-  Sweets requires **wlroots 0.20** specifically — wlroots makes breaking changes
-  between minor releases. Arch packages it as `wlroots0.20`. On distributions
-  that do not yet package 0.20, build and install
-  [wlroots 0.20](https://gitlab.freedesktop.org/wlroots/wlroots) from source
-  first, then build Sweets.
+<Callout type="info">
+  SceneFX supplies Sweets' scene implementation and GLES2 renderer. Pixman and
+  Vulkan renderers are not supported. Nested and headless runs still need an
+  accessible DRM render node, such as `/dev/dri/renderD128`.
 </Callout>
 
 ## Dependencies
 
 | Dependency | Why it's needed |
 | --- | --- |
-| `meson`, `ninja`, `pkg-config`, a C compiler | Build system and toolchain (C11) |
+| `git`, `meson` 1.3+, `ninja`, `pkg-config`, a C compiler | Build system and C11 toolchain |
 | `wayland-scanner` | Generates protocol headers at build time |
-| `wlroots-0.20` | Backend, renderer, scene graph, protocols |
+| `wlroots` 0.20.2 | Backend, protocols, allocator, and core compositor types |
+| `scenefx-0.5` 0.5.0+ | Scene graph and GLES2 renderer |
+| EGL/GLES2, GBM, DRM, libseat, libdisplay-info, libliftoff | Renderer, allocator, session, and DRM backend |
 | `wayland` / `wayland-protocols` | Core Wayland server libraries |
 | `libxkbcommon` | Keyboard keymaps |
 | `pixman` | Pixel-region math |
 | `libinput` | Physical input devices |
 | `lua` 5.4 | Configuration (`sweets.lua`) |
+| `cairo`, `pango` | Server-side text and decoration buffers |
 
 Runtime extras for a complete desktop (optional, but recommended):
 
@@ -51,7 +53,8 @@ Runtime extras for a complete desktop (optional, but recommended):
 ```bash
 # Build dependencies
 sudo pacman -S --needed base-devel meson ninja pkgconf \
-  wlroots0.20 wayland wayland-protocols libxkbcommon pixman lua54 libinput
+  wlroots0.20 wayland wayland-protocols libxkbcommon pixman lua54 libinput \
+  cairo pango
 
 # Runtime extras (recommended)
 sudo pacman -S --needed xdg-desktop-portal xdg-desktop-portal-wlr \
@@ -60,7 +63,8 @@ sudo pacman -S --needed xdg-desktop-portal xdg-desktop-portal-wlr \
 
 <Callout type="info">
   Meson resolves Lua through the `lua5.4` pkg-config file, which on Arch is
-  provided by the `lua54` package (not `lua`).
+  provided by the `lua54` package (not `lua`). Sweets links to the system
+  `wlroots-0.20` library and builds its pinned SceneFX fork statically.
 </Callout>
 
 ## Fedora
@@ -69,7 +73,8 @@ sudo pacman -S --needed xdg-desktop-portal xdg-desktop-portal-wlr \
 # Build dependencies
 sudo dnf install gcc meson ninja-build pkgconf-pkg-config wayland-devel \
   wayland-protocols-devel wlroots-devel libxkbcommon-devel pixman-devel \
-  lua-devel libinput-devel
+  lua-devel libinput-devel cairo-devel pango-devel libdrm-devel \
+  mesa-libEGL-devel mesa-libGLES-devel
 
 # Runtime extras (recommended)
 sudo dnf install xdg-desktop-portal xdg-desktop-portal-wlr \
@@ -82,18 +87,22 @@ sudo dnf install xdg-desktop-portal xdg-desktop-portal-wlr \
 # Build dependencies
 sudo apt install build-essential meson ninja-build pkg-config libwayland-bin \
   libwayland-dev wayland-protocols libxkbcommon-dev libpixman-1-dev \
-  liblua5.4-dev libinput-dev
+  liblua5.4-dev libinput-dev libcairo2-dev libpango1.0-dev libdrm-dev \
+  libegl1-mesa-dev libgles2-mesa-dev
 
 # Runtime extras (recommended)
 sudo apt install xdg-desktop-portal xdg-desktop-portal-wlr \
   xdg-desktop-portal-gtk foot wireplumber brightnessctl playerctl
 ```
 
-<Callout type="warn">
-  Current Debian and Ubuntu releases do not ship `wlroots 0.20`. Build it from
-  source (it uses the same Meson workflow) and install it before configuring
-  Sweets, otherwise `meson setup` will fail to find `wlroots-0.20`.
-</Callout>
+## SceneFX dependency
+
+Sweets uses a pinned SceneFX 0.5 fork that provides inherited rounded scene
+clips. `scripts/build-scenefx` fetches that exact revision, builds it as a
+static library under `.cache`, and prints its prefix. It does not replace an
+installed SceneFX package.
+
+Your wlroots development package must provide `wlroots-0.20.pc`.
 
 ## Build
 
@@ -111,11 +120,14 @@ sudo apt install xdg-desktop-portal xdg-desktop-portal-wlr \
     Configure and compile:
 
     ```bash
-    meson setup build
+    scenefx_prefix=$(./scripts/build-scenefx)
+    meson setup build \
+      -Dpkg_config_path="$scenefx_prefix/lib/pkgconfig"
     ninja -C build
     ```
 
-    The compositor lands at `build/sweets` and the CLI at `build/sweetctl`.
+    The project development scripts run the SceneFX helper automatically. The
+    compositor lands at `build/sweets` and the CLI at `build/sweetctl`.
   </Step>
 
   <Step>
@@ -184,8 +196,10 @@ detailed report is not replaced by the Sweets notice.
 sudo meson install -C build
 ```
 
-This installs the `sweets` and `sweetctl` binaries, the default
+This installs the `sweets`, `sweetctl`, and `sweetnag` binaries, the default
 `sweets.lua`, the portal preferences, and the systemd user session target.
+wlroots remains a shared system dependency; the pinned SceneFX build is linked
+into `sweets` statically.
 
 To run from a free virtual terminal:
 
