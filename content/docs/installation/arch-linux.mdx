@@ -1,32 +1,158 @@
 ---
 title: Arch Linux
-description: Install from the AUR with either the prebuilt package or the latest git build
+description: Install Sweets from the AUR using a prebuilt or source package
 icon: Archlinux
 ---
 
+Sweets is available from the Arch User Repository in two package variants:
+
 | Package | Description |
 | --- | --- |
-| `sweets-bin` | Prebuilt package, recommended for most users |
-| `sweets-git` | Builds the latest Git branch from source |
+| `sweets-bin` | Prebuilt release package; recommended for most users |
+| `sweets-git` | Builds the latest `main` branch from source |
 
-Install from the AUR with your helper of choice:
+<Callout type="info">
+  Install only one variant. Both packages provide the same binaries,
+  configuration, and session files.
+</Callout>
+
+## Install from the AUR
+
+Use an AUR helper to install the prebuilt package:
 
 ```bash
-# pre-compiled binary (recommended)
 yay -S sweets-bin
+```
 
-# or build from source via AUR
+To build the current development branch instead:
+
+```bash
 yay -S sweets-git
 ```
 
-## First Launch
+You can replace `yay` with another AUR helper, such as `paru`.
 
-<Steps>
-  <Step>
-    Start the daemon
+### Install without an AUR helper
 
-    ```bash
-    coming soon...
-    ```
-  </Step>
-</Steps>
+Clone and build the AUR package with the standard Arch packaging tools:
+
+```bash
+sudo pacman -S --needed base-devel git
+git clone https://aur.archlinux.org/sweets-bin.git
+cd sweets-bin
+makepkg -si
+```
+
+Replace `sweets-bin` with `sweets-git` in the clone URL and directory name when
+you want the latest development branch.
+
+## Installed files
+
+Both package variants install the compositor and its session integration:
+
+| Path | Purpose |
+| --- | --- |
+| `/usr/bin/sweets` | Compositor and `sweets msg` IPC client |
+| `/usr/bin/sweets-session` | Native display-manager session launcher |
+| `/usr/share/sweets/sweets.lua` | Maintained default configuration |
+| `/usr/share/wayland-sessions/sweets.desktop` | Display-manager session entry |
+| `/usr/lib/systemd/user/sweets-session.target` | Optional systemd user-session target |
+| `/usr/share/xdg-desktop-portal/sweets-portals.conf` | Portal backend preference |
+
+Your package manager installs the required Sweets libraries automatically.
+
+## Recommended runtime packages
+
+Install Foot for the built-in recovery terminal binding. Install XWayland when
+you want to run X11 applications:
+
+```bash
+sudo pacman -S --needed foot xorg-xwayland
+```
+
+<Callout type="info">
+  XWayland is optional. Sweets requires Xwayland 24.1.0 or newer for X11
+  applications, while native Wayland applications work without it.
+</Callout>
+
+For XDG portal file dialogs, screenshots, and screen sharing, install:
+
+```bash
+sudo pacman -S --needed xdg-desktop-portal xdg-desktop-portal-wlr \
+  xdg-desktop-portal-gtk pipewire wireplumber
+```
+
+Sweets' packaged portal preference selects the wlr backend for Screenshot and
+ScreenCast and the GTK backend for the remaining portal interfaces.
+
+## Verify the installation
+
+Check the installed version and validate the combined system and user
+configuration:
+
+```bash
+sweets --version
+sweets --check-config
+```
+
+Configuration validation exits without opening a Wayland socket or acquiring
+the seat.
+
+## Test it nested
+
+Run Sweets inside an existing Wayland desktop before starting a native session:
+
+```bash
+SWEETS_BACKEND=nested sweets
+```
+
+The nested backend opens in a window without taking control of the physical
+seat. Press `Super+Return` to open Foot and `Super+Shift+Q` to exit.
+
+## Start a native session
+
+Log out, select **Sweets** in your display manager, and log in. The
+`sweets-session` launcher prepares the native environment, checks XWayland when
+available, creates a private session log, and starts the compositor.
+
+<Callout type="warn">
+  The native backend owns the seat and displays. Do not start it from a terminal
+  inside another graphical session. Keep a recovery TTY or SSH session
+  available for the first native login.
+</Callout>
+
+Arch's systemd-logind service normally provides seat access through libseat. If
+you use a different init or seat setup, install and configure seatd before
+starting the native backend.
+
+## Configuration and logs
+
+Keep personal configuration changes in:
+
+```text
+${XDG_CONFIG_HOME:-$HOME/.config}/sweets/sweets.lua
+```
+
+Do not edit `/usr/share/sweets/sweets.lua`; package upgrades may replace it.
+Sweets loads the packaged defaults first and applies your personal file as an
+override.
+
+Follow the current session log with:
+
+```bash
+tail -f "${XDG_STATE_HOME:-$HOME/.local/state}/sweets/sweets.log"
+```
+
+## Build manually
+
+To compile and install directly from a Git checkout instead of using the AUR,
+follow the [build-from-source guide](/docs/installation/build-from-source).
+
+## Next steps
+
+- [Configuration](/docs/configuration/basic-configuration) — create a personal
+  Lua override
+- [Key bindings](/docs/configuration/key-bindings) — review the default
+  keyboard workflow
+- [Desktop integration](/docs/running/desktop-integration) — configure portals
+  and desktop services
