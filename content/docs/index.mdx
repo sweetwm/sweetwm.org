@@ -1,62 +1,81 @@
 ---
 title: Introduction
-description: Dynamic tiling Wayland compositor inspired by XMonad and DWM
+description: Keyboard-driven dynamic Wayland compositor written in Rust
 icon: BookOpen
 ---
 
-**Sweets** is a fast, minimal, dynamic tiling Wayland compositor built on
-[wlroots](https://gitlab.freedesktop.org/wlroots/wlroots) and configured in
-**Lua**. Windows tile automatically into a master/stack layout, and you drive
-everything from the keyboard — with mouse move and resize when you want it.
+**Sweets** is a keyboard-driven dynamic Wayland compositor and window manager
+written in **Rust**. It uses
+[Smithay](https://github.com/Smithay/smithay) for Wayland protocol, input, and
+rendering infrastructure, and **Lua** for configuration.
 
-It draws on ideas from XMonad and DWM: a small, predictable core, dynamic tiling,
-and configuration that lives in plain text rather than a settings UI.
+Sweets combines automatic tiling with floating windows, workspaces, and
+first-class multi-output behavior. It is designed for a fast keyboard workflow
+without sacrificing pointer support or native desktop integration.
+
+<Callout type="warn">
+  Sweets is pre-release software. The native session is usable for development
+  and daily testing, but some protocol and administration coverage remains
+  incomplete.
+</Callout>
 
 ## Highlights
 
 <Cards>
-  <Card title="Dynamic tiling">
-    A master/stack layout that reflows as windows open and close, with gaps,
-    borders, and per-monitor workspaces.
+  <Card title="Dynamic window management">
+    Choose from tile, monocle, centered, grid, columns, deck, and dwindle
+    layouts. Mix tiled and floating windows across configurable workspaces and
+    outputs.
   </Card>
-  <Card title="Configured in Lua">
-    The global `sweets` table sets behavior, devices, monitors, and bindings. A
-    broken config never crashes the compositor.
+  <Card title="Rust and Smithay foundation">
+    Run Sweets directly on DRM/KMS or as a nested compositor inside an existing
+    Wayland session. Rendering is damage-driven and presentation-aware.
+  </Card>
+  <Card title="Validated Lua configuration">
+    Configure bindings, inputs, outputs, layouts, rules, and visual behavior in
+    Lua. Invalid reloads are rejected while the last valid configuration stays
+    active.
+  </Card>
+  <Card title="Native Wayland and X11">
+    Use native XDG applications, layer-shell desktop components, and managed
+    X11 applications through Sweets' private rootless XWayland server.
   </Card>
   <Card title="Runtime control">
-    Query and command the compositor over a Unix socket with the `sweetctl`
-    CLI.
+    Inspect and control a running session through typed, owner-only IPC using
+    the integrated `sweets msg` command.
   </Card>
-  <Card title="Fail-safe reload">
-    Sweets watches your config and reloads it automatically; a bad edit keeps
-    the last good configuration.
+  <Card title="Desktop integration">
+    Sweets supports session lock, screen sharing, clipboard integration, idle
+    management, output power control, and portable display-manager startup.
   </Card>
 </Cards>
 
 ## Get started
 
 <Cards>
-  <Card title="Install Sweets" href="/docs/installation/arch-linux">
-    Install from a package or build from source, then start a session.
+  <Card title="Build from source" href="/docs/installation/build-from-source">
+    Build Sweets and install the compositor, session launcher, and default Lua
+    configuration.
   </Card>
   <Card title="Configuration" href="/docs/configuration/basic-configuration">
-    How the Lua config loads, layers, and reloads.
+    Learn where Sweets loads configuration and how to create a user override.
   </Card>
-  <Card title="Key Bindings" href="/docs/configuration/key-bindings">
-    Bind keys to actions, plus the packaged defaults.
+  <Card title="Window management" href="/docs/running/window-management">
+    Learn the tiling, floating, workspace, focus, and movement workflow.
   </Card>
   <Card title="IPC" href="/docs/ipc">
-    Control Sweets at runtime with `sweetctl`.
+    Query compositor state and run actions with `sweets msg`.
   </Card>
 </Cards>
 
 ## Current limitations
 
-<Callout type="warn">
-  - No XWayland — native Wayland apps only.
-  - Layer-shell launchers receive keyboard focus. Dedicated screen lockers
-    should use `ext-session-lock-v1`; legacy layer-shell lockers are not treated
-    as secure locks.
-</Callout>
+- Touchscreen and tablet tool or pad input are not supported.
+- Animations, blur, visual effects, HDR, adaptive sync, and tearing control are
+  not available.
+- Virtual outputs are not available.
+- XWayland uses one global X11 DPI per server generation. Some legacy
+  application DPI and game-input behavior remains application-specific.
 
-Sweets is licensed under the [GPL-3.0](https://github.com/naurissteins/Sweets/blob/main/LICENSE).
+Sweets is licensed under
+[GPL-3.0-or-later](https://github.com/naurissteins/Sweets/blob/main/LICENSE).
