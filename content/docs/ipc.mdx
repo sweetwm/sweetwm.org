@@ -19,6 +19,7 @@ sweets msg workspace 2 DP-1
 sweets msg views
 sweets msg view 42
 sweets msg batch --view 42 --input event7 --frame DP-1 --workspace-at 2 DP-1
+sweets msg replay-events 37 workspace view
 sweets msg input event7
 sweets msg frame DP-1
 sweets msg status
@@ -60,12 +61,13 @@ rejected. Startup continues if IPC cannot be established.
 
 | Command | Result |
 | --- | --- |
-| `version` | compositor and IPC versions, capabilities, frame limits, and batch costs |
+| `version` | compositor and IPC versions, capabilities, frame, replay, and batch limits |
 | `outputs` | connector identity, modes, geometry, power, scale, transform, VRR, and gamma state |
 | `output OUTPUT_ID` | one output in the same snapshot shape |
 | `workspaces` | numbered workspace instances, output, active state, layout, and master position |
 | `workspace NUMBER [OUTPUT_ID]` | one enabled numbered workspace in the same snapshot shape |
 | `batch SELECTOR ...` | ordered view/output/workspace/input/frame snapshots, typed per-item outcomes, and an event sequence boundary |
+| `replay-events SEQUENCE all\|FILTER [FILTER ...]` | bounded retained events newer than a global sequence, or typed `too_old` |
 | `special-workspace` | private-workspace visibility, host output, and view IDs |
 | `views` | mapped view identity, workspace/output, focus, state, and urgency |
 | `view VIEW_ID` | one mapped view in the same snapshot shape |
@@ -126,6 +128,29 @@ other events still require their normal query. Reject or retry a batch if you
 already applied a newer event. Changes after the batch receive larger
 sequences. Without an active subscriber, the value is only the current event
 position, not a continuously sampled mutation counter.
+
+Use bounded replay when a panel reconnects or detects a sequence gap. Establish
+the replacement subscription first, then query on a second connection with the
+last event sequence the panel applied:
+
+```sh
+sweets msg replay-events 37 workspace view
+sweets msg --json replay-events 37 all
+```
+
+The response echoes the requested sequence and unique filters, includes the
+synchronized current `sequence`, and returns matching events in original
+global order. Events are strictly newer than the requested sequence and no
+newer than the response boundary. Discard buffered subscription duplicates
+through that boundary. A sequence ahead of the server returns
+`invalid_request`.
+
+Sweets retains at most 64 events and 128 KiB of encoded event data, and only
+while at least one subscriber keeps observation active. If the cursor expired
+or the last subscriber disappeared, replay returns typed `too_old`; refresh
+authoritative state with singular or batch queries instead. Sweets reserves a
+sequence gap when observation stops, so it never presents unobserved time as a
+continuous event history.
 
 A batch contains at most 32 items and has a 32-unit response budget. Workspace
 and frame selectors cost one unit, view and output selectors cost four, and
@@ -246,27 +271,31 @@ Subscribers have bounded output queues. A client that falls behind is evicted,
 so it cannot grow compositor memory or block the event loop. Idle subscribers
 do not cause repaint or polling loops.
 
-## Wire protocol v17
+## Wire protocol v18
 
 The shared `sweets-ipc` Rust crate owns the wire schema and has no Smithay or
 live compositor-state dependency. Each frame is one UTF-8 JSON value terminated
 by a newline.
 
 ```json
-{"version":17,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":18,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
 ```
 
 ```json
-{"version":17,"id":8,"request":{"action":{"move_view_to_output_id":{"view":42,"output":"DP-2"}}}}
+{"version":18,"id":8,"request":{"action":{"move_view_to_output_id":{"view":42,"output":"DP-2"}}}}
 ```
 
 ```json
-{"version":17,"id":9,"request":{"batch":{"items":[{"type":"input","target":"event7"},{"type":"frame","target":"DP-2"},{"type":"workspace","target":{"number":3,"output":"DP-2"}}]}}}
+{"version":18,"id":9,"request":{"batch":{"items":[{"type":"input","target":"event7"},{"type":"frame","target":"DP-2"},{"type":"workspace","target":{"number":3,"output":"DP-2"}}]}}}
+```
+
+```json
+{"version":18,"id":10,"request":{"replay_events":{"after":37,"filters":["workspace","view"]}}}
 ```
 
 Success and failure echo the caller-chosen request ID. Error codes are
 `invalid_frame`, `invalid_request`, `unsupported_version`, `limit_exceeded`,
-`locked`, `not_found`, `ambiguous`, `unavailable`, and `internal`.
+`locked`, `not_found`, `ambiguous`, `too_old`, `unavailable`, and `internal`.
 
 The protocol rejects unknown fields and variants, invalid UTF-8 or JSON,
 trailing frames, wrong versions, invalid workspace numbers, and oversized
@@ -287,6 +316,8 @@ arguments.
 | String field | 512 bytes |
 | Batch items | 32 |
 | Batch response cost | 32 units |
+| Retained replay events | 64 |
+| Retained encoded event bytes | 128 KiB |
 | Outputs | 32 |
 | Modes per output | 64 |
 | Workspaces | 576 |
