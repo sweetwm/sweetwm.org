@@ -114,6 +114,10 @@ sweets msg close-view 42
 sweets msg move-view-to-workspace 42 3
 sweets msg set-view-floating 42 on
 sweets msg set-view-floating 42 off
+sweets msg set-view-minimized 42 on
+sweets msg set-view-maximized 42 on
+sweets msg set-view-fullscreen 42 on
+sweets msg move-view-to-output 42 right
 ```
 
 Targeted focus behaves like taskbar activation: it restores a minimized view
@@ -121,6 +125,11 @@ and reveals its numbered or special workspace. Targeted movement does not
 switch the selected workspace and preserves an existing destination focus.
 Floating assignment is idempotent, making it suitable for declarative scripts.
 Unknown, unmapped, and stale IDs return `not_found` without changing state.
+Minimize, maximize, and fullscreen also accept `on` or `off` and are
+idempotent. Unminimizing does not activate a view; use `focus-view` when restore
+and focus is intended. Output movement resolves direction from the target
+view's current output and preserves the selected output and existing
+destination focus.
 
 ### Layout actions
 
@@ -184,18 +193,18 @@ Subscribers have bounded output queues. A client that falls behind is evicted,
 so it cannot grow compositor memory or block the event loop. Idle subscribers
 do not cause repaint or polling loops.
 
-## Wire protocol v9
+## Wire protocol v10
 
 The shared `sweets-ipc` Rust crate owns the wire schema and has no Smithay or
 live compositor-state dependency. Each frame is one UTF-8 JSON value terminated
 by a newline.
 
 ```json
-{"version":9,"id":7,"request":"workspaces"}
+{"version":10,"id":7,"request":"workspaces"}
 ```
 
 ```json
-{"version":9,"id":8,"request":{"action":{"set_view_floating":{"view":42,"floating":true}}}}
+{"version":10,"id":8,"request":{"action":{"set_view_fullscreen":{"view":42,"fullscreen":true}}}}
 ```
 
 Success and failure echo the caller-chosen request ID. Error codes are
