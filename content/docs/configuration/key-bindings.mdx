@@ -289,22 +289,55 @@ The installed configuration does not bind multimedia keys. They are ordinary
 XKB keysyms and can launch your preferred helpers:
 
 ```lua
-sweets.bind("XF86AudioRaiseVolume", "spawn", {
-  "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%+",
-})
-sweets.bind("XF86AudioLowerVolume", "spawn", {
-  "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%-",
-})
-sweets.bind("XF86AudioMute", "spawn", {
-  "wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle",
-})
-sweets.bind("XF86MonBrightnessUp", "spawn", {
-  "brightnessctl", "set", "+5%",
-})
-sweets.bind("XF86MonBrightnessDown", "spawn", {
-  "brightnessctl", "set", "5%-",
-})
+sweets.bind("XF86AudioRaiseVolume", "spawn",
+    { "wpctl", "set-volume", "-l", "1.0", "@DEFAULT_AUDIO_SINK@", "5%+" })
+sweets.bind("XF86AudioLowerVolume", "spawn",
+    { "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%-" })
+sweets.bind("XF86AudioMute", "spawn",
+    { "wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle" })
+sweets.bind("XF86AudioMicMute", "spawn",
+    { "wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle" })
+
+-- PulseAudio equivalents if you do not run PipeWire:
+--   pactl set-sink-volume @DEFAULT_SINK@ +5%
+--   pactl set-sink-volume @DEFAULT_SINK@ -5%
+--   pactl set-sink-mute @DEFAULT_SINK@ toggle
+--   pactl set-source-mute @DEFAULT_SOURCE@ toggle
+
+-- Backlight brightness: step 5%.
+sweets.bind("XF86MonBrightnessUp", "spawn", { "brightnessctl", "set", "5%+" })
+sweets.bind("XF86MonBrightnessDown", "spawn", { "brightnessctl", "set", "5%-" })
+
+-- Media playback control.
+sweets.bind("XF86AudioPlay", "spawn", { "playerctl", "play-pause" })
+sweets.bind("XF86AudioPause", "spawn", { "playerctl", "play-pause" })
+sweets.bind("XF86AudioNext", "spawn", { "playerctl", "next" })
+sweets.bind("XF86AudioPrev", "spawn", { "playerctl", "previous" })
+sweets.bind("XF86AudioStop", "spawn", { "playerctl", "stop" })
 ```
+
+## Media keys [#media-keys]
+
+The packaged config binds the `XF86` multimedia keys to helper commands via
+`spawn`. They have no modifier, so they work straight from a laptop's keys. Each
+needs the matching tool installed.
+
+| Binding                            | Action                           | Tool          |
+| ---------------------------------- | -------------------------------- | ------------- |
+| `XF86AudioRaiseVolume`             | raise volume 5% (capped at 100%) | wpctl         |
+| `XF86AudioLowerVolume`             | lower volume 5%                  | wpctl         |
+| `XF86AudioMute`                    | toggle output mute               | wpctl         |
+| `XF86AudioMicMute`                 | toggle microphone mute           | wpctl         |
+| `XF86MonBrightnessUp`              | raise backlight 5%               | brightnessctl |
+| `XF86MonBrightnessDown`            | lower backlight 5%               | brightnessctl |
+| `XF86AudioPlay` / `XF86AudioPause` | play / pause                     | playerctl     |
+| `XF86AudioNext` / `XF86AudioPrev`  | next / previous track            | playerctl     |
+| `XF86AudioStop`                    | stop playback                    | playerctl     |
+
+<Callout type="info">
+  The volume binds use `wpctl` (PipeWire/WirePlumber). On PulseAudio, rebind
+  them to the `pactl` equivalents shown in the packaged `sweets.lua`.
+</Callout>
 
 These examples require `wpctl` and `brightnessctl`; Sweets does not install the
 helper programs.

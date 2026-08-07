@@ -332,72 +332,24 @@ no event to subscribe to for config changes.
 
 ### `inputs`
 
-Reports connected input devices. Physical libinput pointers include the same
-`touchpad` / `mouse` type used by `sweets.input(selector, { ... })`. Touch,
-tablet, tablet-pad, and switch devices are listed too:
+Run `sweets msg inputs` to inspect native libinput devices. Each typed snapshot
+contains its stable ID, bounded name and syspath, capability flags, touchpad
+classification, matching `sweets.input(...)` selectors, supported and
+unsupported settings, effective values, and bounded application warnings.
 
-```
-OK
-input keyboard libinput=true name="AT Translated Set 2 keyboard"
-input pointer type=touchpad libinput=true name="ELAN1200:00 04F3:30BA Touchpad"
-input pointer type=mouse libinput=true name="Logitech USB Optical Mouse"
-input touch libinput=true name="ELAN Touchscreen"
-input tablet libinput=true name="Wacom Pen and multitouch sensor Pen stylus"
-input tablet_pad libinput=true name="Wacom ExpressKey Remote Pad"
-input switch libinput=true name="Lid Switch"
-```
-
-Use a unique part of the quoted name with `sweets.input("name:TEXT", { ... })`,
-or with `input <name>` to inspect one device:
-
-```
-OK
-kind pointer
-type touchpad
-name "ELAN1200:00 04F3:30BA Touchpad"
-libinput true
-sysname event4
-id bus=0x0018 vendor=0x04f3 product=0x30ba
-tap_fingers 3
-tap supported=true current=true default=false
-tap_drag supported=true current=true default=true
-tap_drag_lock supported=true current=false default=false
-natural_scroll supported=true current=true default=false
-left_handed supported=true current=false default=false
-middle_emulation supported=false
-disable_while_typing supported=true current=true default=true
-accel supported=true current=-0.250 default=0.000
-accel_profiles flat adaptive
-accel_profile current=adaptive default=adaptive
-```
-
-<Callout type="info">
-  If the substring matches more than one device, Sweets replies `ERR` and asks
-  for a more specific substring.
-</Callout>
-
-### Live input tuning
-
-Use the same unique substring to change one supported setting immediately:
+Switch-capable devices also contain a `switches` array. Each observed entry has
+`kind` set to `lid` or `tablet_mode` and `state` set to `on` or `off`. Libinput
+does not emit an initial report for the default off state, so an unobserved
+open/off switch is absent until its first real transition. The nested backend
+truthfully returns no libinput devices.
 
 ```sh
-sweetctl input ELAN tap true
-sweetctl input ELAN natural_scroll true
-sweetctl input ELAN accel_speed -0.25
-sweetctl input "Logitech USB Optical Mouse" accel_profile flat
+sweets msg inputs
+sweets msg --json inputs
 ```
 
-Booleans accept `true`/`false` or `on`/`off`. Supported settings are `tap`,
-`tap_drag`, `tap_drag_lock`, `natural_scroll`, `left_handed`,
-`middle_emulation`, `disable_while_typing`, `accel_speed` (`-1.0`–`1.0`), and
-`accel_profile` (`adaptive` or `flat`). Sweets rejects settings a device cannot
-support.
-
-<Callout type="warning">
-  Live changes are temporary. A reload, reconnect, or restart resets the device
-  and reapplies `sweets.input(...)`. Find the comfortable value here, then put
-  it in Lua.
-</Callout>
+Changing libinput settings through IPC is not supported. Put persistent values
+in `sweets.input(...)` and reload the configuration.
 
 ## Actions
 

@@ -1,12 +1,11 @@
 ---
 title: Input Devices
-description: Keyboard, cursor, touch, tablet, and switch-device support.
+description: Keyboard, cursor, and hardware-switch configuration.
 icon: Keyboard
 ---
 
-These blocks configure keyboards and the pointer cursor image. Sweets also
-routes touchscreen input, offers a tablet fallback, and can run commands for
-hardware switch events.
+These blocks configure keyboards and the pointer cursor image. Sweets can also
+run explicit commands for native hardware-switch transitions.
 
 ## `sweets.keyboard{ ... }`
 
@@ -96,37 +95,41 @@ gsettings set org.gnome.desktop.interface cursor-size 24
   `cursor-shape-v1` avoids this.
 </Callout>
 
-## Touchscreens and tablet tools
+## `sweets.bind_switch(selector, "spawn", command)`
 
-Touchscreen contacts are delivered through the Wayland touch protocol. They keep
-their initial target surface until release, support multiple contacts, and
-update idle activity. Tapping an XDG window focuses it.
-
-Sweets advertises `tablet-v2` for tablet-aware applications. Pen motion, tip and
-stylus buttons, pressure, distance, tilt, rotation, slider, and wheel axes all
-go through the native protocol. Tablet pads in the same libinput device group
-forward buttons, rings, and strips to that application.
-
-On surfaces that do not bind `tablet-v2`, a pointer fallback applies: pen motion
-moves the cursor and tip events become pointer events. `sweetctl inputs` lists a
-separate `tablet_pad` entry when the hardware exposes one.
-
-## `sweets.bindswitch(selector, command)`
-
-Hardware switch events do nothing by default. Bind a command to a state change:
+Hardware switch events do nothing by default. Bind a direct argv command to a
+native libinput state transition:
 
 ```lua
-sweets.bindswitch("lid:closed", "veila")
-sweets.bindswitch("lid:closed", "sweetctl output all power off")
-sweets.bindswitch("lid:open", "sweetctl output all power on")
+sweets.bind_switch("lid:closed", "spawn", { "veila", "lock" })
+sweets.bind_switch("lid:open", "spawn", { "notify-send", "Lid opened" })
+sweets.bind_switch("tablet_mode:on", "spawn", { "wvkbd-mobintl" })
+sweets.bind_switch("tablet_mode:off", "spawn", { "pkill", "wvkbd-mobintl" })
 ```
 
 | Selector | Trigger |
 | --- | --- |
 | `lid:closed` / `lid:open` | Laptop lid closes or opens |
 | `tablet_mode:on` / `tablet_mode:off` | Convertible/tablet-mode switch changes |
-| `keypad_slide:on` / `keypad_slide:off` | Hardware keypad-slide switch changes |
 
-`on` and `off` work as aliases for every switch state. Multiple commands can
-match one event and run in config order. Commands are spawned detached, like
-`sweets.bind(..., "spawn", command)`.
+Only the `spawn` action is accepted, and its command uses the same bounded,
+no-shell argv format as a key binding. Multiple bindings may match one event
+and launch independently in declaration order. Commands remain available while
+the session is locked so an explicit lid-open or suspend policy still works;
+the binding API itself exposes no compositor window action. The spawned program
+is an explicit, trusted user policy choice.
+
+Initial device state is recorded without running a command, and duplicate
+reports are coalesced. A valid reload affects later transitions without
+replaying the current state. `sweets msg inputs` reports observed switch types
+and their `on` or `off` states. The nested backend has no physical switch
+events.
+
+Sweets does not lock, suspend, or alter output power automatically. Prefer one
+locker or policy command when locking must be securely established before
+display power changes. The current Smithay/libinput boundary exposes lid and
+tablet-mode events; keypad-slide bindings are not advertised.
+
+## Touchscreens and tablet tools
+
+Touchscreen and tablet tool or pad routing are not currently implemented.
