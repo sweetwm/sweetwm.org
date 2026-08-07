@@ -1,130 +1,214 @@
 ---
 title: Basic Configuration
-description: How Sweets loads, layers, and reloads your Lua configuration.
+description: Create, validate, layer, and reload your Sweets Lua configuration
 icon: Cog
 ---
 
-Sweets is configured in **Lua**. On startup it loads the packaged defaults
-first, then layers your user config on top.
+Sweets is configured with a constrained Lua 5.4 API. It loads maintained
+defaults first, then applies your personal configuration as an override.
+
+## Create a personal configuration
+
+Your personal configuration belongs at:
+
+```text
+${XDG_CONFIG_HOME:-$HOME/.config}/sweets/sweets.lua
+```
+
+Create its directory, then open `sweets.lua` in your editor:
+
+```bash
+mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/sweets"
+```
+
+A personal file can contain only the values you want to change:
+
+```lua
+sweets.general({
+    mod_key = "SUPER",
+})
+
+sweets.gaps({
+    inner = 12,
+    outer = 12,
+    smart = true,
+})
+
+sweets.bind("MOD+D", "spawn", { "fuzzel" })
+```
+
+<Callout type="info">
+  Keep personal changes in your user file. Do not edit the installed
+  `sweets.lua`; package upgrades or later source installations may replace it.
+</Callout>
 
 ## Load order
 
 <Steps>
   <Step>
-    **Packaged defaults** load first:
+    **Installed defaults** load first from the running executable's prefix:
 
-    ```sh
-    /usr/share/sweets/sweets.lua
+    ```text
+    PREFIX/share/sweets/sweets.lua
     ```
 
-    Or the equivalent `sweets/sweets.lua` under the Meson install `datadir`.
+    `/usr/bin/sweets` uses `/usr/share/sweets/sweets.lua`.
+    `/usr/local/bin/sweets` uses `/usr/local/share/sweets/sweets.lua`.
   </Step>
 
   <Step>
-    **Your user config** loads next, when present:
+    **Your personal file** loads second when present:
 
-    ```sh
-    $XDG_CONFIG_HOME/sweets/sweets.lua
+    ```text
+    ${XDG_CONFIG_HOME:-$HOME/.config}/sweets/sweets.lua
     ```
-
-    Falls back to `~/.config/sweets/sweets.lua` when `XDG_CONFIG_HOME` is unset.
   </Step>
 </Steps>
 
-User settings layer over the defaults. Binding the same key combo again replaces
-the default binding.
+If the personal file is missing, Sweets uses the installed defaults unchanged.
+If both files are missing, it starts with typed Rust defaults and a small set of
+emergency bindings.
 
-Either file can pull in more Lua files with
-[`sweets.include(...)`](/docs/configuration/splitting-config).
+`XDG_CONFIG_HOME` and `HOME` must resolve to absolute paths. Sweets reports a
+configuration path error when neither produces a usable location.
 
-## Fail-safe behavior
+## How the layers combine
 
-A broken config never crashes the compositor.
+The personal layer does not replace the installed configuration wholesale.
+Each API has a defined merge rule:
 
-- **Missing user file** — Sweets uses the packaged defaults as-is.
-- **No bindings anywhere** — Sweets falls back to a tiny emergency C binding set
-  so the compositor stays controllable.
-- **Error in a Lua file** — Sweets logs it, keeps the previous config, and shows
-  the error on screen.
+| Declaration | Layering behavior |
+| --- | --- |
+| Singleton sections | Personal fields override matching installed fields; omitted fields remain unchanged |
+| Key bindings | A personal binding replaces the same key; `sweets.unbind` removes it |
+| Environment entries | A personal value replaces the same variable name |
+| Monitor and workspace rules | A personal declaration replaces the rule with the same connector or workspace number |
+| Opening rules | Installed rules run first, then personal rules append |
+| Input selectors | The personal global block overlays the installed block; selector rules append |
+| Startup commands | Commands from both layers remain in installed-then-personal order |
 
-## Error reporting
+A singleton such as `sweets.general`, `sweets.layout`, or `sweets.gaps` may be
+declared once in each layer. Included files are part of their parent layer, so
+declaring the same singleton twice across one layer and its includes is an
+error.
 
-When a config fails to load, Sweets shows a red bar across the top of every
-monitor with the failing file, line, and message. This covers syntax errors,
-unknown fields, and invalid values. The compositor keeps running on the last
-good config.
+## Validate before reloading
 
-The bar clears itself as soon as a later edit reloads cleanly. You can also
-dismiss it by clicking any monitor's bar or using the `dismiss_error` binding.
-Both clear every monitor at once. A dismissed bar returns on the next failed
-reload.
+Validate the installed and personal layers together without opening a Wayland
+socket or acquiring the seat:
 
-<Callout type="info">
-  The bar is drawn by `sweetnag`, a small helper installed alongside the
-  compositor. Preview it with `echo "example error" | sweetnag`. Its colors and
-  font are configurable through
-  [`sweets.notify{ ... }`](/docs/configuration/notify).
-</Callout>
+```bash
+sweets --check-config
+```
 
-## Automatic reload
+Validate one specific file without loading the installed defaults:
 
-Sweets watches the packaged defaults, your user config, and every
+```bash
+sweets --check-config ./test-config.lua
+```
+
+A successful check prints the resolved path and exits with status `0`. Syntax
+errors, unknown fields, wrong types, duplicate declarations, invalid values,
+and unsafe include paths produce a nonzero exit status with the failing source
+and message.
+
+## Automatic and manual reload
+
+Sweets watches the installed file, personal file, and every
 [included file](/docs/configuration/splitting-config). Saving, creating,
-atomically replacing, or deleting any of them triggers a fail-safe reload after
-a short debounce.
+replacing, or deleting any watched source requests a debounced reload.
 
-<Callout type="info">
-  Manual reload is always available with `MOD` + `Shift` + `R` or
-  `sweetctl reload`.
-</Callout>
+Reload manually with the default `MOD+Shift+R` binding or IPC:
 
-## The `sweets` table
+```bash
+sweets msg reload
+```
 
-The global `sweets` table is available to your config script.
+Every reload builds and validates a complete candidate before changing runtime
+state. An accepted candidate is applied atomically. A rejected candidate leaves
+the last valid configuration active.
+
+Individual setting pages explain when a valid reload affects only future
+actions, future windows, or requires a compositor restart.
+
+## Errors and recovery
+
+- **Invalid startup configuration** — Sweets logs the error and starts with
+  typed Rust defaults plus emergency bindings.
+- **Invalid reload** — Sweets keeps the last valid configuration and continues
+  watching the failed sources.
+- **Corrected reload** — The accepted candidate replaces the active baseline
+  and clears the recorded error.
+- **Unavailable filesystem notifications** — Sweets falls back to polling;
+  manual reload remains available.
+
+Inspect the active path, origin, generation, pending state, and latest error:
+
+```bash
+sweets msg config
+```
+
+The session log also records rejected and accepted reloads. See the
+[installation guide](/docs/installation/build-from-source#session-logs) for the
+default log location.
+
+## Configuration API
+
+The global `sweets` table is the only compositor API exposed to Lua.
 
 | Call | Configures |
 | --- | --- |
-| [`sweets.general{ ... }`](/docs/configuration/general) | Modifier key, background, workspace and cross-monitor behavior |
-| [`sweets.layout{ ... }`](/docs/configuration/layout) | Master/stack tiling, gaps, and window borders |
-| [`sweets.blur{ ... }`](/docs/configuration/visuals) | Managed-window backdrop blur |
-| [`sweets.notify{ ... }`](/docs/configuration/notify) | Colors and font of the config-error bar |
-| [`sweets.keyboard{ ... }` / `sweets.cursor{ ... }`](/docs/configuration/input-devices) | Keyboard repeat and numlock, cursor size and theme |
-| [`sweets.pointer{ ... }`](/docs/configuration/pointer) | Automatic pointer-follow after focus and workspace changes |
-| [`sweets.input(...)`](/docs/configuration/input) | libinput pointer settings, globally or per-device |
-| [`sweets.monitor(...)`](/docs/configuration/monitors) | Output rules — resolution, scale, position, transform |
-| [`sweets.workspace(...)`](/docs/configuration/workspaces) | Pin workspaces to specific monitors |
-| `sweets.rule({ ... })` | Initial placement and behavior for matching windows |
-| [`sweets.env(...)`](/docs/configuration/environment) | Export environment variables to launched commands |
-| [`sweets.exec_once(...)`](/docs/configuration/startup) | Start a program once per session |
-| [`sweets.bind(...)`](/docs/configuration/key-bindings) | Key bindings and media keys |
-| [`sweets.bindswitch(...)`](/docs/configuration/input-devices) | Commands for lid, tablet-mode, and keypad switches |
-| [Mouse bindings](/docs/configuration/mouse-bindings) | Built-in `MOD` + drag to move and resize |
-| [`sweets.include(...)`](/docs/configuration/splitting-config) | Load another Lua file |
+| [`sweets.general({ ... })`](/docs/configuration/general) | Modifier, background, workspace mode, and cross-monitor policy |
+| `sweets.xwayland({ ... })` | Private rootless XWayland startup |
+| [`sweets.layout({ ... })`](/docs/configuration/layout) | Layout defaults, master position, insertion, and cycling |
+| [`sweets.gaps({ ... })`, `sweets.border({ ... })`, `sweets.special({ ... })`](/docs/configuration/layout) | Gaps, borders, and special-workspace appearance |
+| [`sweets.keyboard({ ... })`, `sweets.cursor({ ... })`](/docs/configuration/input-devices) | XKB, repeat, Num Lock, and cursor theme |
+| [`sweets.pointer({ ... })`](/docs/configuration/pointer) | Automatic pointer-follow behavior |
+| [`sweets.input(...)`](/docs/configuration/input) | Global and per-device libinput settings |
+| [`sweets.monitor(...)`](/docs/configuration/monitors) | Output mode, scale, transform, position, and enablement |
+| [`sweets.workspace(...)`](/docs/configuration/workspaces) | Workspace-to-monitor pins |
+| [`sweets.rule({ ... })`](/docs/configuration/window-rules) | Initial placement and behavior for matching windows |
+| [`sweets.env(...)`](/docs/configuration/environment) | Environment for programs launched by Sweets |
+| [`sweets.exec_once(...)`](/docs/configuration/startup) | Programs started once per compositor session |
+| [`sweets.bind(...)`, `sweets.unbind(...)`](/docs/configuration/key-bindings) | Key bindings and key sequences |
+| [`sweets.include(...)`](/docs/configuration/splitting-config) | Additional Lua files below the configuration root |
 
-## The Lua environment
+Unknown API names and fields are rejected. Values are converted into validated
+Rust types before a configuration becomes active.
 
-Config code runs in a sandboxed Lua 5.4 environment. The compositor is
-security-sensitive, so `sweets.lua` gets the language, not the operating system.
+## Lua sandbox
 
-**Available** — the base library except protected calls, plus `string`, `table`,
-`math`, `utf8`, and a reduced `os` with `os.getenv`, `os.time`, `os.date`,
-`os.clock`, and `os.difftime`.
+Configuration runs in a sandbox. Lua functions, loops, tables, and the
+`string`, `table`, `math`, and `utf8` libraries are available.
 
-**Not available** — `pcall`, `xpcall`, `io`, `package` / `require`, `debug`,
-`dofile`, `loadfile`, `load`, and the rest of `os`. Protected calls are omitted
-so a config cannot catch a resource-limit error and continue without its guard.
+Filesystem, process, and native-module access are not exposed. This includes
+`io`, `os`, `package`, `require`, `debug`, `dofile`, `loadfile`, and `load`.
+Sweets also removes protected calls and other functions that could bypass
+resource enforcement, including `pcall`, `xpcall`, `collectgarbage`, and
+`print`.
 
-Instead, use:
+Use `sweets.include(...)` instead of `require` or `dofile`. Use
+`sweets.exec_once(...)` or a `spawn` binding to start programs. Commands are
+direct argument arrays and are not interpreted by a shell.
 
-- [`sweets.include(...)`](/docs/configuration/splitting-config) to load other
-  config files.
-- [`sweets.exec_once(...)`](/docs/configuration/startup) or
-  [`sweets.bind(..., "spawn", ...)`](/docs/configuration/key-bindings) to run
-  programs.
+Each complete load is limited to:
 
-Every numeric option must be a finite number. Values like `0/0`, `math.huge`,
-and `-math.huge` are rejected.
+- 5 million Lua instructions
+- 250 milliseconds of evaluation time
+- 16 MiB of Lua-managed memory
+- 128 nested Lua calls
+- 32 configuration sources and 16 levels of include nesting
+- 256 KiB per source file and 512 KiB across all sources
 
-Loops and helper functions are fine — the full language is there. As a last
-defense, each config load is limited to 10 million Lua instructions and 16 MiB
-of Lua-managed memory. Exceeding either is treated like any other config error.
+Exceeding a limit rejects the complete candidate like any other configuration
+error. Numeric settings must also be finite; `math.huge`, `-math.huge`, and
+`0/0` are rejected.
+
+## Next steps
+
+- [Split the configuration](/docs/configuration/splitting-config) with bounded
+  relative includes
+- [General settings](/docs/configuration/general) for workspaces, focus, and
+  cross-monitor behavior
+- [Key bindings](/docs/configuration/key-bindings) for actions, commands, and
+  key sequences
