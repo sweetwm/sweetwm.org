@@ -1,34 +1,232 @@
 ---
 title: Workspaces
-description: Pin workspaces to specific monitors with sweets.workspace.
+description: Configure numbered workspaces, monitor homes, switching, and window movement.
 icon: SquareStack
 ---
 
-`sweets.workspace(number, { ... })` pins a workspace to a monitor. Rules are
-optional. An unpinned workspace follows the current output.
+Sweets provides numbered workspaces from `1` through `10`. Their count and
+multi-monitor model are configured in `sweets.general`. Optional
+`sweets.workspace` rules give individual workspace numbers a preferred monitor.
+
+## General workspace settings
 
 ```lua
-sweets.workspace(1, { monitor = "DP-4" })
-sweets.workspace(2, { monitor = "DP-2" })
-sweets.workspace(3, { monitor = "DP-1" })
+sweets.general({
+  workspace_mode = "shared",
+  workspace_count = 10,
+  workspace_move_follow = false,
+})
 ```
 
-## Options
+| Field | Default | Description |
+| --- | --- | --- |
+| `workspace_mode` | `"shared"` | Use one numbered set across all monitors or one set per monitor |
+| `workspace_count` | `10` | Enable workspace numbers from `1` through this value |
+| `workspace_move_follow` | `false` | Follow a window after moving it to another workspace |
 
-| Key | Type | Default | Description |
-| --- | --- | --- | --- |
-| `monitor` | string | current | Output name that owns the workspace |
+See [General configuration](/docs/configuration/general) for the complete
+behavior of these settings.
 
-`number` is `1`–`10`. When the pinned monitor is connected, switching to that
-workspace selects that monitor. Moving a window there moves it to that monitor's
-copy of the workspace.
+## Pinning a workspace
 
-If the monitor is disconnected, Sweets falls back to the current output so the
-workspace stays reachable. A pin works the same in both `workspace_mode` values.
+`sweets.workspace(number, { ... })` assigns a preferred monitor to one
+workspace number.
 
-## Limiting the number of workspaces
+```lua
+sweets.workspace(1, { monitor = "eDP-1" })
+sweets.workspace(4, { monitor = "DP-1" })
+```
 
-Sweets always has ten workspaces internally. To use fewer, set
-[`workspace_count`](/docs/configuration/general#workspace_count) in
-`sweets.general`. Workspaces above the limit become unreachable and are hidden
-from status bars. Pinning one above the limit has no effect.
+| Argument or field | Type | Accepted value |
+| --- | --- | --- |
+| `number` | integer | Workspace number from `1` through `10` |
+| `monitor` | string | Exact connector name of the preferred monitor |
+
+Find connector names with:
+
+```bash
+sweets msg outputs
+```
+
+Connector matching is exact and case-sensitive. The monitor name must not be
+empty. Each workspace number can be declared once per configuration layer.
+A user declaration for the same number replaces the installed declaration.
+
+You may pin several workspace numbers to the same monitor. Only one can be
+visible there at a time. Switching between them replaces the visible workspace
+on that monitor.
+
+## Pins in shared mode
+
+In `"shared"` mode, each number identifies one workspace across the whole
+session. A pinned workspace returns to its preferred monitor whenever that
+monitor is connected.
+
+- Switching to the workspace selects its pinned monitor.
+- Moving a window there also sends it to that monitor.
+- The workspace can be visible on only one monitor at a time.
+
+Unpinned workspaces use their current or remembered monitor. A hidden empty
+workspace opens on the selected monitor.
+
+## Pins in per-monitor mode
+
+In `"per_monitor"` mode, every monitor normally has its own copy of each
+workspace number. A pin makes one monitor the owner of that number.
+
+- Switching to the number selects the owning monitor's copy.
+- Moving a window to the number sends it to the owning copy.
+- Existing same-number contents from other monitors move into the owning copy.
+
+<Callout type="info">
+  Pin only the workspace numbers that should have one fixed monitor home. Leave
+  a number unpinned when every monitor should keep an independent copy of it.
+</Callout>
+
+## Disconnected monitors
+
+A missing or disabled monitor does not make a pinned workspace unreachable.
+Sweets keeps the pin and places the workspace on an active monitor when needed.
+
+When the preferred monitor reconnects, the workspace returns to it. Windows and
+focus are preserved where possible.
+
+## Workspace count
+
+`workspace_count` enables a consecutive range starting at workspace `1`.
+Setting it to `5` enables workspaces `1` through `5`.
+
+```lua
+sweets.general({
+  workspace_count = 5,
+})
+```
+
+A pin above the active count remains valid but has no effect until that number
+is enabled. Bindings, IPC requests, and desktop components cannot activate a
+workspace above the active count.
+
+Lowering the count moves windows from disabled workspaces to the last enabled
+workspace in the same scope. No windows are discarded.
+
+## Switching workspaces
+
+Use the `workspace` binding action with a number:
+
+```lua
+for number = 1, 9 do
+  sweets.bind("MOD+" .. number, "workspace", number)
+end
+
+sweets.bind("MOD+0", "workspace", 10)
+```
+
+The standard installed configuration already provides these bindings. A
+workspace that is visible on another monitor selects that monitor instead of
+creating another shared copy.
+
+You can also switch through IPC:
+
+```bash
+sweets msg workspace 4
+```
+
+## Moving windows between workspaces
+
+Use `workspace_move` to move the focused window:
+
+```lua
+for number = 1, 9 do
+  sweets.bind("MOD+Shift+" .. number, "workspace_move", number)
+end
+
+sweets.bind("MOD+Shift+0", "workspace_move", 10)
+```
+
+The standard installed configuration also provides these bindings.
+
+`workspace_move_follow` controls what happens next:
+
+- `false`: keep the source workspace selected.
+- `true`: select the destination and retain focus on the moved window.
+
+The equivalent IPC command is:
+
+```bash
+sweets msg move-to-workspace 4
+```
+
+Moving a floating window between monitors translates its remembered geometry
+into the destination monitor's coordinate space.
+
+## Inspecting workspaces
+
+Show every enabled numbered workspace, its monitor, and whether it is active:
+
+```bash
+sweets msg workspaces
+```
+
+Use JSON output for scripts:
+
+```bash
+sweets msg --json workspaces
+```
+
+In `per_monitor` mode, the list can contain the same public number more than
+once. The output field identifies which monitor owns each copy.
+
+Panels and other workspace-protocol clients receive the same enabled numbered
+workspace set. Numbers above `workspace_count` are not published.
+
+## Opening applications on a workspace
+
+Use a window rule to place future matching applications on a workspace:
+
+```lua
+sweets.rule({
+  app_id = "org.mozilla.firefox",
+  workspace = 2,
+})
+```
+
+See [Window rules](/docs/configuration/window-rules) for matching, monitor
+selection, and opening behavior.
+
+## Special workspace
+
+The special workspace is separate from numbered workspaces. It cannot use a
+`sweets.workspace` rule and is not included in `sweets msg workspaces`.
+
+```lua
+sweets.bind("MOD+S", "special_toggle")
+sweets.bind("MOD+Shift+S", "special_move")
+```
+
+Inspect it separately with:
+
+```bash
+sweets msg special-workspace
+```
+
+See [Layout configuration](/docs/configuration/layout) for its dimmer and
+workspace behavior.
+
+## Reload behavior
+
+A valid reload applies pin changes immediately. Sweets keeps the selected
+workspace and focused window when possible. A new ownership conflict can move
+a workspace and its windows to the newly pinned monitor.
+
+Removing a pin stops enforcing that monitor home. It does not need to move an
+already visible workspace immediately.
+
+Validate and reload the configuration with:
+
+```bash
+sweets --check-config
+sweets msg reload
+```
+
+An invalid rule rejects the complete candidate. Sweets keeps the last valid
+workspace configuration active.
