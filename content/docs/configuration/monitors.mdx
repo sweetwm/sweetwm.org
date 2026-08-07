@@ -1,6 +1,6 @@
 ---
 title: Monitors
-description: Configure monitor modes, refresh rates, scale, position, transform, and enablement.
+description: Configure monitor modes, refresh rates, adaptive sync, scale, position, transform, and enablement.
 icon: Monitor
 ---
 
@@ -16,6 +16,7 @@ sweets.monitor("DP-1", {
   scale = 1.5,
   transform = "normal",
   enabled = true,
+  adaptive_sync = true,
 })
 
 sweets.monitor("eDP-1", {
@@ -33,6 +34,7 @@ sweets.monitor("eDP-1", {
 | `scale` | number | `0.1` through `16` in exact increments of `1/120` | `1` |
 | `transform` | string | `"normal"`, `"90"`, `"180"`, `"270"`, `"flipped"`, `"flipped-90"`, `"flipped-180"`, or `"flipped-270"` | `"normal"` |
 | `enabled` | boolean | `true` or `false` | `true` |
+| `adaptive_sync` | boolean | `true` or `false` | Fixed refresh (`false`) |
 
 Every rule must set at least one field. You can declare up to 32 monitor rules.
 Each connector may appear once per configuration layer.
@@ -40,10 +42,8 @@ Each connector may appear once per configuration layer.
 A user rule for the same connector replaces the installed rule as a whole. It
 does not merge individual fields. Repeat any installed fields you want to keep.
 
-<Callout type="info">
-  `adaptive_sync`, HDR, tearing, and custom modes are not monitor configuration
-  fields. Adding one of those fields makes the configuration invalid.
-</Callout>
+HDR, tearing, and custom modes are not monitor configuration fields. Adding
+one of those fields makes the configuration invalid.
 
 ## Finding connector names
 
@@ -54,7 +54,8 @@ sweets msg outputs
 ```
 
 The response includes each connector name, description, supported modes,
-current mode, position, scale, transform, enablement, and power state.
+current mode, position, scale, transform, enablement, power state, and
+adaptive-sync supported/effective state.
 
 Use JSON output in scripts:
 
@@ -94,6 +95,30 @@ preferred mode wins.
 
 An unavailable size or refresh rate rejects the live configuration change.
 Sweets keeps the previous working output state.
+
+## Adaptive sync (VRR)
+
+Set `adaptive_sync = true` to request variable refresh rate on one native
+output:
+
+```lua
+sweets.monitor("DP-1", {
+  mode = { 2560, 1440 },
+  refresh_hz = 144,
+  adaptive_sync = true,
+})
+```
+
+Sweets enables VRR only when the kernel marks the connector `vrr_capable` and
+the DRM state passes Smithay's test. An explicit reload or output-management
+request that enables VRR on unsupported hardware is rejected without changing
+the working output configuration. During startup, resume, or hotplug recovery,
+an unavailable configured VRR state degrades that connector to fixed refresh
+so the desktop remains usable. Nested sessions always use fixed refresh.
+
+Omitting `adaptive_sync` or setting it to `false` selects fixed refresh. Use
+`sweets msg outputs` to inspect both capability and effective state; EDID range
+text alone is not proof that the kernel can enable VRR.
 
 ## Scale
 
@@ -211,8 +236,9 @@ behaviors shown in the options table.
 ## Live reload
 
 A valid reload prepares the complete desired output topology before applying
-it. Sweets rejects unsupported modes, refresh rates, overlapping positions,
-invalid logical sizes, and unavailable hardware assignments.
+it. Sweets rejects unsupported modes, refresh rates, adaptive-sync requests,
+overlapping positions, invalid logical sizes, and unavailable hardware
+assignments.
 
 If applying a candidate fails, Sweets keeps or restores the previous working
 topology. An unchanged configuration leaves the live output state untouched.
@@ -232,8 +258,9 @@ or graphics-device assignment without the running compositor.
 ## Output-management clients
 
 Sweets supports the `wlr-output-management-unstable-v1` protocol. Compatible
-tools can change modes, scale, transform, position, and enablement at runtime.
-Custom-mode and adaptive-sync enable requests are rejected.
+tools can change modes, scale, transform, position, enablement, and adaptive
+sync at runtime. Custom modes remain unsupported; adaptive-sync enable requests
+are rejected when the connector does not report the capability.
 
 A successful client apply creates a temporary runtime override. It does not
 write either Lua configuration file. A client test validates its candidate
