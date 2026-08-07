@@ -106,6 +106,22 @@ sweets msg minimize
 sweets msg restore-minimized
 ```
 
+Stable IDs from `sweets msg views` can target a view without first focusing it:
+
+```sh
+sweets msg focus-view 42
+sweets msg close-view 42
+sweets msg move-view-to-workspace 42 3
+sweets msg set-view-floating 42 on
+sweets msg set-view-floating 42 off
+```
+
+Targeted focus behaves like taskbar activation: it restores a minimized view
+and reveals its numbered or special workspace. Targeted movement does not
+switch the selected workspace and preserves an existing destination focus.
+Floating assignment is idempotent, making it suitable for declarative scripts.
+Unknown, unmapped, and stale IDs return `not_found` without changing state.
+
 ### Layout actions
 
 Layout names are `tile`, `monocle`, `centered`, `grid`, `columns`, `deck`, and
@@ -168,18 +184,18 @@ Subscribers have bounded output queues. A client that falls behind is evicted,
 so it cannot grow compositor memory or block the event loop. Idle subscribers
 do not cause repaint or polling loops.
 
-## Wire protocol v8
+## Wire protocol v9
 
 The shared `sweets-ipc` Rust crate owns the wire schema and has no Smithay or
 live compositor-state dependency. Each frame is one UTF-8 JSON value terminated
 by a newline.
 
 ```json
-{"version":8,"id":7,"request":"workspaces"}
+{"version":9,"id":7,"request":"workspaces"}
 ```
 
 ```json
-{"version":8,"id":8,"request":{"action":{"set_layout":"grid"}}}
+{"version":9,"id":8,"request":{"action":{"set_view_floating":{"view":42,"floating":true}}}}
 ```
 
 Success and failure echo the caller-chosen request ID. Error codes are
