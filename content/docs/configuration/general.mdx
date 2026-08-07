@@ -1,86 +1,127 @@
 ---
 title: General
-description: The sweets.general block — modifier key, background, and workspace behavior.
+description: Configure Sweets' modifier key, background, workspaces, and cross-monitor behavior.
 icon: SlidersHorizontal
 ---
 
-`sweets.general{ ... }` sets global compositor behavior: the modifier key, the
-desktop background, and how workspaces behave across monitors.
+`sweets.general({ ... })` configures global compositor behavior. It is where you
+choose the modifier represented by `MOD`, the output clear color, the numbered
+workspace model, and several focus and movement policies.
 
 ```lua
-sweets.general {
-  mod_key = "SUPER",
+sweets.general({
   background = "#12121c",
+  mod_key = "SUPER",
   workspace_mode = "shared",
   workspace_count = 10,
   workspace_move_follow = false,
   focus_cross_monitor = true,
   move_cross_monitor = true,
   drag_center_cursor = true,
-  allow_tearing = false,
-  explicit_sync = true,
-}
+})
 ```
 
 ## Options
 
-| Key | Type | Default | Description |
+| Field | Type | Built-in fallback | Description |
 | --- | --- | --- | --- |
-| `mod_key` | string | `SUPER` | Modifier the `MOD` token expands to in binds |
-| `background` | string | `#12121c` | Empty-desktop fill color, `#RRGGBB[AA]` |
-| `workspace_mode` | string | `shared` | How workspaces relate to monitors: `shared` or `per_monitor` |
-| `workspace_count` | int | `10` | Number of usable workspaces, `1`–`10` |
-| `workspace_move_follow` | bool | `false` | Follow a window to its new workspace after `workspace_move` |
-| `focus_cross_monitor` | bool | `true` | Directional focus can cross to the next monitor |
-| `move_cross_monitor` | bool | `true` | Directional movement can cross to the next monitor |
-| `drag_center_cursor` | bool | `true` | A `MOD` + drag recenters the window under the cursor |
-| `allow_tearing` | bool | `false` | Permit tearing page-flips for fullscreen games |
-| `explicit_sync` | bool | `true` | Advertise `linux-drm-syncobj` explicit GPU sync |
+| `background` | string | `"#06080A"` | Output clear color as `#RRGGBB` or `#RRGGBBAA` |
+| `mod_key` | string | `"SUPER"` | Modifier represented by `MOD`; accepts `"SUPER"` or `"ALT"` |
+| `workspace_mode` | string | `"shared"` | Use one global numbered workspace set or one set per monitor |
+| `workspace_count` | integer | `10` | Number of usable workspaces, from `1` through `10` |
+| `workspace_move_follow` | boolean | `false` | Follow a window after moving it to another workspace |
+| `focus_cross_monitor` | boolean | `true` | Let directional focus continue onto an adjacent monitor |
+| `move_cross_monitor` | boolean | `true` | Let directional window movement continue onto an adjacent monitor |
+| `drag_center_cursor` | boolean | `true` | Center a tiled window under the pointer when a compositor move starts |
 
-## `mod_key`
+The built-in fallback is used when no configuration can be loaded. The standard
+installed configuration overrides `background` with `"#12121c"`; its other
+general values match the fallbacks above.
 
-Accepts `SUPER` (a.k.a. `LOGO` / `MOD4`), `ALT` (`MOD1`), `CTRL`, or `SHIFT`.
-The `MOD` token in your bindings expands to this.
+<Callout type="info">
+  Declare `sweets.general` at most once in your user configuration. When you
+  override the installed configuration, omitted fields keep their installed
+  values, so you only need to list the settings you want to change.
+</Callout>
 
 ## `background`
 
-The solid color drawn where no window or wallpaper covers the screen. It spans
-the whole output layout and updates on reload.
+`background` is the solid clear color behind windows and desktop surfaces. Use
+six hexadecimal digits for red, green, and blue, with an optional final two
+digits for alpha:
+
+```lua
+sweets.general({
+  background = "#1e1e2e",
+})
+```
+
+A successful reload applies the new color immediately and redraws the outputs.
+
+## `mod_key`
+
+`mod_key` chooses what `MOD` means in every binding specification. It accepts
+`"SUPER"` or `"ALT"` and is case-insensitive.
+
+```lua
+sweets.general({
+  mod_key = "ALT",
+})
+
+sweets.bind("MOD+Return", "spawn", "foot")
+```
+
+Here, `MOD+Return` means `Alt+Return`. Explicit modifiers such as `Ctrl`,
+`Shift`, `Alt`, and `Super` are not changed. Reloading the configuration
+rebuilds the binding set with the new `MOD` value.
+
+See [Key bindings](/docs/configuration/key-bindings) for the full binding
+syntax.
 
 ## `workspace_mode`
 
-Picks the multi-monitor workspace model.
+`workspace_mode` controls how numbered workspaces relate to monitors.
 
-**`shared`** (default) — one global set of workspaces. Each appears on at most
-one monitor at a time.
+### `shared`
 
-- Switching to a visible workspace moves focus to its monitor.
-- Switching to a hidden workspace that has windows returns it to its home
-  monitor.
-- A hidden, empty workspace appears on the current monitor.
-- On startup each monitor opens on a distinct workspace.
+`"shared"` maintains one logical workspace for each number across the whole
+session. A numbered workspace can be visible on at most one monitor.
 
-**`per_monitor`** (dwm-style) — every monitor owns an independent set of
-workspaces. `MOD` + `N` switches the current monitor to its own workspace `N`.
+- Selecting a workspace that is already visible focuses its monitor.
+- A hidden workspace with windows returns to its remembered or pinned monitor.
+- An empty workspace opens on the currently selected monitor.
 
-<Callout type="info">
-  A `monitor` pin (see `sweets.workspace`) sets a fixed home in either mode.
-  Change `workspace_mode` on a fresh start. Switching it via reload keeps
-  windows but only guarantees each monitor lands on a distinct workspace.
-</Callout>
+### `per_monitor`
+
+`"per_monitor"` maintains a separate workspace for every monitor and number.
+A workspace-number action normally operates on the selected monitor, so two
+monitors can each have their own workspace `1`.
+
+A monitor pin created with `sweets.workspace` takes precedence over the
+selected monitor in either mode. See [Workspaces](/docs/configuration/workspaces)
+for pinning and workspace-specific configuration.
+
+Changing `workspace_mode` on reload is supported. Switching to `per_monitor`
+keeps existing workspaces on their current or remembered monitors and creates
+the missing per-monitor workspaces. Switching to `shared` merges workspaces
+with equal numbers, preferring the selected monitor's workspace when needed.
+Windows are preserved during either transition.
 
 ## `workspace_count`
 
-Limits how many workspaces are usable, `1` to `10`. Requests above the limit are
-ignored, whether they come from a binding, IPC, or a panel. Workspaces above the
-limit are hidden from `ext-workspace` clients, so status bars stop showing them.
+`workspace_count` sets the usable numbered workspace range from `1` through
+`10`. Requests above the configured count are ignored whether they come from a
+binding, IPC, or a desktop component. Disabled workspaces are also withdrawn
+from the workspace protocol, so panels stop showing them.
 
-The count and your bindings are independent. Dropping the count to `5` does not
-delete the `MOD+6`…`MOD+0` binds — they become no-ops. Shorten the bind loop to
-match:
+The count and your bindings are independent. If you lower the count to `5`,
+bindings for workspaces `6` through `10` remain defined but do nothing. Keep a
+generated binding loop within the same range:
 
 ```lua
-sweets.general { workspace_count = 5 }
+sweets.general({
+  workspace_count = 5,
+})
 
 for i = 1, 5 do
   sweets.bind("MOD+" .. i, "workspace", i)
@@ -88,97 +129,78 @@ for i = 1, 5 do
 end
 ```
 
-<Callout type="info">
-  Lowering the count on a reload is safe. Windows on a disabled workspace move
-  to the last enabled one, so nothing is stranded.
-</Callout>
+Lowering the count on reload does not strand windows. Sweets first moves windows
+from disabled workspaces to the last enabled workspace in the same scope, then
+withdraws the disabled workspaces. Increasing the count makes the additional
+workspace numbers available immediately.
 
 ## `workspace_move_follow`
 
-Controls what happens after `workspace_move`. With `false` (default) the window
-moves and you stay put. With `true` focus follows the window — and in `shared`
-mode, to that workspace's monitor.
+`workspace_move_follow` controls what happens after `workspace_move` or the IPC
+`move-to-workspace` action.
 
-## `focus_cross_monitor`
+- `false`: move the window and keep the source workspace selected.
+- `true`: select the resolved destination and keep focus on the moved window.
 
-Controls `focus_left`, `focus_right`, `focus_up`, and `focus_down`. On by
-default. When the current monitor has no window aligned in that direction, focus
-moves to the adjacent monitor. Turn it off to keep focus on one monitor.
+A reload changes subsequent moves and does not switch the current workspace by
+itself.
 
-"Aligned" means the candidate window overlaps the travel axis. With a
-side-by-side master and stack, `focus_right` from the master lands on the stack.
-When the master spans the full width, the stack sits above or below it, so
-`focus_right`/`focus_left` prefer the neighbouring monitor first.
+## Directional cross-monitor behavior
 
-Crossing to another monitor restores its last-focused window, unless that window
-is a poor landing for the direction. Entering a monitor whose master column is on
-the far side lands on the nearest stacked window instead.
+Sweets first looks for a valid target on the current monitor. The cross-monitor
+settings control what happens only when no local target exists in the requested
+direction.
 
-## `move_cross_monitor`
+### `focus_cross_monitor`
 
-Controls `move_left`, `move_right`, `move_up`, and `move_down`. Moving a tiled
-window swaps it with its neighbor. With no neighbor that way and this on
-(default), the window crosses to the adjacent monitor and lands on the edge it
-entered from. Moving right makes it the master of the next monitor; moving left
-appends it to the far end.
+When enabled, `focus_left`, `focus_right`, `focus_up`, and `focus_down` may focus
+a window on the adjacent monitor. When disabled, directional focus stays on the
+current monitor.
 
-With it off, a window at the edge stays put. The window keeps focus and the
-destination monitor becomes active. Floating windows are unaffected.
+Changing this setting on reload affects the next focus action; it does not move
+focus immediately.
 
-<Callout type="info">
-  Focus follows the mouse. The window under the pointer gains keyboard focus,
-  including across monitors and workspaces. Hovering empty space or a panel
-  keeps the last window focused, and it never steals focus from a launcher.
-</Callout>
+### `move_cross_monitor`
 
-## `allow_tearing`
+When enabled, `move_left`, `move_right`, `move_up`, and `move_down` may carry the
+focused tiled window to the adjacent monitor's visible workspace. The moved
+window remains focused. Floating, maximized, and fullscreen windows do not use
+this fallback.
 
-Master switch for screen tearing, off by default. Tearing sends a frame to the
-screen the instant it is ready instead of waiting for the next refresh. This
-trims input latency for games running without vsync, at the cost of a visible
-horizontal seam.
+When disabled, directional movement stops at the monitor edge. Explicit
+`move_output_left`, `move_output_right`, `move_output_up`, and
+`move_output_down` actions remain available regardless of this setting.
 
-With it on, Sweets tears for a **fullscreen** window when either:
+Changing this setting on reload affects subsequent moves and does not move a
+window immediately.
 
-- it asks through `tearing-control-v1` (games expose this as "tearing" or
-  "immediate / uncapped"), or
-- it tags itself a game through `content-type-v1`.
+## `drag_center_cursor`
 
-The driver must also accept a tearing page-flip for that frame. Anything else
-uses a normal vsynced flip. If the driver rejects the request but accepts the
-normal fallback, Sweets remembers that result for the current fullscreen
-surface. It retries only after the fullscreen surface, tearing eligibility, or
-output configuration changes, avoiding repeated atomic tests and error-log
-spam while keeping presentation smooth.
+`drag_center_cursor` applies when a compositor `MOD`+left-button move starts on
+a tiled window.
 
-It pairs well with
-[`adaptive_sync`](/docs/configuration/monitors#adaptive-sync-vrr). VRR removes
-tearing inside the refresh window; tearing covers frames that miss it.
+When enabled, Sweets begins the move with the window's outer rectangle centered
+under the stationary pointer. The move target is not clamped to one output, so
+the drag overlay can cross monitor boundaries naturally. When disabled, the
+window keeps the exact point where you grabbed it.
 
-Tearing only happens on the DRM/KMS backend, so there is nothing to see when
-running Sweets nested.
+Floating-window moves and moves requested by Wayland or X11 clients always keep
+their exact grab point. Reloading this setting affects later grabs; an active
+drag keeps the value that was selected when it began.
 
-## `explicit_sync`
+## Validate and reload
 
-On by default. When the GPU and backend support DRM synchronization timelines,
-Sweets advertises `linux-drm-syncobj-v1`. Clients then hand it explicit
-buffer-ready and buffer-release fences instead of relying on implicit sync.
+Check the full layered configuration without starting Sweets:
 
-This improves correctness and latency. It is **strongly recommended on NVIDIA**,
-where implicit sync is prone to flicker.
+```bash
+sweets --check-config
+```
 
-Set it to `false` where explicit sync misbehaves. Sweets falls back to implicit
-client synchronization, which is solid on Mesa (Intel/AMD). The setting controls
-client protocol advertisement; wlroots may still use compositor-internal
-renderer-to-KMS fences on a capable DRM backend. The log then shows `explicit
-sync disabled by config` at startup.
+Apply a valid change to a running session:
 
-<Callout type="warn">
-  **Intel Arc (DG2) on i915:** explicit sync triggers a visible glitch. Windows
-  flash and stretch while resizing, and the log fills with `connector …: …
-  cannot be scanned out`. Set `explicit_sync = false` on an Arc GPU. AMD and
-  NVIDIA are unaffected.
-</Callout>
+```bash
+sweets msg reload
+```
 
-This is decided once at startup, so changes take effect next session. A hot
-reload will not create or remove the global.
+If validation fails, Sweets reports the error and keeps the last valid
+configuration active.
