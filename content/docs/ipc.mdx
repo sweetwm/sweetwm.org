@@ -19,6 +19,8 @@ sweets msg workspace 2 DP-1
 sweets msg views
 sweets msg view 42
 sweets msg batch --view 42 --output DP-1 --workspace-at 2 DP-1
+sweets msg input event7
+sweets msg frame DP-1
 sweets msg status
 sweets msg --json inputs
 ```
@@ -69,7 +71,9 @@ rejected. Startup continues if IPC cannot be established.
 | `view VIEW_ID` | one mapped view in the same snapshot shape |
 | `rule VIEW_ID` | immutable resolved opening rule and diagnostics for one mapped view |
 | `inputs` | typed libinput devices, capabilities, settings, and switches |
+| `input INPUT_ID` | one input device in the same snapshot shape |
 | `frames` | per-output frame clock and presentation counters |
+| `frame OUTPUT_ID` | one output frame clock in the same snapshot shape |
 | `config` | path, source, generation, reload state, and last error |
 | `status` | lock, backend, rendering, and explicit-sync health |
 | `xwayland` | XWayland lifecycle, retry health, display, and window counts |
@@ -94,8 +98,10 @@ special workspace is intentionally separate from numbered workspaces.
 
 Titles, application IDs, connector names, and other strings are bounded. Treat
 view metadata as potentially sensitive when forwarding IPC output elsewhere.
-Singular queries avoid collecting full output, workspace, or view lists. Output
-qualifiers are case-sensitive, and view IDs are stable for the mapped lifetime.
+Singular queries avoid collecting full output, workspace, view, input, or frame
+lists. Input and output IDs are exact and case-sensitive, and view IDs are
+stable for the mapped lifetime. Unknown, removed, disconnected, or stale
+targets return `not_found`.
 
 Use one bounded batch when a panel needs several unrelated singular snapshots:
 
@@ -228,22 +234,22 @@ Subscribers have bounded output queues. A client that falls behind is evicted,
 so it cannot grow compositor memory or block the event loop. Idle subscribers
 do not cause repaint or polling loops.
 
-## Wire protocol v14
+## Wire protocol v15
 
 The shared `sweets-ipc` Rust crate owns the wire schema and has no Smithay or
 live compositor-state dependency. Each frame is one UTF-8 JSON value terminated
 by a newline.
 
 ```json
-{"version":14,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":15,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
 ```
 
 ```json
-{"version":14,"id":8,"request":{"action":{"move_view_to_output_id":{"view":42,"output":"DP-2"}}}}
+{"version":15,"id":8,"request":{"action":{"move_view_to_output_id":{"view":42,"output":"DP-2"}}}}
 ```
 
 ```json
-{"version":14,"id":9,"request":{"batch":{"items":[{"type":"view","target":42},{"type":"workspace","target":{"number":3,"output":"DP-2"}}]}}}
+{"version":15,"id":9,"request":{"batch":{"items":[{"type":"view","target":42},{"type":"workspace","target":{"number":3,"output":"DP-2"}}]}}}
 ```
 
 Success and failure echo the caller-chosen request ID. Error codes are
