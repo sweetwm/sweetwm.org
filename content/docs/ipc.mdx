@@ -13,8 +13,10 @@ the integrated `sweets msg` client; it exits before compositor initialization.
 ```sh
 sweets msg version
 sweets msg outputs
+sweets msg output DP-1
 sweets msg workspaces
 sweets msg views
+sweets msg view 42
 sweets msg status
 sweets msg --json inputs
 ```
@@ -56,9 +58,11 @@ rejected. Startup continues if IPC cannot be established.
 | --- | --- |
 | `version` | compositor and IPC versions, capabilities, and frame limits |
 | `outputs` | connector identity, modes, geometry, power, scale, transform, VRR, and gamma state |
+| `output OUTPUT_ID` | one output in the same snapshot shape |
 | `workspaces` | numbered workspace instances, output, active state, layout, and master position |
 | `special-workspace` | private-workspace visibility, host output, and view IDs |
 | `views` | mapped view identity, workspace/output, focus, state, and urgency |
+| `view VIEW_ID` | one mapped view in the same snapshot shape |
 | `rule VIEW_ID` | immutable resolved opening rule and diagnostics for one mapped view |
 | `inputs` | typed libinput devices, capabilities, settings, and switches |
 | `frames` | per-output frame clock and presentation counters |
@@ -84,6 +88,9 @@ special workspace is intentionally separate from numbered workspaces.
 
 Titles, application IDs, connector names, and other strings are bounded. Treat
 view metadata as potentially sensitive when forwarding IPC output elsewhere.
+Singular queries avoid collecting the full output or view list. They use exact,
+case-sensitive output IDs and stable mapped-lifetime view IDs; unknown,
+disconnected, unmapped, or stale targets return `not_found`.
 
 ## Window and workspace actions
 
@@ -197,18 +204,18 @@ Subscribers have bounded output queues. A client that falls behind is evicted,
 so it cannot grow compositor memory or block the event loop. Idle subscribers
 do not cause repaint or polling loops.
 
-## Wire protocol v11
+## Wire protocol v12
 
 The shared `sweets-ipc` Rust crate owns the wire schema and has no Smithay or
 live compositor-state dependency. Each frame is one UTF-8 JSON value terminated
 by a newline.
 
 ```json
-{"version":11,"id":7,"request":"workspaces"}
+{"version":12,"id":7,"request":"workspaces"}
 ```
 
 ```json
-{"version":11,"id":8,"request":{"action":{"move_view_to_output_id":{"view":42,"output":"DP-2"}}}}
+{"version":12,"id":8,"request":{"action":{"move_view_to_output_id":{"view":42,"output":"DP-2"}}}}
 ```
 
 Success and failure echo the caller-chosen request ID. Error codes are
