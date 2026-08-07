@@ -18,7 +18,7 @@ sweets msg workspaces
 sweets msg workspace 2 DP-1
 sweets msg views
 sweets msg view 42
-sweets msg batch --view 42 --output DP-1 --workspace-at 2 DP-1
+sweets msg batch --view 42 --input event7 --frame DP-1 --workspace-at 2 DP-1
 sweets msg input event7
 sweets msg frame DP-1
 sweets msg status
@@ -65,7 +65,7 @@ rejected. Startup continues if IPC cannot be established.
 | `output OUTPUT_ID` | one output in the same snapshot shape |
 | `workspaces` | numbered workspace instances, output, active state, layout, and master position |
 | `workspace NUMBER [OUTPUT_ID]` | one enabled numbered workspace in the same snapshot shape |
-| `batch SELECTOR ...` | ordered view/output/workspace snapshots with typed per-item outcomes |
+| `batch SELECTOR ...` | ordered view/output/workspace/input/frame snapshots with typed per-item outcomes |
 | `special-workspace` | private-workspace visibility, host output, and view IDs |
 | `views` | mapped view identity, workspace/output, focus, state, and urgency |
 | `view VIEW_ID` | one mapped view in the same snapshot shape |
@@ -106,21 +106,23 @@ targets return `not_found`.
 Use one bounded batch when a panel needs several unrelated singular snapshots:
 
 ```sh
-sweets msg batch --view 42 --output DP-1 --workspace 2 --workspace-at 2 DP-2
+sweets msg batch --view 42 --output DP-1 --input event7 --frame DP-1 --workspace 2
 ```
 
 Selectors are fixed-arity flags: `--view VIEW_ID`, `--output OUTPUT_ID`,
-`--workspace NUMBER`, and `--workspace-at NUMBER OUTPUT_ID`. Results preserve
-the requested order, echo the selector, and carry their own typed success or
-error. A stale view, unknown output, or ambiguous unqualified workspace does
-not discard successful siblings. Duplicates are preserved for deterministic
-correlation.
+`--input INPUT_ID`, `--frame OUTPUT_ID`, `--workspace NUMBER`, and
+`--workspace-at NUMBER OUTPUT_ID`. Results preserve the requested order, echo
+the selector, and carry their own typed success or error. A stale view, removed
+input, unknown output, or ambiguous unqualified workspace does not discard
+successful siblings. Duplicates are preserved for deterministic correlation.
+Every frame item in one batch uses one shared monotonic-time sample.
 
 A batch contains at most 32 items and has a 32-unit response budget. Workspace
-selectors cost one unit; view and output selectors cost four. This permits up
-to 32 workspace snapshots or eight metadata-heavy view/output snapshots,
-including mixtures, while keeping response work and memory bounded. Empty,
-over-count, and over-budget batches fail before target lookup.
+and frame selectors cost one unit, view and output selectors cost four, and
+input selectors cost 16. This permits up to 32 workspace/frame snapshots,
+eight view/output snapshots, or two maximum input snapshots, including
+mixtures, while keeping response work and memory bounded. Empty, over-count,
+and over-budget batches fail before target lookup.
 
 ## Window and workspace actions
 
@@ -234,22 +236,22 @@ Subscribers have bounded output queues. A client that falls behind is evicted,
 so it cannot grow compositor memory or block the event loop. Idle subscribers
 do not cause repaint or polling loops.
 
-## Wire protocol v15
+## Wire protocol v16
 
 The shared `sweets-ipc` Rust crate owns the wire schema and has no Smithay or
 live compositor-state dependency. Each frame is one UTF-8 JSON value terminated
 by a newline.
 
 ```json
-{"version":15,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":16,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
 ```
 
 ```json
-{"version":15,"id":8,"request":{"action":{"move_view_to_output_id":{"view":42,"output":"DP-2"}}}}
+{"version":16,"id":8,"request":{"action":{"move_view_to_output_id":{"view":42,"output":"DP-2"}}}}
 ```
 
 ```json
-{"version":15,"id":9,"request":{"batch":{"items":[{"type":"view","target":42},{"type":"workspace","target":{"number":3,"output":"DP-2"}}]}}}
+{"version":16,"id":9,"request":{"batch":{"items":[{"type":"input","target":"event7"},{"type":"frame","target":"DP-2"},{"type":"workspace","target":{"number":3,"output":"DP-2"}}]}}}
 ```
 
 Success and failure echo the caller-chosen request ID. Error codes are
