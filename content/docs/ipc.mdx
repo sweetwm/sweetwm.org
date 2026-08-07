@@ -18,6 +18,7 @@ sweets msg workspaces
 sweets msg workspace 2 DP-1
 sweets msg views
 sweets msg view 42
+sweets msg batch --view 42 --output DP-1 --workspace-at 2 DP-1
 sweets msg status
 sweets msg --json inputs
 ```
@@ -57,11 +58,12 @@ rejected. Startup continues if IPC cannot be established.
 
 | Command | Result |
 | --- | --- |
-| `version` | compositor and IPC versions, capabilities, and frame limits |
+| `version` | compositor and IPC versions, capabilities, frame limits, and batch costs |
 | `outputs` | connector identity, modes, geometry, power, scale, transform, VRR, and gamma state |
 | `output OUTPUT_ID` | one output in the same snapshot shape |
 | `workspaces` | numbered workspace instances, output, active state, layout, and master position |
 | `workspace NUMBER [OUTPUT_ID]` | one enabled numbered workspace in the same snapshot shape |
+| `batch SELECTOR ...` | ordered view/output/workspace snapshots with typed per-item outcomes |
 | `special-workspace` | private-workspace visibility, host output, and view IDs |
 | `views` | mapped view identity, workspace/output, focus, state, and urgency |
 | `view VIEW_ID` | one mapped view in the same snapshot shape |
@@ -94,6 +96,25 @@ Titles, application IDs, connector names, and other strings are bounded. Treat
 view metadata as potentially sensitive when forwarding IPC output elsewhere.
 Singular queries avoid collecting full output, workspace, or view lists. Output
 qualifiers are case-sensitive, and view IDs are stable for the mapped lifetime.
+
+Use one bounded batch when a panel needs several unrelated singular snapshots:
+
+```sh
+sweets msg batch --view 42 --output DP-1 --workspace 2 --workspace-at 2 DP-2
+```
+
+Selectors are fixed-arity flags: `--view VIEW_ID`, `--output OUTPUT_ID`,
+`--workspace NUMBER`, and `--workspace-at NUMBER OUTPUT_ID`. Results preserve
+the requested order, echo the selector, and carry their own typed success or
+error. A stale view, unknown output, or ambiguous unqualified workspace does
+not discard successful siblings. Duplicates are preserved for deterministic
+correlation.
+
+A batch contains at most 32 items and has a 32-unit response budget. Workspace
+selectors cost one unit; view and output selectors cost four. This permits up
+to 32 workspace snapshots or eight metadata-heavy view/output snapshots,
+including mixtures, while keeping response work and memory bounded. Empty,
+over-count, and over-budget batches fail before target lookup.
 
 ## Window and workspace actions
 
@@ -207,18 +228,22 @@ Subscribers have bounded output queues. A client that falls behind is evicted,
 so it cannot grow compositor memory or block the event loop. Idle subscribers
 do not cause repaint or polling loops.
 
-## Wire protocol v13
+## Wire protocol v14
 
 The shared `sweets-ipc` Rust crate owns the wire schema and has no Smithay or
 live compositor-state dependency. Each frame is one UTF-8 JSON value terminated
 by a newline.
 
 ```json
-{"version":13,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":14,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
 ```
 
 ```json
-{"version":13,"id":8,"request":{"action":{"move_view_to_output_id":{"view":42,"output":"DP-2"}}}}
+{"version":14,"id":8,"request":{"action":{"move_view_to_output_id":{"view":42,"output":"DP-2"}}}}
+```
+
+```json
+{"version":14,"id":9,"request":{"batch":{"items":[{"type":"view","target":42},{"type":"workspace","target":{"number":3,"output":"DP-2"}}]}}}
 ```
 
 Success and failure echo the caller-chosen request ID. Error codes are
@@ -242,6 +267,8 @@ arguments.
 | Subscriber queue | 64 KiB |
 | Partial request lifetime | 10 seconds |
 | String field | 512 bytes |
+| Batch items | 32 |
+| Batch response cost | 32 units |
 | Outputs | 32 |
 | Modes per output | 64 |
 | Workspaces | 576 |
