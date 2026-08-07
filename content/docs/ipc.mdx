@@ -1,467 +1,223 @@
 ---
 title: IPC
-description: Control Sweets at runtime over its Unix socket with the sweetctl CLI.
+description: Inspect and control Sweets through its typed, owner-only IPC.
 icon: Terminal
 ---
 
-Sweets exposes a small control socket for querying state and dispatching
-commands. The bundled `sweetctl` CLI is the easiest way to use it.
+Sweets exposes a bounded, versioned control socket for querying state,
+dispatching typed actions, and subscribing to state-change notifications. Use
+the integrated `sweets msg` client; it exits before compositor initialization.
 
-## Socket
-
-The compositor listens on a Unix socket:
-
-```sh
-$XDG_RUNTIME_DIR/sweets-<WAYLAND_DISPLAY>.sock
-```
-
-It exports `SWEETS_SOCKET` to spawned processes. `sweetctl` finds the socket via
-`$SWEETS_SOCKET`, falling back to deriving the path from `$WAYLAND_DISPLAY`.
-
-### Trust model
-
-IPC is an owner-only control interface, not a multi-user authorization system.
-Any process running as the compositor's effective user can issue every command,
-including spawning programs, closing windows, and stopping Sweets.
-
-Before publishing IPC, Sweets requires `XDG_RUNTIME_DIR` to be an absolute, real
-directory that is owned by its effective user, writable and searchable by that
-owner, and inaccessible to group and other. The session launcher enforces the
-same contract. If validation fails, no IPC socket is created.
-
-The socket is set to mode `0600`, independent of the process umask. Every
-accepted connection must report the same effective UID through kernel peer
-credentials — `SO_PEERCRED` on Linux, `getpeereid` on supported BSDs. A
-credential failure, mismatched UID, or unsupported platform is denied.
-
-An inherited `SWEETS_SOCKET` is cleared and replaced only after the secure
-listener is ready.
-
-`sweetctl` applies the runtime-directory checks when deriving a socket from
-`WAYLAND_DISPLAY`. Setting `SWEETS_SOCKET` explicitly is an intentional request
-to connect to that exact path.
-
-## Protocol
-
-IPC is a bounded, line-framed stream protocol. A client sends one command
-terminated by a newline. The command may be at most 4096 bytes and may not
-contain NUL bytes. `sweetctl` adds the newline automatically.
-
-Sweets waits for the complete frame before dispatching. EOF before the newline,
-an oversized frame, and malformed subscriptions are rejected without executing
-anything.
-
-For a normal request the server replies and closes the connection, so EOF is the
-response boundary. Responses begin with `OK` or `ERR <message>`, with query data
-on following lines. A one-shot response is limited to 4 MiB. `sweetctl` prints
-the response and exits non-zero on `ERR`.
-
-`subscribe` is the exception. After the initial `OK`, the connection stays open
-and streams [event lines](#events) until the client disconnects. A subscriber
-more than 1 MiB behind is disconnected.
-
-Limits: at most 64 simultaneous connections. Incomplete requests and one-shot
-clients that do not consume their response are closed after 5 seconds.
-Established subscriptions are exempt from the idle timeout.
-
-The server documents itself, so the running compositor is always the
-authoritative reference:
+## Quick start
 
 ```sh
-sweetctl help              # every command, with a one-line summary
-sweetctl help output       # just the forms of one command
-sweetctl -j help           # the command list as JSON
-```
-
-`commands` is an alias for `help`. An unknown name replies `ERR`.
-
-## Commands
-
-| Command | Reply |
-| --- | --- |
-| `help` / `commands` | every command with a summary; `help <command>` details one |
-| `version` | compositor version |
-| `config` | active general/layout settings, one `key value` per line |
-| `config-sources` | files the running config was built from |
-| `config-error` | last config failure, if any |
-| `outputs` | one line per output: name, mode, position, scale, active workspace |
-| `output <name>` | detailed geometry for one output |
-| `output <name> scale <factor>` | set the output scale (0.1–16) |
-| `output <name> mode <w> <h> [hz]` | set the output mode; refresh 0.001–1000 Hz |
-| `output <name> position <x> <y>` | set the layout position |
-| `output <name> transform <t>` | set the transform |
-| `output <name> power <on\|off>` | power the output on or off |
-| `output all power <on\|off>` | power all connected outputs |
-| `output <name> enabled <true\|false>` | raw alias for output power state |
-| `output <name> adaptive_sync <on\|off>` | enable or disable VRR when supported |
-| `workspaces` | active and non-empty workspaces with counts, layout, master position |
-| `views` | one line per window (see [`views`](#views)) |
-| `inputs` | one line per input device |
-| `input <name>` | detailed info for one matching device |
-| `input <name> <setting> <value>` | change one libinput setting temporarily |
-| `workspace <1-10>` | switch the current output to that workspace |
-| `focus next` / `focus prev` | focus the next / previous window |
-| `close` | close the focused window |
-| `minimize` / `unminimize` | minimize the focused window / restore the last one |
-| `reload` | manually reload the Lua config (fail-safe) |
-| `action <name> [arg]` | run any [window-manager action](#actions) |
-| `subscribe <event>...` | stream [events](#events) |
-| `quit` | exit the compositor |
-
-Numeric arguments must be complete finite values. `nan`, infinity, trailing
-characters, overflow, and underflow are rejected rather than approximated.
-
-## Examples
-
-```sh
-sweetctl version
-sweetctl config
-sweetctl outputs
-sweetctl output DP-1 scale 1.5
-sweetctl output DP-1 mode 2560 1440 144
-sweetctl output DP-1 transform 90
-sweetctl output all power on
-sweetctl inputs
-sweetctl input ELAN accel_speed -0.25
-sweetctl views
-sweetctl workspace 2
-sweetctl reload
-sweetctl action toggle_floating
-sweetctl action layout grid
-sweetctl action spawn foot
-sweetctl subscribe focus view workspace layout
-```
-
-<Callout type="info">
-  Setting `scale`, `mode`, `position`, `transform`, `power`, `enabled`, or
-  `adaptive_sync` stages the in-memory rule, tests the output, and publishes it
-  only after the backend accepts. A rejected request replies `ERR` and changes
-  nothing. Changes are runtime-only — `reload` reverts to the file.
-
-  `output all power ...` affects connected outputs only, applying each
-  independently. If only some accept, it replies `ERR`, reports per-connector
-  status, and keeps the successful changes. Powering an output off keeps its
-  windows assigned; they reappear when it powers on.
-</Callout>
-
-Sweets also reloads `sweets.lua` automatically when it or any
-[included file](/docs/configuration/splitting-config) changes. The IPC command
-is a fallback for scripts.
-
-## JSON output
-
-Add `-j` (or `--json`) *before* the command to emit a single JSON value instead
-of line-oriented text:
-
-```sh
-sweetctl -j outputs
-sweetctl -j views | jq '.[] | select(.focused) | .title'
-sweetctl -j workspaces | jq '.workspaces[] | select(.active) | .index'
-sweetctl -j config | jq -r .mod_key
-```
-
-The flag applies to every read query: `version`, `outputs`, `output <name>`,
-`workspaces`, `views`, `config`, `config-sources`, `config-error`, `inputs`, and
-`input <name>`.
-
-Arrays (`outputs`, `views`, `inputs`) come back as JSON arrays; everything else
-is an object. Strings are escaped, so titles and device names are always valid
-JSON.
-
-Behavior in `-j` mode:
-
-- **Success** prints only the JSON to stdout, exit `0`. The `OK` line is
-  stripped, so it pipes straight into `jq`.
-- **Errors** print to stderr and exit non-zero, so a failed query never feeds
-  malformed data into a parser.
-- **Mutating commands** accept `-j` too. On success they print nothing and exit
-  `0`; on failure the message goes to stderr. Use the exit code.
-
-<Callout type="info">
-  `-j` is for one-shot queries. `subscribe` still streams plain `event <name>`
-  lines — re-query in JSON when an event fires.
-</Callout>
-
-Example shapes:
-
-```jsonc
-// sweetctl -j outputs
-[{"name":"DP-1","width":2560,"height":1440,"refresh":144.000,"x":0,"y":0,"scale":1.00,"workspace":1}]
-
-// sweetctl -j views
-[{"output":"DP-1","workspace":1,"app_id":"foot","title":"~","floating":false,
-  "minimized":false,"fullscreen":false,"maximized":false,"focused":true,"icon":"foot"}]
-
-// sweetctl -j workspaces
-{"workspaces":[{"output":"DP-1","index":1,"windows":2,"layout":"tile",
-  "master_position":"left","active":true}],"special":null}
-
-// sweetctl -j config-error   (when the config is valid)
-{"error":false}
-```
-
-Nullable fields are explicit. `app_id`, `icon`, and a missing title report
-`null`, and `special` is `null` when the scratchpad is empty.
-
-## Query output
-
-### `views`
-
-One line per window: output, workspace, app-id, any of
-`floating`/`minimized`/`fullscreen`/`maximized`/`focused`, an optional
-`icon="<name>"` when an xdg-toplevel-icon override is set, and the quoted title.
-
-### `output <name>`
-
-Reports the live geometry of a single output:
-
-```
-OK
-output DP-1
-enabled true
-position 0,0
-size 2560x1440
-refresh 144.000
-scale 1.00
-transform normal
-usable 0,32 2560x1408
-active_workspace 1
-master 50.0
-```
-
-### `config`
-
-Reports the live values after any reloads:
-
-```
-OK
-mod_key SUPER
-background #12121C
-gap_inner 8
-gap_outer 8
-smart_gaps true
-master 50
-new_window master
-border_width 2
-border_focused #C27AFF
-border_unfocused #333338
-pointer_follow_focus true
-pointer_follow_focus_restore true
-pointer_follow_workspace true
-pointer_follow_new_window true
-pointer_hide_when_following false
-```
-
-### `config-sources`
-
-Lists every Lua file the running config was built from, in load order. This is
-exactly the set the [reload watcher](/docs/configuration/basic-configuration)
-tracks, so it confirms whether an include took effect:
-
-```
-OK
-count 4
-source /usr/share/sweets/sweets.lua
-source /home/ns/.config/sweets/sweets.lua
-source /home/ns/.config/sweets/parts/binds.lua
-source /home/ns/.config/sweets/parts/rules.lua
-```
-
-Paths are absolute and canonical. `count 0` means no config file was found and
-the compositor is on built-in defaults.
-
-### `config-error`
-
-Reports the most recent config failure, so a status bar can show it without
-scraping the log. This is the same error the on-screen bar displays.
-
-When the config is valid:
-
-```
-OK
-error false
-```
-
-After a failure, `error true` is followed by the failing file, the 1-based line
-(omitted when unknown), and the message:
-
-```
-OK
-error true
-file /home/ns/.config/sweets/sweets.lua
-line 9
-message /home/ns/.config/sweets/sweets.lua:9: '}' expected (to close '{' at line 6) near '='
-```
-
-The error clears as soon as a later edit reloads cleanly.
-
-#### Status-bar recipe: a config-health module
-
-Pairing `config-error` with `config-sources` gives a bar an "is my config OK"
-indicator. This [Waybar](https://github.com/Alexays/Waybar) `custom` module
-shows a warning on failure and lists the loaded files in the tooltip:
-
-```sh title="~/.config/sweets/scripts/config-health.sh"
-#!/bin/sh
-# config-error -> health; config-sources -> tooltip file list
-err=$(sweetctl config-error)
-if printf '%s' "$err" | grep -q '^error true'; then
-  msg=$(printf '%s' "$err" | sed -n 's/^message //p')
-  jq -cn --arg t "config ⚠" --arg tip "$msg" \
-    '{text:$t, class:"error", tooltip:$tip}'
-else
-  files=$(sweetctl config-sources | sed -n 's/^source //p')
-  count=$(printf '%s\n' "$files" | grep -c .)
-  tip=$(printf 'config OK — %s files\n%s' "$count" "$files")
-  jq -cn --arg t "config ✔" --arg tip "$tip" \
-    '{text:$t, class:"ok", tooltip:$tip}'
-fi
-```
-
-```jsonc title="~/.config/waybar/config.jsonc"
-"custom/config": {
-  "exec": "~/.config/sweets/scripts/config-health.sh",
-  "return-type": "json",
-  "interval": 5,
-  "on-click": "sweetctl reload"
-}
-```
-
-The file set only changes on a reload, so a short `interval` is plenty. There is
-no event to subscribe to for config changes.
-
-### `inputs`
-
-Run `sweets msg inputs` to inspect native libinput devices. Each typed snapshot
-contains its stable ID, bounded name and syspath, capability flags, touchpad
-classification, matching `sweets.input(...)` selectors, supported and
-unsupported settings, effective values, and bounded application warnings.
-
-Switch-capable devices also contain a `switches` array. Each observed entry has
-`kind` set to `lid` or `tablet_mode` and `state` set to `on` or `off`. Libinput
-does not emit an initial report for the default off state, so an unobserved
-open/off switch is absent until its first real transition. The nested backend
-truthfully returns no libinput devices.
-
-```sh
-sweets msg inputs
+sweets msg version
+sweets msg outputs
+sweets msg workspaces
+sweets msg views
+sweets msg status
 sweets msg --json inputs
 ```
 
-Changing libinput settings through IPC is not supported. Put persistent values
-in `sweets.input(...)` and reload the configuration.
+Without `--json`, successful values are printed as readable indented JSON.
+With `--json`, Sweets prints the compact response envelope, including its
+version, request ID, and typed outcome. Server errors are printed to stderr and
+return a non-zero exit status.
 
-## Actions
+Run `sweets msg --help` for the command list accepted by the installed binary.
+The `version` query also reports the running compositor's query, action, and
+event capabilities.
 
-`action <name> [arg]` runs a window-manager command by name. The names and
-arguments match [`sweets.bind`](/docs/configuration/key-bindings), so anything
-reachable from a keybind is reachable from a script without binding a key.
+## Discovery and trust
 
-```sh
-sweetctl action focus_right
-sweetctl action toggle_fullscreen
-sweetctl action workspace 3
-sweetctl action cycle_layout prev
-sweetctl action master_position right
-sweetctl action spawn foot -e htop
+For `WAYLAND_DISPLAY=wayland-2`, the compositor listens on:
+
+```text
+$XDG_RUNTIME_DIR/sweets-wayland-2.sock
 ```
 
-The reply is `OK`, or `ERR <message>` when the name is unknown or an argument is
-invalid. Compositor state is left untouched on error.
+Sweets exports the absolute socket path as `SWEETS_SOCKET` to launched children
+and the activation environment. The client uses that value first and otherwise
+derives the standard path from `XDG_RUNTIME_DIR` and `WAYLAND_DISPLAY`.
 
-| Action | Argument | Effect |
-| --- | --- | --- |
-| `spawn` | command line | launch a detached process (spaces allowed) |
-| `close` | — | close the focused window |
-| `focus_next` / `focus_prev` | — | cycle focus in stacking order |
-| `focus_left` / `focus_right` / `focus_up` / `focus_down` | — | focus by direction |
-| `move_left` / `move_right` / `move_up` / `move_down` | — | move by direction |
-| `toggle_floating` | — | float or tile the focused window |
-| `toggle_fullscreen` / `toggle_maximize` | — | toggle window display mode |
-| `minimize` / `unminimize` | — | minimize / restore onto the current workspace |
-| `workspace` | `1`–`10` | switch the current output to that workspace |
-| `workspace_move` | `1`–`10` | move the focused window to that workspace |
-| `special_toggle` / `special_move` | — | show or hide the scratchpad / send a window to it |
-| `resize_grow` / `resize_shrink` | — | resize the master split horizontally |
-| `resize_grow_vertical` / `resize_shrink_vertical` | — | resize vertically |
-| `layout` | layout name | set the active workspace's layout |
-| `cycle_layout` | `next` (default) / `prev` | step through the layout cycle |
-| `master_position` | `left` / `right` / `top` / `bottom` | place the master area |
-| `cycle_master_position` | — | rotate the master area |
-| `grid_balance` | — | even out the grid layout |
-| `reload` / `quit` / `dismiss_error` | — | reload / exit / dismiss the error bar |
+IPC is an owner-only administration interface, not a sandbox boundary. A local
+process running as the compositor user can inspect window metadata and request
+every advertised action.
 
-Tile-only actions no-op when the active workspace is not that layout, matching
-keybind behavior.
+Before publishing IPC, Sweets verifies that the runtime directory is absolute,
+real, owned by the compositor user, and inaccessible to group and other users.
+The socket is mode `0600`, and Linux peer credentials must match the
+compositor's effective UID. An unsafe runtime directory or mismatched peer is
+rejected. Startup continues if IPC cannot be established.
 
-<Callout type="info">
-  `action` targets the focused window and current output, exactly like a keybind
-  press. There is no window selector — focus a window first to act on it.
-</Callout>
+## Queries
+
+| Command | Result |
+| --- | --- |
+| `version` | compositor and IPC versions, capabilities, and frame limits |
+| `outputs` | connector identity, modes, geometry, power, scale, transform, VRR, and gamma state |
+| `workspaces` | numbered workspace instances, output, active state, layout, and master position |
+| `special-workspace` | private-workspace visibility, host output, and view IDs |
+| `views` | mapped view identity, workspace/output, focus, state, and urgency |
+| `rule VIEW_ID` | immutable resolved opening rule and diagnostics for one mapped view |
+| `inputs` | typed libinput devices, capabilities, settings, and switches |
+| `frames` | per-output frame clock and presentation counters |
+| `config` | path, source, generation, reload state, and last error |
+| `status` | lock, backend, rendering, and explicit-sync health |
+| `xwayland` | XWayland lifecycle, retry health, display, and window counts |
+
+Workspace state is directly suitable for bars and scripts:
+
+```json
+{
+  "id": 2,
+  "output": "DP-1",
+  "active": true,
+  "layout": "grid",
+  "master_position": "left"
+}
+```
+
+In `per_monitor` workspace mode, the same number may appear once per output;
+the `output` field distinguishes those independent instances. The private
+special workspace is intentionally separate from numbered workspaces.
+
+Titles, application IDs, connector names, and other strings are bounded. Treat
+view metadata as potentially sensitive when forwarding IPC output elsewhere.
+
+## Window and workspace actions
+
+Directional actions accept `left`, `right`, `up`, or `down`:
+
+```sh
+sweets msg close
+sweets msg focus left
+sweets msg focus-output right
+sweets msg move down
+sweets msg move-to-output left
+sweets msg workspace 3
+sweets msg move-to-workspace 4
+sweets msg special-toggle
+sweets msg special-move
+sweets msg toggle-floating
+sweets msg toggle-fullscreen
+sweets msg toggle-maximize
+sweets msg minimize
+sweets msg restore-minimized
+```
+
+### Layout actions
+
+Layout names are `tile`, `monocle`, `centered`, `grid`, `columns`, `deck`, and
+`dwindle`.
+
+```sh
+sweets msg layout grid
+sweets msg cycle-layout
+sweets msg cycle-layout previous
+sweets msg reset-layout
+sweets msg reset-layout all
+sweets msg cycle-master-position
+sweets msg cycle-master-position previous
+sweets msg resize horizontal grow
+sweets msg resize vertical shrink
+```
+
+Omitted cycle directions default to `next`; omitted reset scope defaults to
+`current`. Layout operations call the same policy and held-presentation paths
+as configured bindings. They do not bypass active pointer-resize ownership or
+layout-specific resize rules.
+
+### Administration actions
+
+```sh
+sweets msg reload
+sweets msg output-power DP-1 off
+sweets msg output-power DP-1 on
+sweets msg quit
+```
+
+Output power is applied through the backend owner. Other output and input
+settings remain configuration-owned; IPC does not expose arbitrary mutation or
+command execution.
+
+Every action returns a typed result with `changed` and `message`. A valid no-op
+is successful with `changed: false`. While the secure session lock is active,
+all state-changing actions except clean `quit` are rejected with `locked`.
 
 ## Events
 
-`subscribe` turns a connection into a live event stream, so bars redraw on
-change instead of polling:
+Subscribe to one or more unique filters, or use `all`:
 
 ```sh
-sweetctl subscribe focus view workspace layout
-# or, for everything:
-sweetctl subscribe all
+sweets msg subscribe focus view workspace
+sweets msg --json subscribe all
 ```
 
-The server replies `OK` once, then writes one line per event while the
-connection stays open.
+Available filters are `focus`, `view`, `workspace`, `output`, `input`, `config`,
+`lock`, and `shutdown`. Workspace events cover selection, assignment, layout,
+and master-position changes. Queries remain authoritative: notifications are
+small routing signals intended to trigger a follow-up query.
 
-| Event | Line |
-| --- | --- |
-| `focus` | `event focus output=<name> ws=<N> app_id="<id>" title="<title>"` (or `event focus none`) |
-| `view` | `event view` — the window set changed; re-query `views` |
-| `workspace` | `event workspace output=<name> index=<N>` |
-| `layout` | `event layout output=<name> index=<N> layout=<name>` |
-| `title` | `event title output=<name> ws=<N> app_id="<id>" title="<title>"` |
+Normal mode prints a readable acknowledgment followed by one compact event per
+line. JSON mode prints complete acknowledgment and event envelopes. Sequence
+numbers increase globally and may contain gaps when a subscriber selects only
+some filters.
 
-`app_id` and `title` are double-quoted and escaped like the
-[`--json`](#json-output) strings, so one event is always one line. `app_id` is
-`""` when the client set none. The `output`/`ws` pair is present whenever the
-window is on a workspace.
+Subscribers have bounded output queues. A client that falls behind is evicted,
+so it cannot grow compositor memory or block the event loop. Idle subscribers
+do not cause repaint or polling loops.
 
-`title` is split out from `view` on purpose. Titles change constantly, so a bar
-tracking only the window set can subscribe to `view` and avoid being woken on
-every title tick.
+## Wire protocol v8
 
-`view` is a bare notification — "the set changed, re-read it" — because no
-single window identifies the change. Everything else carries enough to redraw
-without a round trip:
+The shared `sweets-ipc` Rust crate owns the wire schema and has no Smithay or
+live compositor-state dependency. Each frame is one UTF-8 JSON value terminated
+by a newline.
 
-```sh
-# Print the focused window's title as it changes, no re-query needed
-sweetctl subscribe focus title | while read -r _ _ rest; do
-  echo "$rest"   # e.g. output=DP-1 ws=2 app_id="foot" title="~"
-done
+```json
+{"version":8,"id":7,"request":"workspaces"}
 ```
 
-For fuller state, re-query on the matching event:
-
-```sh
-# Re-render a workspace/window indicator on every relevant change
-sweetctl subscribe view workspace layout | while read -r _; do
-  sweetctl -j workspaces
-  sweetctl -j views
-done
+```json
+{"version":8,"id":8,"request":{"action":{"set_layout":"grid"}}}
 ```
 
-That is all a bar needs for a stack indicator like `[2/5]` on a
-[tabbed group](/docs/configuration/layout#tabbed-groups): `workspaces` reports
-`windows=N`, and `views` marks the focused window and its order.
+Success and failure echo the caller-chosen request ID. Error codes are
+`invalid_frame`, `invalid_request`, `unsupported_version`, `limit_exceeded`,
+`locked`, `not_found`, `unavailable`, and `internal`.
 
-<Callout type="info">
-  A subscriber that stops reading is dropped once its backlog grows too large,
-  so a stuck bar can never make the compositor buffer without bound. Reconnect.
-</Callout>
+The protocol rejects unknown fields and variants, invalid UTF-8 or JSON,
+trailing frames, wrong versions, invalid workspace numbers, and oversized
+collections. It deliberately excludes arbitrary command execution, force-kill,
+clipboard contents, raw input, security tokens, and configured command
+arguments.
 
-<Callout type="info">
-  `title` events fire for native Wayland (xdg-shell) windows. XWayland windows
-  do not yet push title changes; re-query `views` on the next `focus` or `view`
-  event.
-</Callout>
+### Resource limits
+
+| Resource | Limit |
+| --- | ---: |
+| Concurrent clients | 32 |
+| Request frame | 64 KiB |
+| Response frame | 256 KiB |
+| Event frame | 64 KiB |
+| Subscriber queue | 64 KiB |
+| Partial request lifetime | 10 seconds |
+| String field | 512 bytes |
+| Outputs | 32 |
+| Modes per output | 64 |
+| Workspaces | 576 |
+| Views | 256 |
+| Input devices | 64 |
+
+The nonblocking calloop transport performs bounded work per wake. Slow,
+malformed, disconnected, or non-reading clients are removed without blocking
+or panicking the compositor.
+
+## Exit codes
+
+| Code | Meaning |
+| ---: | --- |
+| `0` | success, including a reported no-op |
+| `2` | command usage error |
+| `3` | socket discovery or connection error |
+| `4` | transport, protocol, serialization, or typed server error |
