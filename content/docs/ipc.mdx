@@ -15,6 +15,7 @@ sweets msg version
 sweets msg outputs
 sweets msg output DP-1
 sweets msg workspaces
+sweets msg workspace 2 DP-1
 sweets msg views
 sweets msg view 42
 sweets msg status
@@ -60,6 +61,7 @@ rejected. Startup continues if IPC cannot be established.
 | `outputs` | connector identity, modes, geometry, power, scale, transform, VRR, and gamma state |
 | `output OUTPUT_ID` | one output in the same snapshot shape |
 | `workspaces` | numbered workspace instances, output, active state, layout, and master position |
+| `workspace NUMBER [OUTPUT_ID]` | one enabled numbered workspace in the same snapshot shape |
 | `special-workspace` | private-workspace visibility, host output, and view IDs |
 | `views` | mapped view identity, workspace/output, focus, state, and urgency |
 | `view VIEW_ID` | one mapped view in the same snapshot shape |
@@ -83,14 +85,15 @@ Workspace state is directly suitable for bars and scripts:
 ```
 
 In `per_monitor` workspace mode, the same number may appear once per output;
-the `output` field distinguishes those independent instances. The private
+the `output` field distinguishes those independent instances. Use that exact,
+case-sensitive ID with `workspace NUMBER OUTPUT_ID`. An unqualified duplicate
+number returns `ambiguous`. Missing targets return `not_found`. The private
 special workspace is intentionally separate from numbered workspaces.
 
 Titles, application IDs, connector names, and other strings are bounded. Treat
 view metadata as potentially sensitive when forwarding IPC output elsewhere.
-Singular queries avoid collecting the full output or view list. They use exact,
-case-sensitive output IDs and stable mapped-lifetime view IDs; unknown,
-disconnected, unmapped, or stale targets return `not_found`.
+Singular queries avoid collecting full output, workspace, or view lists. Output
+qualifiers are case-sensitive, and view IDs are stable for the mapped lifetime.
 
 ## Window and workspace actions
 
@@ -102,7 +105,7 @@ sweets msg focus left
 sweets msg focus-output right
 sweets msg move down
 sweets msg move-to-output left
-sweets msg workspace 3
+sweets msg switch-workspace 3
 sweets msg move-to-workspace 4
 sweets msg special-toggle
 sweets msg special-move
@@ -204,23 +207,23 @@ Subscribers have bounded output queues. A client that falls behind is evicted,
 so it cannot grow compositor memory or block the event loop. Idle subscribers
 do not cause repaint or polling loops.
 
-## Wire protocol v12
+## Wire protocol v13
 
 The shared `sweets-ipc` Rust crate owns the wire schema and has no Smithay or
 live compositor-state dependency. Each frame is one UTF-8 JSON value terminated
 by a newline.
 
 ```json
-{"version":12,"id":7,"request":"workspaces"}
+{"version":13,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
 ```
 
 ```json
-{"version":12,"id":8,"request":{"action":{"move_view_to_output_id":{"view":42,"output":"DP-2"}}}}
+{"version":13,"id":8,"request":{"action":{"move_view_to_output_id":{"view":42,"output":"DP-2"}}}}
 ```
 
 Success and failure echo the caller-chosen request ID. Error codes are
 `invalid_frame`, `invalid_request`, `unsupported_version`, `limit_exceeded`,
-`locked`, `not_found`, `unavailable`, and `internal`.
+`locked`, `not_found`, `ambiguous`, `unavailable`, and `internal`.
 
 The protocol rejects unknown fields and variants, invalid UTF-8 or JSON,
 trailing frames, wrong versions, invalid workspace numbers, and oversized
