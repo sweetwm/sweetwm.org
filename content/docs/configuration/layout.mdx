@@ -1,462 +1,348 @@
 ---
 title: Layout
-description: Tiling layout, special workspace, gaps, and window borders.
+description: Configure tiling layouts, gaps, borders, and the special workspace.
 icon: LayoutGrid
 ---
 
-These blocks shape how tiled windows are arranged and drawn: the master/stack
-split, the special workspace overlay, spacing, and borders.
+This page covers the four sections that shape Sweets' tiled desktop:
+`sweets.layout`, `sweets.gaps`, `sweets.border`, and `sweets.special`.
 
-## `sweets.layout{ ... }`
+## `sweets.layout`
 
-Controls tiling behavior and the layout new workspaces start in.
+`sweets.layout({ ... })` selects the initial tiling algorithm and controls
+master sizing, new-window placement, drag reordering, and layout cycling.
 
 ```lua
-sweets.layout {
-  master = 50,
-  new_window = "master",
-  reorder_ratio = 0.1,
+sweets.layout({
   default = "tile",
+  master = 50,
   master_position = "left",
-  cycle = { "tile", "dwindle", "grid" },
-}
+  new_window = "master",
+  reorder_ratio = 0.3,
+  cycle = {
+    "tile",
+    "monocle",
+    "centered",
+    "grid",
+    "columns",
+    "deck",
+    "dwindle",
+  },
+})
 ```
 
-| Key | Type | Default | Description |
+| Field | Type | Default | Description |
 | --- | --- | --- | --- |
-| `master` | int | `50` | Master size, 1–99 percent |
-| `new_window` | string | `master` | Where a new window lands: `master` or `stack` |
-| `reorder_ratio` | number | `0.1` | Drag-to-reorder threshold, 0.1–0.9 |
-| `default` | string | `tile` | Starting layout for new workspaces |
-| `master_position` | string | `left` | Master side: `left`, `right`, `top`, or `bottom` |
-| `cycle` | array | all layouts | Layouts the `cycle_layout` action steps through |
+| `default` | string | `"tile"` | Initial layout for each workspace |
+| `master` | integer | `50` | Initial master-area size from `10` through `90` percent |
+| `master_position` | string | `"left"` | Initial side or axis: `"left"`, `"right"`, `"top"`, or `"bottom"` |
+| `new_window` | string | `"master"` | Insert new tiled windows at the master or stack end |
+| `reorder_ratio` | number | `0.3` | Drag penetration required to reorder, from `0.1` through `0.9` |
+| `cycle` | array of strings | all layouts | Ordered list used by layout-cycle actions |
 
-### Layouts
+Each numbered workspace and the special workspace keep their own layout state.
+Changing one workspace does not rearrange another.
 
-Each workspace has its own layout, so different workspaces can use different
-arrangements at once. New workspaces start in `default`. Change a workspace's
-layout at runtime with the `layout` and `cycle_layout` actions.
+## Available layouts
 
-#### `tile`
-
-Master/stack — one master area beside the stack. This is the layout the
-`master`, `new_window`, `reorder_ratio`, `master_position`, drag-reorder, and
-keyboard-resize controls apply to.
-
-#### `monocle`
-
-One window at a time. Every tiled window fills the usable area, and only the
-most recently focused one is shown. Switch focus to bring another forward.
-Floating windows stay visible above the stack.
-
-- No master and no tab strip, so master/stack controls and `master_position` do
-  nothing.
-- Maximizing a tiled window is a no-op — it already fills the area. Fullscreen
-  still works.
-- For a monocle *with* tabs, group every window on the workspace instead. See
-  [tabbed groups](#tabbed-groups).
-
-#### `dwindle`
-
-Fibonacci split. Each new window halves the remaining space, alternating
-vertical and horizontal cuts, so windows spiral inward. Every window stays
-visible.
-
-- The first split honors the `master` percentage, so `resize_grow` and
-  `resize_shrink` widen the master column like in `tile`.
-- Resize controls act on the divider the **focused** window borders, at any
-  depth. Horizontal actions move the vertical divider beside it; vertical
-  actions move the horizontal one.
-- Resizing a deep window adjusts its own split, not the master.
-- `MOD`+right-drag works the same way, and a corner drag moves both dividers.
-- Each split remembers its own ratio.
-
-#### `centered`
-
-Centered master. The master sits in a centered column taking the `master`
-percentage of the width, with stack windows split into left and right columns.
-
-- New stack windows alternate right, left, right, left, keeping the sides
-  balanced. Within each column windows stack top to bottom.
-- With one window the master fills the area. With two it degrades to a plain
-  two-column split.
-- `resize_grow`/`resize_shrink` widen the master column. A `MOD`+right-drag on
-  the shared edge does the same, growing the master symmetrically.
-- `resize_grow_vertical`/`resize_shrink_vertical` resize a side-column window
-  against its neighbor, so each column is adjustable independently.
-- `master_position` is ignored — it is always horizontally centered.
-
-Best on wide and 4K displays.
-
-#### `grid`
-
-Even grid. Windows fill roughly `ceil(sqrt(n))` columns, row by row, all the
-same size. A short last row stretches to fill the width, so the grid always
-reaches every edge.
-
-- `MOD`+right-drag resizes cells against neighbors. A side edge moves the column
-  divider, a top or bottom edge moves the row divider, and a corner moves both.
-- `resize_grow`/`resize_shrink` move the focused cell's column divider.
-- `resize_grow_vertical`/`resize_shrink_vertical` move the divider between its
-  row and the next.
-- `grid_balance` resets every row and column to even in one keystroke.
-- No master, so master/stack controls and `master_position` do nothing.
-
-Best when several windows are equally important.
-
-#### `columns`
-
-Equal-width columns. Every window becomes a full-height column, left to right in
-open order. The last column takes any rounding remainder. It never wraps and has
-no master, so it stays a single band however many windows you open.
-
-- `master_position` reorients the band. `left` (default) and `right` give
-  vertical columns; `top` and `bottom` give full-width rows. The `right` and
-  `bottom` variants reverse the open order.
-- `cycle_master_position` toggles straight between columns and rows, one press
-  per flip. Use an explicit `master_position "right"` bind for reversed order.
-- Bands resize against their neighbor along the run axis:
-  `resize_grow`/`resize_shrink` for columns,
-  `resize_grow_vertical`/`resize_shrink_vertical` for rows. A `MOD`+right-drag
-  on the leading or trailing edge does the same.
-- Resizing across the other axis does nothing.
-
-Best on wide and 4K displays for a few side-by-side windows.
-
-#### `deck`
-
-dwm-style deck. A master/stack split like `tile`, but the whole stack collapses
-into one shared slot showing only the most recently focused stack window.
-
-- The first window is the master. Switch focus into the stack to bring another
-  stack window forward. Floating windows stay visible.
-- `master_position` places the master area just like `tile`.
-- The `master` percentage and horizontal resize controls resize the master
-  against the shared stack.
-- The stack shares one slot, so the cross-axis stack resize does nothing.
-
-<Callout type="info">
-  A **tabbed deck** — master plus a stack with a tab strip — is not a separate
-  layout. Group just the stack windows and they share one slot with a tab strip.
-  See [tabbed groups](#tabbed-groups).
-</Callout>
-
-Layout actions are not bound by default. For example:
-
-```lua
-sweets.bind("MOD+e", "cycle_layout")
-sweets.bind("MOD+t", "layout", "tile")
-sweets.bind("MOD+d", "layout", "dwindle")
-sweets.bind("MOD+c", "layout", "centered")
-sweets.bind("MOD+g", "layout", "grid")
-sweets.bind("MOD+n", "layout", "columns")
-```
-
-### Tabbed groups
-
-The `group` action turns **any tiled window into a tabbed group** occupying a
-single slot in the active layout. Tiled and tabbed containers can be mixed on
-one workspace.
-
-Press `group` on a focused tiled window to wrap it. While a grouped window is
-focused, **every new window opens as a tab inside that group**. The rest of the
-layout is untouched.
-
-The group draws a tab strip along the top of its slot, styled by
-[`sweets.tabbar{ ... }`](#sweetstabbar--), and shows only the focused member
-below it.
-
-- **Left-click a tab** to focus its window.
-- **Scroll the wheel over the strip** to cycle that group's tabs.
-- Press `group` again on any member to dissolve the group.
-- Floating, minimizing, fullscreening, or moving a window to another workspace
-  removes it from its group.
-
-#### Group actions
-
-| Action | Effect |
+| Name | Arrangement |
 | --- | --- |
-| `cycle_tab` | Move focus between tabs |
-| `move_tab` | Reorder the focused tab |
-| `eject` | Pull the focused window into its own tile |
+| `tile` | One master area beside a stack of the remaining windows |
+| `monocle` | Every tiled window fills the work area; only the focused tiled window is shown |
+| `centered` | One centered master area with the remaining windows split across both sides |
+| `grid` | Windows fill an even grid, row by row |
+| `columns` | Every window receives one weighted full-height column or full-width row |
+| `deck` | One master area beside a shared stack slot that shows its focused member |
+| `dwindle` | Each new window recursively splits the remaining area |
 
-`cycle_tab` and `move_tab` take an optional `next` (default) or `prev` direction
-and wrap.
+### `tile`
 
-**`MOD` + left drag** on a grouped window leaves the group and drops it where
-you release. A group left with one member dissolves into an ordinary tile.
+`tile` places the first tiled window in the master area. Other windows share
+the stack. All four `master_position` values are supported.
 
-A group moves as one window. The ordinary `move_left`/`right`/`up`/`down` carry
-the **whole group** — swapping slots and crossing monitors at the edge, intact.
-To peel off just the focused tab, use `move_eject_left`/`right`/`up`/`down`.
-These eject it first, then move it. On an ungrouped window they act like a plain
-`move_*`.
+### `monocle`
 
-```lua
-sweets.bind("MOD+t", "group")             -- toggle a tabbed group
-sweets.bind("MOD+Tab", "cycle_tab")       -- next tab in the group
-sweets.bind("MOD+Shift+Tab", "cycle_tab", "prev")
-sweets.bind("MOD+Shift+period", "move_tab")   -- reorder the focused tab
-sweets.bind("MOD+e", "eject")             -- pop the focused window out in place
-sweets.bind("MOD+Shift+l", "move_right")  -- carry the whole group right
-sweets.bind("MOD+Alt+Shift+l", "move_eject_right") -- eject the tab and move it right
+`monocle` gives every tiled window the complete usable area. Only the most
+recently focused tiled window is presented. Floating windows remain visible
+above it.
+
+The master ratio, master position, and tiled resize actions have no effect in
+this layout. Fullscreen remains available.
+
+### `centered`
+
+`centered` places the master in the center and balances stack windows across
+both sides. With one window, the master fills the area. With two windows, it
+uses a simple two-way split.
+
+`left` and `right` select a vertical master column. `top` and `bottom` select a
+horizontal master row. The exact configured side is retained when you later
+switch to another layout.
+
+### `grid`
+
+`grid` chooses enough columns for the current window count and fills them row
+by row. A short final row expands across the available width. Grid ignores the
+master ratio and master position.
+
+### `columns`
+
+`columns` gives each tiled window one resizable band. `left` and `right` create
+vertical columns. `top` and `bottom` create horizontal rows. The `right` and
+`bottom` positions reverse the visual order.
+
+Columns ignores the master ratio.
+
+### `deck`
+
+`deck` keeps the first tiled window in the master area. Every other tiled
+window occupies one shared stack slot. Focusing a stack window brings it to the
+front of that slot.
+
+Deck supports the master ratio and all four master positions. Only the divider
+between the master and stack is resizable.
+
+### `dwindle`
+
+`dwindle` recursively splits the remaining space. It alternates between the
+configured master side and the next clockwise side. The outer split uses
+`master`; deeper splits begin at an even half and can be resized independently.
+
+## Layout cycling
+
+Omitting `cycle` uses this order:
+
+```text
+tile → monocle → centered → grid → columns → deck → dwindle
 ```
 
-### Cycling layouts
-
-`cycle_layout` advances the active workspace to the next layout. By default it
-walks every layout in the order listed above. Set `cycle` to restrict and
-reorder that walk:
+You can restrict or reorder the cycle:
 
 ```lua
-sweets.layout {
-  cycle = { "tile", "dwindle", "grid" },
-}
+sweets.layout({
+  cycle = { "tile", "centered", "monocle" },
+})
 ```
 
-Only listed layouts take part, and array order is cycle order. The list must
-name at least one valid layout with no duplicates, or it is a config error.
+The list must contain at least one layout and cannot contain duplicates.
+`cycle_layout` moves forward and `cycle_layout_reverse` moves backward. Both
+actions wrap at the ends.
 
-`default` and the explicit `layout` action are independent of `cycle`. If the
-current workspace is on a layout not in the list, cycling jumps to the first
-entry.
-
-`cycle_layout` takes an optional direction. Pass `"prev"` to step backward:
+If the active layout is absent from `cycle`, forward cycling selects the first
+entry. Reverse cycling selects the last entry.
 
 ```lua
-sweets.bind("MOD+w", "cycle_layout")
-sweets.bind("MOD+Shift+w", "cycle_layout", "prev")
+sweets.bind("MOD+W", "cycle_layout")
+sweets.bind("MOD+Shift+W", "cycle_layout_reverse")
 ```
 
-### Master position
-
-`master_position` chooses which side the master area occupies.
-
-- `left` (default) and `right` keep a vertical stack beside the master column.
-- `top` and `bottom` make the master a full-width row, with the stack tiled
-  across the remaining space.
-
-The `master` percentage applies along the split axis either way. The `columns`
-layout uses it as an orientation control; other layouts ignore it.
-
-Master position is per-workspace, seeded from this value. Change it at runtime
-with the `master_position` and `cycle_master_position` actions. Neither is bound
-by default:
+Use the `layout` action to select one layout directly:
 
 ```lua
-sweets.bind("MOD+m", "cycle_master_position")
-sweets.bind("MOD+Left", "master_position", "left")
-sweets.bind("MOD+Right", "master_position", "right")
-sweets.bind("MOD+Up", "master_position", "top")
-sweets.bind("MOD+Down", "master_position", "bottom")
+sweets.bind("MOD+G", "layout", "grid")
+sweets.bind("MOD+Ctrl+W", "layout", "monocle")
 ```
 
-### `new_window`
+## Master size and position
 
-Controls where a freshly opened window lands.
+`master` controls the initial master split as a percentage. It is used by
+`tile`, `centered`, `deck`, and the outer split of `dwindle`.
 
-- `master` (dwm-style, default) makes it the new master and pushes the old
-  master into the stack.
-- `stack` leaves the master untouched and appends to the bottom of the stack.
-
-The first window on an empty workspace is the master either way. An invalid
-value is a config error.
-
-### `reorder_ratio`
-
-Tunes how far you must drag a tiled window before it takes a neighbor's place on
-release. It is the fraction of the neighboring window you must cross, measured
-from the edge you approach from, so it behaves the same in every direction.
-
-Lower values reorder sooner. Higher values require dragging deeper, avoiding
-accidental swaps. Out-of-range values are a config error.
-
-### Keyboard resizing
-
-`MOD+=` and `MOD+-` grow or shrink the focused tiled window by changing the
-master/stack split in 5-percent steps. Growing the master enlarges the master
-area; growing a stack window enlarges the stack area.
-
-`MOD+Shift+=` and `MOD+Shift+-` resize along the other axis, transferring space
-between the focused stack window and an adjacent neighbor. The keypad `KP_Add`
-and `KP_Subtract` bindings do the same.
-
-The two axes follow the master position. The key whose direction matches the
-master/stack split adjusts master size; the cross-axis key resizes the stack
-pair. With `top`/`bottom` master, the vertical keys drive the master split.
-
-Stack resize has no effect on the master or with only one stack window.
-
-### Special workspace
-
-The special workspace shown by `MOD+s` tiles like ordinary workspaces and starts
-in the same `default` layout and `master_position`. It is private compositor
-state, not one of the numbered workspaces, and appears as a dimmed overlay on
-the active output. Its windows use the global `sweets.gaps{ ... }` values.
-
-While it is open and focused, the layout and resize actions act on it, so it can
-hold its own arrangement independent of the workspace beneath.
-
-It stacks above regular windows and top-layer surfaces such as panels, but below
-overlay-layer surfaces. Launchers like rofi open in front of it and stay
-clickable; apps launched from them land on the special workspace.
-
-## `sweets.special{ ... }`
-
-Controls the special workspace overlay.
+`master_position` provides the initial orientation. Rotate the active
+workspace clockwise or counterclockwise with these actions:
 
 ```lua
-sweets.special {
-  dim = "#000000A6",
-}
+sweets.bind("MOD+I", "cycle_master_position")
+sweets.bind("MOD+Shift+I", "cycle_master_position_reverse")
 ```
 
-| Key | Type | Default | Description |
-| --- | --- | --- | --- |
-| `dim` | string | `#000000A6` | Dimmer color behind special workspace windows |
+Centered toggles between its vertical and horizontal axes. Monocle and grid do
+not have a master orientation, so these actions do nothing there.
 
-The alpha channel controls dim strength. `#00000080` is a medium black dim;
-`#181825CC` gives a stronger tinted overlay.
+## `new_window`
 
-## `sweets.gaps{ ... }`
+`new_window` controls where a newly mapped tiled window enters the workspace.
 
-Controls spacing around tiled windows.
+- `"master"` inserts it at the front, making it the new master.
+- `"stack"` appends it after the existing tiled windows.
+
+The window can still receive focus under either policy. Floating windows and
+windows returning from floating mode do not use this setting. Reloading it
+affects only windows mapped afterward.
+
+## `reorder_ratio`
+
+`reorder_ratio` controls when a tiled `MOD`+left-button drag crosses past a
+neighbor. Lower values reorder sooner. Higher values require the dragged
+window to move farther into the neighbor.
+
+Sweets samples the value when the drag begins. Reloading it does not change an
+active drag.
+
+## Keyboard resizing
+
+Resize actions use physical screen axes:
+
+- `resize_grow` and `resize_shrink` resize horizontally.
+- `resize_grow_vertical` and `resize_shrink_vertical` resize vertically.
 
 ```lua
-sweets.gaps {
+sweets.bind("MOD+equal", "resize_grow")
+sweets.bind("MOD+minus", "resize_shrink")
+sweets.bind("MOD+Shift+equal", "resize_grow_vertical")
+sweets.bind("MOD+Shift+minus", "resize_shrink_vertical")
+```
+
+| Active layout | Resize behavior |
+| --- | --- |
+| `tile` | Adjusts the master split or a neighboring stack pair on the requested axis |
+| `centered` | Adjusts the master width or height, or one side stack independently |
+| `grid` | Adjusts the focused cell against a neighboring column or row |
+| `columns` | Adjusts neighboring bands along the layout's running axis |
+| `deck` | Adjusts only the master-to-stack divider |
+| `dwindle` | Adjusts the focused window's nearest split on the requested axis |
+| `monocle` | No effect |
+
+There is one compatibility exception for layouts with only one adjustable
+axis. After a top or bottom rotation, horizontal grow and shrink follow that
+vertical axis for a two-window `tile`, Deck's master boundary, and Columns'
+running boundaries.
+
+A compositor `MOD`+right-button drag resizes the relevant tiled divider under
+the pointer. Floating-window resize changes the floating geometry instead.
+
+## Resetting layout state
+
+`reset_layout` restores the active layout's configurable proportions and
+orientation on the visible workspace. `reset_all_layouts` applies the same
+operation to every enabled workspace.
+
+```lua
+sweets.bind("MOD+U", "reset_layout")
+sweets.bind("MOD+Shift+U", "reset_all_layouts")
+```
+
+Reset uses the latest accepted `master` and `master_position` values. It also
+equalizes the active layout's adjustable window weights. It does not change
+the selected layout, window order, focus, workspace ownership, or floating
+geometry. Reset is a no-op in monocle.
+
+## Layout reload behavior
+
+A successful reload updates `default`, `master`, and `master_position` on
+workspaces that have not changed those values at runtime. Runtime overrides on
+other workspaces remain intact. New workspaces use the latest accepted values.
+
+Reloading `cycle` affects the next cycle action without changing the active
+layout. Reloading `new_window` affects later tiled maps. Reloading
+`reorder_ratio` affects later tiled drags.
+
+## `sweets.gaps`
+
+`sweets.gaps({ ... })` controls spacing around tiled windows.
+
+```lua
+sweets.gaps({
   inner = 8,
   outer = 8,
-  smart = false,
-}
+  smart = true,
+})
 ```
 
-| Key | Type | Default | Description |
+| Field | Type | Built-in fallback | Description |
 | --- | --- | --- | --- |
-| `inner` | int | `8` | Pixels between tiled windows, 0–4096 |
-| `outer` | int | `8` | Pixels between windows and usable-area edges, 0–4096 |
-| `smart` | bool | `false` | Remove outer gaps when one tiled window is visible |
+| `inner` | integer | `8` | Logical pixels between adjacent tiled slots, from `0` through `4096` |
+| `outer` | integer | `8` | Logical-pixel margin inside the monitor work area, from `0` through `4096` |
+| `smart` | boolean | `false` | Remove the outer margin when exactly one tiled window is mapped |
 
-Smart gaps count tiled windows on the active workspace; floating windows do not
-count. With one tiled window only the outer margin is removed. A workspace-wide
-[tabbed group](#tabbed-groups) counts as one window, so the outer margin drops
-however many windows it holds.
+The standard installed configuration enables `smart`. Floating windows do not
+receive gaps and do not affect the smart-gap count. Fullscreen windows use the
+complete output.
 
-## `sweets.border{ ... }`
+Reloading gaps immediately retiles visible workspaces without changing window
+order, focus, or floating geometry.
 
-Controls the border drawn around each window.
+## `sweets.border`
+
+`sweets.border({ ... })` configures compositor-drawn window borders.
 
 ```lua
-sweets.border {
-  width = 2,
-  radius = 0,
+sweets.border({
+  width = 4,
   smart = false,
   focused = "#C27AFF",
   unfocused = "#333338",
   urgent = "#F7768E",
-}
+})
 ```
 
-| Key | Type | Default | Description |
+| Field | Type | Built-in fallback | Description |
 | --- | --- | --- | --- |
-| `width` | int | `2` | Border thickness in pixels, 0–64 (0 disables) |
-| `radius` | int | `0` | Outer corner radius in logical pixels, 0–4096 (0 disables) |
-| `smart` | bool | `false` | Drop the border when one tiled window is on the workspace |
-| `focused` | string | `#C27AFF` | Focused window border |
-| `unfocused` | string | `#333338` | Unfocused window border |
-| `urgent` | string | `#F7768E` | Unfocused window demanding attention |
+| `width` | integer | `2` | Border width in logical pixels, from `0` through `64` |
+| `smart` | boolean | `false` | Hide the border when exactly one tiled window is mapped |
+| `focused` | string | `"#C27AFF"` | Focused-window color |
+| `unfocused` | string | `"#333338"` | Ordinary unfocused-window color |
+| `urgent` | string | `"#F7768E"` | Unfocused attention-requesting color |
 
-Smart borders apply across every layout. A lone tiled window is drawn edge to
-edge, and the border returns when a second appears. The count matches
-[smart gaps](#sweetsgaps--), except that a [tabbed group](#tabbed-groups) holds
-more than one window, so it keeps its border. Fullscreen windows are always
-borderless.
+The standard installed configuration changes `width` to `4`. Colors accept
+`#RRGGBB` or `#RRGGBBAA`.
 
-The radius shapes the outer border and clips client content to the matching
-inner curve. The effective outer radius is limited to half the smaller window
-dimension, and the inner radius is `max(radius - width, 0)`. Setting `width = 0`
-can therefore still round client content. Fullscreen, explicitly undecorated,
-and smart-border-suppressed windows stay square; maximized windows retain their
-radius. The setting applies to XDG toplevels and managed XWayland windows, not
-popups or unmanaged X11 surfaces.
+Sweets draws the border inside each window's outer rectangle. Setting `width`
+to `0` disables it. Fullscreen windows never have a border.
 
-Saved window frames and built-in transitions preserve the same shape. This
-includes open and close effects, animated move and resize, layout transitions,
-mode changes, and workspace slides. A partial reveal keeps only the window's
-original corners rounded, so an occlusion or output cut stays square. During an
-animated resize, the changing window boundary remains rounded while the saved
-client frame is cropped to fit it.
+Smart borders count mapped tiled windows only. Floating windows do not affect
+that count and retain their own borders. Focused color takes precedence over
+urgent, and urgent takes precedence over unfocused. Focusing a window clears
+its urgent state.
 
-At fractional output scales, Sweets slightly overlaps the rendered border
-beneath the client edge. This prevents the wallpaper from showing through the
-two antialiased curves without changing the configured logical border width,
-the window input region, or the transparent center of a translucent client.
+Reloading the border section applies the width, smart policy, and colors
+together.
 
-<Callout type="warning">
-  Nonzero radius currently requires a Sweets build with experimental rounded
-  primitives and a supported renderer. An unsupported build starts safely with
-  radius `0` and reports a configuration error; an unsupported or invalid hot
-  reload keeps the previous valid configuration. Radius `0` works in every build
-  and preserves the square fast path.
-</Callout>
+## `sweets.special`
 
-<Callout type="info">
-  A window demanding attention — an X11 window setting the ICCCM urgency hint or
-  `_NET_WM_STATE_DEMANDS_ATTENTION` — is drawn with the `urgent` color instead
-  of stealing focus. Focusing it clears the state.
-</Callout>
-
-<Callout type="info">
-  Colors are `#RRGGBB` or `#RRGGBBAA` hex; the `#` is optional and a missing
-  alpha is opaque.
-</Callout>
-
-## `sweets.tabbar{ ... }`
-
-Styles the tab strip drawn for [tabbed groups](#tabbed-groups). It has no effect
-when nothing on the workspace is grouped.
+`sweets.special({ ... })` configures the dimmer behind the private special
+workspace.
 
 ```lua
-sweets.tabbar {
-  height = 24,
-  gap = 4,
-  content_gap = 8,
-  font = "Sans 10",
-  active_bg = "#C27AFF",
-  active_fg = "#FFFFFF",
-  inactive_bg = "#212127",
-  inactive_fg = "#B7B7C2",
-  urgent_bg = "#F7768E",
-  urgent_fg = "#FFFFFF",
-}
+sweets.special({
+  dim = "#000000A6",
+})
 ```
 
-| Key | Type | Default | Description |
+| Field | Type | Default | Description |
 | --- | --- | --- | --- |
-| `height` | int | `24` | Tab strip height in pixels, 8–256 |
-| `gap` | int | `4` | Horizontal spacing between tabs, 0–512 |
-| `content_gap` | int | `8` | Vertical gap between strip and window, 0–4096 |
-| `font` | string | `Sans 10` | Pango font description for tab titles |
-| `active_bg` | string | `#C27AFF` | Focused tab background |
-| `active_fg` | string | `#FFFFFF` | Focused tab title |
-| `inactive_bg` | string | `#212127` | Unfocused tab background |
-| `inactive_fg` | string | `#B7B7C2` | Unfocused tab title |
-| `urgent_bg` | string | `#F7768E` | Background of a tab wanting attention |
-| `urgent_fg` | string | `#FFFFFF` | Title of an urgent tab |
+| `dim` | string | `"#000000A6"` | Dimmer color as `#RRGGBB` or `#RRGGBBAA` |
 
-<Callout type="info">
-  Titles are ellipsized to fit and rendered at output scale, so they stay crisp
-  on HiDPI. If the usable area cannot fit the strip plus a window, the strip is
-  dropped and the layout falls back to a plain full-area stack.
+The alpha channel controls dim strength. The special workspace keeps its own
+layout, resize, floating, and focus state while hidden.
 
-  `gap` shrinks automatically when the strip is narrow, so every tab keeps at
-  least one pixel. `content_gap` is independent of `sweets.gaps` `inner`.
+```lua
+sweets.bind("MOD+S", "special_toggle")
+sweets.bind("MOD+Shift+S", "special_move")
+```
 
-  The urgent color applies to background tabs only. Focusing clears urgency, so
-  the focused tab always uses `active_*`.
+`special_toggle` shows or hides the special workspace on the selected monitor.
+`special_move` moves the focused window into it without revealing it.
+
+While shown, the overlay is modal only on its host monitor. Other monitors stay
+interactive. New ordinary windows open in the special workspace unless an
+opening rule sends them elsewhere. Transient windows follow their parent.
+Closing or unmapping its last window hides the overlay.
+
+<Callout type="warn">
+  The special workspace is private only as a workflow. It is not a security
+  boundary. Use session lock when content must be protected.
 </Callout>
 
-<Callout type="info">
-  `font` is a Pango font description such as `"JetBrains Mono 11"`. Colors are
-  `#RRGGBB` or `#RRGGBBAA` hex; the `#` is optional and a missing alpha is
-  opaque.
-</Callout>
+Reloading `dim` updates the overlay without changing its windows, visibility,
+focus, or layout.
+
+## Validate and reload
+
+```bash
+sweets --check-config
+sweets msg reload
+```
+
+An invalid candidate is rejected as a unit. Sweets keeps the last valid
+configuration active.
