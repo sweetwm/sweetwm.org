@@ -97,6 +97,7 @@ policy:
 | `position` | string or table | Set a floating anchor or `{ x, y }` coordinates |
 | `maximized` | boolean | Set the initial maximized state |
 | `fullscreen` | boolean | Set the initial fullscreen state |
+| `adaptive_sync` | boolean | Allow this view to activate on-demand VRR while fullscreen |
 | `stacking` | string | Select `"normal"`, `"above"`, or `"below"` |
 
 Omitting a property leaves the normal compositor or client decision in place.
@@ -216,6 +217,15 @@ other higher-priority focus policy.
 `maximized` and `fullscreen` set their respective initial states. A resolved
 policy cannot enable both at once. Maximized uses the usable work area;
 fullscreen uses the full output.
+
+`adaptive_sync = true` opts the immutable opening decision into on-demand VRR.
+It does not make the window fullscreen and has no effect on outputs configured
+for fixed refresh or always-on VRR. On an output using monitor
+`adaptive_sync = "on_demand"`, Sweets enables VRR only while this view is
+mapped, visible, fullscreen, unobscured by compositor modal policy, and
+confirmed by the rendered primary-output assignment. A later matching
+`adaptive_sync = false` rule removes an earlier opt-in. Reloading rules affects
+future unresolved views; relaunch an existing application to test a change.
 
 `stacking` assigns a persistent class within Sweets' managed stacking order:
 `"above"` stays ahead of normal windows, `"below"` stays behind them, and

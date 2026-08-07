@@ -16,7 +16,7 @@ sweets.monitor("DP-1", {
   scale = 1.5,
   transform = "normal",
   enabled = true,
-  adaptive_sync = true,
+  adaptive_sync = "on_demand",
 })
 
 sweets.monitor("eDP-1", {
@@ -34,7 +34,7 @@ sweets.monitor("eDP-1", {
 | `scale` | number | `0.1` through `16` in exact increments of `1/120` | `1` |
 | `transform` | string | `"normal"`, `"90"`, `"180"`, `"270"`, `"flipped"`, `"flipped-90"`, `"flipped-180"`, or `"flipped-270"` | `"normal"` |
 | `enabled` | boolean | `true` or `false` | `true` |
-| `adaptive_sync` | boolean | `true` or `false` | Fixed refresh (`false`) |
+| `adaptive_sync` | boolean or string | `false`/`"disabled"`, `true`/`"always"`, or `"on_demand"` | Fixed refresh (`false`) |
 
 Every rule must set at least one field. You can declare up to 32 monitor rules.
 Each connector may appear once per configuration layer.
@@ -55,7 +55,7 @@ sweets msg outputs
 
 The response includes each connector name, description, supported modes,
 current mode, position, scale, transform, enablement, power state, and
-adaptive-sync supported/effective state.
+adaptive-sync capability, configured mode, and effective state.
 
 Use JSON output in scripts:
 
@@ -98,16 +98,35 @@ Sweets keeps the previous working output state.
 
 ## Adaptive sync (VRR)
 
-Set `adaptive_sync = true` to request variable refresh rate on one native
-output:
+Set `adaptive_sync = "on_demand"` to keep ordinary desktop use at fixed
+refresh and enable variable refresh only for explicitly selected fullscreen
+applications:
 
 ```lua
 sweets.monitor("DP-1", {
   mode = { 2560, 1440 },
   refresh_hz = 144,
+  adaptive_sync = "on_demand",
+})
+
+sweets.rule({
+  app_id = "steam",
   adaptive_sync = true,
 })
 ```
+
+The window rule is eligibility, not a fullscreen request. VRR activates only
+when the opted-in view is mapped, visible, fullscreen, and actually rendered
+on that output. Sweets renders the qualifying fullscreen frame first and
+changes the DRM state for the following frame. Leaving fullscreen, switching
+away, unmapping, moving the view, session lock, the special-workspace overlay,
+or compositor drag-and-drop returns an on-demand output to fixed refresh.
+
+Use `adaptive_sync = true` or `"always"` for the original always-on behavior.
+Because always-on VRR lets desktop damage move a panel across its refresh
+range, some displays show slight luminance flicker; on-demand mode avoids that
+behavior during ordinary desktop use. `false` and `"disabled"` select fixed
+refresh. Boolean values remain accepted for compatibility.
 
 Sweets enables VRR only when the kernel marks the connector `vrr_capable` and
 the DRM state passes Smithay's test. An explicit reload or output-management
@@ -116,9 +135,10 @@ the working output configuration. During startup, resume, or hotplug recovery,
 an unavailable configured VRR state degrades that connector to fixed refresh
 so the desktop remains usable. Nested sessions always use fixed refresh.
 
-Omitting `adaptive_sync` or setting it to `false` selects fixed refresh. Use
-`sweets msg outputs` to inspect both capability and effective state; EDID range
-text alone is not proof that the kernel can enable VRR.
+Use `sweets msg outputs` to inspect capability, configured mode, and effective
+state. In on-demand mode, `adaptive_sync_mode` remains `"on_demand"` while
+`adaptive_sync` changes as eligible fullscreen content appears or disappears.
+EDID range text alone is not proof that the kernel can enable VRR.
 
 ## Scale
 
@@ -261,6 +281,11 @@ Sweets supports the `wlr-output-management-unstable-v1` protocol. Compatible
 tools can change modes, scale, transform, position, enablement, and adaptive
 sync at runtime. Custom modes remain unsupported; adaptive-sync enable requests
 are rejected when the connector does not report the capability.
+
+The protocol exposes adaptive sync as a boolean: an explicit enable selects
+always-on VRR and an explicit disable selects fixed refresh. It cannot select
+on-demand mode. Changing another property preserves an untouched head's
+configured on-demand policy.
 
 A successful client apply creates a temporary runtime override. It does not
 write either Lua configuration file. A client test validates its candidate
