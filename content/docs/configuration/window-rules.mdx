@@ -244,8 +244,10 @@ window. A scalar applies to every corner. A table requires exactly `top_left`,
 `top_right`, `bottom_right`, and `bottom_left`; zero keeps the corresponding
 corner square. Later matching rules replace the complete earlier radius rather
 than merging individual corners, while omission leaves the earlier value in
-place. Fullscreen remains square and restores the retained rule radii on exit.
-Windows without an override continue to follow valid global radius reloads.
+place. Fullscreen and edge-to-edge tiled presentations produced by smart gaps
+remain square. The retained rule radii return when fullscreen exits or the
+smart outer margin returns. Windows without an override continue to follow
+valid global radius reloads.
 
 ## Invalid combinations
 

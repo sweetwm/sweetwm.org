@@ -254,11 +254,14 @@ sweets.gaps({
 | --- | --- | --- | --- |
 | `inner` | integer | `8` | Logical pixels between adjacent tiled slots, from `0` through `4096` |
 | `outer` | integer | `8` | Logical-pixel margin inside the monitor work area, from `0` through `4096` |
-| `smart` | boolean | `false` | Remove the outer margin when exactly one tiled window is mapped |
+| `smart` | boolean | `false` | Remove the outer margin for a single visible tiled slot and keep that edge-to-edge presentation square |
 
 The standard installed configuration enables `smart`. Floating windows do not
-receive gaps and do not affect the smart-gap count. Fullscreen windows use the
-complete output.
+receive gaps and do not affect the smart-gap count. While smart gaps remove the
+outer margin, the tiled presentation ignores global and rule-provided corner
+radii. The configured rounding returns with the outer margin. Monocle counts as
+one visible tiled slot even when multiple clients occupy it. Fullscreen windows
+use the complete output.
 
 Reloading gaps immediately retiles visible workspaces without changing window
 order, focus, or floating geometry.
@@ -333,7 +336,8 @@ Sweets clips managed Wayland and normal managed XWayland windows to the four
 antialiased curves and expands each outer border curve by the current border
 width. Oversized combinations are fitted to small windows using the CSS
 corner-overlap rule, and smart-hidden or disabled borders do not disable
-rounding.
+rounding. Active smart-gap suppression does: an edge-to-edge tiled presentation
+remains square until its outer margin returns. Floating windows remain rounded.
 
 Fullscreen windows remain square, preventing exposed background corners and
 preserving direct scanout when eligible. Popups, panels, input-method windows,
