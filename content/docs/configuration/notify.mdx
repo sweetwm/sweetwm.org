@@ -4,9 +4,11 @@ description: The sweets.notify block — styling the on-screen config-error bar.
 icon: TriangleAlert
 ---
 
-`sweets.notify{ ... }` styles the bar shown when your config fails to load. The
-bar spans the top of every monitor with the failing file, line, and message. See
-[Error reporting](/docs/configuration/basic-configuration) for the behavior.
+`sweets.notify({ ... })` styles the bar shown when your config fails to load. The
+bar spans the top of every monitor. It separates the error category, failing
+file and best-effort line, message, and full source path so long diagnostics are
+easy to scan. See [Error reporting](/docs/configuration/basic-configuration) for
+the behavior.
 
 Every field is optional. Omit the block to keep the default red look.
 
@@ -30,26 +32,31 @@ sweets.notify({
 
 `font` takes a [Pango font description](https://docs.gtk.org/Pango/type_func.FontDescription.from_string.html)
 — family, optional style, and size. For example `"Sans 11"` or
-`"JetBrains Mono 10"`.
+`"JetBrains Mono 10"`. Rendering clamps the effective size to 6–72 logical
+pixels to keep malformed or extreme font descriptions bounded.
 
 <Callout type="info">
-  The bar is drawn by the `sweetnag` helper. Changes apply the next time it
-  appears, so save a broken config to preview them — or run
-  `echo test | sweetnag --bg "#1E2030"`.
+  The bar uses the last valid configuration. A broken edit cannot replace its
+  own warning style.
 </Callout>
 
 ## Limits
 
-Sweets streams the message to `sweetnag` without pausing input or rendering. A
-hung helper gets a short shutdown grace period, then is forced closed.
+Sweets draws the bar itself. The title and source are emphasized, and the dim
+recovery hint sits immediately before the category badge. The message wraps
+inside a subtle accent-colored panel. Messages use at most five lines before
+ellipsizing; long paths use middle ellipsis. On narrow outputs, the hint shortens
+from the beginning so the shortcut remains visible. Text rasterization runs on
+a bounded worker, so a font lookup cannot pause input or rendering. Diagnostic
+text is never treated as Pango markup, and buffer sizes are capped.
 
-The on-screen message is capped at 64 KiB. Larger errors end with a truncation
-notice; the full error stays available through `sweetctl config-error`.
+The bar appears above applications and panels. It is included in output
+captures but hidden by the secure lock screen. It does not reserve work area.
 
-Run directly, `sweetnag` accepts at most 64 KiB on stdin and rejects input
-containing a NUL byte. Very long messages are ellipsized and the bar is capped
-at 1024 logical pixels high. Invalid output dimensions make the helper close
-cleanly rather than request an unsafe buffer.
+A valid reload clears the bar. Press `MOD+Shift+E` to dismiss it without
+clearing the recorded error. The next failed reload shows the newest error
+again. Inspect the retained diagnostic with:
 
-`sweetctl config` reports the active values as `notify_background`,
-`notify_text`, `notify_accent`, and `notify_font`.
+```bash
+sweets msg config
+```

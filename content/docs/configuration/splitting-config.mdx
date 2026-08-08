@@ -115,7 +115,9 @@ installed or personal layer as its parent.
   personal fields overlay installed fields.
 
 Included chunks share Lua globals. Lexical `local` values belong only to the
-file that declares them and are not visible in another included file.
+file that declares them and are not visible in another included file. A shared
+global must be assigned before an include reads it; reading a missing global
+rejects the candidate at the included file and line.
 
 ```lua title="~/.config/sweets/sweets.lua"
 palette = { accent = "#C27AFF" }

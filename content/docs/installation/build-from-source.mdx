@@ -29,6 +29,7 @@ development files for these system libraries:
 | libseat | Native seat acquisition and VT switching |
 | Wayland | Server and nested-backend integration |
 | libxkbcommon | Keyboard keymaps and key handling |
+| Pango and Cairo | Config-error bar text and pixel rendering |
 
 Use your distribution packages or follow the
 [official Rust installation guide](https://www.rust-lang.org/tools/install) for
@@ -38,7 +39,7 @@ the Rust toolchain.
 
 ```bash
 sudo pacman -S --needed base-devel git rustup pkgconf libdrm mesa libinput \
-  libseat systemd-libs wayland libxkbcommon
+  libseat systemd-libs wayland libxkbcommon pango cairo
 rustup default stable
 ```
 
@@ -50,7 +51,7 @@ systemd-logind.
 ```bash
 sudo dnf install gcc git rust cargo pkgconf-pkg-config libdrm-devel \
   mesa-libEGL-devel libgbm-devel libinput-devel libseat-devel \
-  libudev-devel wayland-devel libxkbcommon-devel
+  libudev-devel wayland-devel libxkbcommon-devel pango-devel cairo-devel
 ```
 
 ### Debian and Ubuntu
@@ -59,7 +60,7 @@ sudo dnf install gcc git rust cargo pkgconf-pkg-config libdrm-devel \
 sudo apt update
 sudo apt install build-essential git pkg-config libdrm-dev libegl1-mesa-dev \
   libgbm-dev libinput-dev libseat-dev libudev-dev libwayland-dev \
-  libxkbcommon-dev
+  libxkbcommon-dev libpango1.0-dev libcairo2-dev
 ```
 
 The distribution-provided Rust compiler must still be version 1.85 or newer.

@@ -133,10 +133,10 @@ actions, future windows, or requires a compositor restart.
 
 ## Errors and recovery
 
-- **Invalid startup configuration** — Sweets logs the error and starts with
-  typed Rust defaults plus emergency bindings.
-- **Invalid reload** — Sweets keeps the last valid configuration and continues
-  watching the failed sources.
+- **Invalid startup configuration** — Sweets shows the error on every monitor
+  and starts with typed Rust defaults plus emergency bindings.
+- **Invalid reload** — Sweets shows the error, keeps the last valid
+  configuration, and continues watching the failed sources.
 - **Corrected reload** — The accepted candidate replaces the active baseline
   and clears the recorded error.
 - **Unavailable filesystem notifications** — Sweets falls back to polling;
@@ -162,6 +162,7 @@ The global `sweets` table is the only compositor API exposed to Lua.
 | `sweets.xwayland({ ... })` | Private rootless XWayland startup |
 | [`sweets.layout({ ... })`](/docs/configuration/layout) | Layout defaults, master position, insertion, and cycling |
 | [`sweets.gaps({ ... })`, `sweets.border({ ... })`, `sweets.special({ ... })`](/docs/configuration/layout) | Gaps, borders, and special-workspace appearance |
+| [`sweets.notify({ ... })`](/docs/configuration/notify) | Configuration-error bar appearance |
 | [`sweets.keyboard({ ... })`, `sweets.cursor({ ... })`](/docs/configuration/input-devices) | XKB, repeat, Num Lock, and cursor theme |
 | [`sweets.pointer({ ... })`](/docs/configuration/pointer) | Automatic pointer-follow behavior |
 | [`sweets.input(...)`](/docs/configuration/input) | Global and per-device libinput settings |
@@ -175,12 +176,28 @@ The global `sweets` table is the only compositor API exposed to Lua.
 | [`sweets.include(...)`](/docs/configuration/splitting-config) | Additional Lua files below the configuration root |
 
 Unknown API names and fields are rejected. Values are converted into validated
-Rust types before a configuration becomes active.
+Rust types before a configuration becomes active. Reads of undeclared Lua
+globals are rejected too. This catches values such as `trueee`, `falsed`, or an
+unquoted name instead of silently treating the affected field as absent.
+
+```lua
+local enabled = true
+sweets.pointer({ follow_focus = enabled }) -- valid
+
+sweets.input({ natural_scroll = falsed }) -- error: unknown global `falsed`
+```
+
+Declare variables before reading them. An explicit literal `nil` keeps normal
+Lua behavior and omits that table entry.
 
 ## Lua sandbox
 
 Configuration runs in a sandbox. Lua functions, loops, tables, and the
 `string`, `table`, `math`, and `utf8` libraries are available.
+
+The global environment is strict for reads. Local variables work normally, and
+a global assigned before use can be shared with later included files. Reading a
+missing global rejects the complete candidate and reports the source line.
 
 Filesystem, process, and native-module access are not exposed. This includes
 `io`, `os`, `package`, `require`, `debug`, `dofile`, `loadfile`, and `load`.
