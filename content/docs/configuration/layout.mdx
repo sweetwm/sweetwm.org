@@ -307,16 +307,33 @@ together.
 sweets.window({
   corner_radius = 12,
 })
+
+-- Or configure each corner explicitly:
+sweets.window({
+  corner_radius = {
+    top_left = 16,
+    top_right = 16,
+    bottom_right = 8,
+    bottom_left = 8,
+  },
+})
 ```
 
 | Field | Type | Built-in fallback | Description |
 | --- | --- | --- | --- |
-| `corner_radius` | integer | `0` | Content radius in logical pixels, from `0` through `1024` |
+| `corner_radius` | integer or table | `0` | One radius for every corner, or a complete named four-corner table; each value is `0` through `1024` |
 
-The standard installed configuration uses `12`. Sweets clips managed Wayland
-and normal managed XWayland windows to an antialiased curve and expands the
-outer border curve by the current border width. Oversized values are fitted to
-small windows, and smart-hidden or disabled borders do not disable rounding.
+The scalar form applies one value to all corners. The table form requires
+exactly `top_left`, `top_right`, `bottom_right`, and `bottom_left`; it does not
+accept missing, unknown, or positional fields. The standard installed
+configuration uses a uniform `12`. A zero member leaves only that corner
+square.
+
+Sweets clips managed Wayland and normal managed XWayland windows to the four
+antialiased curves and expands each outer border curve by the current border
+width. Oversized combinations are fitted to small windows using the CSS
+corner-overlap rule, and smart-hidden or disabled borders do not disable
+rounding.
 
 Fullscreen windows remain square, preventing exposed background corners and
 preserving direct scanout when eligible. Popups, panels, input-method windows,

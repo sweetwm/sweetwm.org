@@ -18,7 +18,12 @@ sweets.rule({
   size = { 480, 270 },
   position = "top-right",
   stacking = "above",
-  corner_radius = 18,
+  corner_radius = {
+    top_left = 18,
+    top_right = 18,
+    bottom_right = 8,
+    bottom_left = 8,
+  },
 })
 ```
 
@@ -100,7 +105,7 @@ policy:
 | `fullscreen` | boolean | Set the initial fullscreen state |
 | `adaptive_sync` | boolean | Allow this view to activate on-demand VRR while fullscreen |
 | `stacking` | string | Select `"normal"`, `"above"`, or `"below"` |
-| `corner_radius` | integer | Override `sweets.window` with `0` through `1024` logical pixels |
+| `corner_radius` | integer or table | Override `sweets.window` uniformly, or with a complete named four-corner table; each value is `0` through `1024` |
 
 Omitting a property leaves the normal compositor or client decision in place.
 A property explicitly set to `false` still participates in rule merging.
@@ -235,10 +240,12 @@ future unresolved views; relaunch an existing application to test a change.
 windows.
 
 `corner_radius` overrides the global `sweets.window` radius for this resolved
-window. Zero explicitly keeps it square. Later matching rules replace an
-earlier radius; omission leaves the earlier value in place. Fullscreen remains
-square and restores the retained rule radius on exit. Windows without an
-override continue to follow valid global radius reloads.
+window. A scalar applies to every corner. A table requires exactly `top_left`,
+`top_right`, `bottom_right`, and `bottom_left`; zero keeps the corresponding
+corner square. Later matching rules replace the complete earlier radius rather
+than merging individual corners, while omission leaves the earlier value in
+place. Fullscreen remains square and restores the retained rule radii on exit.
+Windows without an override continue to follow valid global radius reloads.
 
 ## Invalid combinations
 

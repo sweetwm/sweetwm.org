@@ -297,42 +297,44 @@ do not cause repaint or polling loops.
 
 ## Stability
 
-Protocol v20 is the feature-frozen panel and automation surface. Version 20
-adds the optional scalar `corner_radius` to `rule VIEW_ID` policy snapshots and
-grants no new authority. Sweets will continue to fix correctness issues, harden
+Protocol v21 is the feature-frozen panel and automation surface. Version 21
+replaces v20's optional scalar `corner_radius` in `rule VIEW_ID` policy
+snapshots with an optional object containing `top_left`, `top_right`,
+`bottom_right`, and `bottom_left`; it grants no new authority. Sweets will
+continue to fix correctness issues, harden
 validation, and improve diagnostics.
 New requests, actions, event categories, or authority boundaries require a
 concrete consumer need and a deliberate protocol-version change rather than
 speculative expansion.
 
-## Wire protocol v20
+## Wire protocol v21
 
 The shared `sweets-ipc` Rust crate owns the wire schema and has no Smithay or
 live compositor-state dependency. Each frame is one UTF-8 JSON value terminated
 by a newline.
 
 ```json
-{"version":20,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":21,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
 ```
 
 ```json
-{"version":20,"id":8,"request":{"action":{"move_view_to_output_id":{"view":42,"output":"DP-2"}}}}
+{"version":21,"id":8,"request":{"action":{"move_view_to_output_id":{"view":42,"output":"DP-2"}}}}
 ```
 
 ```json
-{"version":20,"id":9,"request":{"batch":{"items":[{"type":"input","target":"event7"},{"type":"frame","target":"DP-2"},{"type":"workspace","target":{"number":3,"output":"DP-2"}}]}}}
+{"version":21,"id":9,"request":{"batch":{"items":[{"type":"input","target":"event7"},{"type":"frame","target":"DP-2"},{"type":"workspace","target":{"number":3,"output":"DP-2"}}]}}}
 ```
 
 ```json
-{"version":20,"id":10,"request":{"replay_events":{"after":37,"filters":["workspace","view"]}}}
+{"version":21,"id":10,"request":{"replay_events":{"after":37,"filters":["workspace","view"]}}}
 ```
 
 ```json
-{"version":20,"id":11,"request":{"resume_events":{"after":37,"filters":["workspace","view"]}}}
+{"version":21,"id":11,"request":{"resume_events":{"after":37,"filters":["workspace","view"]}}}
 ```
 
 ```json
-{"version":20,"id":11,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","view"],"status":"too_old","events":[]}}}}
+{"version":21,"id":11,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","view"],"status":"too_old","events":[]}}}}
 ```
 
 Success and failure echo the caller-chosen request ID. Error codes are
