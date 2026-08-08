@@ -7,7 +7,7 @@ icon: AppWindow
 `sweets.rule({ ... })` matches the initial identity of a managed window and
 chooses how that window opens. Rules can place a window on a numbered workspace
 or monitor, make it floating, control its initial geometry and state, suppress
-automatic focus, or assign a stacking class.
+automatic focus, assign a stacking class, or override its corner radius.
 
 ```lua
 sweets.rule({ app_id = "org.wezfurlong.wezterm", workspace = 2 })
@@ -18,6 +18,7 @@ sweets.rule({
   size = { 480, 270 },
   position = "top-right",
   stacking = "above",
+  corner_radius = 18,
 })
 ```
 
@@ -99,6 +100,7 @@ policy:
 | `fullscreen` | boolean | Set the initial fullscreen state |
 | `adaptive_sync` | boolean | Allow this view to activate on-demand VRR while fullscreen |
 | `stacking` | string | Select `"normal"`, `"above"`, or `"below"` |
+| `corner_radius` | integer | Override `sweets.window` with `0` through `1024` logical pixels |
 
 Omitting a property leaves the normal compositor or client decision in place.
 A property explicitly set to `false` still participates in rule merging.
@@ -232,6 +234,12 @@ future unresolved views; relaunch an existing application to test a change.
 `"normal"` uses ordinary stacking. The field works for tiled and floating
 windows.
 
+`corner_radius` overrides the global `sweets.window` radius for this resolved
+window. Zero explicitly keeps it square. Later matching rules replace an
+earlier radius; omission leaves the earlier value in place. Fullscreen remains
+square and restores the retained rule radius on exit. Windows without an
+override continue to follow valid global radius reloads.
+
 ## Invalid combinations
 
 These effective property combinations are invalid:
@@ -255,7 +263,7 @@ up to 32 KiB.
 Sweets resolves one immutable decision from the window's initial protocol
 metadata before its first configure or map. Later title or app-ID changes do
 not run the rules again. The decision also remains attached across unmap and
-remap.
+remap, including its corner-radius override.
 
 A valid reload atomically replaces the rule set for windows that have not yet
 resolved. It does not move, resize, restack, or refocus existing or

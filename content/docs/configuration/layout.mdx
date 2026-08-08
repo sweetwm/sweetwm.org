@@ -1,11 +1,12 @@
 ---
 title: Layout
-description: Configure tiling layouts, gaps, borders, and the special workspace.
+description: Configure tiling layouts, gaps, borders, window corners, and the special workspace.
 icon: LayoutGrid
 ---
 
-This page covers the four sections that shape Sweets' tiled desktop:
-`sweets.layout`, `sweets.gaps`, `sweets.border`, and `sweets.special`.
+This page covers the five sections that shape Sweets' tiled desktop:
+`sweets.layout`, `sweets.gaps`, `sweets.border`, `sweets.window`, and
+`sweets.special`.
 
 ## `sweets.layout`
 
@@ -297,6 +298,39 @@ its urgent state.
 
 Reloading the border section applies the width, smart policy, and colors
 together.
+
+## `sweets.window`
+
+`sweets.window({ ... })` configures compositor-owned managed-window appearance.
+
+```lua
+sweets.window({
+  corner_radius = 12,
+})
+```
+
+| Field | Type | Built-in fallback | Description |
+| --- | --- | --- | --- |
+| `corner_radius` | integer | `0` | Content radius in logical pixels, from `0` through `1024` |
+
+The standard installed configuration uses `12`. Sweets clips managed Wayland
+and normal managed XWayland windows to an antialiased curve and expands the
+outer border curve by the current border width. Oversized values are fitted to
+small windows, and smart-hidden or disabled borders do not disable rounding.
+
+Fullscreen windows remain square, preventing exposed background corners and
+preserving direct scanout when eligible. Popups, panels, input-method windows,
+override-redirect X11 windows, cursors, and drag icons are unaffected. Pointer
+hit testing continues to use the complete rectangular window geometry.
+
+Reloading the section immediately redraws mapped windows and refreshes capture
+damage baselines. Output capture, direct window capture, and retained close
+snapshots use the same curve. If the GPU cannot compile the rounding shader,
+Sweets logs a warning and safely renders square corners.
+
+An immutable [`sweets.rule`](/docs/configuration/window-rules) `corner_radius`
+can override this value for one future window; zero explicitly disables its
+rounding. Windows without an override continue to follow global reloads.
 
 ## `sweets.special`
 
