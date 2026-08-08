@@ -20,6 +20,7 @@ sweets msg views
 sweets msg view 42
 sweets msg batch --view 42 --input event7 --frame DP-1 --workspace-at 2 DP-1
 sweets msg replay-events 37 workspace view
+sweets msg resume-events 37 workspace view
 sweets msg input event7
 sweets msg frame DP-1
 sweets msg status
@@ -32,8 +33,8 @@ version, request ID, and typed outcome. Server errors are printed to stderr and
 return a non-zero exit status.
 
 Run `sweets msg --help` for the command list accepted by the installed binary.
-The `version` query also reports the running compositor's query, action, and
-event capabilities.
+The `version` query also reports the running compositor's query, action, event,
+and stream-mode capabilities.
 
 ## Discovery and trust
 
@@ -129,21 +130,40 @@ already applied a newer event. Changes after the batch receive larger
 sequences. Without an active subscriber, the value is only the current event
 position, not a continuously sampled mutation counter.
 
-Use bounded replay when a panel reconnects or detects a sequence gap. Establish
-the replacement subscription first, then query on a second connection with the
-last event sequence the panel applied:
+Use atomic resume when a panel reconnects or detects a sequence gap. Supply the
+last global sequence the panel applied:
+
+```sh
+sweets msg resume-events 37 workspace view
+sweets msg --json resume-events 37 all
+```
+
+One successful acknowledgment establishes the live stream at its returned
+`sequence`. Status `replayed` includes retained matching events newer than the
+requested cursor; apply them in order, install the boundary, then process later
+event frames from the same socket. Status `too_old` contains no replay events
+but the socket is already subscribed at the returned boundary. Keep it open,
+issue an authoritative batch on a second connection, install that snapshot at
+its sequence, and then process buffered events above the covered boundary.
+
+No event can be assigned between resume acknowledgment and live ownership.
+Malformed filters and sequences ahead of the server return an ordinary error
+without creating a subscriber. If the previous final subscriber disappeared,
+Sweets reserves a sequence gap and resume returns `too_old`, preventing
+unobserved time from appearing continuous.
+
+The bounded one-shot query remains available for diagnostics and overlapping
+handoffs:
 
 ```sh
 sweets msg replay-events 37 workspace view
 sweets msg --json replay-events 37 all
 ```
 
-The response echoes the requested sequence and unique filters, includes the
+Its response echoes the requested sequence and unique filters, includes the
 synchronized current `sequence`, and returns matching events in original
 global order. Events are strictly newer than the requested sequence and no
-newer than the response boundary. Discard buffered subscription duplicates
-through that boundary. A sequence ahead of the server returns
-`invalid_request`.
+newer than the response boundary.
 
 Sweets retains at most 64 events and 128 KiB of encoded event data, and only
 while at least one subscriber keeps observation active. If the cursor expired
@@ -255,6 +275,8 @@ Subscribe to one or more unique filters, or use `all`:
 ```sh
 sweets msg subscribe focus view workspace
 sweets msg --json subscribe all
+sweets msg resume-events 37 workspace view
+sweets msg --json resume-events 37 all
 ```
 
 Available filters are `focus`, `view`, `workspace`, `output`, `input`, `config`,
@@ -265,32 +287,50 @@ small routing signals intended to trigger a follow-up query.
 Normal mode prints a readable acknowledgment followed by one compact event per
 line. JSON mode prints complete acknowledgment and event envelopes. Sequence
 numbers increase globally and may contain gaps when a subscriber selects only
-some filters.
+some filters. The integrated client validates that resumed events match the
+requested filters, increase within the acknowledgment boundary, and precede
+every later live frame.
 
 Subscribers have bounded output queues. A client that falls behind is evicted,
 so it cannot grow compositor memory or block the event loop. Idle subscribers
 do not cause repaint or polling loops.
 
-## Wire protocol v18
+## Stability
+
+Protocol v19 is the feature-frozen panel and automation surface. Sweets will
+continue to fix correctness issues, harden validation, and improve diagnostics.
+New requests, actions, event categories, or authority boundaries require a
+concrete consumer need and a deliberate protocol-version change rather than
+speculative expansion.
+
+## Wire protocol v19
 
 The shared `sweets-ipc` Rust crate owns the wire schema and has no Smithay or
 live compositor-state dependency. Each frame is one UTF-8 JSON value terminated
 by a newline.
 
 ```json
-{"version":18,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":19,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
 ```
 
 ```json
-{"version":18,"id":8,"request":{"action":{"move_view_to_output_id":{"view":42,"output":"DP-2"}}}}
+{"version":19,"id":8,"request":{"action":{"move_view_to_output_id":{"view":42,"output":"DP-2"}}}}
 ```
 
 ```json
-{"version":18,"id":9,"request":{"batch":{"items":[{"type":"input","target":"event7"},{"type":"frame","target":"DP-2"},{"type":"workspace","target":{"number":3,"output":"DP-2"}}]}}}
+{"version":19,"id":9,"request":{"batch":{"items":[{"type":"input","target":"event7"},{"type":"frame","target":"DP-2"},{"type":"workspace","target":{"number":3,"output":"DP-2"}}]}}}
 ```
 
 ```json
-{"version":18,"id":10,"request":{"replay_events":{"after":37,"filters":["workspace","view"]}}}
+{"version":19,"id":10,"request":{"replay_events":{"after":37,"filters":["workspace","view"]}}}
+```
+
+```json
+{"version":19,"id":11,"request":{"resume_events":{"after":37,"filters":["workspace","view"]}}}
+```
+
+```json
+{"version":19,"id":11,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","view"],"status":"too_old","events":[]}}}}
 ```
 
 Success and failure echo the caller-chosen request ID. Error codes are
