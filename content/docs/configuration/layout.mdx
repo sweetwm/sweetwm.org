@@ -4,8 +4,8 @@ description: Configure tiling layouts, gaps, borders, window corners, and the sp
 icon: LayoutGrid
 ---
 
-This page covers the five sections that shape Sweets' tiled desktop:
-`sweets.layout`, `sweets.gaps`, `sweets.border`, `sweets.window`, and
+This page covers the calls that shape Sweets' tiled desktop: `sweets.layout`,
+`sweets.layout_style`, `sweets.gaps`, `sweets.border`, `sweets.window`, and
 `sweets.special`.
 
 ## `sweets.layout`
@@ -238,6 +238,48 @@ Reloading `cycle` affects the next cycle action without changing the active
 layout. Reloading `new_window` affects later tiled maps. Reloading
 `reorder_ratio` affects later tiled drags.
 
+## `sweets.layout_style`
+
+`sweets.layout_style(layout, { ... })` partially overrides global appearance
+for tiled windows while the named layout is active.
+
+```lua
+sweets.layout_style("tile", {
+  border = {
+    width = 2,
+  },
+})
+
+sweets.layout_style("monocle", {
+  border = {
+    width = 0,
+  },
+})
+```
+
+The layout name accepts `"tile"`, `"monocle"`, `"centered"`, `"grid"`,
+`"columns"`, `"deck"`, or `"dwindle"`. Each layout can be declared once per
+installed or personal configuration layer.
+
+| Field | Type | Fallback | Description |
+| --- | --- | --- | --- |
+| `border.width` | integer | `sweets.border.width` | Tiled-window border width in logical pixels, from `0` through `64` |
+
+Styles are partial overrides. A layout without an override, and any omitted
+field, inherits the global appearance configuration. The nested `border` table
+leaves room for more per-layout border, gap, and window appearance settings in
+future releases.
+
+The width applies only to ordinary tiled windows. Floating windows keep the
+global border width. Fullscreen and protocol-borderless windows remain
+borderless, and the global smart-border policy can still hide a sole tiled
+window's border.
+
+Switching or cycling layouts changes the effective width in the same
+held-presentation transaction as the tiled arrangement. Reloading a style
+updates visible tiled windows atomically without changing the selected layout,
+window order, focus, or floating geometry.
+
 ## `sweets.gaps`
 
 `sweets.gaps({ ... })` controls spacing around tiled windows.
@@ -337,7 +379,9 @@ antialiased curves and expands each outer border curve by the current border
 width. Oversized combinations are fitted to small windows using the CSS
 corner-overlap rule, and smart-hidden or disabled borders do not disable
 rounding. Active smart-gap suppression does: an edge-to-edge tiled presentation
-remains square until its outer margin returns. Floating windows remain rounded.
+remains square until its outer margin returns. Managed Wayland clients provide
+square base content in tiled and floating modes, so floating windows use only
+Sweets' configured rounding.
 
 Fullscreen windows remain square, preventing exposed background corners and
 preserving direct scanout when eligible. Popups, panels, input-method windows,

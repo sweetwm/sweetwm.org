@@ -110,6 +110,16 @@ policy:
 Omitting a property leaves the normal compositor or client decision in place.
 A property explicitly set to `false` still participates in rule merging.
 
+Without an explicit `floating` value, Sweets automatically floats a native XDG
+window with a fixed-size axis. It also floats one whose initial maximum size is
+smaller than its prospective tile on either axis. The comparison uses the
+workspace selected by opening rules. Set `floating = false` to keep a matching
+window tiled despite those initial constraints.
+
+When such a window also receives automatic keyboard focus, Sweets confirms its
+activated XDG state after focus delivery. Synchronous confirmation dialogs are
+therefore visible immediately without an extra focus or resize action.
+
 ## Rule order and merging
 
 Every matching rule contributes properties in declaration order. A later rule

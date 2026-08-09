@@ -80,6 +80,7 @@ Each API has a defined merge rule:
 | Declaration | Layering behavior |
 | --- | --- |
 | Singleton sections | Personal fields override matching installed fields; omitted fields remain unchanged |
+| Layout styles | A personal declaration overlays fields for the same layout; other layouts remain unchanged |
 | Key bindings | A personal binding replaces the same key; `sweets.unbind` removes it |
 | Environment entries | A personal value replaces the same variable name |
 | Monitor and workspace rules | A personal declaration replaces the rule with the same connector or workspace number |
@@ -161,6 +162,7 @@ The global `sweets` table is the only compositor API exposed to Lua.
 | [`sweets.general({ ... })`](/docs/configuration/general) | Modifier, background, workspace mode, and cross-monitor policy |
 | `sweets.xwayland({ ... })` | Private rootless XWayland startup |
 | [`sweets.layout({ ... })`](/docs/configuration/layout) | Layout defaults, master position, insertion, and cycling |
+| [`sweets.layout_style(...)`](/docs/configuration/layout#sweetslayout_style) | Per-layout tiled-window appearance overrides |
 | [`sweets.gaps({ ... })`, `sweets.border({ ... })`, `sweets.window({ ... })`, `sweets.special({ ... })`](/docs/configuration/layout) | Gaps, borders, window corners, and special-workspace appearance |
 | [`sweets.notify({ ... })`](/docs/configuration/notify) | Configuration-error bar appearance |
 | [`sweets.keyboard({ ... })`, `sweets.cursor({ ... })`](/docs/configuration/input-devices) | XKB, repeat, Num Lock, and cursor theme |

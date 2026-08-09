@@ -32,7 +32,8 @@ colors, and compositor-owned corner rounding are configurable — see
 [Layout](/docs/configuration/layout). Fullscreen windows remain square.
 
 Sweets draws the frame, so clients are asked to drop their own titlebars via
-`xdg-decoration`.
+`xdg-decoration`. Managed Wayland clients provide square base content in both
+tiled and floating modes. Sweets then applies the configured corner shape.
 
 ## Fullscreen and maximize
 
@@ -84,6 +85,9 @@ Focus-follows-mouse changes focus when the pointer moves **onto a different
 window**, not on every motion within the current one. An explicit keyboard focus
 survives a stationary or jittering pointer. This matters most with
 `pointer.follow_focus` off, where the cursor does not track keyboard focus.
+
+A focused dialog stays active when the pointer moves onto its application's
+window underneath. Click that window when you want to focus it deliberately.
 
 ## Moving windows across monitors
 
