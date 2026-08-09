@@ -248,11 +248,22 @@ sweets.layout_style("tile", {
   border = {
     width = 2,
   },
+  gaps = {
+    inner = 4,
+    outer = 12,
+    smart = true,
+  },
+  window = {
+    corner_radius = 8,
+  },
 })
 
 sweets.layout_style("monocle", {
   border = {
     width = 0,
+  },
+  window = {
+    corner_radius = 0,
   },
 })
 ```
@@ -264,21 +275,36 @@ installed or personal configuration layer.
 | Field | Type | Fallback | Description |
 | --- | --- | --- | --- |
 | `border.width` | integer | `sweets.border.width` | Tiled-window border width in logical pixels, from `0` through `64` |
+| `gaps.inner` | integer | `sweets.gaps.inner` | Logical pixels between adjacent tiled slots, from `0` through `4096` |
+| `gaps.outer` | integer | `sweets.gaps.outer` | Logical-pixel margin inside the work area, from `0` through `4096` |
+| `gaps.smart` | boolean | `sweets.gaps.smart` | Remove the effective outer margin for one visible tiled slot |
+| `window.corner_radius` | integer or complete four-corner table | `sweets.window.corner_radius` | Tiled-window corner radius from `0` through `1024` logical pixels per corner |
 
 Styles are partial overrides. A layout without an override, and any omitted
-field, inherits the global appearance configuration. The nested `border` table
-leaves room for more per-layout border, gap, and window appearance settings in
+field, inherits the global appearance configuration. The nested appearance
+tables leave room for more per-layout border, gap, and window settings in
 future releases.
 
 The width applies only to ordinary tiled windows. Floating windows keep the
 global border width. Fullscreen and protocol-borderless windows remain
 borderless, and the global smart-border policy can still hide a sole tiled
-window's border.
+window's border. Layout gaps control tiled arrangement, maximized bounds,
+resize calculations, and smart-gap corner suppression. Floating windows do not
+receive gaps or affect smart-gap eligibility, and fullscreen continues to use
+the complete output.
 
-Switching or cycling layouts changes the effective width in the same
+The layout radius also applies only to tiled windows and accepts the same
+uniform integer or complete named four-corner table as
+`sweets.window.corner_radius`. A matching window rule overrides the active
+layout radius. Floating windows resolve only their window rule and the global
+radius. Fullscreen windows and tiled windows presented edge-to-edge by smart
+gaps remain square.
+
+Switching or cycling layouts changes the effective appearance in the same
 held-presentation transaction as the tiled arrangement. Reloading a style
 updates visible tiled windows atomically without changing the selected layout,
-window order, focus, or floating geometry.
+window order, focus, or floating geometry. Radius-only changes redraw display
+and capture output without configuring client geometry.
 
 ## `sweets.gaps`
 
