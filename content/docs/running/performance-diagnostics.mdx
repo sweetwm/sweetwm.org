@@ -137,8 +137,24 @@ optimized effect retains no cache resources.
 
 Preparation or sampling failure leaves that output unblurred and emits one
 warning for the unchanged failure generation. Sweets retries after relevant
-renderer, source, output, or visual state changes; it does not add a repaint
-timer or retry loop.
+renderer, source-topology, output, clear-color, or strength changes. Animated
+content commits do not repeatedly retry an already-failed cache, and there is
+no repaint timer or retry loop.
+
+Sweets skips preparation when bounded committed opaque regions in front of an
+optimized effect cover its complete physical mask. Rounded, translucent,
+unknown, or excessively fragmented coverage stays on the conservative render
+path. Hidden, minimized, clipped, empty, and off-output effects allocate no
+blur resources.
+
+Native `SWEETS_PROFILE_RENDER=1` summaries include interval deltas for
+`optimized_resource_sets`, `optimized_source_renders`,
+`optimized_blur_renders`, `optimized_releases`, `optimized_failures`, and
+`optimized_occlusion_culls`. A settled static scene adds no source or blur
+renders. A background commit can rerender and reblur without allocating a new
+resource set. A noise-only edit changes none of those work counters. The
+existing bounded summary is the only log site; there is no per-frame cache
+message.
 
 ## Overhead and privacy
 
