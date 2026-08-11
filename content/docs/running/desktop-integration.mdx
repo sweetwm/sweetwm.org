@@ -46,20 +46,28 @@ keeps focus after you drop.
 
 ## Screenshots and screen capture
 
-Sweets implements the standard wlroots screen-capture protocols, so external
+Sweets implements standard Wayland screen-capture protocols, so external
 tools work without configuration:
 
 - **Legacy `wlr-screencopy`** (`zwlr_screencopy_manager_v1`) — `grim`, `slurp`,
   `wf-recorder`, older OBS.
 - **Modern `ext-image-copy-capture`** with an output capture source — current
   `grim`, `hyprshot`, and other up-to-date tools. Output capture uses the final
-  committed composition, including visible compositor effects such as blur.
+  committed composition, including configured opacity and visible compositor
+  effects such as blur. An exact full-output cursor-free SHM request may reuse
+  that displayed frame; region, transform, embedded-cursor, DMA-BUF, or
+  direct-scanout sources rerender the same scene offscreen.
 - **Per-window capture** via `ext-foreign-toplevel-image-capture` — captures a
   single application window instead of a whole output, for window-only screen
   sharing. Paired with `ext-foreign-toplevel-list`. Rounded XDG windows keep
   their effective content curve in the captured image; compositor borders and
-  popups remain outside the window-only source. Transparent or clipped pixels
-  never include the desktop backdrop or its blur.
+  popups remain outside the window-only source. Client alpha, alpha-modifier,
+  and Sweets opacity are preserved, while transparent or clipped pixels never
+  include the desktop backdrop, neighboring windows, or backdrop blur.
+
+Cursors, drag icons, and compositor notifications stay sharp above blur and
+outside every blur source. Output capture includes the cursor only when the
+capture request asks for it.
 
 ```sh
 grim screenshot.png                          # whole output
@@ -138,7 +146,9 @@ wayland-info | rg zwlr_gamma_control_manager_v1
 Sweets implements `ext-session-lock-v1`, so lockers such as Veila can take over
 the session securely. While locked, Sweets covers every output with an opaque
 black scene, routes input only to lock surfaces, and keeps newly mapped windows
-behind the lock.
+behind the lock. Capture is revoked before lock confirmation. Submitted
+pre-lock GPU work remains safely owned until completion but cannot publish after
+lock or after a later unlock because its capture generation is stale.
 
 <Callout type="warn">
   If the locker exits without sending an unlock request, Sweets keeps the

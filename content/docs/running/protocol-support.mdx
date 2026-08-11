@@ -224,6 +224,11 @@ effect construction is a protocol error for only the offending client, while
 over-complex well-formed regions are safely ignored with a bounded diagnostic.
 `optimized` mode samples one shared output-local background/bottom-layer cache;
 `scene` mode samples the exact pixels already rendered below each effect.
+Either mode disables direct primary-plane scanout only while an effect is
+active; an otherwise eligible hardware cursor remains independent and sharp
+above the effect. Output capture preserves the visible result, while isolated
+window capture intentionally keeps transparent pixels instead of importing a
+desktop backdrop.
 
 ```sh
 # smoke test and inspect the advertised blur capability

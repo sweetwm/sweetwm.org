@@ -181,6 +181,19 @@ damages the complete affected region once. Blur strength, noise, mode, and the
 master switch are live too. The same effective values schedule no frame, and
 static translucent or blurred windows do not create a continuous redraw source.
 
+When a resize, layout, fullscreen, workspace, or output move is waiting for
+client buffers, opacity, blur, rounded masks, stacking, and geometry all remain
+on the same last complete presentation. A valid appearance or blur reload
+updates an open held window once at that held geometry without restarting the
+move. Popups keep their held parent coordinates and their own opacity.
+
+Closing a tiled transparent or blurred window replaces its live tree with one
+renderer-owned snapshot of the last displayed client and border pixels. The
+desktop backdrop is not baked into that snapshot: Sweets retains the forced
+rounded blur or exact client-requested regions as separate elements immediately
+below it. Snapshot and effects are released together, and the live surface is
+never composed in the same slot, avoiding a darker double-opacity frame.
+
 Output capture observes the same composed blur and transparency shown on
 screen. Isolated window capture retains the selected window's effective alpha
 but intentionally excludes wallpaper, neighboring windows, and backdrop blur.
