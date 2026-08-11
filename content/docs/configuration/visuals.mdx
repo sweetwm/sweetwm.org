@@ -1,6 +1,6 @@
 ---
 title: Visual Effects
-description: Live managed-window opacity and standard client-controlled surface alpha.
+description: Live managed-window opacity, true scene blur, and standard client-controlled surface alpha.
 icon: Sparkles
 ---
 
@@ -23,7 +23,7 @@ sweets.appearance_rule({
 })
 ```
 
-## Matchers and opacity
+## Matchers and appearance
 
 Every rule requires at least one matcher and one appearance property.
 
@@ -35,10 +35,13 @@ Every rule requires at least one matcher and one appearance property.
 | `dialog` | boolean | Initial dialog fact |
 | `transient` | boolean | Initial parent or transient-for fact |
 | `opacity` | number | Finite whole-content opacity from `0.0` through `1.0` |
+| `blur` | boolean | Force or suppress blur for the matching managed window |
+| `blur_mode` | string | Per-window mode override; currently `"scene"` |
 
 Matching strings are exact and case-sensitive. When several rules match, a
-later `opacity` replaces the earlier value. Unmatched windows use `1.0`.
-Installed rules run first and personal rules append afterward.
+later value replaces the earlier value for only the property it declares.
+Unmatched windows use opacity `1.0` and do not request blur. Installed rules run
+first and personal rules append afterward.
 
 Appearance rules have their own limit of 128 rules and 32 KiB of retained
 matcher text. They do not consume the opening-rule limits.
@@ -63,6 +66,50 @@ focus, pointer hit testing, and compositor operations continue normally.
 Sweets does not alter client buffers. An opaque application becomes uniformly
 translucent when an appearance rule matches; an application such as Foot that
 already draws a transparent background keeps that internal alpha distinction.
+
+## Backdrop blur
+
+Blur is a separate opt-in from transparency. Enable the renderer globally,
+then enable it for matching windows:
+
+```lua
+sweets.blur({
+  enabled = true,
+  mode = "scene",
+  strength = 8,
+  noise = 0.02,
+})
+
+sweets.appearance_rule({
+  app_id = "foot",
+  blur = true,
+})
+```
+
+| Global field | Type | Meaning |
+| --- | --- | --- |
+| `enabled` | boolean | Master switch; default `false` |
+| `mode` | string | Backdrop source; currently `"scene"` |
+| `strength` | integer | Stable level from `1` through `15`; default `8` |
+| `noise` | number | Finite premultiplied noise from `0.0` through `0.25`; default `0.02` |
+
+`scene` samples the framebuffer immediately below each blurred window. It
+therefore includes the wallpaper, bottom/background layers, and ordinary
+windows below, in the same stacking order shown on screen. It never samples the
+window that owns the effect or anything above it. Multiple overlapping blurred
+windows consequently build on one another in deterministic scene order.
+
+The global future default name is `optimized`, but that mode is not available
+in the current renderer. Explicit `mode = "optimized"`, or enabling blur while
+leaving that inherited default selected, is rejected with an actionable
+configuration error. Use `mode = "scene"` when enabling blur today.
+
+Forced window blur follows the presented content geometry and its effective
+rounded corners. An appearance rule can set `blur = false` to suppress an
+earlier matching rule. `blur_mode = "scene"` overrides the global mode for only
+that window. An application that already draws transparent pixels, such as
+Foot, remains merely transparent unless a matching appearance rule explicitly
+enables blur.
 
 ## Client-controlled surface opacity
 
@@ -101,24 +148,20 @@ window.
 
 The appearance survives workspace hiding, minimize and restore, unmap and
 remap, output moves, and XWayland surface association. A changed visible value
-damages the complete clipped content once. The same effective value schedules
-no frame, and static translucent windows do not create a continuous redraw
-source.
+damages the complete affected region once. Blur strength, noise, mode, and the
+master switch are live too. The same effective values schedule no frame, and
+static translucent or blurred windows do not create a continuous redraw source.
 
-Isolated window capture retains transparent output and the same effective
-content alpha. Output capture observes the composition shown on screen.
+Output capture observes the same composed blur and transparency shown on
+screen. Isolated window capture retains the selected window's effective alpha
+but intentionally excludes wallpaper, neighboring windows, and backdrop blur.
 
-Opacity below `1.0` makes the managed root ineligible for direct primary-plane
-scanout because it must be composed with content behind it. This restriction
-does not by itself disable the hardware cursor plane. Returning to `1.0`
-restores the existing primary-plane eligibility path when all other gates pass.
+Opacity below `1.0` or an active blur effect makes the output ineligible for
+direct primary-plane scanout because it must be composed with content behind
+it. These restrictions do not by themselves disable the hardware cursor plane.
+Removing the effects restores the existing primary-plane eligibility path when
+all other gates pass.
 
 Invalid types, non-finite numbers, values outside `0.0..=1.0`, unknown fields,
 or missing matchers/properties reject the complete reload and retain the last
 valid appearance.
-
-## Blur status
-
-Backdrop blur is not exposed yet. It is a later Phase 8 slice and will build on
-the same compositor alpha and damage path. There is currently no supported
-`sweets.blur` configuration call.
