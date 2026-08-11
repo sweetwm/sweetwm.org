@@ -298,3 +298,8 @@ If validation fails, Sweets keeps the last valid rule set active. Remember that
 `--check-config` can validate each rule and its static limits, but an
 identity-dependent conflict across multiple matching rules appears only when a
 window resolves them.
+
+For a rule that intentionally updates already-open windows, use the separate
+[`sweets.appearance_rule`](/docs/configuration/visuals) API. It shares these
+initial-identity matchers but currently changes only whole-content opacity; it
+never reruns this immutable opening policy.

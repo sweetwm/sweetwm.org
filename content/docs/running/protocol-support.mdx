@@ -1,6 +1,6 @@
 ---
 title: Protocol Support
-description: Activation, foreign toplevels, pointer constraints, input methods, and virtual input device protocols.
+description: Presentation, activation, pointer, input-method, and desktop integration protocols.
 icon: Plug
 ---
 
@@ -176,9 +176,24 @@ wayland-info | rg wp_single_pixel_buffer_manager_v1
 
 ## Alpha Modifier
 
-Sweets implements `alpha-modifier-v1`. A client can ask for a constant opacity on
-one of its surfaces instead of pre-multiplying alpha into every frame. The scene
-graph applies the factor automatically.
+Sweets implements the staging `alpha-modifier-v1` protocol and advertises
+`wp_alpha_modifier_v1` version 1. A client can commit a constant opacity for one
+of its own surfaces without reattaching its buffer. The value is double-buffered
+with the rest of `wl_surface` state and is independent for roots, subsurfaces,
+popups, cursors, drag icons, input-method surfaces, and lock surfaces.
+
+Client pixel alpha, this per-surface multiplier, and any Sweets appearance-rule
+opacity multiply exactly once. A value below one removes that surface's opaque
+region, damages its visible geometry on commit, and prevents a fullscreen tree
+containing it from entering direct primary-plane scanout. Static state does not
+produce continuous redraws. Display and isolated-window capture preserve the
+resulting alpha.
+
+Destroying the modifier restores the unspecified/unit multiplier on the next
+surface commit. Duplicate construction and requests made after destroying the
+associated surface are protocol errors scoped to the offending client.
+Security-context clients can use the protocol because it is self-surface
+presentation state, not an observation or administration capability.
 
 ```sh
 # smoke test

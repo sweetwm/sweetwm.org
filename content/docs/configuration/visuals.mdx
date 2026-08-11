@@ -1,85 +1,124 @@
 ---
 title: Visual Effects
-description: Window and layer backdrop blur, modes, and reload behavior.
+description: Live managed-window opacity and standard client-controlled surface alpha.
 icon: Sparkles
 ---
 
-`sweets.blur{ ... }` controls backdrop blur for managed Wayland and XWayland
-windows and eligible layer-shell surfaces. It is off by default.
+`sweets.appearance_rule({ ... })` applies compositor-side appearance to managed
+Wayland and XWayland windows. Appearance rules use retained initial window
+identity like opening rules, but they are a separate live policy: a valid reload
+updates windows that are already open without rerunning placement or focus.
 
 ```lua
-sweets.blur {
-  enabled = true,
-  optimized = true,
-  layers = false,
-  radius = 24,
-}
+sweets.appearance_rule({
+  backend = "xdg",
+  app_id = "foot",
+  opacity = 0.88,
+})
+
+sweets.appearance_rule({
+  backend = "xwayland",
+  app_id = "XTerm",
+  opacity = 0.92,
+})
 ```
 
-No `SWEETS_BLUR_*` environment variable is required. Those switches are private
-renderer diagnostics, not part of normal configuration.
+## Matchers and opacity
 
-## Options
+Every rule requires at least one matcher and one appearance property.
 
-| Key | Type | Default | Description |
-| --- | --- | --- | --- |
-| `enabled` | bool | `false` | Enable backdrop blur behind eligible managed windows |
-| `optimized` | bool | `true` | Use the cached base-scene path instead of dynamic scene sampling |
-| `layers` | bool | `false` | Also blur eligible top/overlay layer surfaces |
-| `radius` | number | `24` | Blur radius in logical pixels, from `0` through `64` |
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `backend` | string | Exactly `"xdg"` or `"xwayland"` |
+| `app_id` | string | XDG app ID, or X11 class for XWayland |
+| `title` | string | Initial window title |
+| `dialog` | boolean | Initial dialog fact |
+| `transient` | boolean | Initial parent or transient-for fact |
+| `opacity` | number | Finite whole-content opacity from `0.0` through `1.0` |
 
-All values reload live. Invalid types, unknown fields, non-finite numbers, and
-out-of-range radii reject the complete reload and keep the previous effect
-active. `sweetctl config` reports the effective values as `blur_enabled`,
-`blur_optimized`, `blur_layers`, and `blur_radius`.
+Matching strings are exact and case-sensitive. When several rules match, a
+later `opacity` replaces the earlier value. Unmatched windows use `1.0`.
+Installed rules run first and personal rules append afterward.
+
+Appearance rules have their own limit of 128 rules and 32 KiB of retained
+matcher text. They do not consume the opening-rule limits.
+
+## What becomes transparent
+
+Opacity multiplies the managed root and all of its ordinary subsurfaces once.
+That means the complete application content—including text, images, and the
+application background—becomes translucent together.
+
+The compositor border and independent role popups stay outside this multiplier.
+A value of `0.0` makes content invisible but does not unmap the window: keyboard
+focus, pointer hit testing, and compositor operations continue normally.
 
 <Callout type="info">
-  Blur is visible through transparent or translucent client content. An opaque
-  window still completely covers its backdrop, so applications such as Chromium
-  commonly show no blur unless their own background is transparent.
+  Client background alpha and Sweets whole-content opacity multiply. A Foot
+  background pixel at `0.70` client alpha with `opacity = 0.75` produces
+  effective alpha `0.525`. Fully opaque text from the same Foot window becomes
+  `0.75` alpha.
 </Callout>
 
-## Optimized and dynamic modes
+Sweets does not alter client buffers. An opaque application becomes uniformly
+translucent when an appearance rule matches; an application such as Foot that
+already draws a transparent background keeps that internal alpha distinction.
 
-With `optimized = true`, each output caches the solid Sweets background plus
-background- and bottom-layer content. Moving, resizing, or focusing ordinary
-windows does not rebuild that cache. This is the recommended mode and has the
-lowest measured render cost.
+## Client-controlled surface opacity
 
-With `optimized = false`, each window samples the live scene behind it. This can
-include other managed windows and is the correctness fallback when the cached
-base-scene boundary is not suitable.
+Sweets advertises the standard staging `alpha-modifier-v1` protocol as
+`wp_alpha_modifier_v1` version 1. A Wayland client can attach a constant alpha
+multiplier to one of its own `wl_surface` objects and commit a new value without
+reattaching or damaging its buffer.
 
-Changing the mode or radius invalidates affected output state once. Enabling
-prepares the per-output resources before the config is committed; disabling
-releases them and repaints the unblurred scene. A preparation failure keeps the
-last valid config active.
+The protocol value is surface-local. Changing a root surface does not change an
+independent subsurface or popup; each surface that wants a multiplier owns its
+own protocol object. By contrast, a matching Sweets appearance rule is
+deliberate whole-window policy and supplies its opacity to the complete managed
+root and ordinary subsurface tree. The final alpha is:
 
-## Current eligibility
+```text
+client pixel alpha × client surface multiplier × Sweets window opacity
+```
 
-Blur applies to visible, managed XDG and XWayland windows fully inside one
-output unless a matching window rule sets `blur = false`. It follows open fades,
-ordinary move/resize animation, and close fades. It is temporarily withdrawn
-during workspace slides, animated layout cover, and maximize/fullscreen cover,
-then restored when the transition settles. Fullscreen windows themselves are
-not blurred. Window-open `zoom` is currently incompatible; use
-`window_open.type = "fade"` when blur is enabled.
+Every factor is applied once. Destroying the modifier object restores its
+unspecified/unit value on the next surface commit. Invalid duplicate objects or
+requests after surface destruction are protocol errors for only the offending
+client.
 
-With `layers = true`, mapped top and overlay layer-shell roots are blurred
-through their own stencil shape. Transparent holes remain unblurred, while any
-non-zero root alpha admits the configured blur at full strength. Background and
-bottom surfaces remain optimized-cache inputs and never blur themselves.
-Layer-shell popups are deliberately outside the root blur mask and do not blur
-independently. Fields such as `passes`, `noise`, `brightness`, `contrast`, and
-`saturation` remain unavailable.
+The protocol remains available to security-context clients because it can
+modify only surfaces owned by that client; it provides no observation or
+cross-client control.
 
-## Renderer fallback
+## Reload and capture behavior
 
-Backdrop blur requires the default bundled sweets-wlroots GLES2 renderer path.
-The explicit `-Dwlroots_provider=system` compatibility build, Pixman, an
-incompatible effects API, or a failed renderer resource cannot silently enable
-it.
+On every valid configuration reload, Sweets resolves all current managed
+windows from their retained initial identities, compares the effective old and
+new appearance, then installs the complete new generation atomically. An
+opacity change cannot configure, move, resize, focus, restack, or rerun opening
+rules. Title and app-ID updates after opening do not continuously restyle the
+window.
 
-At startup, Sweets falls back to `enabled = false` and reports the precise
-reason in the log and config-error bar. During a hot reload, the unsupported
-request is rejected and the existing runtime config remains active.
+The appearance survives workspace hiding, minimize and restore, unmap and
+remap, output moves, and XWayland surface association. A changed visible value
+damages the complete clipped content once. The same effective value schedules
+no frame, and static translucent windows do not create a continuous redraw
+source.
+
+Isolated window capture retains transparent output and the same effective
+content alpha. Output capture observes the composition shown on screen.
+
+Opacity below `1.0` makes the managed root ineligible for direct primary-plane
+scanout because it must be composed with content behind it. This restriction
+does not by itself disable the hardware cursor plane. Returning to `1.0`
+restores the existing primary-plane eligibility path when all other gates pass.
+
+Invalid types, non-finite numbers, values outside `0.0..=1.0`, unknown fields,
+or missing matchers/properties reject the complete reload and retain the last
+valid appearance.
+
+## Blur status
+
+Backdrop blur is not exposed yet. It is a later Phase 8 slice and will build on
+the same compositor alpha and damage path. There is currently no supported
+`sweets.blur` configuration call.

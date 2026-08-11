@@ -85,6 +85,7 @@ Each API has a defined merge rule:
 | Environment entries | A personal value replaces the same variable name |
 | Monitor and workspace rules | A personal declaration replaces the rule with the same connector or workspace number |
 | Opening rules | Installed rules run first, then personal rules append |
+| Appearance rules | Installed rules run first, then personal rules append and valid reloads restyle current managed windows |
 | Input selectors | The personal global block overlays the installed block; selector rules append |
 | Startup commands | Commands from both layers remain in installed-then-personal order |
 
@@ -172,6 +173,7 @@ The global `sweets` table is the only compositor API exposed to Lua.
 | [`sweets.monitor(...)`](/docs/configuration/monitors) | Output mode, adaptive sync, scale, transform, position, and enablement |
 | [`sweets.workspace(...)`](/docs/configuration/workspaces) | Workspace-to-monitor pins |
 | [`sweets.rule({ ... })`](/docs/configuration/window-rules) | Initial placement and behavior for matching windows |
+| [`sweets.appearance_rule({ ... })`](/docs/configuration/visuals) | Live whole-content opacity for matching managed windows |
 | [`sweets.env(...)`](/docs/configuration/environment) | Environment for programs launched by Sweets |
 | [`sweets.exec_once(...)`](/docs/configuration/startup) | Programs started once per compositor session |
 | [`sweets.bind(...)`, `sweets.unbind(...)`](/docs/configuration/key-bindings) | Key bindings and key sequences |
