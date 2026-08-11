@@ -200,6 +200,36 @@ presentation state, not an observation or administration capability.
 wayland-info | rg wp_alpha_modifier_v1
 ```
 
+## Background Effect
+
+Sweets implements staging `ext-background-effect-v1` and advertises
+`ext_background_effect_manager_v1` version 1 with only the blur capability.
+One effect object belongs to one `wl_surface`; its optional region is copied
+from the supplied `wl_region`, double-buffered, and applied on that surface's
+next commit. Exact rectangular, disjoint, and subtractive shapes are retained.
+Unset and explicitly empty regions remain distinct but both draw no protocol
+effect.
+
+The protocol is admitted for ordinary managed XDG roots and subsurfaces, XDG
+popups, and normal layer-shell roots, subsurfaces, and popups. Cursor, drag-icon,
+input-method, unmanaged X11, and secure-lock surfaces remain outside the
+rendered effect policy. Restricted security-context clients do not see the
+global because backdrop effects can sample pixels owned by other clients.
+
+The global `sweets.blur` master and mode control rendering. Managed
+`blur = false` is a subtree veto; a non-empty client region otherwise has exact
+shape precedence over compositor-forced geometry. Committed requests survive a
+disabled master and become active after a valid enabling reload. Duplicate
+effect construction is a protocol error for only the offending client, while
+over-complex well-formed regions are safely ignored with a bounded diagnostic.
+`optimized` mode samples one shared output-local background/bottom-layer cache;
+`scene` mode samples the exact pixels already rendered below each effect.
+
+```sh
+# smoke test and inspect the advertised blur capability
+wayland-info | rg ext_background_effect_manager_v1
+```
+
 ## Pointer Gestures
 
 Sweets implements `pointer-gestures-v1`. Multi-finger touchpad gestures — swipe,

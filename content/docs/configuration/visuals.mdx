@@ -1,6 +1,6 @@
 ---
 title: Visual Effects
-description: Live managed-window opacity, true scene blur, and standard client-controlled surface alpha.
+description: Live managed-window opacity, optimized or true scene blur, and standard client-controlled surface alpha.
 icon: Sparkles
 ---
 
@@ -36,7 +36,7 @@ Every rule requires at least one matcher and one appearance property.
 | `transient` | boolean | Initial parent or transient-for fact |
 | `opacity` | number | Finite whole-content opacity from `0.0` through `1.0` |
 | `blur` | boolean | Force or suppress blur for the matching managed window |
-| `blur_mode` | string | Per-window mode override; currently `"scene"` |
+| `blur_mode` | string | Per-window mode override: `"optimized"` or `"scene"` |
 
 Matching strings are exact and case-sensitive. When several rules match, a
 later value replaces the earlier value for only the property it declares.
@@ -75,7 +75,7 @@ then enable it for matching windows:
 ```lua
 sweets.blur({
   enabled = true,
-  mode = "scene",
+  mode = "optimized",
   strength = 8,
   noise = 0.02,
 })
@@ -89,27 +89,56 @@ sweets.appearance_rule({
 | Global field | Type | Meaning |
 | --- | --- | --- |
 | `enabled` | boolean | Master switch; default `false` |
-| `mode` | string | Backdrop source; currently `"scene"` |
+| `mode` | string | Backdrop source: `"optimized"` or `"scene"`; default `"optimized"` |
 | `strength` | integer | Stable level from `1` through `15`; default `8` |
 | `noise` | number | Finite premultiplied noise from `0.0` through `0.25`; default `0.02` |
 
-`scene` samples the framebuffer immediately below each blurred window. It
-therefore includes the wallpaper, bottom/background layers, and ordinary
-windows below, in the same stacking order shown on screen. It never samples the
-window that owns the effect or anything above it. Multiple overlapping blurred
-windows consequently build on one another in deterministic scene order.
-
-The global future default name is `optimized`, but that mode is not available
-in the current renderer. Explicit `mode = "optimized"`, or enabling blur while
-leaving that inherited default selected, is rejected with an actionable
-configuration error. Use `mode = "scene"` when enabling blur today.
+`optimized` prepares one shared blurred background per active output from its
+clear color plus background and bottom layer surfaces. It intentionally ignores
+ordinary windows and top/overlay content, so several blurred windows share one
+low-cost source. `scene` samples the framebuffer immediately below each blurred
+window. It therefore includes the wallpaper, bottom/background layers, and
+ordinary windows below, in the same stacking order shown on screen. It never
+samples the window that owns the effect or anything above it. Multiple
+overlapping blurred windows consequently build on one another in deterministic
+scene order.
 
 Forced window blur follows the presented content geometry and its effective
 rounded corners. An appearance rule can set `blur = false` to suppress an
-earlier matching rule. `blur_mode = "scene"` overrides the global mode for only
+earlier matching rule. `blur_mode` overrides the global mode for only
 that window. An application that already draws transparent pixels, such as
-Foot, remains merely transparent unless a matching appearance rule explicitly
-enables blur.
+Foot, remains merely transparent unless it requests blur or a matching
+appearance rule explicitly enables blur.
+
+### Client-requested blur regions
+
+Sweets advertises `ext_background_effect_manager_v1` version 1 with only its
+blur capability. A native Wayland client can attach one background-effect
+object to one of its surfaces and commit an exact blur region. Region add and
+subtract operations, disjoint pieces, and an explicitly empty region are
+preserved; destroying the source `wl_region` after the request is safe because
+the request copies it. A change becomes visible only with the associated
+`wl_surface` commit.
+
+Requests work on ordinary managed XDG roots and subsurfaces, XDG popups, and
+layer-shell roots, subsurfaces, and popups that participate in the normal
+scene. Cursor surfaces, drag icons, input-method surfaces, unmanaged X11
+surfaces, and secure lock surfaces do not receive backdrop effects. Sandboxed
+security-context clients do not see this global.
+
+The global `enabled` switch still controls every effect. For a managed window,
+`blur = false` vetoes requests in its subtree. Otherwise a non-empty committed
+client region wins with its exact shape; `blur = true` supplies the rounded
+managed-window shape only when no non-empty client request is present. The
+window's `blur_mode` applies to both forms. Layer and popup effects without a
+managed owner use the global mode.
+
+Disabling blur does not erase committed client requests, so re-enabling it on
+reload takes effect without client resubmission. Destroying the effect object
+queues removal for the next surface commit. Processing is bounded to 256 region
+operations and 256 resulting rectangles; a more complex request is ignored
+with one warning rather than disconnecting the client or creating unbounded
+render work.
 
 ## Client-controlled surface opacity
 

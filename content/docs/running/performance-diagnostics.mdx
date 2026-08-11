@@ -129,46 +129,16 @@ does not emit page-flip audit results.
 
 ## Blur recovery after output changes
 
-When optimized blur is active, `blur-output-state` records correlate output
-mode, enable, scale, transform, and render-format commits with effect resources
-and cache recovery. An `event=changed` line reports the post-commit logical and
-buffer geometry, whether resources match that buffer, whether the cache was
-invalidated, and whether a recovery repaint is pending.
+Optimized blur owns one lazy renderer-qualified cache on each output. Output
+mode, scale, transform, power, hotplug, renderer, session, background content,
+or blur-strength changes rebuild only the affected output when it still has a
+consumer. Noise changes do not rebuild the source, and an output with no
+optimized effect retains no cache resources.
 
-After a successful blur frame rebuilds the cache with current resources,
-`event=repaint-restored` clears that pending boundary. The output-lifetime
-summary counts change classes, resource replacements, cache invalidations,
-restorations, pending recovery, and invariant failures. A completed test should
-finish with `pending=0 invalid=0`. These records observe existing recovery;
-they do not trigger output changes or add repaint timers.
-
-Connector additions and removals also emit bounded `blur-output-topology`
-records after the output-layout cache invalidation. Each surviving output
-reports whether its resources still match the swapchain, whether the cache
-invalidation was observed, and whether live blur requires a recovery repaint.
-The later `event=repaint-restored` record means a successful blur frame used
-matching resources and a ready cache.
-
-Topology summaries count additions, removals, cache invalidations, repaint
-requests and restorations, pending work, and invariant failures. An exercised
-hotplug run should finish with equal nonzero `repaint_requests` and
-`repaint_restorations`, plus `pending=0 invalid=0`. A newly added output with
-no active blur can correctly report no repaint request.
-
-## Blur cursor composition
-
-Effects builds also classify cursor composition on committed profiled blur
-frames. `blur-cursor-composition event=mode-observed` reports hardware cursors
-as `ordering=separate-plane` and software cursors as
-`ordering=post-blur-scene-pass`. This is an observation of wlroots' selected
-path; Sweets does not force a cursor mode for profiling.
-
-The output-lifetime summary separates hardware, software, mixed, locked
-software, and fallback software frames. Crossing counters require the visible
-cursor to overlap a managed blur footprint. A completed paired hardware test
-should exercise both a normal hardware-cursor session and a session started
-with `WLR_NO_HARDWARE_CURSORS=1`, with nonzero crossing counters for the
-expected mode and `mixed_frames=0 invalid=0` in both summaries.
+Preparation or sampling failure leaves that output unblurred and emits one
+warning for the unchanged failure generation. Sweets retries after relevant
+renderer, source, output, or visual state changes; it does not add a repaint
+timer or retry loop.
 
 ## Overhead and privacy
 
@@ -176,8 +146,7 @@ When disabled, the profiler allocates no per-output sample state or per-window
 scanout audit, creates no render timers, registers no profiling listeners, and
 writes no profiler log. When enabled, each output owns about 37 KiB of fixed
 aggregation state, a bounded ring of 16 pending render timers, and small
-page-flip and cursor-composition audit state. Outputs also own one small blur
-output-state audit with one lifecycle-bound listener. Each managed window owns
+page-flip and cursor-composition audit state. Each managed window owns
 one small scanout audit with two lifecycle-bound listeners. Work and log volume
 stay bounded.
 

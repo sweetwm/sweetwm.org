@@ -221,11 +221,13 @@ Sandboxed clients are denied the **privileged** protocols:
 - gamma and output management
 - virtual keyboard/pointer input injection and input-method
 - the window-management protocols
+- `ext-background-effect-v1`
 
 So a sandboxed app cannot silently screenshot your screen, read your clipboard,
 inject input, or spoof a lock screen. Ordinary self-surface protocols — app
 windows, outputs, scaling, and `alpha-modifier-v1` — stay available, so normal
-Flatpak apps keep working.
+Flatpak apps keep working. Background effects are excluded because they can
+sample scene pixels belonging to other clients.
 
 This is enforced compositor-side and needs no configuration. Screen sharing from
 a sandboxed app still works through `xdg-desktop-portal`, which brokers capture
