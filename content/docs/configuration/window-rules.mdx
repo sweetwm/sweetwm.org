@@ -14,7 +14,7 @@ sweets.window_rule({ app_id = "org.wezfurlong.wezterm", workspace = 2 })
 sweets.window_rule({ title = "Picture-in-Picture", floating = true, focus = false })
 sweets.window_rule({ backend = "xwayland", app_id = "steam", monitor = "DP-1" })
 sweets.window_rule({ app_id = "foot", opacity = 0.88, blur = true })
-sweets.window_rule({ app_id = "org.gnome.Nautilus", popups = { opacity = 0.9 } })
+sweets.window_rule({ app_id = "org.gnome.Nautilus", popups = { opacity = 0.9, blur = true, corner_radius = 18 } })
 sweets.window_rule({
   title = "Picture-in-Picture",
   size = { 480, 270 },
@@ -140,7 +140,7 @@ These properties use the same matcher and ordered rule declaration:
 | `opacity` | number | Whole-content opacity from `0.0` through `1.0` |
 | `blur` | boolean | Force or suppress compositor blur for the matching window |
 | `blur_mode` | string | Override the global mode with `"optimized"` or `"scene"` |
-| `popups` | table | Descendant XDG popup appearance; currently `{ opacity = VALUE }` |
+| `popups` | table | Descendant XDG popup `opacity`, `blur`, and `blur_mode` |
 
 Appearance properties resolve from the retained initial identity whenever a
 valid configuration reload is accepted. They update already-open managed
@@ -160,18 +160,40 @@ sweets.window_rule({
 
 ### Popup appearance
 
-`popups = { opacity = VALUE }` applies one absolute whole-content opacity to
-every XDG popup owned by the matched native window, including nested menus and
-tooltips. It does not multiply the owning window's opacity: a window at `0.6`
-and its popups at `0.9` render with those respective values. Client alpha still
-multiplies the configured popup value.
+The nested `popups` table styles every XDG popup owned by the matched native
+window, including nested menus and tooltips.
+
+`opacity` is absolute. It does not multiply the owning window's opacity.
+Client alpha still multiplies the configured popup value.
 
 ```lua
 sweets.window_rule({
   app_id = "org.gnome.Nautilus",
-  popups = { opacity = 0.9 },
+  popups = {
+    opacity = 0.9,
+    blur = true,
+    blur_mode = "optimized",
+    corner_radius = 18,
+  },
 })
 ```
+
+Popup blur requires the global blur master. `blur = false` vetoes client popup
+blur. `true` supplies whole-popup blur when no non-empty client region exists.
+
+An exact non-empty client region wins. `blur_mode` selects `"optimized"` or
+`"scene"` for either form.
+
+Popup opacity affects client content only. The backdrop remains fully filtered,
+so translucency does not mix sharp source pixels back into the menu.
+
+`corner_radius` clips the backdrop effect to the popup's visual corners. It
+accepts the same uniform integer or four-corner table as the window radius,
+defaults to `0`, and does not clip client pixels or popup input. Wayland does
+not expose the radius, so configure it to match the application or toolkit.
+
+Omitting popup blur preserves the window veto and mode for client requests.
+Root `blur = true` never forces popup blur.
 
 The popup tree remains mapped and interactive even at `0.0`. This policy does
 not affect XWayland override-redirect menus, input-method popups, ordinary

@@ -17,7 +17,7 @@ sweets.layer_rule({
   blur = true,
   blur_mode = "optimized",
   blur_ignore_alpha = 0.35,
-  popups = { opacity = 0.85 },
+  popups = { opacity = 0.85, blur = true, corner_radius = 12 },
 })
 ```
 
@@ -52,7 +52,7 @@ layer.
 | `blur` | boolean | Force or suppress blur for the matching root tree |
 | `blur_mode` | string | Override the global mode with `"optimized"` or `"scene"` |
 | `blur_ignore_alpha` | number | Suppress forced blur where composed client alpha is at or below `0.0` through `1.0` |
-| `popups` | table | Descendant XDG popup appearance; currently `{ opacity = VALUE }` |
+| `popups` | table | Descendant XDG popup `opacity`, `blur`, and `blur_mode` |
 
 Opacity multiplies the root and all its ordinary subsurfaces once. Independent
 XDG popups are not part of that multiplier. A value of `0.0` makes the root
@@ -100,22 +100,38 @@ client region remains authoritative and retains its exact shape. `blur = false`
 vetoes client-requested blur in that root tree. The resolved `blur_mode` applies
 to either form. `blur_ignore_alpha` affects only the compositor-forced form.
 
-Role popups remain independent from root opacity, force, veto, and mode. A
-nested `popups = { opacity = VALUE }` block assigns an absolute whole-content
-opacity to every descendant XDG popup, including nested menus:
+Role popups remain independent from root opacity, force, veto, mode, and alpha
+masking. A nested `popups` block styles every descendant XDG popup:
 
 ```lua
 sweets.layer_rule({
   namespace = "waybar",
-  popups = { opacity = 0.85 },
+  popups = {
+    opacity = 0.85,
+    blur = true,
+    blur_mode = "scene",
+    corner_radius = 12,
+  },
 })
 ```
 
 The popup opacity does not multiply root opacity. It preserves popup placement,
 focus, grabs, input, and mapping, including at `0.0`. Input-method popups,
-ordinary subsurfaces, and client-emulated menus are outside this policy. A
-popup that commits its own client-requested blur region continues to use the
-global blur policy.
+ordinary subsurfaces, and client-emulated menus are outside this policy.
+
+Popup blur requires the global master. `blur = false` vetoes client popup blur.
+`true` supplies whole-popup blur only without a non-empty client region.
+
+An exact non-empty client region wins. `blur_mode` selects `"optimized"` or
+`"scene"` for either form. `blur_ignore_alpha` never affects popup blur.
+
+Popup opacity affects client content only. It does not attenuate the backdrop
+effect below the popup.
+
+`corner_radius` clips either backdrop-effect form without clipping popup client
+pixels or input. It accepts the window radius's uniform integer or four-corner
+table and defaults to `0`, because Wayland does not expose the client's visual
+radius.
 
 ## Rule order and merging
 

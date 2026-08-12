@@ -43,7 +43,7 @@ property. A window rule may also combine these fields with opening properties.
 | `opacity` | number | Finite whole-content opacity from `0.0` through `1.0` |
 | `blur` | boolean | Force or suppress blur for the matching managed window |
 | `blur_mode` | string | Per-window mode override: `"optimized"` or `"scene"` |
-| `popups` | table | Descendant XDG popup appearance; currently `{ opacity = VALUE }` |
+| `popups` | table | Descendant XDG popup `opacity`, `blur`, and `blur_mode` |
 
 Matching strings are exact and case-sensitive. When several rules match, a
 later value replaces the earlier value for only the property it declares.
@@ -65,8 +65,8 @@ That means the complete application content—including text, images, and the
 application background—becomes translucent together.
 
 The compositor border and independent role popups stay outside this multiplier.
-Use `popups = { opacity = VALUE }` to give descendant XDG popup trees their own
-absolute opacity. The popup value does not multiply the owning root's opacity.
+Use the nested `popups` table to give descendant XDG popup trees their own
+opacity and blur policy. Popup opacity does not multiply the root's opacity.
 A value of `0.0` makes the selected content invisible but does not unmap it:
 keyboard focus, pointer hit testing, popup grabs, and compositor operations
 continue normally.
@@ -152,8 +152,14 @@ The global `enabled` switch still controls every effect. For a managed window,
 client region wins with its exact shape; `blur = true` supplies the rounded
 managed-window shape only when no non-empty client request is present. The
 window's `blur_mode` applies to both forms. A matching layer rule provides the
-same force, veto, and mode policy for its root and ordinary subsurfaces. Layer
-role popups remain independent and use the global mode for their own requests.
+same force, veto, and mode policy for its root and ordinary subsurfaces. Role
+popups remain independent and use their nested popup policy.
+
+For popup trees, a non-empty client region also wins over forced geometry.
+`popups.blur = false` vetoes the request. The global master gates every form.
+Popup opacity affects client content, while the backdrop remains fully filtered.
+`popups.corner_radius` clips the backdrop effect to an explicitly configured
+popup shape; it does not clip the client's content or input region.
 
 Disabling blur does not erase committed client requests, so re-enabling it on
 reload takes effect without client resubmission. Destroying the effect object
