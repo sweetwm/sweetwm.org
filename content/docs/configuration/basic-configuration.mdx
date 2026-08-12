@@ -172,8 +172,8 @@ The global `sweets` table is the only compositor API exposed to Lua.
 | [`sweets.bind_switch(...)`](/docs/configuration/input-devices#sweetsbind_switchselector-spawn-command) | Native lid and tablet-mode command bindings |
 | [`sweets.monitor(...)`](/docs/configuration/monitors) | Output mode, adaptive sync, scale, transform, position, and enablement |
 | [`sweets.workspace(...)`](/docs/configuration/workspaces) | Workspace-to-monitor pins |
-| [`sweets.window_rule({ ... })`](/docs/configuration/window-rules) | Opening behavior, live opacity, and forced blur for matching windows |
-| [`sweets.layer_rule({ ... })`](/docs/configuration/layer-rules) | Live opacity and blur for matching layer-shell roots |
+| [`sweets.window_rule({ ... })`](/docs/configuration/window-rules) | Opening behavior and live root or XDG-popup appearance for matching windows |
+| [`sweets.layer_rule({ ... })`](/docs/configuration/layer-rules) | Live root or XDG-popup appearance for matching layer-shell surfaces |
 | [`sweets.blur({ ... })`](/docs/configuration/visuals#backdrop-blur) | Global backdrop-blur renderer policy |
 | [`sweets.env(...)`](/docs/configuration/environment) | Environment for programs launched by Sweets |
 | [`sweets.exec_once(...)`](/docs/configuration/startup) | Programs started once per compositor session |

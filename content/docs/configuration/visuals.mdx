@@ -4,7 +4,7 @@ description: Live window and layer opacity, optimized or true scene blur, and st
 icon: Sparkles
 ---
 
-The `opacity`, `blur`, and `blur_mode` properties of
+The `opacity`, `blur`, `blur_mode`, and nested `popups` properties of
 `sweets.window_rule({ ... })` apply compositor-side appearance to managed
 Wayland and XWayland windows. They use the same retained initial identity and
 ordered rule set as opening properties, but resolve live: a valid reload updates
@@ -43,6 +43,7 @@ property. A window rule may also combine these fields with opening properties.
 | `opacity` | number | Finite whole-content opacity from `0.0` through `1.0` |
 | `blur` | boolean | Force or suppress blur for the matching managed window |
 | `blur_mode` | string | Per-window mode override: `"optimized"` or `"scene"` |
+| `popups` | table | Descendant XDG popup appearance; currently `{ opacity = VALUE }` |
 
 Matching strings are exact and case-sensitive. When several rules match, a
 later value replaces the earlier value for only the property it declares.
@@ -64,8 +65,11 @@ That means the complete application content—including text, images, and the
 application background—becomes translucent together.
 
 The compositor border and independent role popups stay outside this multiplier.
-A value of `0.0` makes content invisible but does not unmap the window: keyboard
-focus, pointer hit testing, and compositor operations continue normally.
+Use `popups = { opacity = VALUE }` to give descendant XDG popup trees their own
+absolute opacity. The popup value does not multiply the owning root's opacity.
+A value of `0.0` makes the selected content invisible but does not unmap it:
+keyboard focus, pointer hit testing, popup grabs, and compositor operations
+continue normally.
 
 <Callout type="info">
   Client background alpha and Sweets whole-content opacity multiply. A Foot
@@ -189,10 +193,11 @@ cross-client control.
 On every valid configuration reload, Sweets resolves all current managed
 windows and layer roots from their typed identities, compares the effective old
 and new appearance, then installs each complete new rule snapshot atomically. An
-opacity change cannot configure, move, resize, focus, restack, or rerun opening
-rules. Title and app-ID updates after opening do not continuously restyle the
-window. A committed layer-shell layer change does re-resolve layer rules because
-current layer is part of that protocol identity; namespace remains fixed.
+opacity change cannot configure, move, resize, focus, restack, dismiss a popup,
+disturb its grab, or rerun opening rules. Title and app-ID updates after opening
+do not continuously restyle the window. A committed layer-shell layer change
+does re-resolve layer rules because current layer is part of that protocol
+identity; namespace remains fixed.
 
 The appearance survives workspace hiding, minimize and restore, unmap and
 remap, output moves, and XWayland surface association. A changed visible value

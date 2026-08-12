@@ -1,6 +1,6 @@
 ---
 title: Layer Rules
-description: Match layer-shell roots by namespace and current layer, then apply live opacity and blur.
+description: Match layer-shell roots by namespace and current layer, then apply live root or popup appearance.
 icon: Layers
 ---
 
@@ -17,6 +17,7 @@ sweets.layer_rule({
   blur = true,
   blur_mode = "optimized",
   blur_ignore_alpha = 0.35,
+  popups = { opacity = 0.85 },
 })
 ```
 
@@ -51,6 +52,7 @@ layer.
 | `blur` | boolean | Force or suppress blur for the matching root tree |
 | `blur_mode` | string | Override the global mode with `"optimized"` or `"scene"` |
 | `blur_ignore_alpha` | number | Suppress forced blur where composed client alpha is at or below `0.0` through `1.0` |
+| `popups` | table | Descendant XDG popup appearance; currently `{ opacity = VALUE }` |
 
 Opacity multiplies the root and all its ordinary subsurfaces once. Independent
 XDG popups are not part of that multiplier. A value of `0.0` makes the root
@@ -98,9 +100,22 @@ client region remains authoritative and retains its exact shape. `blur = false`
 vetoes client-requested blur in that root tree. The resolved `blur_mode` applies
 to either form. `blur_ignore_alpha` affects only the compositor-forced form.
 
-Role popups remain independent: layer-rule opacity, force, veto, and mode do not
-propagate into them. A popup that commits its own client-requested blur region
-continues to use the global blur policy.
+Role popups remain independent from root opacity, force, veto, and mode. A
+nested `popups = { opacity = VALUE }` block assigns an absolute whole-content
+opacity to every descendant XDG popup, including nested menus:
+
+```lua
+sweets.layer_rule({
+  namespace = "waybar",
+  popups = { opacity = 0.85 },
+})
+```
+
+The popup opacity does not multiply root opacity. It preserves popup placement,
+focus, grabs, input, and mapping, including at `0.0`. Input-method popups,
+ordinary subsurfaces, and client-emulated menus are outside this policy. A
+popup that commits its own client-requested blur region continues to use the
+global blur policy.
 
 ## Rule order and merging
 
@@ -152,9 +167,10 @@ are omitted. Add `--json` when a script needs the complete response envelope.
 
 Every valid configuration reload resolves all current layer roots against one
 complete new rule snapshot and installs their effective appearances atomically.
-The update does not remap, rearrange, configure, focus, or otherwise change the
-client's layer-shell policy. A visible effective change requests one redraw and
-invalidates output capture; static opacity and blur do not pace frames.
+The update does not remap, rearrange, configure, reposition, dismiss, focus, or
+disturb popup grabs. A visible effective change requests one redraw and
+invalidates output capture; static root or popup opacity and blur do not pace
+frames.
 
 Forced blur is a visual element immediately below its owning root and uses the
 root's arranged geometry. Output capture includes the same composition shown on
