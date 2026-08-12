@@ -107,7 +107,7 @@ An include executes immediately in the same constrained Lua VM and the same
 installed or personal layer as its parent.
 
 - Sweets declarations take effect in include order.
-- Opening rules, appearance rules, input selectors, bindings, and startup
+- Window rules, input selectors, bindings, and startup
   commands retain their declaration order across file boundaries.
 - A singleton section such as `sweets.general`, `sweets.layout`, or
   `sweets.gaps` may appear once across one root and all of its includes.
@@ -223,6 +223,6 @@ sweets msg config
 
 - [Basic Configuration](/docs/configuration/basic-configuration) for layering,
   validation, reload, and sandbox behavior
-- [Window Rules](/docs/configuration/window-rules) for ordered opening rules
+- [Window Rules](/docs/configuration/window-rules) for ordered opening and live appearance rules
 - [Key Bindings](/docs/configuration/key-bindings) for bindings and key
   sequences

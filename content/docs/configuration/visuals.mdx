@@ -4,19 +4,20 @@ description: Live managed-window opacity, optimized or true scene blur, and stan
 icon: Sparkles
 ---
 
-`sweets.appearance_rule({ ... })` applies compositor-side appearance to managed
-Wayland and XWayland windows. Appearance rules use retained initial window
-identity like opening rules, but they are a separate live policy: a valid reload
-updates windows that are already open without rerunning placement or focus.
+The `opacity`, `blur`, and `blur_mode` properties of
+`sweets.window_rule({ ... })` apply compositor-side appearance to managed
+Wayland and XWayland windows. They use the same retained initial identity and
+ordered rule set as opening properties, but resolve live: a valid reload updates
+windows that are already open without rerunning placement or focus.
 
 ```lua
-sweets.appearance_rule({
+sweets.window_rule({
   backend = "xdg",
   app_id = "foot",
   opacity = 0.88,
 })
 
-sweets.appearance_rule({
+sweets.window_rule({
   backend = "xwayland",
   app_id = "XTerm",
   opacity = 0.92,
@@ -25,7 +26,8 @@ sweets.appearance_rule({
 
 ## Matchers and appearance
 
-Every rule requires at least one matcher and one appearance property.
+Every appearance-only rule requires at least one matcher and one appearance
+property. A window rule may also combine these fields with opening properties.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -43,8 +45,8 @@ later value replaces the earlier value for only the property it declares.
 Unmatched windows use opacity `1.0` and do not request blur. Installed rules run
 first and personal rules append afterward.
 
-Appearance rules have their own limit of 128 rules and 32 KiB of retained
-matcher text. They do not consume the opening-rule limits.
+Opening-only, appearance-only, and combined declarations share one limit of 128
+window rules and 32 KiB of retained matcher and opening-policy text.
 
 ## What becomes transparent
 
@@ -64,7 +66,7 @@ focus, pointer hit testing, and compositor operations continue normally.
 </Callout>
 
 Sweets does not alter client buffers. An opaque application becomes uniformly
-translucent when an appearance rule matches; an application such as Foot that
+translucent when window-rule opacity matches; an application such as Foot that
 already draws a transparent background keeps that internal alpha distinction.
 
 ## Backdrop blur
@@ -80,7 +82,7 @@ sweets.blur({
   noise = 0.02,
 })
 
-sweets.appearance_rule({
+sweets.window_rule({
   app_id = "foot",
   blur = true,
 })
@@ -101,14 +103,15 @@ window. It therefore includes the wallpaper, bottom/background layers, and
 ordinary windows below, in the same stacking order shown on screen. It never
 samples the window that owns the effect or anything above it. Multiple
 overlapping blurred windows consequently build on one another in deterministic
-scene order.
+scene order. Sampling stops at the effect's physical bounds, so a neighboring
+window across a gap cannot bleed into its blurred edge.
 
 Forced window blur follows the presented content geometry and its effective
-rounded corners. An appearance rule can set `blur = false` to suppress an
+rounded corners. A window rule can set `blur = false` to suppress an
 earlier matching rule. `blur_mode` overrides the global mode for only
 that window. An application that already draws transparent pixels, such as
-Foot, remains merely transparent unless it requests blur or a matching
-appearance rule explicitly enables blur.
+Foot, remains merely transparent unless it requests blur or matching
+window-rule appearance properties explicitly enable blur.
 
 ### Client-requested blur regions
 
@@ -149,7 +152,7 @@ reattaching or damaging its buffer.
 
 The protocol value is surface-local. Changing a root surface does not change an
 independent subsurface or popup; each surface that wants a multiplier owns its
-own protocol object. By contrast, a matching Sweets appearance rule is
+own protocol object. By contrast, matching Sweets window-rule opacity is
 deliberate whole-window policy and supplies its opacity to the complete managed
 root and ordinary subsurface tree. The final alpha is:
 

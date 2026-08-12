@@ -419,7 +419,7 @@ damage baselines. Output capture, direct window capture, and retained close
 snapshots use the same curve. If the GPU cannot compile the rounding shader,
 Sweets logs a warning and safely renders square corners.
 
-An immutable [`sweets.rule`](/docs/configuration/window-rules) `corner_radius`
+An immutable [`sweets.window_rule`](/docs/configuration/window-rules) `corner_radius`
 can override this value for one future window; zero explicitly disables its
 rounding. Windows without an override continue to follow global reloads.
 

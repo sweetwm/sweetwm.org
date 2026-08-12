@@ -1,19 +1,20 @@
 ---
 title: Window Rules
-description: Match initial XDG and XWayland window properties and choose how each window opens.
+description: Match XDG and XWayland windows and select opening behavior or live appearance.
 icon: AppWindow
 ---
 
-`sweets.rule({ ... })` matches the initial identity of a managed window and
-chooses how that window opens. Rules can place a window on a numbered workspace
-or monitor, make it floating, control its initial geometry and state, suppress
-automatic focus, assign a stacking class, or override its corner radius.
+`sweets.window_rule({ ... })` matches the retained initial identity of a managed
+window. One declaration can choose how the window opens, select live opacity
+and blur, or do both. Opening properties include placement, floating geometry,
+focus, state, stacking, adaptive-sync eligibility, and corner radius.
 
 ```lua
-sweets.rule({ app_id = "org.wezfurlong.wezterm", workspace = 2 })
-sweets.rule({ title = "Picture-in-Picture", floating = true, focus = false })
-sweets.rule({ backend = "xwayland", app_id = "steam", monitor = "DP-1" })
-sweets.rule({
+sweets.window_rule({ app_id = "org.wezfurlong.wezterm", workspace = 2 })
+sweets.window_rule({ title = "Picture-in-Picture", floating = true, focus = false })
+sweets.window_rule({ backend = "xwayland", app_id = "steam", monitor = "DP-1" })
+sweets.window_rule({ app_id = "foot", opacity = 0.88, blur = true })
+sweets.window_rule({
   title = "Picture-in-Picture",
   size = { 480, 270 },
   position = "top-right",
@@ -28,12 +29,13 @@ sweets.rule({
 ```
 
 Rules are optional. Windows that do not match a rule use the normal Sweets and
-client opening policy.
+client opening policy, full compositor opacity, and no compositor-forced blur.
 
 ## Matchers
 
-A rule must contain at least one matcher. When a rule contains several
-matchers, all of them must match the same window.
+A rule must contain at least one matcher and at least one opening or appearance
+property. When a rule contains several matchers, all of them must match the
+same window.
 
 | Field | Type | Matches |
 | --- | --- | --- |
@@ -51,7 +53,7 @@ For example, this rule matches only native XDG dialogs from the named
 application:
 
 ```lua
-sweets.rule({
+sweets.window_rule({
   backend = "xdg",
   app_id = "org.example.Editor",
   dialog = true,
@@ -120,6 +122,36 @@ When such a window also receives automatic keyboard focus, Sweets confirms its
 activated XDG state after focus delivery. Synchronous confirmation dialogs are
 therefore visible immediately without an extra focus or resize action.
 
+Opening properties resolve once before the first configure or map. Reloading
+them affects only unresolved future windows; relaunch an existing application
+to test an opening-policy edit.
+
+## Live appearance properties
+
+These properties use the same matcher and ordered rule declaration:
+
+| Field | Type | Effect when specified |
+| --- | --- | --- |
+| `opacity` | number | Whole-content opacity from `0.0` through `1.0` |
+| `blur` | boolean | Force or suppress compositor blur for the matching window |
+| `blur_mode` | string | Override the global mode with `"optimized"` or `"scene"` |
+
+Appearance properties resolve from the retained initial identity whenever a
+valid configuration reload is accepted. They update already-open managed
+windows without moving, resizing, restacking, or refocusing them. Blur still
+requires the global [`sweets.blur`](/docs/configuration/visuals#backdrop-blur)
+master switch.
+
+```lua
+sweets.window_rule({
+  app_id = "foot",
+  workspace = 2,       -- opening: applies after relaunch
+  opacity = 0.88,      -- live: applies on valid reload
+  blur = true,         -- live
+  blur_mode = "optimized",
+})
+```
+
 ## Rule order and merging
 
 Every matching rule contributes properties in declaration order. A later rule
@@ -127,13 +159,13 @@ replaces only the properties it specifies; omitted properties remain from
 earlier matching rules.
 
 ```lua
-sweets.rule({
+sweets.window_rule({
   dialog = true,
   floating = true,
   focus = false,
 })
 
-sweets.rule({
+sweets.window_rule({
   app_id = "org.example.Editor",
   dialog = true,
   focus = true,
@@ -174,7 +206,7 @@ workspace. To move dialogs or transients deliberately, make the placement rule
 explicit by including a `dialog` or `transient` matcher:
 
 ```lua
-sweets.rule({
+sweets.window_rule({
   app_id = "org.example.Editor",
   transient = true,
   workspace = 3,
@@ -203,7 +235,7 @@ A position pair measures the window's top-left corner from the work area's
 top-left:
 
 ```lua
-sweets.rule({
+sweets.window_rule({
   app_id = "mpv",
   size = { 960, 540 },
   position = { 40, 0.1 },
@@ -273,9 +305,10 @@ that cannot be detected without a window to resolve. In that case Sweets uses
 the normal protocol opening policy for that window, logs a warning, and reports
 the conflict in `sweets msg rule VIEW_ID`.
 
-One resolved configuration can retain up to 128 opening rules. Each string can
-contain up to 256 UTF-8 bytes, and all retained rule strings together can use
-up to 32 KiB.
+One resolved configuration can retain up to 128 window rules across
+opening-only, appearance-only, and combined declarations. Each string can
+contain up to 256 UTF-8 bytes, and all retained matcher and opening-policy
+strings together can use up to 32 KiB.
 
 ## Reload behavior
 
@@ -284,10 +317,11 @@ metadata before its first configure or map. Later title or app-ID changes do
 not run the rules again. The decision also remains attached across unmap and
 remap, including its corner-radius override.
 
-A valid reload atomically replaces the rule set for windows that have not yet
-resolved. It does not move, resize, restack, or refocus existing or
-already-resolved windows. Reload the configuration and relaunch the application
-when testing a changed rule:
+A valid reload atomically replaces the complete rule set. Opening properties
+apply to windows that have not yet resolved and never move, resize, restack, or
+refocus existing windows. Appearance properties re-resolve all managed windows
+from their retained initial identity. Reload and relaunch the application when
+testing opening properties; appearance edits apply on reload:
 
 ```bash
 sweets --check-config
@@ -299,7 +333,7 @@ If validation fails, Sweets keeps the last valid rule set active. Remember that
 identity-dependent conflict across multiple matching rules appears only when a
 window resolves them.
 
-For a rule that intentionally updates already-open windows, use the separate
-[`sweets.appearance_rule`](/docs/configuration/visuals) API. It shares these
-initial-identity matchers but changes only live whole-content opacity and blur;
-it never reruns this immutable opening policy.
+For one migration period, the old `sweets.rule({ ... })` opening-only entry
+point and `sweets.appearance_rule({ ... })` appearance-only entry point remain
+accepted. Either deprecated spelling produces one bounded warning. Use
+`sweets.window_rule({ ... })` for all new and updated configuration.
