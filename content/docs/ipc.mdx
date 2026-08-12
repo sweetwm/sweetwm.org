@@ -16,12 +16,12 @@ sweets msg outputs
 sweets msg output DP-1
 sweets msg workspaces
 sweets msg workspace 2 DP-1
-sweets msg views
-sweets msg view 42
+sweets msg windows
+sweets msg window 42
 sweets msg layers
-sweets msg batch --view 42 --input event7 --frame DP-1 --workspace-at 2 DP-1
-sweets msg replay-events 37 workspace view
-sweets msg resume-events 37 workspace view
+sweets msg batch --window 42 --input event7 --frame DP-1 --workspace-at 2 DP-1
+sweets msg replay-events 37 workspace window
+sweets msg resume-events 37 workspace window
 sweets msg input event7
 sweets msg frame DP-1
 sweets msg status
@@ -68,12 +68,12 @@ rejected. Startup continues if IPC cannot be established.
 | `output OUTPUT_ID` | one output in the same snapshot shape |
 | `workspaces` | numbered workspace instances, output, active state, layout, and master position |
 | `workspace NUMBER [OUTPUT_ID]` | one enabled numbered workspace in the same snapshot shape |
-| `batch SELECTOR ...` | ordered view/output/workspace/input/frame snapshots, typed per-item outcomes, and an event sequence boundary |
+| `batch SELECTOR ...` | ordered window/output/workspace/input/frame snapshots, typed per-item outcomes, and an event sequence boundary |
 | `replay-events SEQUENCE all\|FILTER [FILTER ...]` | bounded retained events newer than a global sequence, or typed `too_old` |
-| `special-workspace` | private-workspace visibility, host output, and view IDs |
-| `views` | mapped view identity, workspace/output, focus, state, and urgency |
-| `view VIEW_ID` | one mapped view in the same snapshot shape |
-| `rule VIEW_ID` | immutable resolved opening rule and diagnostics for one mapped view |
+| `special-workspace` | private-workspace visibility, host output, and window IDs |
+| `windows` | mapped window identity, workspace/output, focus, state, and urgency |
+| `window WINDOW_ID` | one mapped window in the same snapshot shape |
+| `window-rule WINDOW_ID` | immutable resolved opening rule and diagnostics for one mapped window |
 | `layers` | live layer-shell identity, output/geometry, keyboard policy, and resolved opacity/blur state |
 | `inputs` | typed libinput devices, capabilities, settings, and switches |
 | `input INPUT_ID` | one input device in the same snapshot shape |
@@ -102,9 +102,9 @@ number returns `ambiguous`. Missing targets return `not_found`. The private
 special workspace is intentionally separate from numbered workspaces.
 
 Titles, application IDs, connector names, and other strings are bounded. Treat
-view metadata as potentially sensitive when forwarding IPC output elsewhere.
-Singular queries avoid collecting full output, workspace, view, input, or frame
-lists. Input and output IDs are exact and case-sensitive, and view IDs are
+window metadata as potentially sensitive when forwarding IPC output elsewhere.
+Singular queries avoid collecting full output, workspace, window, input, or frame
+lists. Input and output IDs are exact and case-sensitive, and window IDs are
 stable for the mapped lifetime. Unknown, removed, disconnected, or stale
 targets return `not_found`.
 
@@ -121,13 +121,13 @@ renderer allocation later succeeded. Independent XDG popups are omitted.
 Use one bounded batch when a panel needs several unrelated singular snapshots:
 
 ```sh
-sweets msg batch --view 42 --output DP-1 --input event7 --frame DP-1 --workspace 2
+sweets msg batch --window 42 --output DP-1 --input event7 --frame DP-1 --workspace 2
 ```
 
-Selectors are fixed-arity flags: `--view VIEW_ID`, `--output OUTPUT_ID`,
+Selectors are fixed-arity flags: `--window WINDOW_ID`, `--output OUTPUT_ID`,
 `--input INPUT_ID`, `--frame OUTPUT_ID`, `--workspace NUMBER`, and
 `--workspace-at NUMBER OUTPUT_ID`. Results preserve the requested order, echo
-the selector, and carry their own typed success or error. A stale view, removed
+the selector, and carry their own typed success or error. A stale window, removed
 input, unknown output, or ambiguous unqualified workspace does not discard
 successful siblings. Duplicates are preserved for deterministic correlation.
 Every frame item in one batch uses one shared monotonic-time sample. The outer
@@ -146,7 +146,7 @@ Use atomic resume when a panel reconnects or detects a sequence gap. Supply the
 last global sequence the panel applied:
 
 ```sh
-sweets msg resume-events 37 workspace view
+sweets msg resume-events 37 workspace window
 sweets msg --json resume-events 37 all
 ```
 
@@ -168,7 +168,7 @@ The bounded one-shot query remains available for diagnostics and overlapping
 handoffs:
 
 ```sh
-sweets msg replay-events 37 workspace view
+sweets msg replay-events 37 workspace window
 sweets msg --json replay-events 37 all
 ```
 
@@ -185,9 +185,9 @@ sequence gap when observation stops, so it never presents unobserved time as a
 continuous event history.
 
 A batch contains at most 32 items and has a 32-unit response budget. Workspace
-and frame selectors cost one unit, view and output selectors cost four, and
+and frame selectors cost one unit, window and output selectors cost four, and
 input selectors cost 16. This permits up to 32 workspace/frame snapshots,
-eight view/output snapshots, or two maximum input snapshots, including
+eight window/output snapshots, or two maximum input snapshots, including
 mixtures, while keeping response work and memory bounded. Empty, over-count,
 and over-budget batches fail before target lookup.
 
@@ -212,34 +212,34 @@ sweets msg minimize
 sweets msg restore-minimized
 ```
 
-Stable IDs from `sweets msg views` can target a view without first focusing it:
+Stable IDs from `sweets msg windows` can target a window without first focusing it:
 
 ```sh
-sweets msg focus-view 42
-sweets msg close-view 42
-sweets msg move-view-to-workspace 42 3
-sweets msg set-view-floating 42 on
-sweets msg set-view-floating 42 off
-sweets msg set-view-minimized 42 on
-sweets msg set-view-maximized 42 on
-sweets msg set-view-fullscreen 42 on
-sweets msg move-view-to-output 42 right
-sweets msg move-view-to-output-id 42 DP-2
+sweets msg focus-window 42
+sweets msg close-window 42
+sweets msg move-window-to-workspace 42 3
+sweets msg set-window-floating 42 on
+sweets msg set-window-floating 42 off
+sweets msg set-window-minimized 42 on
+sweets msg set-window-maximized 42 on
+sweets msg set-window-fullscreen 42 on
+sweets msg move-window-to-output 42 right
+sweets msg move-window-to-output-id 42 DP-2
 ```
 
-Targeted focus behaves like taskbar activation: it restores a minimized view
+Targeted focus behaves like taskbar activation: it restores a minimized window
 and reveals its numbered or special workspace. Targeted movement does not
 switch the selected workspace and preserves an existing destination focus.
 Floating assignment is idempotent, making it suitable for declarative scripts.
 Unknown, unmapped, and stale IDs return `not_found` without changing state.
 Minimize, maximize, and fullscreen also accept `on` or `off` and are
-idempotent. Unminimizing does not activate a view; use `focus-view` when restore
+idempotent. Unminimizing does not activate a window; use `focus-window` when restore
 and focus is intended. Output movement resolves direction from the target
-view's current output and preserves the selected output and existing
+window's current output and preserves the selected output and existing
 destination focus.
-Use `move-view-to-output-id` with the exact, case-sensitive `id` reported by
+Use `move-window-to-output-id` with the exact, case-sensitive `id` reported by
 `sweets msg outputs`. Unknown or disconnected output IDs return `not_found`.
-Moving a view to its current output is a successful no-op.
+Moving a window to its current output is a successful no-op.
 
 ### Layout actions
 
@@ -285,13 +285,13 @@ all state-changing actions except clean `quit` are rejected with `locked`.
 Subscribe to one or more unique filters, or use `all`:
 
 ```sh
-sweets msg subscribe focus view workspace
+sweets msg subscribe focus window workspace
 sweets msg --json subscribe all
-sweets msg resume-events 37 workspace view
+sweets msg resume-events 37 workspace window
 sweets msg --json resume-events 37 all
 ```
 
-Available filters are `focus`, `view`, `workspace`, `output`, `input`, `config`,
+Available filters are `focus`, `window`, `workspace`, `output`, `input`, `config`,
 `lock`, and `shutdown`. Workspace events cover selection, assignment, layout,
 and master-position changes. Queries remain authoritative: notifications are
 small routing signals intended to trigger a follow-up query.
@@ -309,44 +309,43 @@ do not cause repaint or polling loops.
 
 ## Stability
 
-Protocol v21 is the feature-frozen panel and automation surface. Version 21
-replaces v20's optional scalar `corner_radius` in `rule VIEW_ID` policy
-snapshots with an optional object containing `top_left`, `top_right`,
-`bottom_right`, and `bottom_left`; it grants no new authority. Sweets will
-continue to fix correctness issues, harden
-validation, and improve diagnostics.
+Protocol v23 is the feature-frozen panel and automation surface. Version 23
+uses `window` consistently across queries, IDs, snapshots, batch selectors,
+targeted actions, special-workspace membership, event filters, and event
+payloads. The removed `view` spellings are not aliases. Sweets will continue
+to fix correctness issues, harden validation, and improve diagnostics.
 New requests, actions, event categories, or authority boundaries require a
 concrete consumer need and a deliberate protocol-version change rather than
 speculative expansion.
 
-## Wire protocol v21
+## Wire protocol v23
 
 The shared `sweets-ipc` Rust crate owns the wire schema and has no Smithay or
 live compositor-state dependency. Each frame is one UTF-8 JSON value terminated
 by a newline.
 
 ```json
-{"version":21,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":23,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
 ```
 
 ```json
-{"version":21,"id":8,"request":{"action":{"move_view_to_output_id":{"view":42,"output":"DP-2"}}}}
+{"version":23,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
 ```
 
 ```json
-{"version":21,"id":9,"request":{"batch":{"items":[{"type":"input","target":"event7"},{"type":"frame","target":"DP-2"},{"type":"workspace","target":{"number":3,"output":"DP-2"}}]}}}
+{"version":23,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"input","target":"event7"},{"type":"frame","target":"DP-2"},{"type":"workspace","target":{"number":3,"output":"DP-2"}}]}}}
 ```
 
 ```json
-{"version":21,"id":10,"request":{"replay_events":{"after":37,"filters":["workspace","view"]}}}
+{"version":23,"id":10,"request":{"replay_events":{"after":37,"filters":["workspace","window"]}}}
 ```
 
 ```json
-{"version":21,"id":11,"request":{"resume_events":{"after":37,"filters":["workspace","view"]}}}
+{"version":23,"id":11,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
 ```
 
 ```json
-{"version":21,"id":11,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","view"],"status":"too_old","events":[]}}}}
+{"version":23,"id":11,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
 ```
 
 Success and failure echo the caller-chosen request ID. Error codes are
@@ -377,7 +376,8 @@ arguments.
 | Outputs | 32 |
 | Modes per output | 64 |
 | Workspaces | 576 |
-| Views | 256 |
+| Windows | 256 |
+| Layer-shell roots | 64 |
 | Input devices | 64 |
 
 The nonblocking calloop transport performs bounded work per wake. Slow,

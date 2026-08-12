@@ -136,7 +136,7 @@ from app-id. This helps when one app shows several windows wanting distinct
 icons.
 
 Sweets draws no title bars, so it does not paint the icon. It records the
-per-window **icon name** and exposes it through the IPC `views` query as
+per-window **icon name** and exposes it through the IPC `windows` query as
 `icon="<name>"`, so an IPC-driven bar can render it.
 
 Buffer-only icons are accepted but not surfaced, since text IPC cannot carry raw

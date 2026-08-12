@@ -76,14 +76,14 @@ sweets.window_rule({
 List mapped windows and their IDs:
 
 ```bash
-sweets msg views
+sweets msg windows
 ```
 
 Then inspect the immutable opening identity and resolved rule policy for one
-view:
+window:
 
 ```bash
-sweets msg rule VIEW_ID
+sweets msg window-rule WINDOW_ID
 ```
 
 The rule query reports the initial backend, app ID, title, X11 class and
@@ -203,7 +203,7 @@ sweets msg outputs
 
 A rule cannot select both `workspace` and `monitor`. If the named monitor is
 not connected, Sweets keeps the window on its normal fallback workspace and
-reports `monitor_unavailable` through `sweets msg rule VIEW_ID`.
+reports `monitor_unavailable` through `sweets msg window-rule WINDOW_ID`.
 
 A generic placement rule does not detach a transient window from its parent
 workspace. To move dialogs or transients deliberately, make the placement rule
@@ -307,7 +307,7 @@ When one rule contains a conflict, configuration validation rejects it. A
 conflict can also be created only after several rules match the same identity;
 that cannot be detected without a window to resolve. In that case Sweets uses
 the normal protocol opening policy for that window, logs a warning, and reports
-the conflict in `sweets msg rule VIEW_ID`.
+the conflict in `sweets msg window-rule WINDOW_ID`.
 
 One resolved configuration can retain up to 128 window rules across
 opening-only, appearance-only, and combined declarations. Each string can
