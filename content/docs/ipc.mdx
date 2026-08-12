@@ -18,6 +18,7 @@ sweets msg workspaces
 sweets msg workspace 2 DP-1
 sweets msg views
 sweets msg view 42
+sweets msg layers
 sweets msg batch --view 42 --input event7 --frame DP-1 --workspace-at 2 DP-1
 sweets msg replay-events 37 workspace view
 sweets msg resume-events 37 workspace view
@@ -73,6 +74,7 @@ rejected. Startup continues if IPC cannot be established.
 | `views` | mapped view identity, workspace/output, focus, state, and urgency |
 | `view VIEW_ID` | one mapped view in the same snapshot shape |
 | `rule VIEW_ID` | immutable resolved opening rule and diagnostics for one mapped view |
+| `layers` | live layer-shell identity, output/geometry, keyboard policy, and resolved opacity/blur state |
 | `inputs` | typed libinput devices, capabilities, settings, and switches |
 | `input INPUT_ID` | one input device in the same snapshot shape |
 | `frames` | per-output frame clock and presentation counters |
@@ -105,6 +107,16 @@ Singular queries avoid collecting full output, workspace, view, input, or frame
 lists. Input and output IDs are exact and case-sensitive, and view IDs are
 stable for the mapped lifetime. Unknown, removed, disconnected, or stale
 targets return `not_found`.
+
+`sweets msg layers` is the layer-rule troubleshooting view. It lists live root
+surfaces in stable-ID order and reports their exact namespace and current
+`background`, `bottom`, `top`, or `overlay` layer. The snapshot distinguishes
+the requested output from the currently resolved output, includes arranged
+global geometry and keyboard interactivity, and exposes resolved appearance:
+opacity, `inherit`/`force`/`veto` blur policy, effective blur mode, rule-mode
+override, global blur enablement, retained client blur demand, and current
+effect demand. Effect demand describes compositor policy, not whether a
+renderer allocation later succeeded. Independent XDG popups are omitted.
 
 Use one bounded batch when a panel needs several unrelated singular snapshots:
 

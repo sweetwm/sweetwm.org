@@ -31,6 +31,10 @@ sweets.window_rule({
 Rules are optional. Windows that do not match a rule use the normal Sweets and
 client opening policy, full compositor opacity, and no compositor-forced blur.
 
+Layer-shell surfaces use their own namespace/current-layer identity. Configure
+panels, launchers, notification surfaces, and wallpapers with
+[`sweets.layer_rule({ ... })`](/docs/configuration/layer-rules).
+
 ## Matchers
 
 A rule must contain at least one matcher and at least one opening or appearance

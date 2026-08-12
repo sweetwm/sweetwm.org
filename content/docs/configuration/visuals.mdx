@@ -1,6 +1,6 @@
 ---
 title: Visual Effects
-description: Live managed-window opacity, optimized or true scene blur, and standard client-controlled surface alpha.
+description: Live window and layer opacity, optimized or true scene blur, and standard client-controlled surface alpha.
 icon: Sparkles
 ---
 
@@ -9,6 +9,10 @@ The `opacity`, `blur`, and `blur_mode` properties of
 Wayland and XWayland windows. They use the same retained initial identity and
 ordered rule set as opening properties, but resolve live: a valid reload updates
 windows that are already open without rerunning placement or focus.
+
+[`sweets.layer_rule({ ... })`](/docs/configuration/layer-rules) exposes the same
+appearance fields for layer-shell roots, using exact `namespace` and current
+`layer` identity instead of window metadata.
 
 ```lua
 sweets.window_rule({
@@ -47,6 +51,11 @@ first and personal rules append afterward.
 
 Opening-only, appearance-only, and combined declarations share one limit of 128
 window rules and 32 KiB of retained matcher and opening-policy text.
+
+Layer rules use an independent 128-rule and 32-KiB budget. Their opacity covers
+the layer root and ordinary subsurfaces, while independent XDG popups remain
+outside the multiplier. See [Layer Rules](/docs/configuration/layer-rules) for
+the live identity, ordering, and popup boundaries.
 
 ## What becomes transparent
 
@@ -107,9 +116,10 @@ scene order. Sampling stops at the effect's physical bounds, so a neighboring
 window across a gap cannot bleed into its blurred edge.
 
 Forced window blur follows the presented content geometry and its effective
-rounded corners. A window rule can set `blur = false` to suppress an
+rounded corners. Forced layer blur follows the arranged layer-root geometry.
+A matching window or layer rule can set `blur = false` to suppress an
 earlier matching rule. `blur_mode` overrides the global mode for only
-that window. An application that already draws transparent pixels, such as
+that owner. An application that already draws transparent pixels, such as
 Foot, remains merely transparent unless it requests blur or matching
 window-rule appearance properties explicitly enable blur.
 
@@ -133,8 +143,9 @@ The global `enabled` switch still controls every effect. For a managed window,
 `blur = false` vetoes requests in its subtree. Otherwise a non-empty committed
 client region wins with its exact shape; `blur = true` supplies the rounded
 managed-window shape only when no non-empty client request is present. The
-window's `blur_mode` applies to both forms. Layer and popup effects without a
-managed owner use the global mode.
+window's `blur_mode` applies to both forms. A matching layer rule provides the
+same force, veto, and mode policy for its root and ordinary subsurfaces. Layer
+role popups remain independent and use the global mode for their own requests.
 
 Disabling blur does not erase committed client requests, so re-enabling it on
 reload takes effect without client resubmission. Destroying the effect object
@@ -157,7 +168,7 @@ deliberate whole-window policy and supplies its opacity to the complete managed
 root and ordinary subsurface tree. The final alpha is:
 
 ```text
-client pixel alpha × client surface multiplier × Sweets window opacity
+client pixel alpha × client surface multiplier × Sweets window/layer opacity
 ```
 
 Every factor is applied once. Destroying the modifier object restores its
@@ -172,11 +183,12 @@ cross-client control.
 ## Reload and capture behavior
 
 On every valid configuration reload, Sweets resolves all current managed
-windows from their retained initial identities, compares the effective old and
-new appearance, then installs the complete new generation atomically. An
+windows and layer roots from their typed identities, compares the effective old
+and new appearance, then installs each complete new rule snapshot atomically. An
 opacity change cannot configure, move, resize, focus, restack, or rerun opening
 rules. Title and app-ID updates after opening do not continuously restyle the
-window.
+window. A committed layer-shell layer change does re-resolve layer rules because
+current layer is part of that protocol identity; namespace remains fixed.
 
 The appearance survives workspace hiding, minimize and restore, unmap and
 remap, output moves, and XWayland surface association. A changed visible value
@@ -208,5 +220,5 @@ Removing the effects restores the existing primary-plane eligibility path when
 all other gates pass.
 
 Invalid types, non-finite numbers, values outside `0.0..=1.0`, unknown fields,
-or missing matchers/properties reject the complete reload and retain the last
-valid appearance.
+or missing matchers/properties in either rule namespace reject the complete
+reload and retain the last valid appearance.
