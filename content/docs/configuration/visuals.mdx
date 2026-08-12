@@ -117,6 +117,10 @@ window across a gap cannot bleed into its blurred edge.
 
 Forced window blur follows the presented content geometry and its effective
 rounded corners. Forced layer blur follows the arranged layer-root geometry.
+A layer rule can set `blur_ignore_alpha` from `0.0` through `1.0` to suppress
+forced blur beneath client pixels at or below that alpha. The comparison uses
+client alpha before whole-root rule opacity. Omitting it preserves the complete
+arranged geometry.
 A matching window or layer rule can set `blur = false` to suppress an
 earlier matching rule. `blur_mode` overrides the global mode for only
 that owner. An application that already draws transparent pixels, such as

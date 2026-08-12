@@ -74,7 +74,7 @@ rejected. Startup continues if IPC cannot be established.
 | `windows` | mapped window identity, workspace/output, focus, state, and urgency |
 | `window WINDOW_ID` | one mapped window in the same snapshot shape |
 | `window-rule WINDOW_ID` | immutable resolved opening rule and diagnostics for one mapped window |
-| `layers` | live layer-shell identity, output/geometry, keyboard policy, and resolved opacity/blur state |
+| `layers` | live layer-shell identity, output/geometry, keyboard policy, and resolved opacity/blur state including an optional alpha threshold |
 | `inputs` | typed libinput devices, capabilities, settings, and switches |
 | `input INPUT_ID` | one input device in the same snapshot shape |
 | `frames` | per-output frame clock and presentation counters |
@@ -309,7 +309,7 @@ do not cause repaint or polling loops.
 
 ## Stability
 
-Protocol v23 is the feature-frozen panel and automation surface. Version 23
+Protocol v24 is the feature-frozen panel and automation surface. Version 24
 uses `window` consistently across queries, IDs, snapshots, batch selectors,
 targeted actions, special-workspace membership, event filters, and event
 payloads. The removed `view` spellings are not aliases. Sweets will continue

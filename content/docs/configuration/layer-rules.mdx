@@ -11,11 +11,12 @@ identity and do not use window opening policy.
 
 ```lua
 sweets.layer_rule({
-  namespace = "waybar",
-  layer = "top",
+  namespace = "rofi",
+  layer = "overlay",
   opacity = 0.92,
   blur = true,
   blur_mode = "optimized",
+  blur_ignore_alpha = 0.35,
 })
 ```
 
@@ -49,6 +50,7 @@ layer.
 | `opacity` | number | Whole-root opacity from `0.0` through `1.0` |
 | `blur` | boolean | Force or suppress blur for the matching root tree |
 | `blur_mode` | string | Override the global mode with `"optimized"` or `"scene"` |
+| `blur_ignore_alpha` | number | Suppress forced blur where composed client alpha is at or below `0.0` through `1.0` |
 
 Opacity multiplies the root and all its ordinary subsurfaces once. Independent
 XDG popups are not part of that multiplier. A value of `0.0` makes the root
@@ -59,6 +61,21 @@ Blur is independent from transparency and still requires the global
 [`sweets.blur`](/docs/configuration/visuals#backdrop-blur) master switch.
 `blur_mode` changes the source used by an active effect but does not enable an
 effect by itself.
+
+`blur_ignore_alpha` shapes compositor-forced blur from the visible client
+pixels. It is useful for launchers that own a full-output transparent surface.
+The threshold uses client alpha before the rule's `opacity` multiplier:
+
+```lua
+sweets.layer_rule({
+  namespace = "rofi",
+  blur = true,
+  blur_ignore_alpha = 0.35,
+})
+```
+
+`0.0` excludes only fully transparent pixels. Higher values can also remove
+faint shadows. Omit the field to blur the complete arranged root geometry.
 
 ```lua
 sweets.blur({
@@ -79,7 +96,7 @@ sweets.layer_rule({
 subsurface tree has no non-empty client-requested blur region. A non-empty
 client region remains authoritative and retains its exact shape. `blur = false`
 vetoes client-requested blur in that root tree. The resolved `blur_mode` applies
-to either form.
+to either form. `blur_ignore_alpha` affects only the compositor-forced form.
 
 Role popups remain independent: layer-rule opacity, force, veto, and mode do not
 propagate into them. A popup that commits its own client-requested blur region
