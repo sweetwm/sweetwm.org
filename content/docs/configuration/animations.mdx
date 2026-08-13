@@ -5,9 +5,9 @@ icon: Sparkles
 ---
 
 <Callout type="info">
-  Sweets animates same-size managed-window movement with `window_move`.
-  Resizes, workspace changes, opening, and closing remain instant until their
-  animation families are implemented.
+  Sweets animates managed-window movement with `window_move` and ready layout or
+  mode size changes with `window_resize`. Workspace changes, opening, and
+  closing remain instant until their animation families are implemented.
 </Callout>
 
 ## Configuration
@@ -56,15 +56,16 @@ sweets.animations({
 
 | Key | Type | Default | Current behavior |
 | --- | --- | --- | --- |
-| `enabled` | Boolean | `true` | Master gate; disabling it also settles an active move |
+| `enabled` | Boolean | `true` | Master gate; disabling it settles active move and resize transitions |
 | `workspace_switch` | Table | See below | Validated; transitions remain instant |
 | `window_open` | Table | See below | Validated; transitions remain instant |
 | `window_move` | Table | See below | Animates eligible position-only changes |
-| `window_resize` | Table | See below | Validated; size changes remain instant |
+| `window_resize` | Table | See below | Animates eligible layout and mode geometry changes |
 | `window_close` | Table | See below | Validated; closes remain instant |
 
-For `window_move`, both gates must be enabled and its duration must be non-zero.
-The other child gates are retained for their later implementation slices.
+For `window_move` or `window_resize`, the master and family gates must be
+enabled and that family's duration must be non-zero. The other child gates are
+retained for their later implementation slices.
 
 ## Workspace switch
 
@@ -96,13 +97,27 @@ type later cannot expose a previously invalid value.
 Each table contains `enabled`, `duration`, and `curve`. Move and resize default
 to `250` milliseconds; close defaults to `200` milliseconds.
 
-`window_move` currently animates a managed window only when the ready
+`window_move` animates a managed window when the ready
 transaction changes its position without changing either its outer or content
 size. This includes eligible tiled reorders and other pure translations. The
 window's live root, subsurfaces, descendant XDG popups, border, corners, and
 backdrop effects travel together; Sweets does not configure the client on each
-frame. Size-changing operations remain instant until `window_resize` is
-implemented, so live client pixels are never stretched as a partial effect.
+frame.
+
+`window_resize` animates ready size-changing layout and mode transitions. This
+includes tiled reflow, keyboard resize, master-ratio and layout changes,
+floating/tiled changes, maximize/fullscreen transitions, survivor reflow after
+minimize or close, and eligible cross-output changes. The ordinary transaction
+fence still waits for covering client content before the animation starts.
+
+Source and target client pixels remain at their natural size. Sweets anchors a
+shared edge when possible, otherwise retains the normalized center, and
+crops/reveals source and target through disjoint portions of the interpolated
+content clip. They are never texture-scaled or composited over each other, so
+transparent clients do not darken. Borders, rounded geometry, and backdrop
+effects follow the intermediate owner rectangle. Descendant XDG popups move
+with their parent but their pixels are not resized. Direct pointer resize stays
+pointer-matched instead of adding a delayed animation.
 
 Rapid reversal starts from the latest pixels successfully submitted on each
 affected output. Pointer hit testing follows the translated window and popup,
@@ -134,11 +149,12 @@ non-finite numbers are rejected.
 
 A valid reload atomically installs settings for future animation work. An
 accepted transition keeps the duration and curve it started with, so ordinary
-edits do not alter motion already in flight. Disabling the master gate or
-`window_move`, or setting the move duration to zero, settles an active move at
-its stable target and damages the affected output once for cleanup. Other
-animation-only edits do not change layout or pixels. An invalid value rejects
-the complete candidate and preserves the last valid configuration, like every
-other Sweets section.
+edits do not alter motion already in flight. Disabling the master gate or an
+active family, or setting that family's duration to zero, settles matching
+transitions at their stable targets and damages affected outputs once for
+cleanup. Disabling move does not settle resize, and disabling resize does not
+settle move. Other animation-only edits do not change layout or pixels. An
+invalid value rejects the complete candidate and preserves the last valid
+configuration, like every other Sweets section.
 
 Use `sweets --check-config` to validate settings before a live reload.
