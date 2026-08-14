@@ -7,8 +7,8 @@ icon: Sparkles
 <Callout type="info">
   Sweets animates a managed window's first ready map with `window_open`,
   movement with `window_move`, and ready layout or mode size changes with
-  `window_resize`. Workspace changes and closing remain instant until their
-  animation families are implemented.
+  `window_resize`. An actual managed unmap or destroy fades with `window_close`
+  after survivor content is ready. Workspace changes remain instant.
 </Callout>
 
 ## Configuration
@@ -57,16 +57,16 @@ sweets.animations({
 
 | Key | Type | Default | Current behavior |
 | --- | --- | --- | --- |
-| `enabled` | Boolean | `true` | Master gate; disabling it settles active open, move, and resize transitions |
+| `enabled` | Boolean | `true` | Master gate; disabling it settles active open, move, resize, and close transitions |
 | `workspace_switch` | Table | See below | Validated; transitions remain instant |
 | `window_open` | Table | See below | Animates the first ready map of a managed window |
 | `window_move` | Table | See below | Animates eligible position-only changes |
 | `window_resize` | Table | See below | Animates eligible layout and mode geometry changes |
-| `window_close` | Table | See below | Validated; closes remain instant |
+| `window_close` | Table | See below | Fades an actual managed unmap or destroy after survivor readiness |
 
-For `window_open`, `window_move`, or `window_resize`, the master and family
-gates must be enabled and that family's duration must be non-zero. The other
-child gates are retained for their later implementation slices.
+For an implemented family, the master and family gates must be enabled and
+that family's duration must be non-zero. `workspace_switch` is retained for
+workspace animation support.
 
 ## Workspace switch
 
@@ -133,6 +133,14 @@ transparent clients do not darken. Borders, rounded geometry, and backdrop
 effects follow the intermediate owner rectangle. Descendant XDG popups move
 with their parent but their pixels are not resized. Direct pointer resize stays
 pointer-matched instead of adding a delayed animation.
+
+`window_close` starts only after an actual managed XDG or X11 unmap or destroy.
+A close request that the client ignores does not start it. The last complete
+window image stays at its captured alpha while surviving windows wait for ready
+buffers. At the atomic handoff, that image fades while survivor movement or
+resize starts from the same output frame. The closing image is visual-only and
+cannot receive focus, input, frame callbacks, or isolated window capture.
+Whole-output capture matches the displayed fade.
 
 Rapid reversal starts from the latest pixels successfully submitted on each
 affected output. Pointer hit testing follows the translated window and popup,
