@@ -29,6 +29,8 @@ sweets.animations({
         enabled = true,
         type = "fade",
         scale = 0.8,
+        direction = "down",
+        distance = 48,
         duration = 160,
         curve = { 0.33, 1.0, 0.68, 1.0 },
     },
@@ -49,6 +51,14 @@ sweets.animations({
         enabled = true,
         type = "fade",
         scale = 0.8,
+        direction = "down",
+        distance = 48,
+        duration = 160,
+        curve = { 0.33, 1.0, 0.68, 1.0 },
+    },
+
+    window_minimize = {
+        enabled = true,
         duration = 160,
         curve = { 0.33, 1.0, 0.68, 1.0 },
     },
@@ -59,10 +69,11 @@ sweets.animations({
 | --- | --- | --- |
 | `enabled` | `false` | Master switch for every animation family |
 | `workspace_switch` | Enabled, 220 ms | Translates explicit numbered-workspace switches on one output |
-| `window_open` | Fade, 0.8 scale, 160 ms | Fades or uniformly zooms the first complete map of a managed window |
+| `window_open` | Fade, 0.8 scale, down 48 px, 160 ms | Fades, zooms, or rigidly slides the first complete map of a managed window |
 | `window_move` | Enabled, 220 ms | Translates eligible same-output, same-size window moves |
 | `window_resize` | Enabled, 220 ms | Animates eligible same-output discrete resize batches |
-| `window_close` | Fade, 0.8 scale, 160 ms | Fades or uniformly shrinks the retained final image after an irreversible close |
+| `window_close` | Fade, 0.8 scale, down 48 px, 160 ms | Fades, shrinks, or rigidly slides the retained final image after an irreversible close |
+| `window_minimize` | Enabled, 160 ms | Reversibly fades a complete window during minimize and restore |
 
 The child switches matter only when the top-level `enabled` value is `true`.
 A duration of zero also makes that family immediate.
@@ -72,27 +83,59 @@ A duration of zero also makes that family immediate.
 `window_open` starts after a newly managed window has complete content ready to
 display. `type = "fade"` retains the original fade. `type = "zoom"` uniformly
 scales one complete content-and-border object from `scale` to its exact ready
-size while fading it in. The center remains fixed, text is never stretched on
-one axis, and the projected backdrop mask follows the same sample. Remapping an
-existing window does not replay the effect.
+size while fading it in. `type = "slide"` keeps that complete object at its
+natural size and translates it from the configured hidden endpoint while
+fading it in. Text, content, border, and the backdrop mask follow one sample.
+Remapping an existing window does not replay the effect.
 
 `scale` defaults to `0.8` and accepts finite values from `0.1` through `1.0`.
 The field remains validated and retained when `type = "fade"`, so changing the
-type later does not discard its tuning. A pointer button or interactive window
-grab settles an active zoom before input routing; keyboard focus and client
-geometry remain at the ready endpoint throughout.
+type later does not discard its tuning. `direction` accepts `"left"`,
+`"right"`, `"up"`, or `"down"`; `distance` is an integer from `0` through
+`4096` logical pixels. They default to `"down"` and `48` and affect only slide.
+A pointer button or interactive window grab settles an active zoom or slide
+before input routing; keyboard focus and client geometry remain at the ready
+endpoint throughout.
 
 `window_close` starts only after the client actually unmaps or destroys its
 window. A close request that the client refuses does not animate. Fade retains
 the final geometry while alpha reaches zero. Zoom flattens the detached content
 and border into one renderer-owned object, then uniformly shrinks it from scale
 `1.0` to the independently configured `window_close.scale` while fading out.
-Sibling reflow uses its own timeline, and client destruction cannot produce an
-empty frame or a second live copy beneath translucent pixels.
+Slide translates that same detached object toward its configured hidden
+endpoint without resizing it. Sibling reflow uses its own timeline, and client
+destruction cannot produce an empty frame or a second live copy beneath
+translucent pixels. Opening and closing slides remain clipped to their owning
+output even when the configured offset crosses an adjacent output.
 
 Opening and closing apply to managed Wayland toplevels and normal managed X11
 windows. Popups, layer surfaces, input methods, and X11 override-redirect
 windows do not use these families.
+
+## Window minimize and restore
+
+`window_minimize` currently accepts `enabled`, `duration`, and `curve`. It is
+deliberately fade-only; geometric minimize effect fields are rejected for now.
+
+Minimize changes focus and logical state immediately. A non-interactive,
+renderer-owned image of the complete window starts fading after sibling reflow
+is ready, then releases its snapshot and frame demand at zero alpha. Restore
+waits for complete current client content and final layout geometry.
+
+When restore interrupts a compatible outgoing fade, the same image reverses
+from the last frame accepted for presentation. A workspace, output, or geometry
+change uses a conservative ready fade-in at the destination instead, never a
+copy on both outputs. Activation and foreign-toplevel restore use the same
+path, and minimized-window recency is unchanged.
+
+If another minimize or restore arrives before the previous layout transaction
+has produced complete ready geometry, Sweets uses the immediate latest result
+for that operation. It does not layer an obsolete grid or stack slot over the
+new topology. Reversal remains continuous once the first ready handoff has
+started the fade.
+
+Calling `restore-minimized` when no minimized window remains is a true no-op;
+it does not capture or hold an unrelated in-progress resize animation.
 
 ## Window movement and resize
 
@@ -160,8 +203,10 @@ durations default to 160 ms.
 
 | Field | Type | Default | Allowed values |
 | --- | --- | --- | --- |
-| `type` | String | `"fade"` | `"fade"` or `"zoom"` |
+| `type` | String | `"fade"` | `"fade"`, `"zoom"`, or `"slide"` |
 | `scale` | Number | `0.8` | Finite `0.1` through `1.0` |
+| `direction` | String | `"down"` | `"left"`, `"right"`, `"up"`, or `"down"` |
+| `distance` | Integer | `48` | `0` through `4096` logical pixels |
 
 `initial_scale` is not a valid field; the public zoom field is named `scale`.
 
@@ -187,8 +232,10 @@ entries are invalid. `{ 0.0, 0.0, 1.0, 1.0 }` is linear.
 
 ## Reload behavior
 
-A valid reload changes later transitions. An active transition keeps the type,
-scale, curve, and duration with which it started.
+A valid reload changes later transitions. An active transition keeps the
+direction, distance, scale, curve, and duration with which it started. Changing
+its effect type settles the active presentation once before later transitions
+use the new type.
 
 Disabling the master switch or an active family settles that family once and
 releases its resources. Setting its duration to zero has the same effect. An
