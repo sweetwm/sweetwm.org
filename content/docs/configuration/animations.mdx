@@ -1,20 +1,18 @@
 ---
 title: Animations
-description: Validated animation settings and current implementation status.
+description: Configure window and workspace transitions.
 icon: Sparkles
 ---
 
-<Callout type="info">
-  Sweets animates a managed window's first ready map with `window_open`,
-  movement with `window_move`, and ready layout or mode size changes with
-  `window_resize`. An actual managed unmap or destroy fades with `window_close`
-  after survivor content is ready. Workspace changes remain instant.
-</Callout>
+Animations are disabled by default. Enable the master switch to use the
+accepted transition families. Unsupported operations keep the normal immediate
+presentation.
 
 ## Configuration
 
-Declare `sweets.animations({ ... })` at most once in each installed or user
-configuration layer. Every field is optional and inherits the built-in default.
+Declare `sweets.animations({ ... })` at most once in each installed or personal
+configuration layer. Personal fields override installed fields. Omitted fields
+inherit the lower layer or built-in default.
 
 ```lua
 sweets.animations({
@@ -24,160 +22,183 @@ sweets.animations({
         enabled = true,
         duration = 220,
         direction = "auto",
-        curve = "0.33,1.0,0.68,1.0",
+        curve = { 0.33, 1.0, 0.68, 1.0 },
     },
 
     window_open = {
         enabled = true,
         type = "fade",
-        initial_scale = 0.8,
-        duration = 200,
-        curve = "0.33,1.0,0.68,1.0",
+        scale = 0.8,
+        duration = 160,
+        curve = { 0.33, 1.0, 0.68, 1.0 },
     },
 
     window_move = {
         enabled = true,
-        duration = 250,
-        curve = "0.33,1.0,0.68,1.0",
+        duration = 220,
+        curve = { 0.33, 1.0, 0.68, 1.0 },
     },
 
     window_resize = {
         enabled = true,
-        duration = 250,
-        curve = "0.33,1.0,0.68,1.0",
+        duration = 220,
+        curve = { 0.33, 1.0, 0.68, 1.0 },
     },
 
     window_close = {
         enabled = true,
-        duration = 200,
-        curve = "0.33,1.0,0.68,1.0",
+        type = "fade",
+        scale = 0.8,
+        duration = 160,
+        curve = { 0.33, 1.0, 0.68, 1.0 },
     },
 })
 ```
 
-| Key | Type | Default | Current behavior |
-| --- | --- | --- | --- |
-| `enabled` | Boolean | `true` | Master gate; disabling it settles active open, move, resize, and close transitions |
-| `workspace_switch` | Table | See below | Validated; transitions remain instant |
-| `window_open` | Table | See below | Animates the first ready map of a managed window |
-| `window_move` | Table | See below | Animates eligible position-only changes |
-| `window_resize` | Table | See below | Animates eligible layout and mode geometry changes |
-| `window_close` | Table | See below | Fades an actual managed unmap or destroy after survivor readiness |
+| Key | Default | Behavior |
+| --- | --- | --- |
+| `enabled` | `false` | Master switch for every animation family |
+| `workspace_switch` | Enabled, 220 ms | Translates explicit numbered-workspace switches on one output |
+| `window_open` | Fade, 0.8 scale, 160 ms | Fades or uniformly zooms the first complete map of a managed window |
+| `window_move` | Enabled, 220 ms | Translates eligible same-output, same-size window moves |
+| `window_resize` | Enabled, 220 ms | Animates eligible same-output discrete resize batches |
+| `window_close` | Fade, 0.8 scale, 160 ms | Fades or uniformly shrinks the retained final image after an irreversible close |
 
-For an implemented family, the master and family gates must be enabled and
-that family's duration must be non-zero. `workspace_switch` is retained for
-workspace animation support.
+The child switches matter only when the top-level `enabled` value is `true`.
+A duration of zero also makes that family immediate.
 
-## Workspace switch
+## Window open and close
+
+`window_open` starts after a newly managed window has complete content ready to
+display. `type = "fade"` retains the original fade. `type = "zoom"` uniformly
+scales one complete content-and-border object from `scale` to its exact ready
+size while fading it in. The center remains fixed, text is never stretched on
+one axis, and the projected backdrop mask follows the same sample. Remapping an
+existing window does not replay the effect.
+
+`scale` defaults to `0.8` and accepts finite values from `0.1` through `1.0`.
+The field remains validated and retained when `type = "fade"`, so changing the
+type later does not discard its tuning. A pointer button or interactive window
+grab settles an active zoom before input routing; keyboard focus and client
+geometry remain at the ready endpoint throughout.
+
+`window_close` starts only after the client actually unmaps or destroys its
+window. A close request that the client refuses does not animate. Fade retains
+the final geometry while alpha reaches zero. Zoom flattens the detached content
+and border into one renderer-owned object, then uniformly shrinks it from scale
+`1.0` to the independently configured `window_close.scale` while fading out.
+Sibling reflow uses its own timeline, and client destruction cannot produce an
+empty frame or a second live copy beneath translucent pixels.
+
+Opening and closing apply to managed Wayland toplevels and normal managed X11
+windows. Popups, layer surfaces, input methods, and X11 override-redirect
+windows do not use these families.
+
+## Window movement and resize
+
+`window_move` animates a complete window between ready positions on one output.
+The client content, popups, border, corners, and backdrop effect move together.
+
+`window_resize` handles ready, discrete layout changes on one output. It can
+animate coordinated changes to several windows with one shared timeline.
+Sweets crops a complete natural-size image during a size change. It does not
+stretch or crossfade client content.
+
+Some size changes cannot be represented from one complete image. Those changes
+use the immediate ready result. Popup pixels also wait for the resize endpoint.
+
+Interactive pointer move and resize stay pointer-matched and immediate.
+Cross-output window movement remains immediate. Visibility-changing Deck and
+Monocle operations, multi-window fullscreen changes, and recovery operations
+may also use the immediate path.
+
+## Workspace switching
+
+`workspace_switch` animates successful explicit switches between numbered
+workspaces on one output. The outgoing and incoming windows remain clipped to
+that output.
+
+`direction` accepts these values:
+
+| Value | Behavior |
+| --- | --- |
+| `"auto"` | Horizontal movement based on workspace number |
+| `"horizontal"` | Always use the horizontal axis |
+| `"vertical"` | Always use the vertical axis |
+
+Special-workspace changes, cross-output window migration, output repair, and
+workspace changes interrupted by a grab or secure lock remain immediate.
+
+## Interruptions and fallback
+
+A compatible rapid reversal continues from the most recently displayed visual
+position. It does not restart from the old endpoint.
+
+An incompatible operation settles to a complete ready result before continuing.
+Missing renderer resources, output changes, secure lock, or a client-readiness
+timeout also use that result. Sweets does not show a placeholder, empty slot,
+or partially prepared sibling layout.
+
+Whole-output screenshots and recordings include the displayed animation.
+A detached closing image is visual-only and is not available through isolated
+window capture.
+
+## Family settings
+
+Every family accepts these fields:
 
 | Field | Type | Default | Allowed values |
 | --- | --- | --- | --- |
 | `enabled` | Boolean | `true` | `true` or `false` |
-| `duration` | Integer | `220` | `0` through `5000` milliseconds |
-| `direction` | String | `"auto"` | `"auto"`, `"horizontal"`, or `"vertical"` |
-| `curve` | String | `"0.33,1.0,0.68,1.0"` | Four bounded cubic-bezier control points |
+| `duration` | Integer | Family-specific | `0` through `5000` milliseconds |
+| `curve` | Four-number array | `{ 0.33, 1.0, 0.68, 1.0 }` | A bounded cubic Bézier curve |
 
-`"auto"` will choose a safe axis from output topology. Explicit horizontal or
-vertical motion will still be clipped to the output that owns the workspace.
+Workspace, move, and resize durations default to 220 ms. Open and close
+durations default to 160 ms.
 
-## Window open
+`window_open` and `window_close` additionally accept these fields independently:
 
 | Field | Type | Default | Allowed values |
 | --- | --- | --- | --- |
-| `enabled` | Boolean | `true` | `true` or `false` |
 | `type` | String | `"fade"` | `"fade"` or `"zoom"` |
-| `initial_scale` | Number | `0.8` | Finite value from `0.1` through `1.0` |
-| `duration` | Integer | `200` | `0` through `5000` milliseconds |
-| `curve` | String | `"0.33,1.0,0.68,1.0"` | Four bounded cubic-bezier control points |
+| `scale` | Number | `0.8` | Finite `0.1` through `1.0` |
 
-`initial_scale` is always validated, even when `type = "fade"`, so changing the
-type later cannot expose a previously invalid value.
-
-`window_open` begins only after the first successful map has ready client
-content and the ordinary presentation transaction accepts its final target.
-It applies once to managed XDG toplevels and normal managed X11 windows;
-unmap/remap, metadata changes, popup maps, layer surfaces, input-method
-surfaces, and X11 override-redirect windows do not replay it.
-
-`type = "fade"` multiplies the complete managed owner once, including its
-border and rounded content. `type = "zoom"` grows the ready client surface tree,
-border, rounding, and backdrop-effect mask around the final window center while
-leaving configure and client geometry final. Pointer hit testing follows the
-visible projected bounds. Existing descendant popups participate in fade; a
-zoom keeps separately owned popup trees hidden until the root reaches its
-stable target, and a later popup map never restarts the opening transition.
-
-## Window move, resize, and close
-
-Each table contains `enabled`, `duration`, and `curve`. Move and resize default
-to `250` milliseconds; close defaults to `200` milliseconds.
-
-`window_move` animates a managed window when the ready
-transaction changes its position without changing either its outer or content
-size. This includes eligible tiled reorders and other pure translations. The
-window's live root, subsurfaces, descendant XDG popups, border, corners, and
-backdrop effects travel together; Sweets does not configure the client on each
-frame.
-
-`window_resize` animates ready size-changing layout and mode transitions. This
-includes tiled reflow, keyboard resize, master-ratio and layout changes,
-floating/tiled changes, maximize/fullscreen transitions, survivor reflow after
-minimize or close, and eligible cross-output changes. The ordinary transaction
-fence still waits for covering client content before the animation starts.
-
-Source and target client pixels remain at their natural size. Sweets anchors a
-shared edge when possible, otherwise retains the normalized center, and
-crops/reveals source and target through disjoint portions of the interpolated
-content clip. They are never texture-scaled or composited over each other, so
-transparent clients do not darken. Borders, rounded geometry, and backdrop
-effects follow the intermediate owner rectangle. Descendant XDG popups move
-with their parent but their pixels are not resized. Direct pointer resize stays
-pointer-matched instead of adding a delayed animation.
-
-`window_close` starts only after an actual managed XDG or X11 unmap or destroy.
-A close request that the client ignores does not start it. The last complete
-window image stays at its captured alpha while surviving windows wait for ready
-buffers. At the atomic handoff, that image fades while survivor movement or
-resize starts from the same output frame. The closing image is visual-only and
-cannot receive focus, input, frame callbacks, or isolated window capture.
-Whole-output capture matches the displayed fade.
-
-Rapid reversal starts from the latest pixels successfully submitted on each
-affected output. Pointer hit testing follows the translated window and popup,
-but animation does not synthesize pointer motion or focus changes.
+`initial_scale` is not a valid field; the public zoom field is named `scale`.
 
 ## Curves
 
-`curve` must be one string containing exactly four comma-separated finite
-numbers in CSS cubic-bezier order:
+`curve` is a Lua array in CSS cubic Bézier order:
 
 ```lua
-local quick = "0.46,1.0,0.29,0.99"
+local quick = { 0.46, 1.0, 0.29, 0.99 }
 
 sweets.animations({
+    enabled = true,
     window_move = { duration = 180, curve = quick },
 })
 ```
 
-The first and third values (`x1` and `x2`) must be between `0.0` and `1.0`.
-The second and fourth values (`y1` and `y2`) may range from `-4.0` through
-`4.0`, permitting bounded overshoot. Whitespace around components is accepted.
-Curve tables, names such as `"ease-out"`, missing or extra components, and
-non-finite numbers are rejected.
+The first and third entries must be between `0.0` and `1.0`. The second and
+fourth entries may be between `-4.0` and `4.0`. The array must contain exactly
+four finite numbers.
 
-`"0.0,0.0,1.0,1.0"` is linear. The built-in
-`"0.33,1.0,0.68,1.0"` is a short ease-out.
+Named curves, strings, named table fields, and arrays with missing or extra
+entries are invalid. `{ 0.0, 0.0, 1.0, 1.0 }` is linear.
 
 ## Reload behavior
 
-A valid reload atomically installs settings for future animation work. An
-accepted transition keeps the duration and curve it started with, so ordinary
-edits do not alter motion already in flight. Disabling the master gate or an
-active family, or setting that family's duration to zero, settles matching
-transitions at their stable targets and damages affected outputs once for
-cleanup. Disabling one implemented family does not settle either of the other
-two. Other animation-only edits do not change layout or pixels. An
-invalid value rejects the complete candidate and preserves the last valid
-configuration, like every other Sweets section.
+A valid reload changes later transitions. An active transition keeps the type,
+scale, curve, and duration with which it started.
 
-Use `sweets --check-config` to validate settings before a live reload.
+Disabling the master switch or an active family settles that family once and
+releases its resources. Setting its duration to zero has the same effect. An
+invalid reload keeps the last valid configuration.
+
+Validate an edited file before reloading:
+
+```sh
+sweets --check-config ~/.config/sweets/sweets.lua
+```
+
+For performance counters and renderer fallback diagnostics, see
+[Performance Diagnostics](/docs/running/performance-diagnostics#animation-lifecycle-and-snapshot-ownership).

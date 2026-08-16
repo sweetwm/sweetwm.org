@@ -13,7 +13,7 @@ Start Sweets with the profiler in its inherited environment:
 SWEETS_PROFILE_RENDER=1 sweets
 ```
 
-Only the exact value `1` enables it. This is a startup diagnostic, not a Lua
+The values `1` and `true` enable it. This is a startup diagnostic, not a Lua
 option. Calling `sweets.env()` cannot enable it because that API changes the
 environment inherited by programs Sweets launches, not Sweets itself.
 
@@ -155,6 +155,27 @@ renders. A background commit can rerender and reblur without allocating a new
 resource set. A noise-only edit changes none of those work counters. The
 existing bounded summary is the only log site; there is no per-frame cache
 message.
+
+## Animation lifecycle and snapshot ownership
+
+The same opt-in setting enables one backend-neutral `animation lifecycle
+profile` summary at most every five seconds while frames are being processed.
+It works on both nested and native backends and creates no timer or idle redraw.
+
+The summary reports submitted, no-damage, and endpoint-cleanup frames;
+transition starts and interruption retargets; active transition/output maxima;
+renderer fallbacks; and offscreen animation-snapshot create, reuse, release,
+failure, live-count, and pixel maxima. Separate `close_snapshots_*` fields cover
+retained closing-window content. Counts are aggregate and never include window
+IDs, titles, application IDs, or pixels.
+
+`max_failure_latches` shows the largest renderer-local set of failed snapshot
+qualifications. `failure_overflow_latched=true` means that set reached its hard
+bound: unseen snapshot requests then take the ordinary non-animated fallback
+until transition cleanup frees a latch slot. They are not retried once per
+frame. A settled workload should show no new starts, snapshots, failures, or
+submissions; cumulative creates and releases should converge after the final
+cleanup frame.
 
 ## Overhead and privacy
 
