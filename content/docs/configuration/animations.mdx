@@ -59,6 +59,10 @@ sweets.animations({
 
     window_minimize = {
         enabled = true,
+        type = "fade",
+        scale = 0.8,
+        direction = "down",
+        distance = 48,
         duration = 160,
         curve = { 0.33, 1.0, 0.68, 1.0 },
     },
@@ -73,7 +77,7 @@ sweets.animations({
 | `window_move` | Enabled, 220 ms | Translates eligible same-output, same-size window moves |
 | `window_resize` | Enabled, 220 ms | Animates eligible same-output discrete resize batches |
 | `window_close` | Fade, 0.8 scale, down 48 px, 160 ms | Fades, shrinks, or rigidly slides the retained final image after an irreversible close |
-| `window_minimize` | Enabled, 160 ms | Reversibly fades a complete window during minimize and restore |
+| `window_minimize` | Fade, 0.8 scale, down 48 px, 160 ms | Reversibly fades, zooms, or rigidly slides a complete window during minimize and restore |
 
 The child switches matter only when the top-level `enabled` value is `true`.
 A duration of zero also makes that family immediate.
@@ -114,19 +118,22 @@ windows do not use these families.
 
 ## Window minimize and restore
 
-`window_minimize` currently accepts `enabled`, `duration`, and `curve`. It is
-deliberately fade-only; geometric minimize effect fields are rejected for now.
+`window_minimize` accepts the same `type`, `scale`, `direction`, and `distance`
+fields as window open and close, in addition to `enabled`, `duration`, and
+`curve`. Fade changes only alpha. Zoom scales the complete window uniformly
+about its center. Slide translates it rigidly toward the configured offset;
+Sweets does not infer a taskbar or panel target.
 
 Minimize changes focus and logical state immediately. A non-interactive,
 renderer-owned image of the complete window starts fading after sibling reflow
 is ready, then releases its snapshot and frame demand at zero alpha. Restore
 waits for complete current client content and final layout geometry.
 
-When restore interrupts a compatible outgoing fade, the same image reverses
-from the last frame accepted for presentation. A workspace, output, or geometry
-change uses a conservative ready fade-in at the destination instead, never a
-copy on both outputs. Activation and foreign-toplevel restore use the same
-path, and minimized-window recency is unchanged.
+When restore interrupts a compatible outgoing effect, the same image reverses
+from the last alpha, scale, and translation accepted for presentation. A
+workspace, output, or geometry change uses a conservative ready effect at the
+destination instead, never a copy on both outputs. Activation and foreign-
+toplevel restore use the same path, and minimized-window recency is unchanged.
 
 If another minimize or restore arrives before the previous layout transaction
 has produced complete ready geometry, Sweets uses the immediate latest result
@@ -147,13 +154,25 @@ animate coordinated changes to several windows with one shared timeline.
 Sweets crops a complete natural-size image during a size change. It does not
 stretch or crossfade client content.
 
-Some size changes cannot be represented from one complete image. Those changes
-use the immediate ready result. Popup pixels also wait for the resize endpoint.
+Some size changes cannot be represented from one complete image. During an
+explicit layout or master-position action, Sweets then keeps each affected
+window at its complete final ready size and translates it from the old slot
+origin to the new slot using `window_move`. Width and height are not animated
+in this fallback. Other unrepresentable resize operations remain immediate.
+Popup pixels also wait for the resize endpoint.
 
-Interactive pointer move and resize stay pointer-matched and immediate.
-Cross-output window movement remains immediate. Visibility-changing Deck and
-Monocle operations, multi-window fullscreen changes, and recovery operations
-may also use the immediate path.
+Interactive pointer move and resize stay pointer-matched and immediate. During
+a tiled move, vacated siblings may use coordinated relayout and a same-output
+drop may animate the dragged window from its released geometry into the selected
+slot. Cross-output window movement, visibility-changing Deck/Monocle membership,
+multi-window fullscreen changes, and recovery operations remain immediate.
+
+Closing a tiled window is a safe removal-only exception. Sweets retains the
+departing complete window, waits for all affected survivor buffers, then starts
+the close effect and coordinated survivor resize together. Rapid closes follow
+the latest client-ready transaction. A change that also reveals or adds a
+window, times out, or cannot preserve complete natural-size content stays on
+the immediate path.
 
 ## Workspace switching
 
@@ -177,10 +196,43 @@ workspace changes interrupted by a grab or secure lock remain immediate.
 A compatible rapid reversal continues from the most recently displayed visual
 position. It does not restart from the old endpoint.
 
-An incompatible operation settles to a complete ready result before continuing.
-Missing renderer resources, output changes, secure lock, or a client-readiness
-timeout also use that result. Sweets does not show a placeholder, empty slot,
-or partially prepared sibling layout.
+If another discrete operation arrives before the earlier layout transaction has
+reached its first renderer materialization fence, Sweets skips the unshown
+intermediate target and prepares only the latest result from the last displayed
+presentation. Close and minimize readiness ownership follows that latest
+transaction, so a rapid mixed sequence cannot strand a detached image.
+
+If that operation arrives while a newly opened window has not yet submitted its
+first animation frame, Sweets waits for that one renderer-owned image before
+continuing the transaction. The newcomer remains owned exclusively by its
+opening effect at final geometry; it is never treated as part of the old layout.
+Only windows that were already displayed enter sibling relayout, so they animate
+from pixels that actually appeared instead of dropping the entire resize batch
+to an immediate fallback.
+
+Interactive pointer move and resize are intentionally different. Every ready
+intermediate client geometry is displayed immediately, then the next queued
+pointer target begins. Resize suppresses cosmetic relayout and retains that
+ownership through its last client-ready completion after release, so it has no
+movement or resize animation tail. A tiled move instead keeps only the dragged
+root pointer-matched; vacated siblings and final same-output placement remain
+animation-eligible. Direct manipulation stays responsive whether animations are
+enabled or disabled. While the first sibling reflow waits for client-ready
+buffers, Sweets keeps the last complete source object below the live roots as a
+vacated-slot cover. The cover retires with that exact transaction barrier, so
+neither animated nor non-animated grabs briefly expose the wallpaper.
+
+After an animation has displayed a frame, a compatible operation starts from
+that renderer-accepted frame. An incompatible operation, missing renderer
+resources, output change, secure lock, or client-readiness timeout uses one
+complete ready result. A pointer grab takes over on its first motion. Sweets
+does not show a placeholder, empty slot, duplicated window, or partially
+prepared sibling layout.
+
+Reloading a changed animation family settles that family's active transition
+once; the new curve, duration, or effect applies to later transitions. Turning
+off the master switch settles all active families without changing the final
+non-animated layout.
 
 Whole-output screenshots and recordings include the displayed animation.
 A detached closing image is visual-only and is not available through isolated
@@ -199,7 +251,8 @@ Every family accepts these fields:
 Workspace, move, and resize durations default to 220 ms. Open and close
 durations default to 160 ms.
 
-`window_open` and `window_close` additionally accept these fields independently:
+`window_open`, `window_close`, and `window_minimize` additionally accept these
+fields independently:
 
 | Field | Type | Default | Allowed values |
 | --- | --- | --- | --- |
