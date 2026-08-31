@@ -25,6 +25,16 @@ sweets.animations({
         curve = { 0.33, 1.0, 0.68, 1.0 },
     },
 
+    special_workspace = {
+        enabled = true,
+        type = "fade",
+        scale = 0.8,
+        direction = "down",
+        distance = 48,
+        duration = 220,
+        curve = { 0.33, 1.0, 0.68, 1.0 },
+    },
+
     window_open = {
         enabled = true,
         type = "fade",
@@ -66,6 +76,15 @@ sweets.animations({
         duration = 160,
         curve = { 0.33, 1.0, 0.68, 1.0 },
     },
+
+    layer_open = {
+        enabled = true,
+        type = "fade",
+        direction = "auto",
+        distance = 48,
+        duration = 160,
+        curve = { 0.33, 1.0, 0.68, 1.0 },
+    },
 })
 ```
 
@@ -73,11 +92,13 @@ sweets.animations({
 | --- | --- | --- |
 | `enabled` | `false` | Master switch for every animation family |
 | `workspace_switch` | Enabled, 220 ms | Translates explicit numbered-workspace switches on one output |
+| `special_workspace` | Fade, 0.8 scale, down 48 px, 220 ms | Fades, zooms, or rigidly slides the special-workspace overlay |
 | `window_open` | Fade, 0.8 scale, down 48 px, 160 ms | Fades, zooms, or rigidly slides the first complete map of a managed window |
-| `window_move` | Enabled, 220 ms | Translates eligible same-output, same-size window moves |
-| `window_resize` | Enabled, 220 ms | Animates eligible same-output discrete resize batches |
+| `window_move` | Enabled, 220 ms | Translates eligible window moves, including tiled mouse drops and `drag_center_cursor` |
+| `window_resize` | Enabled, 220 ms | Animates eligible discrete resize batches; fullscreen changes stay immediate |
 | `window_close` | Fade, 0.8 scale, down 48 px, 160 ms | Fades, shrinks, or rigidly slides the retained final image after an irreversible close |
 | `window_minimize` | Fade, 0.8 scale, down 48 px, 160 ms | Reversibly fades, zooms, or rigidly slides a complete window during minimize and restore |
+| `layer_open` | Fade, auto 48 px, 160 ms | Fades or slides a layer-shell surface that reserves no space as it appears |
 
 The child switches matter only when the top-level `enabled` value is `true`.
 A duration of zero also makes that family immediate.
@@ -113,8 +134,106 @@ translucent pixels. Opening and closing slides remain clipped to their owning
 output even when the configured offset crosses an adjacent output.
 
 Opening and closing apply to managed Wayland toplevels and normal managed X11
-windows. Popups, layer surfaces, input methods, and X11 override-redirect
-windows do not use these families.
+windows. Popups, input methods, and X11 override-redirect windows do not use
+these families. Layer-shell surfaces use `layer_open` instead.
+
+## Layer surfaces
+
+`layer_open` animates a layer-shell surface appearing: an application launcher,
+a notification, an on-screen display. `type` accepts `"fade"` and `"slide"`.
+There is no `"zoom"` and no `scale`, because the compositor draws a layer
+surface from its live content and can move or blend it but not resize it.
+`direction` and `distance` affect only slide. `direction` defaults to `"auto"`,
+which slides the surface from the edge it is anchored to; it also accepts a
+fixed `"left"`, `"right"`, `"up"`, or `"down"`.
+
+A slide does not fade. The surface travels in already whole, because it comes
+from beyond the edge it is anchored to rather than appearing out of nothing
+where it lands. Use `type = "fade"` for a surface that should fade in. Window
+animations differ here: a window slides a short distance within the layout and
+fades as it does.
+
+A surface anchored to one edge, or to that edge and both perpendicular ones,
+enters from that edge - a bar slides down from the top, a dock in from the
+left.
+
+A surface anchored to a corner enters from the left or right edge of that
+corner. A notification in the top right slides in from the right, and one in
+the bottom left from the left. Every surface in a stack enters the same way.
+
+Two anchors name no edge at all: all four edges, and none. A centred launcher
+is the common case. Those slide up from below and leave downward. `type`
+decides whether the surface travels, so use `type = "fade"` if you want one to
+fade instead.
+
+To enter a surface from another direction - a corner-anchored one from the top,
+or a centred one from the left - give it a direction of its own with a layer
+rule rather than fixing `direction` here:
+
+```lua
+sweets.layer_rule({ namespace = "sweetwall", animation_direction = "left" })
+```
+
+See [layer rules](/docs/configuration/layer-rules#appearance-properties) for
+how that override interacts with `direction`.
+
+Sweets animates a layer surface only when it does not change the usable work
+area, and only on the `top` and `overlay` layers. A bar that reserves space
+appears immediately, because the windows it displaces resize at that same
+moment and an animation would show the surface and the windows disagreeing.
+Wallpapers and other `background` or `bottom` surfaces are excluded.
+
+Input and layout always use the surface's settled position. A launcher accepts
+keystrokes and clicks where it will finally sit, from the first frame, even
+while it is still sliding in.
+
+To turn the animation off for one surface, use a layer rule:
+
+```lua
+sweets.layer_rule({ namespace = "swaync", animation = false })
+```
+
+Later rules win, and a rule may carry `animation` and nothing else. Reloading
+affects surfaces that map afterwards; an animation already running is left
+alone.
+
+A popup belonging to an animating surface moves with it, and so does the
+surface's backdrop blur. The blur stays at full strength for the whole
+animation rather than fading in with the surface: a backdrop is a treatment of
+what lies behind a surface, so fading it would blend the blurred and unblurred
+wallpaper together instead of producing less blur.
+
+## Layer close
+
+`layer_close` animates a layer-shell surface leaving the screen. It takes the
+same fields as `layer_open`, including `direction = "auto"`.
+
+The eligibility rules are the ones for `layer_open`, checked again when the
+surface leaves. A surface that reserved space with an exclusive zone does not
+animate out, because the windows it displaced resize the moment it unmaps. A
+`background` or `bottom` surface does not animate out. A `layer_rule` with
+`animation = false` turns off both halves.
+
+A surface dismissed before it finished arriving still animates out. It leaves
+from where it had reached, not from the position it never got to, so a launcher
+closed halfway in travels back out from halfway.
+
+`auto` uses the same edge for both halves, so a surface slides back out the way
+it came in. A top-anchored bar slides up whether it is arriving or leaving; no
+opposite direction is configured.
+
+A closing slide does not fade, the same as an opening one. It travels out
+whole, so what controls how far it goes is `distance`. Set it large enough to
+carry the surface off the screen; a distance too small leaves the surface
+visible when the animation ends, and it disappears in one frame.
+
+The backdrop blur does not fade either, for the reason above.
+
+```lua
+sweets.animations({
+    layer_close = { enabled = true, type = "slide", duration = 160 },
+})
+```
 
 ## Window minimize and restore
 
@@ -146,25 +265,83 @@ it does not capture or hold an unrelated in-progress resize animation.
 
 ## Window movement and resize
 
-`window_move` animates a complete window between ready positions on one output.
-The client content, popups, border, corners, and backdrop effect move together.
+`window_move` animates a complete window between ready positions. The client
+content, popups, border, corners, and backdrop effect move together.
 
-`window_resize` handles ready, discrete layout changes on one output. It can
-animate coordinated changes to several windows with one shared timeline.
+It also times the slide that `drag_center_cursor` uses when a `MOD`+left drag
+centers a tiled window under the pointer. That slide is purely visual and never
+delays the drag; see [`drag_center_cursor`](/docs/configuration/general#drag_center_cursor).
+Layout and master-position movement stays clipped to its owning output, even
+when intermediate geometry or a final-size proxy reaches the output edge. Rapid
+repeated actions retain that boundary while the accepted frame waits for its
+replacement animation.
+
+A window you send to another monitor is the exception, and so is one you drag
+across the seam. Those travel across both screens and are drawn on each. Their
+neighbours on both monitors animate their own reflow at the same time.
+
+Moving a window on again while it is still travelling retargets it from where it
+is, including onto a third monitor. Pressing a movement key when the window is
+already at the edge of its layout does nothing and leaves any running animation
+running.
+
+`window_resize` handles ready, discrete layout changes. It can animate
+coordinated changes to several windows with one shared timeline. A window moved
+to another monitor resizes into its new slot as it travels.
 Sweets crops a complete natural-size image during a size change. It does not
-stretch or crossfade client content.
+stretch or crossfade client content. For client-decorated windows, readiness
+includes the effective window geometry's retained position inside the committed
+root surface, so an inset but undersized frame cannot start an incomplete
+animation. The final snapshot reuses that committed window-geometry result;
+imported render-element bounds do not create a second, stricter readiness rule.
+If a changed transaction member still has non-covering committed content while
+its configure is already cached, Sweets issues one fresh configure and waits for
+that serial, even when the held and destination sizes compare equal. Once every
+fence is ready, all blocked surface commits are applied before snapshot capture
+begins. Already-covering and unchanged views receive no redundant configures.
 
-Some size changes cannot be represented from one complete image. During an
-explicit layout or master-position action, Sweets then keeps each affected
-window at its complete final ready size and translates it from the old slot
-origin to the new slot using `window_move`. Width and height are not animated
-in this fallback. Other unrepresentable resize operations remain immediate.
+A size change may grow one axis while it shrinks the other. Moving a stack
+window into a narrow master area does this. Sweets animates the size through
+the smaller of the two shapes, reaching it halfway, so each frame still comes
+from one complete image. These changes animate at every master ratio and in
+every layout.
+
+A dropped window animates its size in both directions. Dropping a window into
+a smaller slot shrinks it into that slot, and dropping one into a larger slot
+grows it, each from the geometry you released it at. The windows that make room
+resize normally, from whichever edge their new slot moves.
+
+A few operations still translate a window at its final size instead of
+animating its size. An explicit layout, master-position, or keyboard output
+move translates when the size change cannot be animated, for example because
+`window_resize` is disabled. The proxy normally starts at the old slot origin.
+If aspect-changing master slots share that origin, Sweets centers the proxy
+along the axis where it fits so the master still visibly repositions.
+
+Fullscreen is immediate in both directions. Entering or leaving fullscreen is
+the point at which an application rearranges what it draws, such as a browser
+replacing its whole window with a video. Animating the window's size across that
+change shows part of the new content growing out of the old window, which reads
+as two separate steps. Sweets still waits for the application to draw at the new
+size before showing it, so the change never flashes. Maximize is not affected
+and keeps animating.
+
+Changes that add or reveal a window, or that time out, remain immediate. A
+window that cannot animate takes its new place at once without stopping the
+others: one leaving for another screen, one that is no longer shown, or one
+whose geometry cannot be interpolated. The windows around it still animate.
 Popup pixels also wait for the resize endpoint.
 
 Interactive pointer move and resize stay pointer-matched and immediate. During
-a tiled move, vacated siblings may use coordinated relayout and a same-output
+a tiled move, vacated siblings may use coordinated relayout and a successful
 drop may animate the dragged window from its released geometry into the selected
-slot. Cross-output window movement, visibility-changing Deck/Monocle membership,
+slot. A drop released across the seam keeps the window on both screens: its
+share of the screen it is leaving shrinks away as the window travels, and it
+stops being drawn there once its animated geometry no longer reaches it. A
+qualified keyboard output move instead carries one complete live window from
+its held source slot across the seam after both layouts are ready. Every other
+layout animation stays on the screen that paces it.
+Visibility-changing Deck/Monocle membership, workspace-number migration,
 multi-window fullscreen changes, and recovery operations remain immediate.
 
 Closing a tiled window is a safe removal-only exception. Sweets retains the
@@ -174,11 +351,24 @@ the latest client-ready transaction. A change that also reveals or adds a
 window, times out, or cannot preserve complete natural-size content stays on
 the immediate path.
 
+Maximize and unmaximize use `window_resize`; there is no separate maximize
+animation setting. While maximizing, the selected complete window grows above
+the previous workspace scene. Those background windows remain visual-only and
+cannot receive pointer input. Before unmaximizing, Sweets prepares every
+revealed window at its final ready geometry, then shrinks the former cover above
+them. Rapid reversal continues from the accepted resize pose. Mixed topology,
+timeout, or unrepresentable geometry uses the immediate result.
+
 ## Workspace switching
 
 `workspace_switch` animates successful explicit switches between numbered
-workspaces on one output. The outgoing and incoming windows remain clipped to
-that output.
+workspaces. The outgoing and incoming windows remain clipped to the monitor
+they are on.
+
+The monitor that animates is the one whose workspace changed, which is not
+always the one you are on. Selecting a workspace that lives on another monitor
+switches that monitor and animates it there. A switch that changes two monitors
+animates both.
 
 `direction` accepts these values:
 
@@ -188,8 +378,31 @@ that output.
 | `"horizontal"` | Always use the horizontal axis |
 | `"vertical"` | Always use the vertical axis |
 
-Special-workspace changes, cross-output window migration, output repair, and
-workspace changes interrupted by a grab or secure lock remain immediate.
+Cross-output window migration, output repair, and workspace changes interrupted
+by a grab or secure lock remain immediate.
+
+## Special workspace
+
+`special_workspace` owns both showing and hiding the persistent overlay. Hide
+reverses the configured effect, and a rapid toggle starts from the last frame
+accepted for presentation. All special windows share one output timeline while
+the underlying numbered workspace remains stationary.
+
+The family accepts the same `type`, `scale`, `direction`, and `distance` fields
+as the window effects. Fade changes alpha. Zoom uniformly scales each complete
+special window around its own center. Slide applies the same rigid offset to
+every special window; `direction` identifies the hidden endpoint. The
+compositor-owned dim layer fades between transparent and the configured
+`sweets.special` color on the same progress sample, so an empty special
+workspace still has a visible transition.
+
+Logical focus and pointer routing change immediately. An outgoing hidden
+overlay is display-only, and the first pointer button or interactive grab
+settles an active zoom or slide before routing input. Mapping a new window while
+the special workspace is already visible uses `window_open`; moving an existing
+window into it does not replay the overlay animation. Renderer failure,
+readiness timeout, secure lock, or output ownership change settles once to the
+complete logical endpoint.
 
 ## Interruptions and fallback
 
@@ -210,17 +423,27 @@ Only windows that were already displayed enter sibling relayout, so they animate
 from pixels that actually appeared instead of dropping the entire resize batch
 to an immediate fallback.
 
+Opening several windows in quick succession does not cancel the earlier
+effects. A window whose slot the new layout does not change finishes its
+`window_open` effect at the configured pace. A window whose slot does change
+continues from the position, size and opacity it had reached, moving on into
+`window_resize` without a jump. Its edges travel one way to the final
+rectangle; the window does not shrink before it grows. Disabling
+`window_resize` removes that continuation: an interrupted opening reaches its
+new position and size immediately.
+
 Interactive pointer move and resize are intentionally different. Every ready
 intermediate client geometry is displayed immediately, then the next queued
 pointer target begins. Resize suppresses cosmetic relayout and retains that
 ownership through its last client-ready completion after release, so it has no
 movement or resize animation tail. A tiled move instead keeps only the dragged
-root pointer-matched; vacated siblings and final same-output placement remain
-animation-eligible. Direct manipulation stays responsive whether animations are
-enabled or disabled. While the first sibling reflow waits for client-ready
-buffers, Sweets keeps the last complete source object below the live roots as a
-vacated-slot cover. The cover retires with that exact transaction barrier, so
-neither animated nor non-animated grabs briefly expose the wallpaper.
+root pointer-matched; vacated siblings and successful final placement remain
+animation-eligible. A cross-output release becomes destination-owned before the
+overlay clears, including when animations are disabled. Direct manipulation
+stays responsive in either mode. While the first sibling reflow waits for
+client-ready buffers, Sweets keeps the last complete source object below the
+live roots as a vacated-slot cover. The cover retires with that exact transaction
+barrier, so neither animated nor non-animated grabs briefly expose the wallpaper.
 
 After an animation has displayed a frame, a compatible operation starts from
 that renderer-accepted frame. An incompatible operation, missing renderer

@@ -45,11 +45,16 @@ sweets.general({
 ```
 
 With the default `true` value, Sweets centers the dragged window under the
-stationary pointer as the grab begins. With `false`, it preserves the exact
-point where you grabbed the window. The centered behavior applies only to a
-compositor `Super` + left drag of a tiled window; floating moves and
-client-requested moves always preserve the exact grab point. Reloading the
-option affects the next grab, not one already in progress.
+pointer as the grab begins. With `false`, it preserves the exact point where you
+grabbed the window. The centered behavior applies only to a compositor `Super` +
+left drag of a tiled window; floating moves and client-requested moves always
+preserve the exact grab point. Reloading the option affects the next grab, not
+one already in progress.
+
+With animations enabled, the window slides into the centered position over the
+`window_move` duration. The slide never holds up the drag: keep moving, reorder,
+cross monitors, or drop the window at any point and it continues from where it
+is drawn.
 
 ## Dropping and reordering tiles
 
@@ -75,9 +80,12 @@ Layout-specific rules still apply:
   members are not arbitrary drop targets.
 
 Dropping a tiled window over another output moves it to that output's currently
-visible numbered workspace. It is inserted before the tile under the pointer,
-or at the end when dropped over empty workspace area. The destination output
-becomes selected, and the window remains tiled.
+visible numbered workspace. It lands in the slot the release point falls in,
+measured against the layout that output will have once it gains the window. So
+dropping on the right of a single full-width tile makes the window the right
+one, not the master. A release in a gap or outside the work area uses the
+nearest slot, and an empty workspace takes the whole area. The destination
+output becomes selected, and the window remains tiled.
 
 ## Moving floating windows
 

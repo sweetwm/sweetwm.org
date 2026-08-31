@@ -52,7 +52,32 @@ layer.
 | `blur` | boolean | Force or suppress blur for the matching root tree |
 | `blur_mode` | string | Override the global mode with `"optimized"` or `"scene"` |
 | `blur_ignore_alpha` | number | Suppress forced blur where composed client alpha is at or below `0.0` through `1.0` |
+| `animation` | boolean | Allow or suppress `animations.layer_open` for the matching root |
+| `animation_direction` | string | Override where the slide travels from: `"auto"`, `"left"`, `"right"`, `"up"`, or `"down"` |
 | `popups` | table | Descendant XDG popup `opacity`, `blur`, and `blur_mode` |
+
+`animation = false` opts a surface out of `animations.layer_open`. Omitting
+the field is not the same as `animation = true`: an omitted value defers to the
+animation settings, while an explicit `true` overrides an earlier rule that set
+`false`. A reload applies to surfaces that map afterwards and never disturbs an
+animation already running.
+
+`animation_direction` overrides `animations.layer_open.direction` for the
+matching root. Use it to enter one surface from a direction `"auto"` would not
+choose: a corner-anchored surface from the top or bottom rather than the side,
+or a surface anchored to all four edges or to nothing at all from a direction
+other than below. It changes one surface without fixing the direction for every
+other.
+
+```lua
+sweets.layer_rule({ namespace = "sweetwall", animation_direction = "left" })
+```
+
+Three values are distinct. Omitting the field defers to the animation settings.
+`"auto"` forces the anchor to decide even when the global direction is fixed.
+A named edge forces that edge even when the anchor names a different one. The
+override has no effect while `animations.layer_open.type` is `"fade"`, because
+a fade does not travel.
 
 Opacity multiplies the root and all its ordinary subsurfaces once. Independent
 XDG popups are not part of that multiplier. A value of `0.0` makes the root

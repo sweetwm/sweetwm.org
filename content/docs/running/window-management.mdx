@@ -20,6 +20,50 @@ Tiled resize keeps the last complete frame visible while clients redraw, so
 partially updated buffers never leave empty regions. Apps that drag their own
 titlebars work too.
 
+Directional keyboard moves animate tiled reordering after clients are ready.
+Master/stack swaps use the configured resize animation. Every window keeps its
+place in the layout throughout, so no gaps open between them. A window whose
+width and height change in opposite directions may briefly show a repeated strip
+along one edge, where its content has not caught up with its new size. Sweets
+never stretches client pixels to hide this. If aspect-changing master slots
+share an origin, the proxy starts centered along the axis where it fits so the
+master also moves rather than appearing immediately at the endpoint.
+These layout and master-position movements stay inside their owning output.
+They do not appear on neighbouring outputs while passing the display edge,
+including when rapid repeated actions interrupt the current movement.
+Client-decorated applications wait until their complete effective window
+geometry, including a previously retained inset, fits inside the committed root
+surface before a size-changing reorder begins. Snapshot admission reuses that
+committed geometry proof, so imported CSD render-element bounds cannot force a
+second immediate fallback after the transaction is already ready.
+When any changed member still has non-covering committed content for an already
+cached target, Sweets resends that target once and waits for its fresh serial,
+even if the held and target sizes compare equal. Sweets then applies every
+barrier-blocked surface commit before snapshot capture begins. This avoids both
+an incomplete placement and an unbounded stream of redundant configure requests.
+
+When a keyboard action carries a window to another visible output, Sweets first
+waits for the source and destination layouts to become client-ready. It then
+moves one complete final-size window from its held source position across the
+output seam into the destination slot using `window_move`; affected windows on
+both outputs move in the same coordinated batch. No client image is stretched.
+Visibility-changing shared-slot layouts, timeout recovery, and disabled or
+zero-duration movement retain immediate placement.
+
+When a tiled mouse drag is released successfully, the final animation starts at
+the exact pointer-controlled release position. Sweets keeps the dropped window
+at its complete final size and moves it into place, avoiding pixel stretching.
+The windows that make room for it resize normally, so each one grows or shrinks
+from whichever edge its new slot moves. The release position remains visible
+while applications become ready, so the dragged window does not snap back to its
+old tile first.
+On a cross-output drop, the dragged window belongs exclusively to the
+destination output from release onward, so it cannot flash again in its source
+workspace. With animations disabled, the same safe ownership handoff is used
+before immediate final placement. This release-position handoff remains
+specific to pointer drops; keyboard output moves start from their held source
+slot instead.
+
 <Callout type="info">
   For the full drag-to-reorder mechanics and the `drag_center_cursor` option,
   see [Mouse Bindings](/docs/configuration/mouse-bindings).
@@ -91,14 +135,30 @@ window underneath. Click that window when you want to focus it deliberately.
 
 ## Moving windows across monitors
 
-A window moved onto another monitor lands on the **edge it entered from**.
-Moving right makes it the master of that monitor and shifts existing windows
-back; moving left drops it at the far end of the stack.
+Directional focus and movement prefer a window that lines up with the direction
+you travel. A window that only sits off to one side is used last, after the
+adjacent monitor. This matters when the master is along the top or bottom: it
+spans the full width, so nothing lines up with it sideways, and a left or right
+move carries it to the next monitor instead of swapping it into the stack. With
+the master on the left or right its stack does line up, so a sideways move still
+reorders within the monitor. When there is no monitor that way, the off-axis
+window is used after all.
+
+A window moved onto another monitor lands on the **edge it entered from**, at
+the position it held along that edge. With the default master on the left,
+moving right makes it the master of that monitor and shifts existing windows
+back; moving left puts it in the stack beside the height it came from.
+
+`master_position` rotates this with the layout. A window becomes the master of
+its new monitor only when it crosses the edge the master occupies. With the
+master on the right, a window moving right enters the stack on the left instead.
+With the master along the top or bottom it spans the full width, so a sideways
+move always joins the stack and the resident master keeps its place.
 
 Cross-monitor moves remember their place. Send a stacked window to another
 monitor and move it back, and it returns to the **same slot** it left. If that
-slot no longer makes sense — its old neighbor closed, or you moved it elsewhere
-in between — it lands at the **top** of the stack.
+slot no longer exists — its old neighbor closed, or you moved it elsewhere in
+between — it enters from the edge it crossed like any other arrival.
 
 ## Pointer behavior
 

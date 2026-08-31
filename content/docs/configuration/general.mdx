@@ -179,10 +179,15 @@ window immediately.
 `drag_center_cursor` applies when a compositor `MOD`+left-button move starts on
 a tiled window.
 
-When enabled, Sweets begins the move with the window's outer rectangle centered
-under the stationary pointer. The move target is not clamped to one output, so
-the drag overlay can cross monitor boundaries naturally. When disabled, the
-window keeps the exact point where you grabbed it.
+When enabled, Sweets centers the window's outer rectangle under the pointer for
+the rest of the drag. The move target is not clamped to one output, so the drag
+overlay can cross monitor boundaries naturally. When disabled, the window keeps
+the exact point where you grabbed it.
+
+With animations enabled, the window slides to the centered position over the
+`window_move` duration. The slide never delays the drag. You can keep moving,
+reorder, cross monitors, or drop the window while it is still running, and the
+window continues smoothly from where it is drawn.
 
 Floating-window moves and moves requested by Wayland or X11 clients always keep
 their exact grab point. Reloading this setting affects later grabs; an active
