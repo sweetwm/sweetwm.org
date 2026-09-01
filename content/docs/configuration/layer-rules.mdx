@@ -54,6 +54,7 @@ layer.
 | `blur_ignore_alpha` | number | Suppress forced blur where composed client alpha is at or below `0.0` through `1.0` |
 | `animation` | boolean | Allow or suppress `animations.layer_open` for the matching root |
 | `animation_direction` | string | Override where the slide travels from: `"auto"`, `"left"`, `"right"`, `"up"`, or `"down"` |
+| `animation_distance` | string or number | Override how far the slide travels: `"auto"`, or `0` through `4096` logical pixels |
 | `popups` | table | Descendant XDG popup `opacity`, `blur`, and `blur_mode` |
 
 `animation = false` opts a surface out of `animations.layer_open`. Omitting
@@ -78,6 +79,27 @@ Three values are distinct. Omitting the field defers to the animation settings.
 A named edge forces that edge even when the anchor names a different one. The
 override has no effect while `animations.layer_open.type` is `"fade"`, because
 a fade does not travel.
+
+`animation_distance` overrides `animations.layer_open.distance` for the
+matching root. `"auto"` measures how far that surface must travel to start
+outside the screen, which depends on its own size and position; a number is
+logical pixels and is the same wherever the surface sits.
+
+Use it when one surface should travel differently from the rest. A launcher
+needs to clear the screen, and a notification usually looks better nudging a
+short way in - and the animation settings offer only one number for every layer
+surface at once.
+
+```lua
+sweets.layer_rule({ namespace = "mako", animation_distance = 60 })
+```
+
+Its three values are distinct in the same way. Omitting the field defers to the
+animation settings. `"auto"` measures the surface even when the global value is
+a fixed number. A number applies even when the global value is `"auto"`.
+
+The duration does not change with the distance, so a surface given a longer
+distance travels faster.
 
 Opacity multiplies the root and all its ordinary subsurfaces once. Independent
 XDG popups are not part of that multiplier. A value of `0.0` makes the root
