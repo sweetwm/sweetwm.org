@@ -81,7 +81,7 @@ sweets.animations({
         enabled = true,
         type = "fade",
         direction = "auto",
-        distance = 48,
+        distance = "auto",
         duration = 160,
         curve = { 0.33, 1.0, 0.68, 1.0 },
     },
@@ -146,6 +146,8 @@ draws a layer surface from its live content and can move or blend it but not
 resize it. `direction` and `distance` affect only the two sliding types.
 `direction` defaults to `"auto"`, which slides the surface from the edge it is
 anchored to; it also accepts a fixed `"left"`, `"right"`, `"up"`, or `"down"`.
+`distance` defaults to `"auto"`, which starts the surface just outside the
+screen; it also accepts an integer from `0` through `4096` logical pixels.
 
 | `type` | Travels | Fades |
 | --- | --- | --- |
@@ -158,6 +160,26 @@ from beyond the edge it is anchored to rather than appearing out of nothing
 where it lands. Use `"slide_fade"` for a surface that should do both, and
 `"fade"` for one that should only fade. Window animations always combine the
 two: a window slides a short distance within the layout and fades as it does.
+
+### How far a slide travels
+
+`distance = "auto"` measures how far this surface must travel to start outside
+the screen, in whichever direction its slide resolved. It is the default.
+
+The right number is different for every surface, because it depends on the
+surface's own size and where it sits. A notification in a corner clears the
+edge in its own width. A launcher in the middle of the screen has to cross half
+the output. One number cannot serve both: sized for the launcher it sends every
+notification in from far outside the screen, and sized for the notification it
+leaves the launcher starting part-way in. `"auto"` gives each surface its own.
+
+Set an integer number of logical pixels to override it. Use one for a surface
+that should move less than `"auto"` would move it - a notification that should
+nudge rather than fly in - and use `sweets.layer_rule` to set it for one
+surface without changing the rest.
+
+The duration does not change with the distance, so a surface travelling further
+travels faster.
 
 A surface anchored to one edge, or to that edge and both perpendicular ones,
 enters from that edge - a bar slides down from the top, a dock in from the
@@ -229,11 +251,14 @@ it came in. A top-anchored bar slides up whether it is arriving or leaving; no
 opposite direction is configured.
 
 `"slide"` does not fade on the way out, the same as on the way in. It travels
-out whole, so what controls how far it goes is `distance`. Set it large enough
-to carry the surface off the screen; a distance too small leaves the surface
-visible when the animation ends, and it disappears in one frame.
+out whole, so what controls how far it goes is `distance`. The default,
+`"auto"`, carries it off the screen. A number too small to do that leaves the
+surface visible when the animation ends, and it disappears in one frame.
 `"slide_fade"` fades as it travels, so a short distance still ends at zero
 alpha.
+
+A surface closed part-way through its opening measures `"auto"` from where it
+actually got to, so it only travels the rest of the way out.
 
 The backdrop blur follows the same opacity. A `"slide"` carries it out at full
 strength; `"fade"` and `"slide_fade"` decay it with the surface, so the blur
@@ -494,7 +519,18 @@ fields independently:
 | `direction` | String | `"down"` | `"left"`, `"right"`, `"up"`, or `"down"` |
 | `distance` | Integer | `48` | `0` through `4096` logical pixels |
 
+`layer_open` and `layer_close` take `type`, `direction`, and `distance` with
+different values:
+
+| Field | Type | Default | Allowed values |
+| --- | --- | --- | --- |
+| `type` | String | `"fade"` | `"fade"`, `"slide"`, or `"slide_fade"` |
+| `direction` | String | `"auto"` | `"auto"`, `"left"`, `"right"`, `"up"`, or `"down"` |
+| `distance` | String or integer | `"auto"` | `"auto"`, or `0` through `4096` logical pixels |
+
 `initial_scale` is not a valid field; the public zoom field is named `scale`.
+`distance = "auto"` is accepted only by the two layer families. A window is
+placed by the layout and has no screen edge of its own to measure.
 
 ## Curves
 
