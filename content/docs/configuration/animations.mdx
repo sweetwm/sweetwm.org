@@ -140,18 +140,24 @@ these families. Layer-shell surfaces use `layer_open` instead.
 ## Layer surfaces
 
 `layer_open` animates a layer-shell surface appearing: an application launcher,
-a notification, an on-screen display. `type` accepts `"fade"` and `"slide"`.
-There is no `"zoom"` and no `scale`, because the compositor draws a layer
-surface from its live content and can move or blend it but not resize it.
-`direction` and `distance` affect only slide. `direction` defaults to `"auto"`,
-which slides the surface from the edge it is anchored to; it also accepts a
-fixed `"left"`, `"right"`, `"up"`, or `"down"`.
+a notification, an on-screen display. `type` accepts `"fade"`, `"slide"`, and
+`"slide_fade"`. There is no `"zoom"` and no `scale`, because the compositor
+draws a layer surface from its live content and can move or blend it but not
+resize it. `direction` and `distance` affect only the two sliding types.
+`direction` defaults to `"auto"`, which slides the surface from the edge it is
+anchored to; it also accepts a fixed `"left"`, `"right"`, `"up"`, or `"down"`.
 
-A slide does not fade. The surface travels in already whole, because it comes
+| `type` | Travels | Fades |
+| --- | --- | --- |
+| `"fade"` | No | Yes |
+| `"slide"` | Yes | No |
+| `"slide_fade"` | Yes | Yes |
+
+`"slide"` does not fade. The surface travels in already whole, because it comes
 from beyond the edge it is anchored to rather than appearing out of nothing
-where it lands. Use `type = "fade"` for a surface that should fade in. Window
-animations differ here: a window slides a short distance within the layout and
-fades as it does.
+where it lands. Use `"slide_fade"` for a surface that should do both, and
+`"fade"` for one that should only fade. Window animations always combine the
+two: a window slides a short distance within the layout and fades as it does.
 
 A surface anchored to one edge, or to that edge and both perpendicular ones,
 enters from that edge - a bar slides down from the top, a dock in from the
@@ -164,7 +170,7 @@ the bottom left from the left. Every surface in a stack enters the same way.
 Two anchors name no edge at all: all four edges, and none. A centred launcher
 is the common case. Those slide up from below and leave downward. `type`
 decides whether the surface travels, so use `type = "fade"` if you want one to
-fade instead.
+fade without moving.
 
 To enter a surface from another direction - a corner-anchored one from the top,
 or a centred one from the left - give it a direction of its own with a layer
@@ -198,10 +204,10 @@ affects surfaces that map afterwards; an animation already running is left
 alone.
 
 A popup belonging to an animating surface moves with it, and so does the
-surface's backdrop blur. The blur stays at full strength for the whole
-animation rather than fading in with the surface: a backdrop is a treatment of
-what lies behind a surface, so fading it would blend the blurred and unblurred
-wallpaper together instead of producing less blur.
+surface's backdrop blur. The blur follows the surface's own opacity: `"slide"`
+carries it in at full strength, because the surface never fades, while `"fade"`
+and `"slide_fade"` bring it up with the surface so the two arrive as one
+object.
 
 ## Layer close
 
@@ -222,12 +228,16 @@ closed halfway in travels back out from halfway.
 it came in. A top-anchored bar slides up whether it is arriving or leaving; no
 opposite direction is configured.
 
-A closing slide does not fade, the same as an opening one. It travels out
-whole, so what controls how far it goes is `distance`. Set it large enough to
-carry the surface off the screen; a distance too small leaves the surface
+`"slide"` does not fade on the way out, the same as on the way in. It travels
+out whole, so what controls how far it goes is `distance`. Set it large enough
+to carry the surface off the screen; a distance too small leaves the surface
 visible when the animation ends, and it disappears in one frame.
+`"slide_fade"` fades as it travels, so a short distance still ends at zero
+alpha.
 
-The backdrop blur does not fade either, for the reason above.
+The backdrop blur follows the same opacity. A `"slide"` carries it out at full
+strength; `"fade"` and `"slide_fade"` decay it with the surface, so the blur
+does not linger at full strength and then disappear in one frame.
 
 ```lua
 sweets.animations({
