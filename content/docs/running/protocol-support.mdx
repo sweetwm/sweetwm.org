@@ -131,20 +131,31 @@ wayland-info | rg 'foreign_toplevel'
 ## Toplevel Icon
 
 Sweets implements `xdg-toplevel-icon-v1`. A client can give an individual window
-its own icon — a themed name or pixel buffers — overriding the default derived
-from app-id. This helps when one app shows several windows wanting distinct
-icons.
+its own icon — a themed name, pixel buffers, or both — overriding the default
+derived from app-id. This helps when one app shows several windows wanting
+distinct icons.
 
-Sweets draws no title bars, so it does not paint the icon. It records the
-per-window **icon name** and exposes it through the IPC `windows` query as
-`icon="<name>"`, so an IPC-driven bar can render it.
+Sweets draws no title bars, so it does not paint the icon. It records the icon
+each window committed and exposes it through the IPC `windows` query, so an
+IPC-driven bar can render it:
 
-Buffer-only icons are accepted but not surfaced, since text IPC cannot carry raw
-pixels. The compositor advertises preferred icon sizes from 16 to 64 px.
+```json
+"icon": { "name": null, "buffers": [{ "size": 64, "scale": 1, "retained": true }] }
+```
+
+Resolve `name` through your icon theme. For a pixel-only icon — `"name": null`
+with a non-empty `buffers`, which is what GTK sends — fetch the pixels with
+`window-icon`. A window whose client set no icon reports `null`, and X11 windows
+always report `null`.
+
+Sweets advertises no preferred icon sizes, which tells clients it has no size
+preference.
 
 ```sh
 # smoke test
 wayland-info | rg xdg_toplevel_icon_manager_v1
+sweets msg windows
+sweets msg window-icon 1 | base64 -d | wc -c
 ```
 
 ## Server-Side Decorations

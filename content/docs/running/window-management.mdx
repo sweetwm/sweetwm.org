@@ -69,6 +69,26 @@ slot instead.
   see [Mouse Bindings](/docs/configuration/mouse-bindings).
 </Callout>
 
+## Floating windows
+
+Toggle the focused window between tiled and floating with `toggle_floating`,
+bound to `Super` + `Space` by default.
+
+A window that floats remembers the tiled slot it left. Tiling it again puts it
+back in that slot instead of promoting it to master, so floating a window to
+read something and tiling it again leaves your layout as it was.
+
+The slot is remembered as the window ahead of it in the order, so the layout may
+change while the window floats without losing its place. Sweets falls back to
+the master position when the remembered slot no longer applies:
+
+- The window ahead of it closed while it was floating.
+- It moved to another workspace while floating.
+- It was already floating when it opened, so it never held a tiled slot.
+
+The memory covers one return trip. Floating the same window again records its
+slot again.
+
 ## Borders and decorations
 
 Each window has a border, and the focused window's is highlighted. Width,

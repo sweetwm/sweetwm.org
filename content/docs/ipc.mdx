@@ -71,9 +71,10 @@ rejected. Startup continues if IPC cannot be established.
 | `batch SELECTOR ...` | ordered window/output/workspace/input/frame snapshots, typed per-item outcomes, and an event sequence boundary |
 | `replay-events SEQUENCE all\|FILTER [FILTER ...]` | bounded retained events newer than a global sequence, or typed `too_old` |
 | `special-workspace` | private-workspace visibility, host output, and window IDs |
-| `windows` | mapped window identity, workspace/output, focus, state, and urgency |
+| `windows` | mapped window identity, workspace/output, focus, state, urgency, and icon |
 | `window WINDOW_ID` | one mapped window in the same snapshot shape |
 | `window-rule WINDOW_ID` | immutable resolved opening rule and diagnostics for one mapped window |
+| `window-icon WINDOW_ID [SIZE [SCALE]]` | one icon buffer's pixels, base64-encoded |
 | `layers` | live layer-shell identity, output/geometry, keyboard policy, and resolved opacity/blur state including an optional alpha threshold |
 | `inputs` | typed libinput devices, capabilities, settings, and switches |
 | `input INPUT_ID` | one input device in the same snapshot shape |
@@ -95,11 +96,49 @@ Workspace state is directly suitable for bars and scripts:
 }
 ```
 
+### Window icons
+
+A window's `icon` field carries a themed `name` and a list of the pixel
+`buffers` the client declared. Resolve the name through the XDG icon theme.
+Fetch a buffer's pixels with `window-icon`:
+
+```sh
+sweets msg window-icon 42 > icon.b64
+sweets msg window-icon 42 64 1 | base64 -d > icon-64.rgba
+```
+
+Without `SIZE`, Sweets returns the largest buffer it can deliver. The pixels are
+`size * size * 4` bytes, row-major, four bytes per pixel in R, G, B,
+premultiplied A order. Plain output prints the base64 payload alone so it pipes
+into `base64 -d`; `--json` adds the size, scale, and format.
+
+Each entry in `buffers` reports whether it is `retained`. Sweets copies icon
+pixels when the client commits them, and refuses buffers wider than 128 pixels
+or past a 256 KiB per-window budget. Asking for one of those returns
+`limit_exceeded`. A size the window never declared returns `not_found`, and a
+size that exists at several scales returns `ambiguous` until you name the scale.
+X11 windows report no icon.
+
 In `per_monitor` workspace mode, the same number may appear once per output;
 the `output` field distinguishes those independent instances. Use that exact,
 case-sensitive ID with `workspace NUMBER OUTPUT_ID`. An unqualified duplicate
 number returns `ambiguous`. Missing targets return `not_found`. The private
 special workspace is intentionally separate from numbered workspaces.
+
+Each window reports its `icon`, the icon the client set for that window through
+`xdg-toplevel-icon-v1`, or `null` when it set none:
+
+```json
+{
+  "name": "org.gnome.Nautilus",
+  "buffers": [{ "size": 32, "scale": 1 }, { "size": 64, "scale": 1 }]
+}
+```
+
+Resolve `name` through your icon theme. `buffers` only describes the pixel data
+the client offered, since IPC cannot carry images; a window with `"name": null`
+and a non-empty `buffers` has a pixel-only icon. X11 windows always report
+`null`. An icon change does not raise a `window` event, so re-query to see it.
 
 Titles, application IDs, connector names, and other strings are bounded. Treat
 window metadata as potentially sensitive when forwarding IPC output elsewhere.
@@ -291,10 +330,17 @@ sweets msg resume-events 37 workspace window
 sweets msg --json resume-events 37 all
 ```
 
-Available filters are `focus`, `window`, `workspace`, `output`, `input`, `config`,
-`lock`, and `shutdown`. Workspace events cover selection, assignment, layout,
-and master-position changes. Queries remain authoritative: notifications are
-small routing signals intended to trigger a follow-up query.
+Available filters are `focus`, `window`, `window_metadata`, `workspace`,
+`output`, `input`, `config`, `lock`, and `shutdown`. Workspace events cover
+selection, assignment, layout, and master-position changes. Queries remain
+authoritative: notifications are small routing signals intended to trigger a
+follow-up query.
+
+`window_metadata` reports the windows whose title, application ID, X11 class or
+instance, or icon changed. Subscribe to it if you display those values, so you
+do not have to poll for them. Windows that opened or closed are reported by
+`window` instead. An event fires only when the `window` query would return a
+different value.
 
 Normal mode prints a readable acknowledgment followed by one compact event per
 line. JSON mode prints complete acknowledgment and event envelopes. Sequence
@@ -309,43 +355,45 @@ do not cause repaint or polling loops.
 
 ## Stability
 
-Protocol v24 is the feature-frozen panel and automation surface. Version 24
-uses `window` consistently across queries, IDs, snapshots, batch selectors,
-targeted actions, special-workspace membership, event filters, and event
-payloads. The removed `view` spellings are not aliases. Sweets will continue
-to fix correctness issues, harden validation, and improve diagnostics.
+Protocol v26 is the feature-frozen panel and automation surface. Version 26
+adds the `window_metadata` event category and the `window-icon` query; version
+25 added the window `icon` field. Version 24 uses `window` consistently across queries, IDs, snapshots,
+batch selectors, targeted actions, special-workspace membership, event filters,
+and event payloads. The removed `view` spellings are not aliases. Sweets will
+continue to fix correctness issues, harden validation, and improve
+diagnostics.
 New requests, actions, event categories, or authority boundaries require a
 concrete consumer need and a deliberate protocol-version change rather than
 speculative expansion.
 
-## Wire protocol v23
+## Wire protocol v26
 
 The shared `sweets-ipc` Rust crate owns the wire schema and has no Smithay or
 live compositor-state dependency. Each frame is one UTF-8 JSON value terminated
 by a newline.
 
 ```json
-{"version":23,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":26,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
 ```
 
 ```json
-{"version":23,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":26,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
 ```
 
 ```json
-{"version":23,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"input","target":"event7"},{"type":"frame","target":"DP-2"},{"type":"workspace","target":{"number":3,"output":"DP-2"}}]}}}
+{"version":26,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"input","target":"event7"},{"type":"frame","target":"DP-2"},{"type":"workspace","target":{"number":3,"output":"DP-2"}}]}}}
 ```
 
 ```json
-{"version":23,"id":10,"request":{"replay_events":{"after":37,"filters":["workspace","window"]}}}
+{"version":26,"id":10,"request":{"replay_events":{"after":37,"filters":["workspace","window"]}}}
 ```
 
 ```json
-{"version":23,"id":11,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
+{"version":26,"id":11,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
 ```
 
 ```json
-{"version":23,"id":11,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
+{"version":26,"id":11,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
 ```
 
 Success and failure echo the caller-chosen request ID. Error codes are
