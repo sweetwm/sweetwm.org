@@ -1,39 +1,32 @@
 ---
 title: Build from Source
-description: Build, test, and install the Rust version of Sweets from a local checkout
+description: Build and install Sweets from a local checkout
 icon: Hammer
 ---
 
-Sweets builds with Cargo and stable Rust. The workspace produces the `sweets`
-compositor and the `sweets-session` native login-session launcher.
-
-Sweets uses a pinned [Smithay](https://github.com/Smithay/smithay) revision. It
-does not use wlroots, Meson, Ninja, or SceneFX. Lua 5.4 is built into the
-configuration crate, so a system Lua package is not required.
+Sweets builds with Cargo and stable Rust. The build produces two binaries:
+`sweets`, the compositor, and `sweets-session`, the native login-session
+launcher.
 
 <Callout type="warn">
-  Sweets is Linux-only, Wayland-only, and pre-release software. Test the nested
-  backend first, and keep another login session or SSH access available when
-  testing the native backend.
+  Sweets is Linux-only, Wayland-only, and pre-release. Test the nested backend
+  first, and keep a second login session or SSH access available before you
+  start the native backend.
 </Callout>
 
 ## Requirements
 
-Install Rust 1.85 or newer, Cargo, Git, a C compiler, `pkg-config`, and the
-development files for these system libraries:
+Rust 1.85 or newer, Cargo, Git, a C compiler, and `pkg-config`, plus the
+development files for these libraries:
 
 | Library | Used for |
 | --- | --- |
-| DRM, GBM, and EGL | Native display access and rendering |
-| libinput and libudev | Physical input and device discovery |
-| libseat | Native seat acquisition and VT switching |
-| Wayland | Server and nested-backend integration |
-| libxkbcommon | Keyboard keymaps and key handling |
-| Pango and Cairo | Config-error bar text and pixel rendering |
-
-Use your distribution packages or follow the
-[official Rust installation guide](https://www.rust-lang.org/tools/install) for
-the Rust toolchain.
+| DRM, GBM, EGL | Display access and rendering |
+| libinput, libudev | Input and device discovery |
+| libseat | Seat acquisition and VT switching |
+| Wayland | Server and nested backend |
+| libxkbcommon | Keyboard keymaps |
+| Pango, Cairo | Config-error bar text |
 
 ### Arch Linux
 
@@ -43,8 +36,7 @@ sudo pacman -S --needed base-devel git rustup pkgconf libdrm mesa libinput \
 rustup default stable
 ```
 
-Install `seatd` as well when the native session will use seatd instead of
-systemd-logind.
+Add `seatd` if the native session will not use systemd-logind.
 
 ### Fedora
 
@@ -63,76 +55,49 @@ sudo apt install build-essential git pkg-config libdrm-dev libegl1-mesa-dev \
   libxkbcommon-dev libpango1.0-dev libcairo2-dev
 ```
 
-The distribution-provided Rust compiler must still be version 1.85 or newer.
-Use rustup when the packaged compiler is older.
+<Callout type="info">
+  Use [rustup](https://www.rust-lang.org/tools/install) if your distribution
+  ships a Rust older than 1.85.
+</Callout>
 
-## Recommended runtime packages
+## Optional runtime packages
 
-- A working libseat provider, such as systemd-logind or seatd, is required for
-  the native backend.
-- `foot` is opened by the built-in `Super+Return` recovery binding. Install it
-  or replace that binding in your configuration before starting a native
-  session.
-- Xwayland 24.1.0 or newer enables X11 applications. Version 24.1.13 is the
-  accepted runtime. Native Wayland applications remain available without it.
-- Screen sharing through XDG portals requires `xdg-desktop-portal`,
-  `xdg-desktop-portal-wlr`, `xdg-desktop-portal-gtk`, PipeWire, a PipeWire
-  session manager such as WirePlumber, and a source chooser supported by the
-  wlr portal.
+| Package | Enables |
+| --- | --- |
+| systemd-logind or seatd | Native backend (required) |
+| `foot` | The built-in `Super+Return` binding |
+| Xwayland 24.1.0 or newer | X11 applications |
+| `xdg-desktop-portal`, `xdg-desktop-portal-wlr`, `xdg-desktop-portal-gtk`, PipeWire, WirePlumber | Screen sharing |
 
 ## Build
 
-<Steps>
-  <Step>
-    Clone the repository:
+```bash
+git clone https://github.com/naurissteins/Sweets.git
+cd Sweets
+cargo build --release --locked --workspace --all-features
+```
 
-    ```bash
-    git clone https://github.com/naurissteins/Sweets.git
-    cd Sweets
-    ```
-  </Step>
+The binaries are `target/release/sweets` and `target/release/sweets-session`.
+Verify the build and the default configuration:
 
-  <Step>
-    Build the complete release workspace:
-
-    ```bash
-    cargo build --release --locked --workspace --all-features
-    ```
-
-    Cargo downloads the pinned Smithay revision and the locked Rust
-    dependencies. The resulting binaries are `target/release/sweets` and
-    `target/release/sweets-session`.
-  </Step>
-
-  <Step>
-    Verify the binary and the maintained Lua configuration:
-
-    ```bash
-    ./target/release/sweets --version
-    ./target/release/sweets --check-config config/sweets.lua
-    ```
-
-    Configuration validation exits without opening a Wayland socket or
-    acquiring the seat.
-  </Step>
-</Steps>
+```bash
+./target/release/sweets --version
+./target/release/sweets --check-config config/sweets.lua
+```
 
 ## Test the nested backend
 
-Stage the maintained defaults under the build prefix, then start Sweets from an
-existing Wayland session:
+Run Sweets in a window inside your current Wayland session:
 
 ```bash
 install -Dm644 config/sweets.lua target/share/sweets/sweets.lua
 SWEETS_BACKEND=nested ./target/release/sweets
 ```
 
-The nested backend opens Sweets in a window and does not acquire the physical
-seat. Press `Super+Return` to open Foot and `Super+Shift+Q` to exit. A user
-configuration at `${XDG_CONFIG_HOME:-$HOME/.config}/sweets/sweets.lua`, when
-present, is applied over the staged defaults.
+`Super+Return` opens Foot. `Super+Shift+Q` exits. A user configuration at
+`~/.config/sweets/sweets.lua` is applied over the staged defaults.
 
-For more diagnostics, set a standard Rust tracing filter:
+For more log output:
 
 ```bash
 RUST_LOG=sweets=debug SWEETS_BACKEND=nested ./target/release/sweets
@@ -140,26 +105,21 @@ RUST_LOG=sweets=debug SWEETS_BACKEND=nested ./target/release/sweets
 
 ## Install system-wide
 
-Install the release binaries, maintained defaults, and display-manager session
-entry:
-
 ```bash
 sudo install -Dm755 target/release/sweets /usr/local/bin/sweets
-sudo install -Dm755 target/release/sweets-session \
-  /usr/local/bin/sweets-session
-sudo install -Dm644 config/sweets.lua \
-  /usr/local/share/sweets/sweets.lua
+sudo install -Dm755 target/release/sweets-session /usr/local/bin/sweets-session
+sudo install -Dm644 config/sweets.lua /usr/local/share/sweets/sweets.lua
 sudo install -Dm644 packaging/sweets.desktop \
   /usr/share/wayland-sessions/sweets.desktop
 ```
 
-Sweets derives the installed configuration path from the compositor binary.
-For `/usr/local/bin/sweets`, the matching defaults belong at
+The default configuration path follows the binary path. A compositor at
+`/usr/local/bin/sweets` reads its defaults from
 `/usr/local/share/sweets/sweets.lua`.
 
-### Optional session integration
+### systemd user target
 
-Install the systemd user target when the host uses a systemd user manager:
+Install this only on a system with a systemd user manager:
 
 ```bash
 sudo install -Dm644 packaging/systemd/sweets-session.target \
@@ -167,54 +127,39 @@ sudo install -Dm644 packaging/systemd/sweets-session.target \
 systemctl --user daemon-reload
 ```
 
-Sweets also has a portable non-systemd startup path. Do not install the target
-on a system that does not use systemd.
+### Portal preference
 
-Install the portal preference when using XDG desktop portals:
+Selects the wlr backend for Screenshot and ScreenCast, and the GTK backend for
+the other portal interfaces:
 
 ```bash
 sudo install -Dm644 packaging/xdg-desktop-portal/sweets-portals.conf \
   /usr/local/share/xdg-desktop-portal/sweets-portals.conf
 ```
 
-This selects the wlr backend for Screenshot and ScreenCast and the GTK backend
-for the remaining portal interfaces.
-
 ## Start a native session
 
-Log out after installation and select **Sweets** from your display manager. The
-`sweets-session` launcher prepares the native Wayland environment, checks the
-XWayland version when available, creates a private session log, and starts the
-compositor with `SWEETS_BACKEND=native`.
+Log out and select **Sweets** in your display manager.
 
 <Callout type="warn">
-  The native backend owns the seat and displays. Do not start it from a terminal
-  inside another graphical session. Use the nested backend for development
-  inside an existing desktop.
+  Never start the native backend from a terminal inside another graphical
+  session. It takes over the seat and displays.
 </Callout>
 
 ## Session logs
-
-The session launcher stores private logs under:
-
-```text
-${XDG_STATE_HOME:-$HOME/.local/state}/sweets/sessions/
-```
-
-The `sweets.log` symbolic link points to the current session log:
 
 ```bash
 tail -f "${XDG_STATE_HOME:-$HOME/.local/state}/sweets/sweets.log"
 ```
 
-Sweets retains the newest ten managed session logs. Set `SWEETS_SESSION_LOG` to
-an absolute path to use one custom log instead.
+The newest ten session logs are kept in the same directory under `sessions/`.
+Set `SWEETS_SESSION_LOG` to an absolute path to use one custom log instead.
 
 ## Next steps
 
-- [Configuration](/docs/configuration/basic-configuration) — create a small Lua
-  override without editing the installed defaults
-- [Key bindings](/docs/configuration/key-bindings) — review and customize the
+- [Configuration](/docs/configuration/basic-configuration) — create a personal
+  Lua override
+- [Key bindings](/docs/configuration/key-bindings) — review the default
   keyboard workflow
-- [Desktop integration](/docs/running/desktop-integration) — configure session
-  services and desktop components
+- [Desktop integration](/docs/running/desktop-integration) — configure portals
+  and desktop services
