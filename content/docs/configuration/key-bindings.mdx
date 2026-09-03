@@ -1,11 +1,11 @@
 ---
 title: Key Bindings
-description: Bind keys and multi-step sequences to Sweets' typed compositor actions.
+description: Bind keys and key sequences to Sweets actions
 icon: Keyboard
 ---
 
-`sweets.bind(spec, action [, argument])` maps one key combination or a
-multi-step key sequence to a typed Sweets action.
+`sweets.bind(spec, action [, argument])` maps a key combination or a multi-step
+sequence to an action.
 
 ```lua
 sweets.bind("MOD+Return", "spawn", { "foot" })
@@ -15,13 +15,12 @@ sweets.bind("MOD+Ctrl+Right", "focus_output_right")
 sweets.bind("MOD+B f", "spawn", { "firefox" })
 ```
 
-The optional third argument is required only by `spawn`, `workspace`,
-`workspace_move`, and `layout`.
+Only `spawn`, `workspace`, `workspace_move`, and `layout` take a third
+argument.
 
 ## Key specifications
 
-A single combination contains zero or more modifiers followed by one XKB
-keysym. Separate its parts with `+`:
+Zero or more modifiers and one XKB keysym, joined with `+`:
 
 ```text
 MOD+Shift+Return
@@ -29,43 +28,29 @@ Ctrl+Alt+Delete
 XF86AudioMute
 ```
 
-The canonical modifier names are:
-
-| Name | Meaning |
+| Modifier | Meaning |
 | --- | --- |
-| `MOD` | The modifier selected by `sweets.general({ mod_key = ... })` |
+| `MOD` | Whatever [`mod_key`](/docs/configuration/general#mod_key) is set to |
 | `Ctrl` | Control |
 | `Shift` | Shift |
 | `Alt` | Alt |
-| `Super` | Logo, Windows, or Super key |
+| `Super` | Logo / Windows key |
 
-Modifier names are case-insensitive. `Control`, `Mod1`, `Logo`, `Mod4`, and
-`Win` are also accepted aliases. `MOD` resolves to `Super` by default and can
-be changed to `Alt`; see [General](/docs/configuration/general#mod_key).
-
-Do not combine `MOD` with the modifier it already represents. For example,
+Names are case-insensitive, and `Control`, `Mod1`, `Logo`, `Mod4`, and `Win`
+also work. Do not combine `MOD` with the modifier it stands for —
 `MOD+Super+Q` is invalid while `mod_key = "SUPER"`.
 
-Key names are case-insensitive XKB keysym names. Common examples include `q`,
-`Return`, `Escape`, `space`, `equal`, `KP_Add`, and
-`XF86AudioRaiseVolume`. `q` and `Q` identify the same key; add `Shift` when the
-binding requires Shift.
+Key names are XKB keysyms such as `q`, `Return`, `Escape`, `space`, `equal`,
+`KP_Add`, or `XF86AudioRaiseVolume`. `q` and `Q` are the same key; add `Shift`
+when you mean Shift.
 
-Sweets matches modifiers exactly:
-
-- An undeclared Ctrl, Shift, Alt, Super, ISO level-3, or ISO level-5 modifier
-  prevents a match.
-- Caps Lock and Num Lock do not affect matching.
-- Latin-letter bindings use the raw Latin symbol when XKB provides one, so
-  they remain stable while switching keyboard layout groups.
-
-A key specification must contain from 1 through 128 bytes. Unknown keysyms,
-unknown or repeated modifiers, empty components, and duplicate effective
-modifiers reject the configuration candidate.
+Modifiers must match exactly, so an extra held modifier prevents a match. Caps
+Lock and Num Lock are ignored, and Latin-letter bindings stay put when you
+switch keyboard layouts.
 
 ## Multi-step sequences
 
-Separate sequence steps with whitespace. Each step has its own exact modifiers:
+Separate steps with a space. Each step has its own modifiers:
 
 ```lua
 sweets.bind("MOD+B f", "spawn", { "firefox" })
@@ -73,28 +58,21 @@ sweets.bind("MOD+B c", "spawn", { "chromium" })
 sweets.bind("Ctrl+X Ctrl+S", "reload")
 ```
 
-For `MOD+B f`, press and release `MOD+B`, then press unmodified `f`. Keeping
-`MOD` held changes the second step and does not match.
+For `MOD+B f`, press `MOD+B`, release, then press `f` alone — still holding
+`MOD` does not match.
 
-A sequence may contain up to eight steps. After a prefix matches, Sweets
-consumes it and waits one second for the next step. Every accepted step renews
-the one-second deadline. A complete sequence runs immediately.
+A sequence may have up to eight steps, and each step gives you one second to
+press the next. A key that matches no branch cancels the sequence and is
+swallowed; a timeout instead lets the next key through normally.
 
-If the next key does not match a branch, Sweets cancels the sequence and
-consumes that key press and release. If the sequence times out first, the next
-key is handled normally.
-
-The effective binding set must be prefix-free. These two bindings are
-ambiguous and cannot coexist:
+Bindings must be prefix-free, so these cannot coexist:
 
 ```lua
 sweets.bind("MOD+B", "close")
 sweets.bind("MOD+B f", "spawn", { "firefox" })
 ```
 
-Several longer sequences may share the same prefix, as the browser example
-does. To replace an inherited direct binding with a longer sequence, remove
-the direct binding first:
+Remove the shorter one first:
 
 ```lua
 sweets.unbind("MOD+Q")
@@ -103,128 +81,97 @@ sweets.bind("MOD+Q Q", "close")
 
 ## Actions
 
-Action names are case-insensitive; the canonical lowercase names below are
-recommended. Actions listed with no argument reject an extra argument.
-
 ### Programs and window state
 
 | Action | Argument | Result |
 | --- | --- | --- |
-| `spawn` | Direct argv table | Launch a program without shell interpretation |
-| `close` | None | Ask the focused toplevel to close |
-| `quit` | None | Stop Sweets cleanly |
-| `reload` | None | Reload and transactionally apply the configuration |
-| `dismiss_error` | None | Hide the current config-error bar without clearing its diagnostic |
-| `toggle_shortcuts_inhibit` | None | Toggle shortcut inhibition for the focused requesting surface |
-| `toggle_floating` | None | Toggle the focused window between tiled and floating |
-| `toggle_fullscreen` | None | Toggle the focused window between normal and output fullscreen |
-| `toggle_maximize` | None | Toggle the focused window between normal and maximized |
-| `minimize` | None | Hide the focused window without removing it from its workspace |
-| `restore_minimized` | None | Restore and focus the most recently minimized window on its original workspace |
-| `special_toggle` | None | Show or hide the special workspace on the selected output |
-| `special_move` | None | Move the focused window into the special workspace without revealing it |
+| `spawn` | argv table | Launch a program |
+| `close` | — | Ask the focused window to close |
+| `quit` | — | Stop Sweets |
+| `reload` | — | Reload the configuration |
+| `dismiss_error` | — | Hide the config-error bar |
+| `toggle_shortcuts_inhibit` | — | Toggle shortcut inhibition for the focused window |
+| `toggle_floating` | — | Tiled or floating |
+| `toggle_fullscreen` | — | Fullscreen |
+| `toggle_maximize` | — | Maximized |
+| `minimize` | — | Hide the focused window |
+| `restore_minimized` | — | Restore the most recently minimized window |
+| `special_toggle` | — | Show or hide the special workspace |
+| `special_move` | — | Move the focused window into it |
 
 ### Focus, movement, and workspaces
 
 | Action | Argument | Result |
 | --- | --- | --- |
-| `focus_next`, `focus_prev` | None | Cycle focus in the visible workspace |
-| `focus_left`, `focus_right`, `focus_up`, `focus_down` | None | Focus spatially in the requested direction |
-| `focus_output_left`, `focus_output_right`, `focus_output_up`, `focus_output_down` | None | Select an adjacent output |
-| `move_left`, `move_right`, `move_up`, `move_down` | None | Reorder or move the focused window in that direction |
-| `move_output_left`, `move_output_right`, `move_output_up`, `move_output_down` | None | Move the focused window to an adjacent output |
-| `workspace` | Integer `1` through `10` | Switch to a numbered workspace |
-| `workspace_move` | Integer `1` through `10` | Move the focused window to a numbered workspace |
+| `focus_next`, `focus_prev` | — | Cycle focus in the workspace |
+| `focus_left/right/up/down` | — | Focus in a direction |
+| `focus_output_left/right/up/down` | — | Select an adjacent monitor |
+| `move_left/right/up/down` | — | Move the focused window in a direction |
+| `move_output_left/right/up/down` | — | Move it to an adjacent monitor |
+| `workspace` | `1`–`10` | Switch workspace |
+| `workspace_move` | `1`–`10` | Move the focused window to a workspace |
 
-Directional focus and movement first look for a local target. Their optional
-cross-monitor fallback is controlled by `focus_cross_monitor` and
-`move_cross_monitor`. The explicit `focus_output_*` and `move_output_*`
-actions are independent of those fallback settings.
-
-`workspace_move` follows the moved window only when
-`general.workspace_move_follow` is enabled. Workspace actions above the active
-`workspace_count` remain valid bindings but do nothing until that workspace
-number is enabled. See [Workspaces](/docs/configuration/workspaces).
+Directional focus and movement look for a local target first; whether they
+continue onto the next monitor is set by `focus_cross_monitor` and
+`move_cross_monitor`. The `*_output_*` actions always cross.
 
 ### Layout and resizing
 
 | Action | Argument | Result |
 | --- | --- | --- |
-| `layout` | Layout name | Select `tile`, `monocle`, `centered`, `grid`, `columns`, `deck`, or `dwindle` |
-| `cycle_layout` | None | Move forward through the configured layout cycle |
-| `cycle_layout_reverse` | None | Move backward through the configured layout cycle |
-| `reset_layout` | None | Restore the visible workspace's active layout defaults |
-| `reset_all_layouts` | None | Restore active layout defaults on every enabled workspace |
-| `cycle_master_position` | None | Rotate the visible workspace's master position forward |
-| `cycle_master_position_reverse` | None | Rotate the master position backward |
-| `resize_grow`, `resize_shrink` | None | Grow or shrink the focused tiled window horizontally |
-| `resize_grow_vertical`, `resize_shrink_vertical` | None | Grow or shrink the focused tiled window vertically |
+| `layout` | layout name | Select `tile`, `monocle`, `centered`, `grid`, `columns`, `deck`, or `dwindle` |
+| `cycle_layout`, `cycle_layout_reverse` | — | Step through the layout cycle |
+| `reset_layout`, `reset_all_layouts` | — | Restore layout proportions |
+| `cycle_master_position`, `cycle_master_position_reverse` | — | Rotate the master position |
+| `resize_grow`, `resize_shrink` | — | Resize horizontally |
+| `resize_grow_vertical`, `resize_shrink_vertical` | — | Resize vertically |
 
-Layout cycling uses `sweets.layout({ cycle = ... })`. Resize behavior depends
-on the active layout and has a compatibility rule for rotated single-axis
-layouts. See [Layout](/docs/configuration/layout) for the complete behavior.
+See [Layout](/docs/configuration/layout) for how each layout resizes.
 
 ## Spawning programs
 
-`spawn` requires a direct argv table. The first string is the executable and
-every remaining string is one literal argument:
+`spawn` takes an argument array — the executable, then one string per argument:
 
 ```lua
 sweets.bind("MOD+E", "spawn", { "foot", "nvim", "/tmp/notes.txt" })
 sweets.bind("MOD+D", "spawn", { "fuzzel" })
 ```
 
-Sweets does not invoke a shell. Pipes, redirection, variable expansion,
-wildcards, quoting, and `~` expansion are not interpreted.
+There is no shell, so pipes, redirection, variables, wildcards, quoting, and
+`~` are not interpreted. Use up to 32 strings, 256 bytes each and 4096 bytes
+total.
 
-The argv table must contain 1 through 32 consecutive strings. Each string can
-use up to 256 UTF-8 bytes, all strings together can use up to 4096 bytes, and
-the executable cannot be empty.
-
-Spawned programs receive the configured Sweets session environment and its
-authoritative `WAYLAND_DISPLAY`. Standard error remains connected to the
-Sweets session log, so launch failures are diagnosable there. A missing
-executable does not stop the compositor.
-
-Use `sweets.env` when future binding spawns need an environment variable; see
-[Environment](/docs/configuration/environment).
+Programs inherit the session environment and `WAYLAND_DISPLAY`. Their standard
+error goes to the session log, so a failed launch is visible there and never
+affects the compositor. Add variables with
+[`sweets.env`](/docs/configuration/environment).
 
 ## Replacing and removing bindings
 
-Every configuration candidate begins with a small emergency binding map. The
-installed `sweets.lua` adds the normal desktop bindings, then your user
-configuration can replace or remove either set.
-
-Binding the same canonical sequence once in your user layer replaces the
-active action:
+Binding the same key again in your configuration replaces it:
 
 ```lua
 sweets.bind("MOD+Return", "spawn", { "alacritty" })
 ```
 
-Remove an active binding with `sweets.unbind`:
+Remove one with `sweets.unbind`:
 
 ```lua
 sweets.unbind("MOD+Space")
 ```
 
-An unbind affects only that exact sequence. It does not remove longer
-sequences sharing the same steps.
+An unbind removes that exact sequence only, not longer ones sharing its steps.
+Unbinding something that is not bound is an error, as is binding the same key
+twice in one layer.
 
-A canonical sequence may be mentioned once in the installed layer and once in
-the user layer; the user declaration wins. Mentioning it twice within one
-layer, including through files loaded by `sweets.include`, is invalid. An
-attempt to unbind an inactive sequence is also invalid.
-
-At most 256 binding declarations and 256 active bindings are retained. Any
-duplicate, ambiguous prefix, unknown action, wrong argument, inactive unbind,
-or limit violation rejects the complete candidate. Sweets keeps the previous
-valid binding set.
+Up to 256 bindings are kept. Any duplicate, ambiguous prefix, unknown action,
+or wrong argument rejects the whole configuration and keeps the previous
+bindings.
 
 ## Default bindings
 
-`MOD` uses `general.mod_key`; its built-in and installed default is `Super`.
-The Rust emergency map is always the starting point:
+Sweets always starts from a small built-in map, which works even with no
+configuration at all:
 
 | Binding | Action |
 | --- | --- |
@@ -232,133 +179,79 @@ The Rust emergency map is always the starting point:
 | `MOD+Q` | Close the focused window |
 | `MOD+Shift+Q` | Quit Sweets |
 | `MOD+Shift+R` | Reload the configuration |
-| `MOD+Shift+E` | Dismiss the current config-error bar |
+| `MOD+Shift+E` | Dismiss the config-error bar |
 | `MOD+Escape` | Toggle shortcut inhibition |
 | `MOD+Space` | Toggle floating |
 | `MOD+F` | Toggle fullscreen |
 | `MOD+J`, `MOD+K` | Focus next or previous |
-| `MOD+Shift+H/J/K/L` | Move left, down, up, or right |
-| `MOD+equal`, `MOD+minus` | Grow or shrink horizontally |
-| `MOD+Shift+equal`, `MOD+Shift+minus` | Grow or shrink vertically |
+| `MOD+Shift+H/J/K/L` | Move left, down, up, right |
+| `MOD+equal`, `MOD+minus` | Resize horizontally |
+| `MOD+Shift+equal`, `MOD+Shift+minus` | Resize vertically |
 
-The installed Lua configuration adds this desktop workflow:
+The installed configuration adds the full workflow:
 
 | Binding | Action |
 | --- | --- |
 | `MOD+Shift+F` | Toggle maximize |
-| `MOD+M`, `MOD+Shift+M` | Minimize or restore the most recently minimized window |
-| `MOD+H/L`, `MOD+Arrow keys` | Focus spatially |
-| `MOD+Shift+Arrow keys` | Move in a direction |
-| `MOD+Ctrl+H/J/K/L`, `MOD+Ctrl+Arrow keys` | Focus an adjacent output |
-| `MOD+Ctrl+Shift+H/J/K/L`, `MOD+Ctrl+Shift+Arrow keys` | Move to an adjacent output |
-| `MOD+1..9/0` | Switch to workspaces 1 through 10 |
-| `MOD+Shift+1..9/0` | Move the focused window to workspaces 1 through 10 |
-| `MOD+S`, `MOD+Shift+S` | Toggle the special workspace or move a window into it |
-| `MOD+KP_Add`, `MOD+KP_Subtract` | Grow or shrink horizontally |
-| `MOD+Shift+KP_Add`, `MOD+Shift+KP_Subtract` | Grow or shrink vertically |
-| `MOD+I`, `MOD+Shift+I` | Cycle the master position forward or backward |
-| `MOD+W`, `MOD+Shift+W` | Cycle layouts forward or backward |
-| `MOD+U`, `MOD+Shift+U` | Reset the current layout or every enabled workspace |
+| `MOD+M`, `MOD+Shift+M` | Minimize, restore |
+| `MOD+H/L`, `MOD+Arrows` | Focus in a direction |
+| `MOD+Shift+Arrows` | Move in a direction |
+| `MOD+Ctrl+H/J/K/L`, `MOD+Ctrl+Arrows` | Focus an adjacent monitor |
+| `MOD+Ctrl+Shift+H/J/K/L`, `MOD+Ctrl+Shift+Arrows` | Move to an adjacent monitor |
+| `MOD+1..9/0` | Switch to workspaces 1–10 |
+| `MOD+Shift+1..9/0` | Move the window to workspaces 1–10 |
+| `MOD+S`, `MOD+Shift+S` | Toggle the special workspace, move into it |
+| `MOD+KP_Add`, `MOD+KP_Subtract` | Resize horizontally |
+| `MOD+Shift+KP_Add`, `MOD+Shift+KP_Subtract` | Resize vertically |
+| `MOD+I`, `MOD+Shift+I` | Cycle the master position |
+| `MOD+W`, `MOD+Shift+W` | Cycle layouts |
+| `MOD+U`, `MOD+Shift+U` | Reset this layout, or all of them |
 
-Bindings not mentioned by your user configuration remain active. Changing
-`general.mod_key` moves every `MOD` binding, including the emergency map;
-bindings written with an explicit modifier such as `Super` do not move.
+Bindings your configuration does not mention stay active. Changing `mod_key`
+moves every `MOD` binding; ones written with an explicit `Super` do not move.
+
+## Media keys
+
+The installed configuration binds the `XF86` keys. They carry no modifier, so
+they work straight from a laptop keyboard, but each needs its tool installed.
+
+| Binding | Action | Tool |
+| --- | --- | --- |
+| `XF86AudioRaiseVolume` | Volume +5%, capped at 100% | wpctl |
+| `XF86AudioLowerVolume` | Volume −5% | wpctl |
+| `XF86AudioMute` | Toggle output mute | wpctl |
+| `XF86AudioMicMute` | Toggle microphone mute | wpctl |
+| `XF86MonBrightnessUp` / `Down` | Backlight ±5% | brightnessctl |
+| `XF86AudioPlay` / `XF86AudioPause` | Play / pause | playerctl |
+| `XF86AudioNext` / `XF86AudioPrev` | Next / previous track | playerctl |
+| `XF86AudioStop` | Stop playback | playerctl |
+
+<Callout type="info">
+  Volume uses `wpctl` from PipeWire and WirePlumber. On PulseAudio, rebind to
+  the `pactl` equivalents shown in the installed `sweets.lua`. Sweets does not
+  install these tools.
+</Callout>
 
 ## Shortcut inhibition
 
-Games, virtual machines, remote-session tools, and other clients can request
-keyboard-shortcut inhibition. While the requesting surface has focus, ordinary
-Sweets bindings are forwarded to that client.
+Games, virtual machines, and remote-desktop clients can ask to receive
+shortcuts themselves. While such a window has focus, your bindings go to it
+instead.
 
-`toggle_shortcuts_inhibit` remains compositor-owned and can disable or restore
-the focused surface's inhibitor. The emergency `MOD+Escape` binding provides a
-default escape hatch. If you remove it, keep another binding for the same
-action.
+`toggle_shortcuts_inhibit` stays with the compositor, and the built-in
+`MOD+Escape` is the escape hatch. If you remove it, bind that action to
+something else.
 
-An ordinary sequence cannot begin while inhibition is active. A sequence
-prefix remains available only when one of its branches reaches
-`toggle_shortcuts_inhibit`; choosing another branch cancels and consumes that
-key. Native virtual-terminal switching also remains compositor-owned and is
-not replaced by Lua bindings.
+A sequence cannot start while inhibition is active unless one of its branches
+reaches `toggle_shortcuts_inhibit`. Virtual-terminal switching always stays
+with the compositor, and no binding runs while the session is locked.
 
-Configured bindings are not handled while the session is locked. The lock
-client receives keyboard input, while native virtual-terminal switching
-remains reserved.
-
-## Media-key examples
-
-The installed configuration does not bind multimedia keys. They are ordinary
-XKB keysyms and can launch your preferred helpers:
-
-```lua
-sweets.bind("XF86AudioRaiseVolume", "spawn",
-    { "wpctl", "set-volume", "-l", "1.0", "@DEFAULT_AUDIO_SINK@", "5%+" })
-sweets.bind("XF86AudioLowerVolume", "spawn",
-    { "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%-" })
-sweets.bind("XF86AudioMute", "spawn",
-    { "wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle" })
-sweets.bind("XF86AudioMicMute", "spawn",
-    { "wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle" })
-
--- PulseAudio equivalents if you do not run PipeWire:
---   pactl set-sink-volume @DEFAULT_SINK@ +5%
---   pactl set-sink-volume @DEFAULT_SINK@ -5%
---   pactl set-sink-mute @DEFAULT_SINK@ toggle
---   pactl set-source-mute @DEFAULT_SOURCE@ toggle
-
--- Backlight brightness: step 5%.
-sweets.bind("XF86MonBrightnessUp", "spawn", { "brightnessctl", "set", "5%+" })
-sweets.bind("XF86MonBrightnessDown", "spawn", { "brightnessctl", "set", "5%-" })
-
--- Media playback control.
-sweets.bind("XF86AudioPlay", "spawn", { "playerctl", "play-pause" })
-sweets.bind("XF86AudioPause", "spawn", { "playerctl", "play-pause" })
-sweets.bind("XF86AudioNext", "spawn", { "playerctl", "next" })
-sweets.bind("XF86AudioPrev", "spawn", { "playerctl", "previous" })
-sweets.bind("XF86AudioStop", "spawn", { "playerctl", "stop" })
-```
-
-## Media keys [#media-keys]
-
-The packaged config binds the `XF86` multimedia keys to helper commands via
-`spawn`. They have no modifier, so they work straight from a laptop's keys. Each
-needs the matching tool installed.
-
-| Binding                            | Action                           | Tool          |
-| ---------------------------------- | -------------------------------- | ------------- |
-| `XF86AudioRaiseVolume`             | raise volume 5% (capped at 100%) | wpctl         |
-| `XF86AudioLowerVolume`             | lower volume 5%                  | wpctl         |
-| `XF86AudioMute`                    | toggle output mute               | wpctl         |
-| `XF86AudioMicMute`                 | toggle microphone mute           | wpctl         |
-| `XF86MonBrightnessUp`              | raise backlight 5%               | brightnessctl |
-| `XF86MonBrightnessDown`            | lower backlight 5%               | brightnessctl |
-| `XF86AudioPlay` / `XF86AudioPause` | play / pause                     | playerctl     |
-| `XF86AudioNext` / `XF86AudioPrev`  | next / previous track            | playerctl     |
-| `XF86AudioStop`                    | stop playback                    | playerctl     |
-
-<Callout type="info">
-  The volume binds use `wpctl` (PipeWire/WirePlumber). On PulseAudio, rebind
-  them to the `pactl` equivalents shown in the packaged `sweets.lua`.
-</Callout>
-
-These examples require `wpctl` and `brightnessctl`; Sweets does not install the
-helper programs.
-
-## Validate and reload
-
-Check the complete installed-plus-user binding set without starting Sweets:
+## Reload
 
 ```bash
 sweets --check-config
-```
-
-Saving an installed, user, or included configuration file triggers an
-automatic reload. You can also retry manually:
-
-```bash
 sweets msg reload
 ```
 
-A valid reload atomically replaces the complete binding matcher and cancels
-any pending multi-step sequence. An invalid reload leaves the active bindings
-unchanged and reports the error.
+A valid reload replaces every binding at once and cancels a half-typed
+sequence. An invalid one changes nothing.

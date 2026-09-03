@@ -1,13 +1,12 @@
 ---
 title: Layer Rules
-description: Match layer-shell roots by namespace and current layer, then apply live root or popup appearance.
+description: Style layer-shell surfaces such as panels, launchers, and wallpapers
 icon: Layers
 ---
 
-`sweets.layer_rule({ ... })` selects live compositor appearance for layer-shell
-roots such as panels, launchers, notification surfaces, and wallpapers. Layer
-rules are separate from window rules because layer surfaces have a different
-identity and do not use window opening policy.
+`sweets.layer_rule` sets appearance and animation for layer-shell surfaces.
+They are separate from [window rules](/docs/configuration/window-rules) because
+layer surfaces have their own identity and no opening policy.
 
 ```lua
 sweets.layer_rule({
@@ -15,233 +14,139 @@ sweets.layer_rule({
   layer = "overlay",
   opacity = 0.92,
   blur = true,
-  blur_mode = "optimized",
   blur_ignore_alpha = 0.35,
   popups = { opacity = 0.85, blur = true, corner_radius = 12 },
 })
 ```
 
-Rules are optional. An unmatched layer root uses compositor opacity `1.0`, does
-not receive compositor-forced blur, and keeps normal client and protocol
-behavior.
-
 ## Matchers
 
-Every rule requires at least one matcher and at least one appearance property.
-When both matchers are present, both must match the same layer root.
+Every rule needs at least one matcher and at least one property.
 
 | Field | Type | Matches |
 | --- | --- | --- |
-| `namespace` | string | The namespace supplied by the layer-shell client |
-| `layer` | string | The current committed `"background"`, `"bottom"`, `"top"`, or `"overlay"` layer |
+| `namespace` | string | The namespace the client declares |
+| `layer` | string | The current `"background"`, `"bottom"`, `"top"`, or `"overlay"` |
 
-Matching is exact and case-sensitive. Sweets does not interpret substrings,
-globs, regular expressions, or Lua callbacks. `namespace` cannot be empty.
+Matching is exact and case-sensitive. A namespace never changes, but a client
+can move between layers — a `namespace`-only rule follows it, while a rule
+naming `layer` applies only while the surface is on that layer.
 
-Namespace is fixed for the layer surface's lifetime. A client may commit a new
-layer; Sweets then updates the typed identity and re-resolves the current rules.
-For example, a namespace-only rule keeps matching if the client moves between
-`bottom` and `top`, while a rule containing `layer = "top"` follows its current
-layer.
+## Properties
 
-## Appearance properties
-
-| Field | Type | Effect when specified |
+| Field | Type | Effect |
 | --- | --- | --- |
-| `opacity` | number | Whole-root opacity from `0.0` through `1.0` |
-| `blur` | boolean | Force or suppress blur for the matching root tree |
-| `blur_mode` | string | Override the global mode with `"optimized"` or `"scene"` |
-| `blur_ignore_alpha` | number | Suppress forced blur where composed client alpha is at or below `0.0` through `1.0` |
-| `animation` | boolean | Allow or suppress `animations.layer_open` for the matching root |
-| `animation_direction` | string | Override where the slide travels from: `"auto"`, `"left"`, `"right"`, `"up"`, or `"down"` |
-| `animation_distance` | string or number | Override how far the slide travels: `"auto"`, or `0` through `4096` logical pixels |
-| `popups` | table | Descendant XDG popup `opacity`, `blur`, and `blur_mode` |
+| `opacity` | number | Whole-surface opacity, `0.0` to `1.0` |
+| `blur` | boolean | Force or suppress blur |
+| `blur_mode` | string | `"optimized"` or `"scene"` |
+| `blur_ignore_alpha` | number | Skip forced blur where client alpha is at or below this |
+| `animation` | boolean | Allow or suppress the layer open and close animations |
+| `animation_direction` | string | `"auto"`, `"left"`, `"right"`, `"up"`, or `"down"` |
+| `animation_distance` | string or number | `"auto"`, or `0` to `4096` pixels |
+| `popups` | table | `opacity`, `blur`, `blur_mode`, `corner_radius` for popups |
 
-`animation = false` opts a surface out of `animations.layer_open`. Omitting
-the field is not the same as `animation = true`: an omitted value defers to the
-animation settings, while an explicit `true` overrides an earlier rule that set
-`false`. A reload applies to surfaces that map afterwards and never disturbs an
-animation already running.
+`opacity` covers the surface and its subsurfaces, but not its popups. At `0.0`
+the surface is invisible yet fully functional — layout, exclusive zones,
+keyboard interactivity, and clicking all still work.
 
-`animation_direction` overrides `animations.layer_open.direction` for the
-matching root. Use it to enter one surface from a direction `"auto"` would not
-choose: a corner-anchored surface from the top or bottom rather than the side,
-or a surface anchored to all four edges or to nothing at all from a direction
-other than below. It changes one surface without fixing the direction for every
-other.
+## Blur
+
+Blur needs the global [`sweets.blur`](/docs/configuration/visuals#backdrop-blur)
+switch. `blur_mode` changes the source of an active effect but never enables one.
+
+```lua
+sweets.layer_rule({ namespace = "waybar", opacity = 0.9, blur = true })
+```
+
+`blur = true` blurs the whole surface unless the client requested its own
+region, which always wins. `blur = false` vetoes blur for the surface and its
+subsurfaces.
+
+`blur_ignore_alpha` shapes forced blur to the visible pixels, which is useful
+for a launcher that owns a full-screen transparent surface. The threshold reads
+client alpha before `opacity` is applied. `0.0` excludes only fully transparent
+pixels; higher values also drop faint shadows. Omit it to blur the whole
+surface.
+
+```lua
+sweets.layer_rule({ namespace = "rofi", blur = true, blur_ignore_alpha = 0.35 })
+```
+
+## Animation
+
+`animation = false` opts one surface out of
+[`layer_open` and `layer_close`](/docs/configuration/animations#layer-surfaces).
+
+```lua
+sweets.layer_rule({ namespace = "swaync", animation = false })
+```
+
+`animation_direction` and `animation_distance` override the global values for
+one surface. Use them when `"auto"` picks something you do not want — a
+corner-anchored surface entering from the top, or a notification that should
+nudge rather than fly in:
 
 ```lua
 sweets.layer_rule({ namespace = "sweetwall", animation_direction = "left" })
-```
-
-Three values are distinct. Omitting the field defers to the animation settings.
-`"auto"` forces the anchor to decide even when the global direction is fixed.
-A named edge forces that edge even when the anchor names a different one. The
-override has no effect while `animations.layer_open.type` is `"fade"`, because
-a fade does not travel.
-
-`animation_distance` overrides `animations.layer_open.distance` for the
-matching root. `"auto"` measures how far that surface must travel to start
-outside the screen, which depends on its own size and position; a number is
-logical pixels and is the same wherever the surface sits.
-
-Use it when one surface should travel differently from the rest. A launcher
-needs to clear the screen, and a notification usually looks better nudging a
-short way in - and the animation settings offer only one number for every layer
-surface at once.
-
-```lua
 sweets.layer_rule({ namespace = "mako", animation_distance = 60 })
 ```
 
-Its three values are distinct in the same way. Omitting the field defers to the
-animation settings. `"auto"` measures the surface even when the global value is
-a fixed number. A number applies even when the global value is `"auto"`.
+All three fields have three distinct states. Omitting one defers to the
+animation settings. `"auto"` forces per-surface resolution even when the global
+value is fixed. A named edge or number forces that value even when the global
+is `"auto"`.
 
-The duration does not change with the distance, so a surface given a longer
-distance travels faster.
+Direction and distance do nothing while the type is `"fade"`, since a fade does
+not travel. A reload affects surfaces mapped afterwards and never disturbs a
+running animation.
 
-Opacity multiplies the root and all its ordinary subsurfaces once. Independent
-XDG popups are not part of that multiplier. A value of `0.0` makes the root
-tree invisible without unmapping it: layout, exclusive zones, keyboard
-interactivity, pointer hit testing, and client protocol state remain unchanged.
-
-Blur is independent from transparency and still requires the global
-[`sweets.blur`](/docs/configuration/visuals#backdrop-blur) master switch.
-`blur_mode` changes the source used by an active effect but does not enable an
-effect by itself.
-
-`blur_ignore_alpha` shapes compositor-forced blur from the visible client
-pixels. It is useful for launchers that own a full-output transparent surface.
-The threshold uses client alpha before the rule's `opacity` multiplier:
-
-```lua
-sweets.layer_rule({
-  namespace = "rofi",
-  blur = true,
-  blur_ignore_alpha = 0.35,
-})
-```
-
-`0.0` excludes only fully transparent pixels. Higher values can also remove
-faint shadows. Omit the field to blur the complete arranged root geometry.
-
-```lua
-sweets.blur({
-  enabled = true,
-  mode = "optimized",
-  strength = 8,
-  noise = 0.02,
-})
-
-sweets.layer_rule({
-  namespace = "waybar",
-  opacity = 0.9,
-  blur = true,
-})
-```
-
-`blur = true` supplies a whole-root effect when the root and ordinary
-subsurface tree has no non-empty client-requested blur region. A non-empty
-client region remains authoritative and retains its exact shape. `blur = false`
-vetoes client-requested blur in that root tree. The resolved `blur_mode` applies
-to either form. `blur_ignore_alpha` affects only the compositor-forced form.
-
-Role popups remain independent from root opacity, force, veto, mode, and alpha
-masking. A nested `popups` block styles every descendant XDG popup:
+## Popups
 
 ```lua
 sweets.layer_rule({
   namespace = "waybar",
-  popups = {
-    opacity = 0.85,
-    blur = true,
-    blur_mode = "scene",
-    corner_radius = 12,
-  },
+  popups = { opacity = 0.85, blur = true, corner_radius = 12 },
 })
 ```
 
-The popup opacity does not multiply root opacity. It preserves popup placement,
-focus, grabs, input, and mapping, including at `0.0`. Input-method popups,
-ordinary subsurfaces, and client-emulated menus are outside this policy.
+Popup `opacity` is absolute — it does not multiply the surface's opacity — and
+affects client content only, never the backdrop behind it. Placement, focus,
+grabs, and input are preserved even at `0.0`.
 
-Popup blur requires the global master. `blur = false` vetoes client popup blur.
-`true` supplies whole-popup blur only without a non-empty client region.
+`corner_radius` clips the popup's backdrop effect to a shape you specify, since
+Wayland does not expose the real radius. It does not clip client pixels or
+input, and defaults to `0`.
 
-An exact non-empty client region wins. `blur_mode` selects `"optimized"` or
-`"scene"` for either form. `blur_ignore_alpha` never affects popup blur.
+`blur_ignore_alpha` never applies to popups. Input-method popups, ordinary
+subsurfaces, and menus drawn inside the client are outside this policy.
 
-Popup opacity affects client content only. It does not attenuate the backdrop
-effect below the popup.
+## Rule order
 
-`corner_radius` clips either backdrop-effect form without clipping popup client
-pixels or input. It accepts the window radius's uniform integer or four-corner
-table and defaults to `0`, because Wayland does not expose the client's visual
-radius.
-
-## Rule order and merging
-
-Every matching rule contributes properties in declaration order. A later rule
-replaces only the properties it specifies; omitted properties remain from an
-earlier match.
+Rules apply in declaration order, and a later rule replaces only what it names:
 
 ```lua
-sweets.layer_rule({
-  layer = "top",
-  opacity = 0.95,
-})
-
-sweets.layer_rule({
-  namespace = "waybar",
-  layer = "top",
-  opacity = 0.85,
-  blur = true,
-})
+sweets.layer_rule({ layer = "top", opacity = 0.95 })
+sweets.layer_rule({ namespace = "waybar", layer = "top", opacity = 0.85, blur = true })
 ```
 
-Every top-layer root receives opacity `0.95`. A matching Waybar root then
-receives opacity `0.85` and forced blur. Installed rules run first; personal
-rules append afterward, including declarations loaded with `sweets.include`.
+Every top-layer surface gets `0.95`; Waybar then gets `0.85` and blur.
+Installed rules run first, then yours.
 
-Layer rules have their own limit of 128 entries and 32 KiB of retained matcher
-text. They do not consume the window-rule budget. Unknown fields, invalid
-types, non-finite or out-of-range opacity, missing matchers, missing appearance
-properties, and invalid layer or blur-mode names reject the complete candidate.
+Layer rules have their own budget of 128 rules and 32 KiB of matcher text,
+separate from window rules.
 
-## Inspecting live identity
+## Inspecting live surfaces
 
-Use the typed IPC query to see the identity and appearance Sweets actually
-resolved for every live layer-shell root:
-
-```sh
+```bash
 sweets msg layers
 ```
 
-The snapshot reports the exact namespace and current protocol layer, stable
-root ID, map state, requested and resolved output, arranged global geometry,
-keyboard interactivity, opacity, blur `inherit`/`force`/`veto` policy, resolved
-mode, global blur gate, retained client blur demand, and current effect demand.
-This makes client-side overrides visible—for example, a panel configured as
-`top` may commit itself to `bottom`. Independent XDG popups are not roots and
-are omitted. Add `--json` when a script needs the complete response envelope.
+This reports each surface's namespace, current layer, map state, output,
+geometry, keyboard interactivity, opacity, and blur policy. It makes
+client-side overrides visible — a panel configured as `top` may commit itself
+to `bottom`. Add `--json` for machine-readable output.
 
-## Live reload and rendering
+## Reload
 
-Every valid configuration reload resolves all current layer roots against one
-complete new rule snapshot and installs their effective appearances atomically.
-The update does not remap, rearrange, configure, reposition, dismiss, focus, or
-disturb popup grabs. A visible effective change requests one redraw and
-invalidates output capture; static root or popup opacity and blur do not pace
-frames.
-
-Forced blur is a visual element immediately below its owning root and uses the
-root's arranged geometry. Output capture includes the same composition shown on
-screen. Opacity below `1.0` or active blur requires compositor composition and
-blocks direct primary-plane scanout, while the hardware cursor plane remains
-independently eligible.
-
-In optimized mode, background and bottom layer roots normally contribute to the
-shared output source. A root currently consuming forced or client-requested
-blur is excluded from that source so it cannot sample itself. Scene mode uses
-the same owner-bounded capture and renderer-failure isolation as window blur.
+A valid reload restyles live surfaces at once. It never remaps, rearranges,
+repositions, refocuses, or dismisses a popup.

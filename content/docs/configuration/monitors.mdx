@@ -1,12 +1,12 @@
 ---
 title: Monitors
-description: Configure monitor modes, refresh rates, adaptive sync, scale, position, transform, and enablement.
+description: Modes, refresh rate, scale, position, transform, and adaptive sync
 icon: Monitor
 ---
 
-`sweets.monitor(name, { ... })` configures one output by its connector name.
-Rules are optional. Unlisted outputs use their preferred mode, scale `1`, a
-normal transform, and automatic placement.
+`sweets.monitor(name, { ... })` configures one output by connector name. Any
+monitor you do not list uses its preferred mode, scale `1`, no transform, and
+automatic placement.
 
 ```lua
 sweets.monitor("DP-1", {
@@ -26,61 +26,41 @@ sweets.monitor("eDP-1", {
 
 ## Options
 
-| Field | Type | Accepted value | Omitted behavior |
+| Field | Type | Values | If omitted |
 | --- | --- | --- | --- |
-| `position` | table | Two signed logical coordinates: `{ x, y }` | Automatic placement |
-| `mode` | table | Physical size `{ width, height }`; each value is `1` through `16384` | Preferred backend mode |
-| `refresh_hz` | number | Finite value from `1` through `1000`; requires `mode` | Preferred or highest refresh for the selected size |
-| `scale` | number | `0.1` through `16` in exact increments of `1/120` | `1` |
-| `transform` | string | `"normal"`, `"90"`, `"180"`, `"270"`, `"flipped"`, `"flipped-90"`, `"flipped-180"`, or `"flipped-270"` | `"normal"` |
-| `enabled` | boolean | `true` or `false` | `true` |
-| `adaptive_sync` | boolean or string | `false`/`"disabled"`, `true`/`"always"`, or `"on_demand"` | Fixed refresh (`false`) |
+| `position` | table | `{ x, y }`, may be negative | Automatic |
+| `mode` | table | `{ width, height }` in physical pixels | Preferred mode |
+| `refresh_hz` | number | `1` to `1000`; needs `mode` | Preferred or highest |
+| `scale` | number | `0.1` to `16`, in steps of `1/120` | `1` |
+| `transform` | string | `"normal"`, `"90"`, `"180"`, `"270"`, and the `"flipped-*"` variants | `"normal"` |
+| `enabled` | boolean | — | `true` |
+| `adaptive_sync` | boolean or string | `false`/`"disabled"`, `true`/`"always"`, `"on_demand"` | `false` |
 
-Every rule must set at least one field. You can declare up to 32 monitor rules.
-Each connector may appear once per configuration layer.
+Each rule must set at least one field, and each connector may appear once per
+configuration layer. Up to 32 rules are allowed.
 
-A user rule for the same connector replaces the installed rule as a whole. It
-does not merge individual fields. Repeat any installed fields you want to keep.
+<Callout type="warn">
+  Your rule replaces the installed rule for that connector entirely — fields are
+  not merged. Repeat any installed field you want to keep.
+</Callout>
 
-HDR, tearing, and custom modes are not monitor configuration fields. Adding
-one of those fields makes the configuration invalid.
+HDR, tearing, and custom modes are not configurable.
 
 ## Finding connector names
-
-Inspect connected outputs with:
 
 ```bash
 sweets msg outputs
 ```
 
-The response includes each connector name, description, supported modes,
-current mode, position, scale, transform, enablement, power state, and
-adaptive-sync capability, configured mode, and effective state.
-
-Use JSON output in scripts:
-
-```bash
-sweets msg --json outputs
-```
-
-Connector matching is exact and case-sensitive. Common names include `DP-1`,
-`HDMI-A-1`, and `eDP-1`.
+This lists each connector with its modes, current mode, position, scale,
+transform, power state, and adaptive-sync capability. Names such as `DP-1`,
+`HDMI-A-1`, and `eDP-1` are matched exactly and are case-sensitive. Add
+`--json` for scripts.
 
 ## Mode and refresh rate
 
-`mode` uses physical pixels. The requested size must match a mode advertised by
-the monitor and graphics driver.
-
-```lua
-sweets.monitor("DP-1", {
-  mode = { 3840, 2160 },
-})
-```
-
-When `refresh_hz` is omitted, Sweets selects the preferred matching mode. If no
-matching mode is marked preferred, it selects the highest refresh rate.
-
-Set `refresh_hz` when you need a specific advertised refresh:
+`mode` must match a mode the monitor advertises. Without `refresh_hz`, Sweets
+picks the preferred rate for that size, or the highest if none is preferred.
 
 ```lua
 sweets.monitor("DP-1", {
@@ -89,18 +69,68 @@ sweets.monitor("DP-1", {
 })
 ```
 
-Sweets selects the closest advertised refresh within `0.5 Hz`. A request for
-`60` may therefore select `59.94 Hz`. If two rates are equally close, the
-preferred mode wins.
+Sweets picks the closest advertised rate within `0.5 Hz`, so `60` may select
+`59.94`. An unavailable size or rate is rejected and the previous output state
+is kept.
 
-An unavailable size or refresh rate rejects the live configuration change.
-Sweets keeps the previous working output state.
+## Scale
+
+```lua
+sweets.monitor("eDP-1", { scale = 1.5 })
+```
+
+Scale must be an exact multiple of `1/120`, so `1.25`, `1.5`, and `2` work but
+`1.31` is rejected. The logical size is the mode divided by the scale: a
+`3840 × 2160` monitor at `1.5` becomes `2560 × 1440` logically.
+
+## Transform
+
+```lua
+sweets.monitor("DP-1", { transform = "90" })
+```
+
+`90`, `270`, and their flipped variants swap logical width and height, which
+positioning accounts for.
+
+## Position
+
+`position` sets the logical top-left corner.
+
+```lua
+sweets.monitor("DP-1", { position = { 0, 0 }, mode = { 3840, 2160 }, scale = 1.5 })
+sweets.monitor("DP-2", { position = { 2560, 0 }, mode = { 2560, 1440 }, scale = 1 })
+```
+
+`DP-2` starts after `DP-1`'s 2560 logical pixels. Explicitly positioned
+monitors must not overlap.
+
+Monitors without a position are sorted by name and placed left to right at
+`y = 0`, starting past the rightmost explicitly placed one. Disabled monitors
+are ignored by both rules.
+
+## Enabling and disabling
+
+```lua
+sweets.monitor("eDP-1", { enabled = false })
+```
+
+Workspaces, focus, and the pointer move to the remaining monitors. Disabling
+every usable monitor is rejected. Rules for disconnected monitors are kept and
+apply when the connector returns.
+
+To turn a monitor off temporarily without changing the configuration:
+
+```bash
+sweets msg output-power DP-1 off
+sweets msg output-power DP-1 on
+```
+
+The `powered` field in `sweets msg outputs` shows the current state.
 
 ## Adaptive sync (VRR)
 
-Set `adaptive_sync = "on_demand"` to keep ordinary desktop use at fixed
-refresh and enable variable refresh only for explicitly selected fullscreen
-applications:
+`"on_demand"` keeps the desktop at a fixed refresh rate and switches to
+variable refresh only for a fullscreen application you opt in:
 
 ```lua
 sweets.monitor("DP-1", {
@@ -115,203 +145,58 @@ sweets.window_rule({
 })
 ```
 
-The window rule is eligibility, not a fullscreen request. VRR activates only
-when the opted-in view is mapped, visible, fullscreen, and actually rendered
-on that output. Sweets renders the qualifying fullscreen frame first and
-changes the DRM state for the following frame. Leaving fullscreen, switching
-away, unmapping, moving the view, session lock, the special-workspace overlay,
-or compositor drag-and-drop returns an on-demand output to fixed refresh.
+The window rule marks eligibility; it does not make the window fullscreen. VRR
+turns on only while that window is mapped, visible, fullscreen, and actually
+drawn on the monitor. Leaving fullscreen, switching workspaces, locking, or
+opening the special workspace returns it to fixed refresh.
 
-Use `adaptive_sync = true` or `"always"` for the original always-on behavior.
-Because always-on VRR lets desktop damage move a panel across its refresh
-range, some displays show slight luminance flicker; on-demand mode avoids that
-behavior during ordinary desktop use. `false` and `"disabled"` select fixed
-refresh. Boolean values remain accepted for compatibility.
+`true` or `"always"` enables VRR all the time. Some panels flicker slightly on
+the desktop that way, which is what `"on_demand"` avoids. `false` or
+`"disabled"` keeps a fixed refresh rate.
 
-Sweets enables VRR only when the kernel marks the connector `vrr_capable` and
-the DRM state passes Smithay's test. An explicit reload or output-management
-request that enables VRR on unsupported hardware is rejected without changing
-the working output configuration. During startup, resume, or hotplug recovery,
-an unavailable configured VRR state degrades that connector to fixed refresh
-so the desktop remains usable. Nested sessions always use fixed refresh.
+VRR requires a `vrr_capable` connector. A request on hardware that cannot do it
+is rejected without changing your working setup, and a monitor that cannot
+restore its configured VRR after resume or hotplug falls back to fixed refresh.
+Nested sessions are always fixed refresh.
 
-Use `sweets msg outputs` to inspect capability, configured mode, and effective
-state. In on-demand mode, `adaptive_sync_mode` remains `"on_demand"` while
-`adaptive_sync` changes as eligible fullscreen content appears or disappears.
-EDID range text alone is not proof that the kernel can enable VRR.
+In `sweets msg outputs`, `adaptive_sync_mode` stays `"on_demand"` while
+`adaptive_sync` changes as eligible content comes and goes.
 
-## Scale
+## Output-management clients
 
-`scale` controls the relationship between physical pixels and logical desktop
-coordinates. Larger values make applications and interface elements appear
-larger.
+Sweets supports `wlr-output-management-unstable-v1`, so tools like `wlr-randr`
+and `kanshi` can change modes, scale, transform, position, enablement, and
+adaptive sync at runtime. Custom modes are not supported.
 
-```lua
-sweets.monitor("eDP-1", {
-  scale = 1.5,
-})
-```
+The protocol only has a VRR on/off switch, so a client can select always-on or
+fixed refresh but never on-demand. Changing another property leaves an
+untouched monitor's on-demand setting alone.
 
-Sweets supports fractional scale values that can be represented in `1/120`
-steps. Common values such as `1.25`, `1.5`, and `2` are valid. A value such as
-`1.31` is rejected because it is not an exact `1/120` step.
+A client change is a temporary override — it never edits your Lua files. The
+next valid reload clears it and reapplies your rules, even if the files did not
+change. Check for one with `sweets msg status`, under
+`backend.runtime_output_override`.
 
-Logical output dimensions are the physical mode divided by scale and rounded
-to the nearest logical pixel. A `3840 × 2160` mode at scale `1.5` becomes a
-`2560 × 1440` logical output.
-
-## Transform
-
-`transform` rotates or mirrors the output before it enters the logical layout.
-
-```lua
-sweets.monitor("DP-1", {
-  transform = "90",
-})
-```
-
-The `90`, `270`, `flipped-90`, and `flipped-270` transforms swap the logical
-width and height. Position calculations use the transformed logical size.
-
-## Position
-
-`position` sets the logical top-left corner of an output. Coordinates may be
-negative.
-
-```lua
-sweets.monitor("DP-1", {
-  position = { 0, 0 },
-  mode = { 3840, 2160 },
-  scale = 1.5,
-})
-
-sweets.monitor("DP-2", {
-  position = { 2560, 0 },
-  mode = { 2560, 1440 },
-  scale = 1,
-})
-```
-
-Here, `DP-2` begins after the `2560`-pixel logical width of `DP-1`. Monitor
-rectangles with explicit positions must not overlap.
-
-Outputs without a position are sorted by connector name and placed left to
-right at `y = 0`. Automatic placement begins after the furthest right edge of
-all explicitly placed outputs.
-
-Disabled outputs do not participate in overlap checks or automatic placement.
-
-## Enabling and disabling outputs
-
-Set `enabled = false` to remove a connector from the active desktop topology:
-
-```lua
-sweets.monitor("eDP-1", {
-  enabled = false,
-})
-```
-
-Sweets migrates workspaces, focus, and pointer state to the remaining outputs.
-A configuration that disables every connected usable output is rejected.
-
-Rules for disconnected or disabled monitors are retained. They apply when the
-connector becomes active again.
-
-## Temporary output power
-
-Output power is separate from the configured `enabled` field. Turn a connected
-output off temporarily with:
-
-```bash
-sweets msg output-power DP-1 off
-```
-
-Turn it back on with:
-
-```bash
-sweets msg output-power DP-1 on
-```
-
-Power commands do not edit `sweets.lua` or change the configured monitor rule.
-The `powered` field from `sweets msg outputs` reports the current state.
-
-## Automatic placement example
-
-You can configure only the details you care about:
-
-```lua
-sweets.monitor("DP-1", {
-  mode = { 2560, 1440 },
-  refresh_hz = 144,
-})
-
-sweets.monitor("DP-2", {
-  scale = 1.5,
-})
-```
-
-Both outputs are placed automatically. Their other fields use the omitted
-behaviors shown in the options table.
-
-## Live reload
-
-A valid reload prepares the complete desired output topology before applying
-it. Sweets rejects unsupported modes, refresh rates, adaptive-sync requests,
-overlapping positions, invalid logical sizes, and unavailable hardware
-assignments.
-
-If applying a candidate fails, Sweets keeps or restores the previous working
-topology. An unchanged configuration leaves the live output state untouched.
-
-Removing a field restores its omitted behavior on the next valid reload. For
-example, removing `scale` restores scale `1`.
+## Reload
 
 ```bash
 sweets --check-config
 sweets msg reload
 ```
 
-`sweets --check-config` validates Lua syntax, field types, ranges, and basic
-coordinate bounds. It cannot verify connected hardware modes, output overlap,
-or graphics-device assignment without the running compositor.
+Removing a field restores its default on the next reload — drop `scale` and the
+monitor returns to `1`. If a new topology cannot be applied, Sweets keeps the
+one that works.
 
-## Output-management clients
+`--check-config` validates syntax, types, and ranges. It cannot check modes,
+overlap, or hardware without a running compositor.
 
-Sweets supports the `wlr-output-management-unstable-v1` protocol. Compatible
-tools can change modes, scale, transform, position, enablement, and adaptive
-sync at runtime. Custom modes remain unsupported; adaptive-sync enable requests
-are rejected when the connector does not report the capability.
-
-The protocol exposes adaptive sync as a boolean: an explicit enable selects
-always-on VRR and an explicit disable selects fixed refresh. It cannot select
-on-demand mode. Changing another property preserves an untouched head's
-configured on-demand policy.
-
-A successful client apply creates a temporary runtime override. It does not
-write either Lua configuration file. A client test validates its candidate
-without changing the desktop.
-
-The next valid Lua reload clears the complete runtime override and reapplies
-the resolved monitor rules. This happens even when the Lua files have not
-changed. A rejected reload leaves the runtime override active.
-
-Check whether a runtime override is active with:
-
-```bash
-sweets msg status
-```
-
-The response reports it as `runtime_output_override` under `backend`.
-
-## Workspace monitor homes
-
-Use `sweets.workspace` to give a numbered workspace a preferred connector:
+## Workspaces on specific monitors
 
 ```lua
 sweets.workspace(1, { monitor = "eDP-1" })
 sweets.workspace(4, { monitor = "DP-1" })
 ```
 
-Workspace pins survive monitor disconnects and reclaim their monitor after it
-reconnects. See [Workspaces](/docs/configuration/workspaces) for shared and
-per-monitor behavior.
+Pins survive a disconnect and reclaim the monitor when it returns. See
+[Workspaces](/docs/configuration/workspaces).

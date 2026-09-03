@@ -1,16 +1,13 @@
 ---
 title: Splitting Your Config
-description: Organize sweets.lua with bounded, root-confined includes
+description: Organize sweets.lua with relative, root-confined includes
 icon: Files
 ---
 
-`sweets.include(...)` executes another Lua file at that point in the current
-configuration layer. Use it to keep bindings, rules, outputs, and other settings
-in focused files.
+`sweets.include(path)` runs another Lua file at that point in the current
+layer. Use it to keep bindings, rules, and outputs in separate files.
 
 ## Suggested structure
-
-A personal configuration can use this layout:
 
 ```text
 ~/.config/sweets/
@@ -23,7 +20,7 @@ A personal configuration can use this layout:
     └── startup.lua
 ```
 
-Keep the root file small and include files in the order they should execute:
+Keep the root file small and include the parts in execution order:
 
 ```lua title="~/.config/sweets/sweets.lua"
 sweets.include("parts/general.lua")
@@ -33,20 +30,7 @@ sweets.include("rules.lua")
 sweets.include("parts/startup.lua")
 ```
 
-Each included file uses the normal typed Sweets API:
-
-```lua title="~/.config/sweets/parts/layout.lua"
-sweets.layout({
-    default = "tile",
-    master = 55,
-})
-
-sweets.gaps({
-    inner = 10,
-    outer = 10,
-    smart = true,
-})
-```
+Each file uses the normal API:
 
 ```lua title="~/.config/sweets/bindings.lua"
 sweets.bind("MOD+Return", "spawn", { "foot" })
@@ -57,69 +41,37 @@ for number = 1, 9 do
 end
 ```
 
-## Path resolution
+## Paths
 
-Every include path must be a non-empty relative UTF-8 string. It resolves from
-the file containing that `sweets.include(...)` call, not from the process
-working directory.
+Paths are relative to the file containing the `sweets.include` call, not to the
+working directory. Nested includes need no parent directories:
 
 ```lua title="~/.config/sweets/parts/general.lua"
--- Resolves to ~/.config/sweets/parts/pointer.lua
-sweets.include("pointer.lua")
+sweets.include("pointer.lua")  -- ~/.config/sweets/parts/pointer.lua
 ```
-
-Nested includes therefore work without repeating parent directories.
 
 <Callout type="warn">
-  Absolute paths and any `..` component are rejected. Includes cannot escape
-  the directory containing their root `sweets.lua`. A leading `~` is not
-  expanded to your home directory.
+  Absolute paths and `..` are rejected, and includes cannot leave the directory
+  holding their root `sweets.lua`. A leading `~` is not expanded — it looks for
+  a literal `~` directory.
 </Callout>
 
-These paths are invalid:
+A symlink is accepted only when its target is a regular file that is still
+inside the same root.
 
-```lua
-sweets.include("/etc/sweets/shared.lua")
-sweets.include("../shared.lua")
-```
+Do not include the installed `/usr/share/sweets/sweets.lua` from your own file.
+Sweets already loads it as the first layer.
 
-`sweets.include("~/shared.lua")` looks for a literal `~` directory below the
-including file; it does not refer to your home directory.
+## Order and scope
 
-`.` path components are allowed, but simple paths are easier to read.
+Declarations take effect in include order, and bindings, rules, input
+selectors, and startup commands keep their declaration order across files.
 
-## Root confinement and symlinks
+A singleton such as `sweets.general` may appear once across a root and all of
+its includes. `sweets.layout_style` may appear once per layout.
 
-Each installed or personal root file owns a separate permitted directory. All
-of its nested includes must resolve to regular files below that directory.
-
-A symbolic link is accepted only when its canonical target is a regular file
-that remains below the same root. A link to a file outside the configuration
-root rejects the complete candidate.
-
-The installed and personal configurations are already separate layers. Do not
-include the installed `/usr/share/sweets/sweets.lua` from your personal file;
-Sweets loads installed defaults automatically before the personal layer.
-
-## Execution and scope
-
-An include executes immediately in the same constrained Lua VM and the same
-installed or personal layer as its parent.
-
-- Sweets declarations take effect in include order.
-- Window rules, input selectors, bindings, and startup
-  commands retain their declaration order across file boundaries.
-- A singleton section such as `sweets.general`, `sweets.layout`, or
-  `sweets.gaps` may appear once across one root and all of its includes.
-- `sweets.layout_style` may appear once for each layout across one root and all
-  of its includes.
-- The installed and personal layers may each declare the same singleton because
-  personal fields overlay installed fields.
-
-Included chunks share Lua globals. Lexical `local` values belong only to the
-file that declares them and are not visible in another included file. A shared
-global must be assigned before an include reads it; reading a missing global
-rejects the candidate at the included file and line.
+Included files share globals but not locals. Assign a global before an include
+reads it:
 
 ```lua title="~/.config/sweets/sweets.lua"
 palette = { accent = "#C27AFF" }
@@ -127,103 +79,54 @@ sweets.include("parts/border.lua")
 ```
 
 ```lua title="~/.config/sweets/parts/border.lua"
--- The global palette is visible here.
 sweets.border({ focused = palette.accent })
 ```
 
-Prefer file-local helpers and direct API declarations where practical. Shared
-globals work, but accidental global names can make a large configuration harder
-to understand.
-
 ## Repeats and cycles
 
-Every canonical source may participate only once in one candidate. Including
-the same file twice is an error, even through two different symbolic links.
-
-Include cycles are also errors:
+A file may appear only once per candidate. Including it twice is an error, even
+through two different symlinks, and so is a cycle:
 
 ```lua title="a.lua"
 sweets.include("b.lua")
 ```
 
 ```lua title="b.lua"
-sweets.include("a.lua")
+sweets.include("a.lua")  -- error
 ```
 
-Sweets reports the include chain so you can find the repeated file or cycle.
-The complete candidate is rejected; Sweets does not skip the repeated include.
+Sweets reports the include chain so you can find the repeat or cycle.
 
 ## Validation and reload
 
-Validate the standard installed and personal layers with all includes:
-
 ```bash
-sweets --check-config
+sweets --check-config                        # installed and personal layers
+sweets --check-config ./test/sweets.lua      # one root and its includes
 ```
 
-Validate one standalone root and its includes:
+Errors name the included file and Lua line. Sweets watches every included file,
+so saving one reloads the whole tree. A missing include rejects the
+configuration, and Sweets watches for that path to appear.
 
-```bash
-sweets --check-config ./test-config/sweets.lua
-```
-
-The validator uses the same path, sandbox, ordering, and resource rules as
-startup and reload. Errors identify the included source and Lua line while
-retaining the root file in the diagnostic.
-
-Sweets watches every observed and resolved source. Saving an included file
-requests the same transactional reload as saving the root. If an include is
-missing, Sweets rejects the candidate but watches for that path to be created.
-
-If any source or symlink changes during evaluation, Sweets rejects that
-candidate instead of combining files from different save states. A later
-settled save can then reload the complete tree.
-
-## Source limits
-
-Limits apply to the complete candidate, including installed and personal roots:
-
-| Limit | Maximum |
-| --- | --- |
-| Configuration sources | 32 files |
-| Nested includes below a root | 16 levels |
-| One source file | 256 KiB |
-| All source files combined | 512 KiB |
-| Canonical path length | 4,096 bytes |
-
-The Lua instruction, time, memory, and recursion limits described in
-[Basic Configuration](/docs/configuration/basic-configuration#lua-sandbox) also
-cover every included file. Exceeding any limit rejects the complete candidate.
+Includes count against the
+[configuration limits](/docs/configuration/basic-configuration#sandbox): 32
+sources, 16 levels of nesting, 256 KiB per file, and 512 KiB in total.
 
 ## Common errors
 
 | Error | Cause |
 | --- | --- |
-| `include path must be relative` | The include begins at `/` |
-| `include path must not contain ..` | The path attempts to leave its root |
-| `cannot resolve configuration source` | The file is missing or inaccessible |
+| `include path must be relative` | The path begins at `/` |
+| `include path must not contain ..` | The path tries to leave its root |
+| `cannot resolve configuration source` | The file is missing or unreadable |
 | `include target escapes permitted root` | A symlink resolves outside the root |
 | `source included more than once` | Two includes resolve to the same file |
-| `include cycle` | Included files eventually include an active parent |
-| `sweets.SECTION may be declared only once` | A singleton appears twice in one layer |
-
-Fix the source and save it again, or request a manual retry:
-
-```bash
-sweets msg reload
-```
-
-Inspect the active generation and last reload error with:
-
-```bash
-sweets msg config
-```
+| `include cycle` | An included file includes one of its parents |
+| `sweets.SECTION may be declared only once` | A singleton appears twice in a layer |
 
 ## Next steps
 
 - [Basic Configuration](/docs/configuration/basic-configuration) for layering,
-  validation, reload, and sandbox behavior
-- [Window Rules](/docs/configuration/window-rules) for ordered opening and live window appearance rules
-- [Layer Rules](/docs/configuration/layer-rules) for ordered live layer-shell appearance rules
-- [Key Bindings](/docs/configuration/key-bindings) for bindings and key
-  sequences
+  validation, and the sandbox
+- [Window Rules](/docs/configuration/window-rules) for per-window behavior
+- [Key Bindings](/docs/configuration/key-bindings) for bindings and sequences

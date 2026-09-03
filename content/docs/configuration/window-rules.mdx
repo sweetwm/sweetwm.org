@@ -1,386 +1,238 @@
 ---
 title: Window Rules
-description: Match XDG and XWayland windows and select opening behavior or live appearance.
+description: Match windows and set how they open or how they look
 icon: AppWindow
 ---
 
-`sweets.window_rule({ ... })` matches the retained initial identity of a managed
-window. One declaration can choose how the window opens, select live root or
-popup appearance, or do both. Opening properties include placement, floating
-geometry, focus, state, stacking, adaptive-sync eligibility, and corner radius.
+`sweets.window_rule` matches a window by its initial identity and sets how it
+opens, how it looks, or both.
 
 ```lua
 sweets.window_rule({ app_id = "org.wezfurlong.wezterm", workspace = 2 })
 sweets.window_rule({ title = "Picture-in-Picture", floating = true, focus = false })
 sweets.window_rule({ backend = "xwayland", app_id = "steam", monitor = "DP-1" })
 sweets.window_rule({ app_id = "foot", opacity = 0.88, blur = true })
-sweets.window_rule({ app_id = "org.gnome.Nautilus", popups = { opacity = 0.9, blur = true, corner_radius = 18 } })
-sweets.window_rule({
-  title = "Picture-in-Picture",
-  size = { 480, 270 },
-  position = "top-right",
-  stacking = "above",
-  corner_radius = {
-    top_left = 18,
-    top_right = 18,
-    bottom_right = 8,
-    bottom_left = 8,
-  },
-})
 ```
 
-Rules are optional. Windows that do not match a rule use the normal Sweets and
-client opening policy, full compositor opacity, and no compositor-forced blur.
-
-Layer-shell surfaces use their own namespace/current-layer identity. Configure
-panels, launchers, notification surfaces, and wallpapers with
-[`sweets.layer_rule({ ... })`](/docs/configuration/layer-rules).
+Layer-shell surfaces — panels, launchers, wallpapers — use
+[`sweets.layer_rule`](/docs/configuration/layer-rules) instead.
 
 ## Matchers
 
-A rule must contain at least one matcher and at least one opening or appearance
-property. When a rule contains several matchers, all of them must match the
-same window.
+Every rule needs at least one matcher and at least one property. All matchers in
+one rule must match the same window.
 
 | Field | Type | Matches |
 | --- | --- | --- |
-| `backend` | string | Exactly `"xdg"` or `"xwayland"` |
-| `app_id` | string | XDG app ID for a native window, or X11 class for an XWayland window |
+| `backend` | string | `"xdg"` or `"xwayland"` |
+| `app_id` | string | XDG app ID, or X11 class for XWayland |
 | `title` | string | Initial window title |
-| `dialog` | boolean | Whether the initial protocol metadata identifies a dialog |
-| `transient` | boolean | Whether the window initially has a parent or transient-for relationship |
+| `dialog` | boolean | The window is a dialog |
+| `transient` | boolean | The window has a parent |
 
-String matching is exact and case-sensitive. Sweets does not interpret
-substrings, globs, regular expressions, or Lua callbacks. `app_id` and `title`
-cannot be empty.
-
-For example, this rule matches only native XDG dialogs from the named
-application:
-
-```lua
-sweets.window_rule({
-  backend = "xdg",
-  app_id = "org.example.Editor",
-  dialog = true,
-  floating = true,
-})
-```
+Matching is exact and case-sensitive. There are no globs, regular expressions,
+or callbacks. Titles often change, so prefer `app_id`.
 
 <Callout type="info">
-  XWayland `app_id` matching uses the X11 class, not the X11 instance. Restrict
-  the rule with `backend = "xwayland"` when a native application may use the
-  same identifier.
+  XWayland `app_id` matches the X11 class, not the instance. Add
+  `backend = "xwayland"` when a native application shares the identifier.
 </Callout>
 
-## Finding window identities
-
-List mapped windows and their IDs:
+## Finding a window's identity
 
 ```bash
-sweets msg windows
+sweets msg windows                  # list windows and IDs
+sweets msg window-rule WINDOW_ID    # identity and resolved policy for one
 ```
 
-Then inspect the immutable opening identity and resolved rule policy for one
-window:
-
-```bash
-sweets msg window-rule WINDOW_ID
-```
-
-The rule query reports the initial backend, app ID, title, X11 class and
-instance when applicable, dialog and transient facts, the accepted config
-generation, the effective policy, and any diagnostics. Add `--json` before the
-command when you need machine-readable output.
-
-Titles commonly contain document names or other changing text. Prefer
-`app_id` rules and use `title` only when the initial title is stable.
+The second command reports the initial backend, app ID, title, X11 class and
+instance, dialog and transient facts, the effective policy, and any conflicts.
+Add `--json` for machine-readable output.
 
 ## Opening properties
 
-Matcher fields select a window. The remaining fields contribute its opening
-policy:
-
-| Field | Type | Effect when specified |
+| Field | Type | Effect |
 | --- | --- | --- |
-| `workspace` | integer | Open on numbered workspace `1` through `10` |
-| `monitor` | string | Open on the connected monitor's currently visible workspace |
-| `floating` | boolean | `true` forces floating; `false` forces tiling |
-| `focus` | boolean | `false` suppresses automatic opening focus |
-| `size` | table | Set floating content size with `{ width, height }` |
-| `position` | string or table | Set a floating anchor or `{ x, y }` coordinates |
-| `maximized` | boolean | Set the initial maximized state |
-| `fullscreen` | boolean | Set the initial fullscreen state |
-| `adaptive_sync` | boolean | Allow this view to activate on-demand VRR while fullscreen |
-| `stacking` | string | Select `"normal"`, `"above"`, or `"below"` |
-| `corner_radius` | integer or table | Override `sweets.window` uniformly, or with a complete named four-corner table; each value is `0` through `1024` |
+| `workspace` | integer | Open on workspace `1` to `10` |
+| `monitor` | string | Open on that monitor's visible workspace |
+| `floating` | boolean | Force floating or force tiling |
+| `focus` | boolean | `false` suppresses automatic focus |
+| `size` | table | Floating size, `{ width, height }` |
+| `position` | string or table | Floating anchor or `{ x, y }` |
+| `maximized` | boolean | Start maximized |
+| `fullscreen` | boolean | Start fullscreen |
+| `adaptive_sync` | boolean | Allow on-demand VRR while fullscreen |
+| `stacking` | string | `"normal"`, `"above"`, or `"below"` |
+| `corner_radius` | integer or table | Override `sweets.window`, `0` to `1024` per corner |
 
-Omitting a property leaves the normal compositor or client decision in place.
-A property explicitly set to `false` still participates in rule merging.
+Opening properties resolve once, before the window first appears. **A reload
+affects only new windows** — relaunch the application to test a change.
 
-Without an explicit `floating` value, Sweets automatically floats a native XDG
-window with a fixed-size axis. It also floats one whose initial maximum size is
-smaller than its prospective tile on either axis. The comparison uses the
-workspace selected by opening rules. Set `floating = false` to keep a matching
-window tiled despite those initial constraints.
+Without an explicit `floating`, Sweets automatically floats a window with a
+fixed-size axis, or one whose maximum size is smaller than its tile would be.
+Use `floating = false` to keep it tiled anyway.
 
-When such a window also receives automatic keyboard focus, Sweets confirms its
-activated XDG state after focus delivery. Synchronous confirmation dialogs are
-therefore visible immediately without an extra focus or resize action.
+## Appearance properties
 
-Opening properties resolve once before the first configure or map. Reloading
-them affects only unresolved future windows; relaunch an existing application
-to test an opening-policy edit.
-
-## Live appearance properties
-
-These properties use the same matcher and ordered rule declaration:
-
-| Field | Type | Effect when specified |
+| Field | Type | Effect |
 | --- | --- | --- |
-| `opacity` | number or table | Whole-content opacity for both focus states, or a table naming `focused` and `unfocused`; see [Visual Effects](/docs/configuration/visuals#window-opacity) |
-| `blur` | boolean | Force or suppress compositor blur for the matching window |
-| `blur_mode` | string | Override the global mode with `"optimized"` or `"scene"` |
-| `popups` | table | Descendant XDG popup `opacity`, `blur`, and `blur_mode` |
+| `opacity` | number or table | Content opacity, one value or per focus state |
+| `blur` | boolean | Force or suppress blur |
+| `blur_mode` | string | `"optimized"` or `"scene"` |
+| `popups` | table | `opacity`, `blur`, `blur_mode`, `corner_radius` for popups |
 
-Appearance properties resolve from the retained initial identity whenever a
-valid configuration reload is accepted. They update already-open managed
-windows without moving, resizing, restacking, or refocusing them. Blur still
-requires the global [`sweets.blur`](/docs/configuration/visuals#backdrop-blur)
-master switch.
+These are live: a valid reload restyles open windows without moving, resizing,
+restacking, or refocusing them. Blur still needs the global
+[`sweets.blur`](/docs/configuration/visuals#backdrop-blur) switch.
 
 ```lua
 sweets.window_rule({
   app_id = "foot",
-  workspace = 2,       -- opening: applies after relaunch
-  opacity = 0.88,      -- live: applies on valid reload
-  blur = true,         -- live
-  blur_mode = "optimized",
+  workspace = 2,    -- opening: needs a relaunch
+  opacity = 0.88,   -- live: applies on reload
+  blur = true,
 })
 ```
 
-### Popup appearance
+### Popups
 
-The nested `popups` table styles every XDG popup owned by the matched native
-window, including nested menus and tooltips.
-
-`opacity` is absolute. It does not multiply the owning window's opacity.
-Client alpha still multiplies the configured popup value.
+The nested `popups` table styles every XDG popup owned by the window, nested
+menus and tooltips included.
 
 ```lua
 sweets.window_rule({
   app_id = "org.gnome.Nautilus",
-  popups = {
-    opacity = 0.9,
-    blur = true,
-    blur_mode = "optimized",
-    corner_radius = 18,
-  },
+  popups = { opacity = 0.9, blur = true, corner_radius = 18 },
 })
 ```
 
-Popup blur requires the global blur master. `blur = false` vetoes client popup
-blur. `true` supplies whole-popup blur when no non-empty client region exists.
+Popup `opacity` is absolute — it does not multiply the window's own opacity —
+and affects client content only, never the backdrop behind it. A popup stays
+interactive even at `0.0`.
 
-An exact non-empty client region wins. `blur_mode` selects `"optimized"` or
-`"scene"` for either form.
+`corner_radius` clips the popup's backdrop effect to a shape you specify, since
+Wayland does not expose the real radius. It does not clip client pixels or
+change where clicks land. The default is `0`.
 
-Popup opacity affects client content only. The backdrop remains fully filtered,
-so translucency does not mix sharp source pixels back into the menu.
+This does not affect X11 override-redirect menus, input-method popups, or menus
+an application draws inside its own window.
 
-`corner_radius` clips the backdrop effect to the popup's visual corners. It
-accepts the same uniform integer or four-corner table as the window radius,
-defaults to `0`, and does not clip client pixels or popup input. Wayland does
-not expose the radius, so configure it to match the application or toolkit.
+## Rule order
 
-Omitting popup blur preserves the window veto and mode for client requests.
-Root `blur = true` never forces popup blur.
-
-The popup tree remains mapped and interactive even at `0.0`. This policy does
-not affect XWayland override-redirect menus, input-method popups, ordinary
-subsurfaces, or menus drawn inside the application's root surface.
-
-## Rule order and merging
-
-Every matching rule contributes properties in declaration order. A later rule
-replaces only the properties it specifies; omitted properties remain from
-earlier matching rules.
+Rules apply in declaration order, and a later rule replaces only the properties
+it names:
 
 ```lua
-sweets.window_rule({
-  dialog = true,
-  floating = true,
-  focus = false,
-})
-
-sweets.window_rule({
-  app_id = "org.example.Editor",
-  dialog = true,
-  focus = true,
-  size = { 900, 700 },
-})
+sweets.window_rule({ dialog = true, floating = true, focus = false })
+sweets.window_rule({ app_id = "org.example.Editor", dialog = true, focus = true, size = { 900, 700 } })
 ```
 
-A matching editor dialog receives `floating = true` from the first rule, then
-the second rule replaces `focus` and adds `size`. Installed rules run first;
-user rules append afterward. Rules also retain their declaration order across
-files loaded with `sweets.include`.
+An editor dialog gets `floating` from the first rule, then `focus` and `size`
+from the second. Installed rules run first, then yours, in include order.
 
 <Callout type="warn">
-  A later rule cannot clear an earlier property. Keep placement rules disjoint:
-  adding `monitor` does not remove an inherited `workspace`, and the effective
+  A later rule cannot clear an earlier property. Keep placement rules disjoint —
+  adding `monitor` does not remove an inherited `workspace`, and that
   combination is invalid.
 </Callout>
 
-## Workspace and monitor placement
+## Placement
 
-`workspace` selects a logical numbered workspace using the active shared or
-per-monitor workspace model and any configured workspace pin. A hidden target
-can receive the new window without being made visible.
+`workspace` picks a numbered workspace, which may be hidden. `monitor` picks
+whatever workspace that monitor currently shows. Find connector names with
+`sweets msg outputs`. One rule cannot use both.
 
-`monitor` selects the numbered workspace currently visible on that connector.
-Connector names are exact and case-sensitive; find them with:
+If the monitor is not connected, the window opens normally and
+`sweets msg window-rule` reports `monitor_unavailable`.
 
-```bash
-sweets msg outputs
-```
-
-A rule cannot select both `workspace` and `monitor`. If the named monitor is
-not connected, Sweets keeps the window on its normal fallback workspace and
-reports `monitor_unavailable` through `sweets msg window-rule WINDOW_ID`.
-
-A generic placement rule does not detach a transient window from its parent
-workspace. To move dialogs or transients deliberately, make the placement rule
-explicit by including a `dialog` or `transient` matcher:
+A generic rule does not pull a transient window away from its parent. Add a
+`dialog` or `transient` matcher to place those deliberately:
 
 ```lua
-sweets.window_rule({
-  app_id = "org.example.Editor",
-  transient = true,
-  workspace = 3,
-})
+sweets.window_rule({ app_id = "org.example.Editor", transient = true, workspace = 3 })
 ```
 
-Rules target numbered workspaces only. They do not select the special
-workspace directly.
+Rules cannot target the special workspace.
 
 ## Floating size and position
 
-`size` and `position` are floating-only. Either property implies
-`floating = true` when `floating` is omitted. Combining geometry with
-`floating = false` is invalid.
+`size` and `position` apply to floating windows and imply `floating = true`.
 
-Every size or coordinate component follows the same unit rule:
+Each component is read the same way:
 
-- Values greater than `0` through `1` are fractions of the target work area.
-- Values greater than `1` through `16384` are logical pixels.
+- `0` to `1` — a fraction of the work area. Exactly `1` means the full width or
+  height, not one pixel.
+- Above `1` — logical pixels, up to `16384`.
 
-For example, `{ 0.5, 600 }` means half the work-area width and `600` logical
-pixels high. Exactly `1` means the full corresponding work-area dimension, not
-one logical pixel. Zero, negative, non-finite, and larger values are invalid.
+So `{ 0.5, 600 }` is half the work-area width and 600 pixels tall.
 
-A position pair measures the window's top-left corner from the work area's
-top-left:
-
-```lua
-sweets.window_rule({
-  app_id = "mpv",
-  size = { 960, 540 },
-  position = { 40, 0.1 },
-})
-```
-
-`position` also accepts one of nine anchors:
+`position` takes `{ x, y }` from the work area's top-left corner, or one of
+nine anchors:
 
 ```text
 center
 top-left     top     top-right
-left                  right
-bottom-left bottom  bottom-right
+left                 right
+bottom-left  bottom  bottom-right
 ```
 
-Requested sizes respect client minimum and maximum hints. Oversized windows and
-coordinates are clamped into the target work area. When `size` is combined
-with maximized or fullscreen state, it becomes the floating geometry available
-after restoring the window.
+```lua
+sweets.window_rule({ app_id = "mpv", size = { 960, 540 }, position = { 40, 0.1 } })
+```
+
+Client minimum and maximum hints are respected, and oversized geometry is
+clamped into the work area. Combined with `maximized` or `fullscreen`, `size`
+becomes the geometry the window restores to.
 
 ## Focus, state, and stacking
 
-`focus = false` prevents the new window from taking automatic keyboard focus.
-`focus = true` permits the normal opening focus path, but it cannot override
-X11 focus intent, session lock, an interactive layer surface, a popup grab, or
-other higher-priority focus policy.
+`focus = false` stops a window taking keyboard focus when it opens. `focus =
+true` allows the normal path but cannot override X11 focus intent, session
+lock, an interactive layer surface, or a popup grab.
 
-`maximized` and `fullscreen` set their respective initial states. A resolved
-policy cannot enable both at once. Maximized uses the usable work area;
-fullscreen uses the full output.
+`maximized` uses the work area and `fullscreen` uses the whole output. A rule
+cannot set both.
 
-`adaptive_sync = true` opts the immutable opening decision into on-demand VRR.
-It does not make the window fullscreen and has no effect on outputs configured
-for fixed refresh or always-on VRR. On an output using monitor
-`adaptive_sync = "on_demand"`, Sweets enables VRR only while this view is
-mapped, visible, fullscreen, unobscured by compositor modal policy, and
-confirmed by the rendered primary-output assignment. A later matching
-`adaptive_sync = false` rule removes an earlier opt-in. Reloading rules affects
-future unresolved views; relaunch an existing application to test a change.
+`adaptive_sync = true` opts a window into on-demand VRR. It does not make the
+window fullscreen, and it only matters on a monitor set to
+`adaptive_sync = "on_demand"`, where VRR turns on while this window is
+fullscreen and visible.
 
-`stacking` assigns a persistent class within Sweets' managed stacking order:
-`"above"` stays ahead of normal windows, `"below"` stays behind them, and
-`"normal"` uses ordinary stacking. The field works for tiled and floating
-windows.
+`stacking` keeps a window `"above"` or `"below"` normal windows, tiled or
+floating.
 
-`corner_radius` overrides the global `sweets.window` radius for this resolved
-window. A scalar applies to every corner. A table requires exactly `top_left`,
-`top_right`, `bottom_right`, and `bottom_left`; zero keeps the corresponding
-corner square. Later matching rules replace the complete earlier radius rather
-than merging individual corners, while omission leaves the earlier value in
-place. Fullscreen and edge-to-edge tiled presentations produced by smart gaps
-remain square. The retained rule radii return when fullscreen exits or the
-smart outer margin returns. Windows without an override continue to follow
-valid global radius reloads.
+`corner_radius` overrides the global radius. A scalar covers all corners; a
+table needs all four names. A later rule replaces the whole radius rather than
+merging corners. Fullscreen windows and windows made edge-to-edge by smart gaps
+stay square until that changes back.
 
 ## Invalid combinations
 
-These effective property combinations are invalid:
+- `workspace` with `monitor`
+- `floating = false` with `size` or `position`
+- `maximized = true` with `fullscreen = true`
 
-- `workspace` together with `monitor`.
-- `floating = false` together with `size` or `position`.
-- `maximized = true` together with `fullscreen = true`.
+A conflict inside one rule is rejected at validation. A conflict formed by
+several rules matching one window can only be found when that window opens:
+Sweets falls back to normal opening policy, logs a warning, and reports it in
+`sweets msg window-rule WINDOW_ID`.
 
-When one rule contains a conflict, configuration validation rejects it. A
-conflict can also be created only after several rules match the same identity;
-that cannot be detected without a window to resolve. In that case Sweets uses
-the normal protocol opening policy for that window, logs a warning, and reports
-the conflict in `sweets msg window-rule WINDOW_ID`.
+One configuration holds up to 128 window rules, 256 bytes per string, and
+32 KiB of matcher and opening text in total.
 
-One resolved configuration can retain up to 128 window rules across
-opening-only, appearance-only, and combined declarations. Each string can
-contain up to 256 UTF-8 bytes, and all retained matcher and opening-policy
-strings together can use up to 32 KiB.
-
-## Reload behavior
-
-Sweets resolves one immutable decision from the window's initial protocol
-metadata before its first configure or map. Later title or app-ID changes do
-not run the rules again. The decision also remains attached across unmap and
-remap, including its corner-radius override.
-
-A valid reload atomically replaces the complete rule set. Opening properties
-apply to windows that have not yet resolved and never move, resize, restack, or
-refocus existing windows. Appearance properties re-resolve all managed windows
-from their retained initial identity. Reload and relaunch the application when
-testing opening properties; appearance edits apply on reload:
+## Reload
 
 ```bash
 sweets --check-config
 sweets msg reload
 ```
 
-If validation fails, Sweets keeps the last valid rule set active. Remember that
-`--check-config` can validate each rule and its static limits, but an
-identity-dependent conflict across multiple matching rules appears only when a
-window resolves them.
+A rule decision is fixed before the window first appears and survives unmap and
+remap, so later title or app-ID changes do not re-run the rules. Appearance
+properties re-resolve on every valid reload; opening properties need a
+relaunch.
 
-For one migration period, the old `sweets.rule({ ... })` opening-only entry
-point and `sweets.appearance_rule({ ... })` appearance-only entry point remain
-accepted. Either deprecated spelling produces one bounded warning. Use
-`sweets.window_rule({ ... })` for all new and updated configuration.
+<Callout type="info">
+  `sweets.rule` and `sweets.appearance_rule` are the older, split spellings.
+  They still work but warn once. Use `sweets.window_rule`.
+</Callout>

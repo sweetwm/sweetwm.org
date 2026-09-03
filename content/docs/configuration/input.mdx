@@ -1,14 +1,11 @@
 ---
 title: Input
-description: Configure libinput pointer devices globally or per-device — sweets.input.
+description: Configure libinput pointer devices globally or per device
 icon: Mouse
 ---
 
-`sweets.input(...)` configures physical libinput pointer devices.
-
-On startup, on reload, and for newly connected devices, Sweets resets
-configurable fields to libinput defaults, applies the global block, then applies
-matching selector blocks in config order.
+`sweets.input` configures physical pointer devices. Call it without a selector
+for every device, or with one to target a subset.
 
 ```lua
 sweets.input({
@@ -31,64 +28,42 @@ sweets.input("name:ELAN", {
 })
 ```
 
-## Selectors
+Settings are applied in order: libinput defaults, then the global block, then
+each matching selector block as declared. This happens at startup, on reload,
+and when a device connects.
 
-Call `sweets.input({ ... })` with no selector to target every device, or pass a
-selector to target a subset.
+## Selectors
 
 | Selector | Matches |
 | --- | --- |
-| `pointer` | Any physical libinput pointer device |
+| `pointer` | Any physical pointer device |
 | `touchpad` | Tapping-capable pointers, normally laptop touchpads |
-| `mouse` | Pointers not detected as touchpads |
-| `name:TEXT` | Case-insensitive device-name substring |
-
-<Callout type="info">
-  `sweetctl inputs` lists connected devices and pointer types. `sweetctl input
-  TEXT` shows one device's supported, current, and default libinput settings.
-</Callout>
-
-This keeps natural scrolling on the touchpad only:
-
-```lua
-sweets.input({
-  accel_speed = 0.0,
-})
-
-sweets.input("touchpad", { natural_scroll = true })
-sweets.input("mouse", { natural_scroll = false })
-```
-
-## Live tuning
-
-Tune a setting without reloading:
-
-```sh
-sweetctl input ELAN accel_speed -0.25
-sweetctl input ELAN natural_scroll true
-sweetctl input "Logitech USB Optical Mouse" accel_profile flat
-```
-
-Setting names and values match the options below. Changes are temporary — a
-reload, reconnect, or restart resets them. Once a value feels right, add it to
-the matching `sweets.input(...)` block.
+| `mouse` | Pointers that are not touchpads |
+| `name:TEXT` | Case-insensitive substring of the device name |
 
 ## Options
 
-| Key | Type | Default | Description |
+| Field | Type | Default | Description |
 | --- | --- | --- | --- |
-| `tap` | bool | libinput | Enable tap-to-click |
-| `tap_drag` | bool | libinput | Enable tap-and-drag |
-| `tap_drag_lock` | bool | libinput | Enable tap-drag-lock |
-| `natural_scroll` | bool | libinput | Reverse scroll direction |
-| `left_handed` | bool | libinput | Swap left/right buttons |
-| `middle_emulation` | bool | libinput | Emulate middle click from left+right |
-| `disable_while_typing` | bool | libinput | Disable touchpad motion while typing |
+| `tap` | boolean | libinput | Tap to click |
+| `tap_drag` | boolean | libinput | Tap and drag |
+| `tap_drag_lock` | boolean | libinput | Tap-drag lock |
+| `natural_scroll` | boolean | libinput | Reverse scroll direction |
+| `left_handed` | boolean | libinput | Swap left and right buttons |
+| `middle_emulation` | boolean | libinput | Middle click from left+right |
+| `disable_while_typing` | boolean | libinput | Ignore the touchpad while typing |
 | `accel_speed` | number | libinput | Pointer acceleration, `-1.0` to `1.0` |
-| `accel_profile` | string | libinput | `adaptive` or `flat` |
+| `accel_profile` | string | libinput | `"adaptive"` or `"flat"` |
 
-<Callout type="info">
-  These settings are skipped for virtual pointers and non-libinput nested
-  devices. Unsupported settings are ignored per device, so one block works
-  across a mouse, touchpad, and trackpoint.
-</Callout>
+Unsupported options are ignored per device, so one block can cover a mouse, a
+touchpad, and a trackpoint. Virtual and nested devices are skipped.
+
+## Listing devices
+
+```bash
+sweets msg inputs            # every device, with its settings
+sweets msg input INPUT_ID    # one device
+```
+
+Use these to find the exact name for a `name:` selector, and to check which
+settings a device actually supports.

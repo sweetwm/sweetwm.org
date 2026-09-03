@@ -1,12 +1,11 @@
 ---
 title: Pointer
-description: When Sweets moves the pointer automatically after keyboard-driven focus and workspace changes.
+description: When Sweets moves the pointer automatically
 icon: MousePointer2
 ---
 
-`sweets.pointer{ ... }` controls when Sweets moves the pointer automatically
-after a keyboard-driven focus or workspace change, keeping the cursor and
-keyboard focus together.
+`sweets.pointer` decides when the cursor follows keyboard-driven focus and
+workspace changes.
 
 ```lua
 sweets.pointer({
@@ -14,57 +13,50 @@ sweets.pointer({
   follow_focus_restore = true,
   follow_workspace = true,
   follow_new_window = true,
+  follow_new_window_dialogs = false,
   hide_when_following = false,
 })
 ```
 
-| Key | Type | Default | Description |
+| Field | Type | Default | Description |
 | --- | --- | --- | --- |
-| `follow_focus` | bool | `true` | Move the pointer onto a window when keyboard focus moves to it |
-| `follow_focus_restore` | bool | `true` | Restore the pointer to its last position on the window; `false` always centers it |
-| `follow_workspace` | bool | `true` | Restore the pointer after workspace switches |
-| `follow_new_window` | bool | `true` | Move the pointer to newly opened windows |
-| `hide_when_following` | bool | `false` | Hide the cursor after an automatic move until real input |
+| `follow_focus` | boolean | `true` | Move the pointer onto a window when keyboard focus moves to it |
+| `follow_focus_restore` | boolean | `true` | Return to the last position on that window; `false` always centers |
+| `follow_workspace` | boolean | `true` | Move the pointer after a workspace switch |
+| `follow_new_window` | boolean | `true` | Move the pointer to a newly opened window |
+| `follow_new_window_dialogs` | boolean | `false` | Include dialogs and transient windows in the above |
+| `hide_when_following` | boolean | `false` | Hide the cursor after an automatic move until you use it |
 
 ## `follow_focus`
 
-With `follow_focus_restore` on (the default), Sweets returns the pointer to
-where it last sat within that window. Each window remembers the offset recorded
-when focus last left it with the pointer over it.
+With `follow_focus_restore` on, each window remembers where the pointer sat
+when focus last left it and the cursor returns there. A window with nothing
+remembered, or one that resized while unfocused, is centered instead.
 
-Windows with no remembered position, or that resized while unfocused, fall back
-to centering.
-
-Set `follow_focus_restore = false` to always move the pointer to the window
-center.
-
-Closing the focused window uses the same timing. Sweets moves keyboard focus and
-the pointer to the next window as soon as close is requested — it does not wait
-for the closing animation.
-
-## `follow_new_window`
-
-The pointer stays put for the first window on an empty workspace, where a warp
-would feel unnecessary. It still follows windows opening alongside existing ones.
+Closing the focused window moves focus and the pointer to the next window
+immediately, without waiting for the close animation.
 
 ## `follow_workspace`
 
-Sweets remembers where the pointer sat within the focused window when you left a
-workspace, and restores it on return. If the pointer was elsewhere, the window
-changed, or nothing is remembered, it centers on the focused window — or the
-output center on an empty workspace.
+Sweets restores the pointer to the window you were using on that workspace. If
+nothing is remembered it centers on the focused window, or on the monitor for
+an empty workspace.
 
-Disabling this only stops the cursor warp. Workspace switches still make the
-selected output active, so new windows open there even with the pointer on
-another monitor. Real pointer input moves the active output back under the
-cursor.
+Turning this off stops the warp only. A workspace switch still makes that
+monitor active, so new windows open there even with the cursor elsewhere.
+Moving the mouse makes the monitor under it active again.
 
 <Callout type="info">
-  Switching to a workspace focuses the window you last used there, not always
-  the master. With `follow_workspace` on, the pointer lands on that window.
+  Switching to a workspace focuses the window you last used there, not the
+  master. The pointer follows that window.
 </Callout>
+
+## `follow_new_window`
+
+The pointer stays put for the first window on an empty workspace. It still
+follows windows that open alongside existing ones.
 
 ## `hide_when_following`
 
-Affects automatic pointer moves only. Moving the mouse, clicking, or scrolling
-shows the cursor again.
+Hides the cursor after an automatic move only. Moving the mouse, clicking, or
+scrolling brings it back.

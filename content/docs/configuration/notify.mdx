@@ -1,62 +1,44 @@
 ---
 title: Error bar
-description: The sweets.notify block — styling the on-screen config-error bar.
+description: Styling the on-screen configuration-error bar
 icon: TriangleAlert
 ---
 
-`sweets.notify({ ... })` styles the bar shown when your config fails to load. The
-bar spans the top of every monitor. It separates the error category, failing
-file and best-effort line, message, and full source path so long diagnostics are
-easy to scan. See [Error reporting](/docs/configuration/basic-configuration) for
-the behavior.
-
-Every field is optional. Omit the block to keep the default red look.
+`sweets.notify` styles the bar shown across the top of every monitor when your
+configuration fails to load. Every field is optional.
 
 ```lua
 sweets.notify({
-  background = "#420F0F", -- bar background
-  text = "#FFFFFF",       -- title and message text
-  accent = "#ED4545",     -- left accent stripe
-  font = "Monospace 10",  -- message font; the title is the same, bolded
+  background = "#420F0F",
+  text = "#FFFFFF",
+  accent = "#ED4545",
+  font = "Monospace 10",
 })
 ```
 
-## Fields
-
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
-| `background` | `#RRGGBB[AA]` | `#6B1212` | Bar background. Alpha below `FF` makes it translucent. |
-| `text` | `#RRGGBB[AA]` | `#FFFFFF` | Title and message color. The dismiss hint uses it dimmed. |
-| `accent` | `#RRGGBB[AA]` | `#ED4545` | Stripe down the left edge. |
-| `font` | Pango font string | `Monospace 10` | Message font. The title reuses it in bold. |
+| `background` | `#RRGGBB[AA]` | `#6B1212` | Bar background; alpha below `FF` makes it translucent |
+| `text` | `#RRGGBB[AA]` | `#FFFFFF` | Title and message colour |
+| `accent` | `#RRGGBB[AA]` | `#ED4545` | Stripe down the left edge |
+| `font` | Pango font string | `Monospace 10` | Message font; the title is the same, bolded |
 
-`font` takes a [Pango font description](https://docs.gtk.org/Pango/type_func.FontDescription.from_string.html)
-— family, optional style, and size. For example `"Sans 11"` or
-`"JetBrains Mono 10"`. Rendering clamps the effective size to 6–72 logical
-pixels to keep malformed or extreme font descriptions bounded.
+`font` takes a
+[Pango font description](https://docs.gtk.org/Pango/type_func.FontDescription.from_string.html)
+such as `"Sans 11"` or `"JetBrains Mono 10"`. Sizes are clamped to 6–72 pixels.
 
-<Callout type="info">
-  The bar uses the last valid configuration. A broken edit cannot replace its
-  own warning style.
-</Callout>
+The bar shows the error category, the failing file and line, the message, and
+the full source path. It draws above applications and panels, appears in screen
+captures, is hidden by the lock screen, and does not reserve work area.
 
-## Limits
-
-Sweets draws the bar itself. The title and source are emphasized, and the dim
-recovery hint sits immediately before the category badge. The message wraps
-inside a subtle accent-colored panel. Messages use at most five lines before
-ellipsizing; long paths use middle ellipsis. On narrow outputs, the hint shortens
-from the beginning so the shortcut remains visible. Text rasterization runs on
-a bounded worker, so a font lookup cannot pause input or rendering. Diagnostic
-text is never treated as Pango markup, and buffer sizes are capped.
-
-The bar appears above applications and panels. It is included in output
-captures but hidden by the secure lock screen. It does not reserve work area.
-
-A valid reload clears the bar. Press `MOD+Shift+E` to dismiss it without
-clearing the recorded error. The next failed reload shows the newest error
-again. Inspect the retained diagnostic with:
+A valid reload clears it. `MOD+Shift+E` dismisses it without clearing the
+recorded error, which you can still read with:
 
 ```bash
 sweets msg config
 ```
+
+<Callout type="info">
+  The bar uses the last valid configuration, so a broken edit cannot restyle its
+  own warning.
+</Callout>

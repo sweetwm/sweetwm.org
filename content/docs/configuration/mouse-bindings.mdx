@@ -1,154 +1,105 @@
 ---
 title: Mouse Bindings
-description: Use the built-in pointer gestures to focus, move, reorder, and resize managed windows.
+description: The built-in pointer gestures for moving, reordering, and resizing windows
 icon: MousePointerClick
 ---
 
-Sweets currently provides a small set of built-in mouse actions. Custom mouse
-bindings are not part of the Lua configuration API yet.
+Sweets has a fixed set of mouse gestures. There is no `sweets.mouse_bind` API
+yet, so buttons and scroll directions cannot be assigned to actions.
 
 | Input | Action |
 | --- | --- |
-| `Super` + left drag | Move a managed window |
-| `Super` + right drag | Resize a managed window from the pointer's quadrant |
-| Ordinary click | Send the button to the client and focus the clicked window |
-| Wheel or touchpad scroll | Send scrolling to the surface under the pointer |
+| `Super` + left drag | Move a window |
+| `Super` + right drag | Resize a window from the pointer's quadrant |
+| Click | Focus the window and pass the button to it |
+| Scroll | Goes to the surface under the pointer |
 
-<Callout type="warning">
-  The compositor move and resize modifier is currently the Super/logo key.
-  Changing [`general.mod_key`](/docs/configuration/general#mod_key) changes
-  keyboard bindings, but does not change these pointer grabs yet.
+<Callout type="warn">
+  The move and resize modifier is always `Super`. Changing
+  [`mod_key`](/docs/configuration/general#mod_key) affects keyboard bindings
+  only.
 </Callout>
 
-## Starting a compositor grab
-
-Press `Super` with the pointer over a normal managed window, then hold the left
-or right mouse button. Sweets focuses the window and consumes that initiating
-button so the application does not also handle the drag.
-
-A compositor grab does not begin while the session is locked or another pointer
-grab is active. Maximized and fullscreen windows must leave that state before
-they can be moved or resized this way.
+Hold `Super` over a window, then press the left or right button. Sweets focuses
+the window and swallows that button so the application does not also react. A
+grab does not start while the session is locked or another grab is active, and
+a maximized or fullscreen window must leave that state first.
 
 ## Moving tiled windows
 
-A tiled window remains tiled throughout a move. While the window follows the
-pointer as a separate drag visual, the other tiles reflow to fill its vacated
-slot. Cancelling the grab restores the original order.
+A tiled window stays tiled. It follows the pointer while the other windows
+reflow into the slot it left. Cancelling the grab restores the original order.
 
-The `drag_center_cursor` general option controls the initial tiled drag anchor:
-
-```lua
-sweets.general({
-    drag_center_cursor = true,
-})
-```
-
-With the default `true` value, Sweets centers the dragged window under the
-pointer as the grab begins. With `false`, it preserves the exact point where you
-grabbed the window. The centered behavior applies only to a compositor `Super` +
-left drag of a tiled window; floating moves and client-requested moves always
-preserve the exact grab point. Reloading the option affects the next grab, not
-one already in progress.
-
-With animations enabled, the window slides into the centered position over the
-`window_move` duration. The slide never holds up the drag: keep moving, reorder,
-cross monitors, or drop the window at any point and it continues from where it
-is drawn.
-
-## Dropping and reordering tiles
-
-On the same workspace, a drop reorders the tiled window only after the dragged
-edge crosses far enough into another tile and overlaps it on the perpendicular
-axis. The threshold comes from `layout.reorder_ratio`:
+[`drag_center_cursor`](/docs/configuration/general#drag_center_cursor) decides
+where the window sits under the pointer:
 
 ```lua
-sweets.layout({
-    reorder_ratio = 0.3,
-})
+sweets.general({ drag_center_cursor = true })
 ```
 
-The default `0.3` requires 30% penetration into the candidate tile. Sweets uses
-the drag's dominant direction to choose whether the window lands before or
-after it. Dropping back into the original slot, into a gap, or outside a valid
-candidate keeps the existing order.
+`true` centers the window under the pointer; `false` keeps the exact point you
+grabbed. With animations on, the window slides to the centered position over
+`window_move` without ever delaying the drag.
 
-Layout-specific rules still apply:
+## Dropping and reordering
 
-- Monocle has no visible tile order to change, so a drag does not reorder it.
-- Deck can swap the master with the visible stack boundary; hidden stack
-  members are not arbitrary drop targets.
+A drop reorders only after the dragged window crosses far enough into another
+tile. That depth is [`reorder_ratio`](/docs/configuration/layout):
 
-Dropping a tiled window over another output moves it to that output's currently
-visible numbered workspace. It lands in the slot the release point falls in,
-measured against the layout that output will have once it gains the window. So
-dropping on the right of a single full-width tile makes the window the right
-one, not the master. A release in a gap or outside the work area uses the
-nearest slot, and an empty workspace takes the whole area. The destination
-output becomes selected, and the window remains tiled.
+```lua
+sweets.layout({ reorder_ratio = 0.3 })
+```
+
+The default requires 30%. The drag's dominant direction decides whether the
+window lands before or after the tile. Dropping into its own slot, into a gap,
+or outside a candidate keeps the order unchanged.
+
+Monocle has no visible order to reorder. Deck can swap the master with the
+visible stack window, but hidden stack members are not drop targets.
+
+Dropping on another monitor moves the window to that monitor's visible
+workspace. It lands in the slot the release point falls in, measured against
+the layout that monitor will have once it gains the window — so dropping on the
+right of a single full-width tile makes it the right-hand window, not the
+master. A release in a gap uses the nearest slot, and an empty workspace takes
+the whole area. That monitor becomes selected.
 
 ## Moving floating windows
 
-A floating move always preserves the exact point where the window was grabbed.
-The `drag_center_cursor` option does not affect it.
+A floating move always keeps the exact grab point, whatever
+`drag_center_cursor` says. Sweets keeps part of the window inside the work
+area. Releasing over another monitor transfers it there without moving it.
 
-Sweets keeps part of the window reachable within the work area while it moves.
-Releasing it over a different output transfers it to that output's visible
-workspace without changing its global drop position.
+## Resizing
 
-## Resizing windows
+`Super` + right drag picks its edges from where the pointer sits in the window,
+so a corner drag changes both axes.
 
-For `Super` + right drag, the pointer's position within the window chooses the
-top or bottom and left or right resize edges. A corner drag can therefore change
-both axes.
+Floating windows resize freely within the client's own minimum and maximum
+sizes. Tiled windows stay tiled and adjust only the boundaries their layout
+supports:
 
-Floating windows resize freely while respecting the client's minimum and
-maximum size hints. Sweets also keeps part of the window reachable in the
-output work area.
-
-Tiled windows remain tiled. The drag adjusts only boundaries supported by the
-active layout:
-
-| Layout | Adjustable tiled boundaries |
+| Layout | Adjustable boundaries |
 | --- | --- |
-| Tile | Master/stack boundary and boundaries between stack windows |
-| Centered | Symmetric master width or a boundary inside one side stack |
-| Grid | Row and column boundaries; a corner can adjust both |
-| Columns | Boundary between adjacent columns or rows, depending on orientation |
-| Deck | Master/stack boundary only |
-| Dwindle | The nearest recursive split; a corner can adjust both axes |
+| Tile | Master/stack, and between stack windows |
+| Centered | Master width symmetrically, or inside one side stack |
+| Grid | Rows and columns; a corner adjusts both |
+| Columns | Between adjacent columns or rows |
+| Deck | Master/stack only |
+| Dwindle | The nearest split; a corner adjusts both axes |
 | Monocle | None |
 
-If the grabbed tiled edge does not own an adjustable boundary, the resize is a
-no-op; Sweets does not turn the window floating. See
-[Layout](/docs/configuration/layout) for layout behavior and keyboard resize
-actions.
+Grabbing an edge with no adjustable boundary does nothing — the window does not
+become floating.
 
-## Client-requested moves and resizes
+## Client-requested moves
 
-Applications can request a move or resize themselves, such as when you drag a
-client-side titlebar or border. Sweets accepts the request only when it belongs
-to the focused window and matches the active pointer press. Stale, unfocused,
-or cross-client requests are rejected.
+Applications can request a move or resize themselves, usually from a
+client-side titlebar. Sweets accepts these from the focused window during an
+active button press and rejects stale or cross-client requests. They always
+keep the exact grab point.
 
-Accepted client-requested operations use the same tiled or floating policy as
-the built-in gestures. Client-requested moves preserve the exact grab point
-instead of using `drag_center_cursor`.
+## See also
 
-## Configuration and reload
-
-There is currently no `sweets.mouse_bind` API and no Lua option for assigning
-arbitrary buttons, scroll directions, or gestures to actions. The available
-mouse-related behavior is configured through existing options such as
-`general.drag_center_cursor` and `layout.reorder_ratio`.
-
-After editing `sweets.lua`, validate and reload it with:
-
-```bash
-sweets --check-config
-sweets msg reload
-```
-
-For automatic pointer relocation and focus behavior, see
-[Pointer](/docs/configuration/pointer). For device scrolling and acceleration,
-see [Input Devices](/docs/configuration/input-devices).
+- [Pointer](/docs/configuration/pointer) — automatic cursor movement
+- [Input](/docs/configuration/input) — scrolling and acceleration

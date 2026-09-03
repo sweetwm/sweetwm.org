@@ -1,150 +1,126 @@
 ---
 title: Animations
-description: Configure window and workspace transitions.
+description: Window, layer, and workspace transitions
 icon: Sparkles
 ---
 
-Animations are disabled by default. Enable the master switch to use the
-accepted transition families. Unsupported operations keep the normal immediate
-presentation.
-
-## Configuration
-
-Declare `sweets.animations({ ... })` at most once in each installed or personal
-configuration layer. Personal fields override installed fields. Omitted fields
-inherit the lower layer or built-in default.
+Animations are off by default. Turn on the master switch, then tune each family.
 
 ```lua
-sweets.curve("standard", { 0.33, 1.0, 0.68, 1.0 })
-
 sweets.animations({
     enabled = true,
 
-    defaults = {
-        curve = "standard",
-    },
+    defaults = { curve = "standard" },
 
-    workspace_switch = {
-        enabled = true,
-        duration = 220,
-        direction = "auto",
-    },
-
-    special_workspace = {
-        enabled = true,
-        type = "fade",
-        scale = 0.8,
-        direction = "down",
-        distance = 48,
-        duration = 220,
-    },
-
-    window_open = {
-        enabled = true,
-        type = "fade",
-        scale = 0.8,
-        direction = "down",
-        distance = 48,
-        duration = 160,
-    },
-
-    window_move = {
-        enabled = true,
-        duration = 220,
-    },
-
-    border = {
-        enabled = true,
-        duration = 160,
-    },
-
-    window_close = {
-        enabled = true,
-        type = "fade",
-        scale = 0.8,
-        direction = "down",
-        distance = 48,
-        duration = 160,
-    },
-
-    window_minimize = {
-        enabled = true,
-        type = "fade",
-        scale = 0.8,
-        direction = "down",
-        distance = 48,
-        duration = 160,
-    },
-
-    layer_open = {
-        enabled = true,
-        type = "fade",
-        direction = "auto",
-        distance = "auto",
-        duration = 160,
-    },
+    window_open   = { type = "zoom", scale = 0.9, duration = 160 },
+    window_move   = { duration = 220 },
+    window_close  = { type = "fade", duration = 160 },
+    workspace_switch = { duration = 220, direction = "auto" },
+    layer_open    = { type = "slide", duration = 160 },
 })
 ```
 
-| Key | Default | Behavior |
+## Families
+
+| Family | Default | Animates |
 | --- | --- | --- |
-| `enabled` | `false` | Master switch for every animation family |
-| `workspace_switch` | Enabled, 220 ms | Translates explicit numbered-workspace switches on one output |
-| `special_workspace` | Fade, 0.8 scale, down 48 px, 220 ms | Fades, zooms, or rigidly slides the special-workspace overlay |
-| `window_open` | Fade, 0.8 scale, down 48 px, 160 ms | Fades, zooms, or rigidly slides the first complete map of a managed window |
-| `window_move` | Enabled, 220 ms | Animates every window geometry change: moving, resizing, and both at once; fullscreen stays immediate |
-| `window_close` | Fade, 0.8 scale, down 48 px, 160 ms | Fades, shrinks, or rigidly slides the retained final image after an irreversible close |
-| `window_minimize` | Fade, 0.8 scale, down 48 px, 160 ms | Reversibly fades, zooms, or rigidly slides a complete window during minimize and restore |
-| `layer_open` | Fade, auto 48 px, 160 ms | Fades or slides a layer-shell surface that reserves no space as it appears |
+| `window_open` | fade, 160 ms | A window appearing for the first time |
+| `window_close` | fade, 160 ms | A window's final image after it closes |
+| `window_minimize` | fade, 160 ms | Minimize and restore, in both directions |
+| `window_move` | 220 ms | Every geometry change: move, resize, or both |
+| `window_opacity` | 160 ms | The focused/unfocused opacity step |
+| `border` | 160 ms | The border colour step |
+| `workspace_switch` | 220 ms | Switching numbered workspaces on a monitor |
+| `special_workspace` | fade, 220 ms | Showing and hiding the special workspace |
+| `layer_open` | fade, 160 ms | A layer surface appearing |
+| `layer_close` | fade, 160 ms | A layer surface leaving |
 
-The child switches matter only when the top-level `enabled` value is `true`.
-A duration of zero also makes that family immediate.
+A family's own `enabled` only matters when the top-level `enabled` is `true`.
+A `duration` of `0` also makes that family immediate.
 
-## Window open and close
+## Fields
 
-`window_open` starts after a newly managed window has complete content ready to
-display. `type = "fade"` retains the original fade. `type = "zoom"` uniformly
-scales one complete content-and-border object from `scale` to its exact ready
-size while fading it in. `type = "slide"` keeps that complete object at its
-natural size and translates it from the configured hidden endpoint while
-fading it in. Text, content, border, and the backdrop mask follow one sample.
-Remapping an existing window does not replay the effect.
+Every family takes these:
 
-`scale` defaults to `0.8` and accepts finite values from `0.1` through `1.0`.
-The field remains validated and retained when `type = "fade"`, so changing the
-type later does not discard its tuning. `direction` accepts `"left"`,
-`"right"`, `"up"`, or `"down"`; `distance` is an integer from `0` through
-`4096` logical pixels. They default to `"down"` and `48` and affect only slide.
-A pointer button or interactive window grab settles an active zoom or slide
-before input routing; keyboard focus and client geometry remain at the ready
-endpoint throughout.
+| Field | Type | Default | Values |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | — |
+| `duration` | integer | per family | `0` to `5000` ms |
+| `curve` | name or array | `default` | A [curve name](#curves) or four numbers |
 
-`window_close` starts only after the client actually unmaps or destroys its
-window. A close request that the client refuses does not animate. Fade retains
-the final geometry while alpha reaches zero. Zoom flattens the detached content
-and border into one renderer-owned object, then uniformly shrinks it from scale
-`1.0` to the independently configured `window_close.scale` while fading out.
-Slide translates that same detached object toward its configured hidden
-endpoint without resizing it. Sibling reflow uses its own timeline, and client
-destruction cannot produce an empty frame or a second live copy beneath
-translucent pixels. Opening and closing slides remain clipped to their owning
-output even when the configured offset crosses an adjacent output.
+`window_open`, `window_close`, `window_minimize`, and `special_workspace` also
+take:
 
-Opening and closing apply to managed Wayland toplevels and normal managed X11
-windows. Popups, input methods, and X11 override-redirect windows do not use
-these families. Layer-shell surfaces use `layer_open` instead.
+| Field | Type | Default | Values |
+| --- | --- | --- | --- |
+| `type` | string | `"fade"` | `"fade"`, `"zoom"`, `"slide"` |
+| `scale` | number | `0.8` | `0.1` to `1.0` (zoom only) |
+| `direction` | string | `"down"` | `"left"`, `"right"`, `"up"`, `"down"` (slide only) |
+| `distance` | integer | `48` | `0` to `4096` pixels (slide only) |
+
+`layer_open` and `layer_close` take the same three names with different values:
+
+| Field | Type | Default | Values |
+| --- | --- | --- | --- |
+| `type` | string | `"fade"` | `"fade"`, `"slide"`, `"slide_fade"` |
+| `direction` | string | `"auto"` | `"auto"`, `"left"`, `"right"`, `"up"`, `"down"` |
+| `distance` | string or integer | `"auto"` | `"auto"`, or `0` to `4096` pixels |
+
+`window_move`, `border`, and `window_opacity` take only the three shared
+fields — nothing about them travels or scales.
+
+## Window open, close, and minimize
+
+`type` chooses the effect:
+
+- **`fade`** changes only alpha.
+- **`zoom`** scales the whole window from `scale` to its final size while
+  fading.
+- **`slide`** moves it in from `distance` pixels away in `direction`, at its
+  natural size, while fading.
+
+Content, border, corners, and backdrop move as one object. `scale` and the
+slide fields stay validated even when `type = "fade"`, so switching type later
+keeps your tuning.
+
+`window_open` runs on the first map only — remapping a window does not replay
+it. `window_close` runs only after the client actually closes, so a close the
+application refuses does not animate.
+
+These apply to normal Wayland and X11 windows. Popups, input methods, and X11
+override-redirect windows are excluded; layer surfaces use `layer_open`.
+
+`window_minimize` runs in both directions and does not aim at a taskbar. A
+restore that interrupts a minimize reverses from the frame on screen.
+
+## Window move and resize
+
+`window_move` animates every geometry change: moving, resizing, or both.
+Content, popups, border, corners, and backdrop travel together. One layout
+change usually moves some windows and resizes others — they share one timeline
+and settle together, so there is no separate resize duration.
+
+It also paces the slide from
+[`drag_center_cursor`](/docs/configuration/general#drag_center_cursor).
+
+Moving a window again while it travels retargets it from where it is, including
+onto a third monitor. Pressing a movement key when the window is already at the
+edge of its layout does nothing and leaves the running animation alone.
+
+A window sent or dragged to another monitor is drawn on both screens as it
+crosses, and resizes into its new slot on the way. Every other animation stays
+on its own monitor.
+
+Maximize uses this family too. **Fullscreen is always immediate**, in both
+directions: applications rearrange what they draw when they go fullscreen, so
+animating the size would show new content growing out of the old window. Sweets
+still waits for the new frame, so there is no flash.
 
 ## Layer surfaces
 
-`layer_open` animates a layer-shell surface appearing: an application launcher,
-a notification, an on-screen display. `type` accepts `"fade"`, `"slide"`, and
-`"slide_fade"`. There is no `"zoom"` and no `scale`, because the compositor
-draws a layer surface from its live content and can move or blend it but not
-resize it. `direction` and `distance` affect only the two sliding types.
-`direction` defaults to `"auto"`, which slides the surface from the edge it is
-anchored to; it also accepts a fixed `"left"`, `"right"`, `"up"`, or `"down"`.
-`distance` defaults to `"auto"`, which starts the surface just outside the
-screen; it also accepts an integer from `0` through `4096` logical pixels.
+`layer_open` and `layer_close` animate launchers, notifications, and on-screen
+displays. There is no `zoom` and no `scale` — a layer surface is drawn from its
+live content, which the compositor can move and blend but not resize.
 
 | `type` | Travels | Fades |
 | --- | --- | --- |
@@ -152,427 +128,108 @@ screen; it also accepts an integer from `0` through `4096` logical pixels.
 | `"slide"` | Yes | No |
 | `"slide_fade"` | Yes | Yes |
 
-`"slide"` does not fade. The surface travels in already whole, because it comes
-from beyond the edge it is anchored to rather than appearing out of nothing
-where it lands. Use `"slide_fade"` for a surface that should do both, and
-`"fade"` for one that should only fade. Window animations always combine the
-two: a window slides a short distance within the layout and fades as it does.
+A `slide` does not fade, because the surface arrives whole from beyond the
+screen edge rather than appearing out of nothing. Use `slide_fade` for both.
 
-### How far a slide travels
+### Direction
 
-`distance = "auto"` measures how far this surface must travel to start outside
-the screen, in whichever direction its slide resolved. It is the default.
+`"auto"` derives the edge from the surface's anchor:
 
-The right number is different for every surface, because it depends on the
-surface's own size and where it sits. A notification in a corner clears the
-edge in its own width. A launcher in the middle of the screen has to cross half
-the output. One number cannot serve both: sized for the launcher it sends every
-notification in from far outside the screen, and sized for the notification it
-leaves the launcher starting part-way in. `"auto"` gives each surface its own.
+| Anchored to | Enters from |
+| --- | --- |
+| One edge (or that edge plus both sides) | That edge |
+| A corner | The left or right edge of that corner |
+| All four edges, or none | Below |
 
-Set an integer number of logical pixels to override it. Use one for a surface
-that should move less than `"auto"` would move it - a notification that should
-nudge rather than fly in - and use `sweets.layer_rule` to set it for one
-surface without changing the rest.
+A close uses the same edge, so a surface slides back out the way it came in.
 
-The duration does not change with the distance, so a surface travelling further
-travels faster.
-
-A surface anchored to one edge, or to that edge and both perpendicular ones,
-enters from that edge - a bar slides down from the top, a dock in from the
-left.
-
-A surface anchored to a corner enters from the left or right edge of that
-corner. A notification in the top right slides in from the right, and one in
-the bottom left from the left. Every surface in a stack enters the same way.
-
-Two anchors name no edge at all: all four edges, and none. A centred launcher
-is the common case. Those slide up from below and leave downward. `type`
-decides whether the surface travels, so use `type = "fade"` if you want one to
-fade without moving.
-
-To enter a surface from another direction - a corner-anchored one from the top,
-or a centred one from the left - give it a direction of its own with a layer
-rule rather than fixing `direction` here:
+Override it for one surface with a
+[layer rule](/docs/configuration/layer-rules) rather than fixing `direction`
+globally:
 
 ```lua
 sweets.layer_rule({ namespace = "sweetwall", animation_direction = "left" })
 ```
 
-See [layer rules](/docs/configuration/layer-rules#appearance-properties) for
-how that override interacts with `direction`.
+### Distance
 
-Sweets animates a layer surface only when it does not change the usable work
-area, and only on the `top` and `overlay` layers. A bar that reserves space
-appears immediately, because the windows it displaces resize at that same
-moment and an animation would show the surface and the windows disagreeing.
-Wallpapers and other `background` or `bottom` surfaces are excluded.
+`distance = "auto"` measures how far this surface must travel to sit just off
+screen, and is the default. The right number differs per surface: a corner
+notification clears the edge in its own width, while a centered launcher has to
+cross half the monitor. One fixed number cannot serve both.
 
-Input and layout always use the surface's settled position. A launcher accepts
-keystrokes and clicks where it will finally sit, from the first frame, even
-while it is still sliding in.
+Set an integer to make a surface move less than `"auto"` would — a notification
+that nudges instead of flying in. Duration does not change with distance, so a
+longer trip is a faster one.
 
-To turn the animation off for one surface, use a layer rule:
+A surface dismissed before it finished arriving leaves from where it got to.
+With `"slide"` and a distance too small to clear the screen, the surface is
+still visible when the animation ends and disappears in one frame; `slide_fade`
+always ends at zero alpha.
+
+### What animates
+
+Only surfaces that reserve no space, on the `top` and `overlay` layers. A bar
+with an exclusive zone appears immediately, because the windows it displaces
+resize at that same moment. Wallpapers and other `background` or `bottom`
+surfaces never animate.
+
+Input and layout always use the settled position, so a launcher accepts keys
+and clicks at its final place from the first frame.
+
+Turn it off for one surface:
 
 ```lua
 sweets.layer_rule({ namespace = "swaync", animation = false })
 ```
 
-Later rules win, and a rule may carry `animation` and nothing else. Reloading
-affects surfaces that map afterwards; an animation already running is left
-alone.
-
-A popup belonging to an animating surface moves with it, and so does the
-surface's backdrop blur. The blur follows the surface's own opacity: `"slide"`
-carries it in at full strength, because the surface never fades, while `"fade"`
-and `"slide_fade"` bring it up with the surface so the two arrive as one
-object.
-
-## Layer close
-
-`layer_close` animates a layer-shell surface leaving the screen. It takes the
-same fields as `layer_open`, including `direction = "auto"`.
-
-The eligibility rules are the ones for `layer_open`, checked again when the
-surface leaves. A surface that reserved space with an exclusive zone does not
-animate out, because the windows it displaced resize the moment it unmaps. A
-`background` or `bottom` surface does not animate out. A `layer_rule` with
-`animation = false` turns off both halves.
-
-A surface dismissed before it finished arriving still animates out. It leaves
-from where it had reached, not from the position it never got to, so a launcher
-closed halfway in travels back out from halfway.
-
-`auto` uses the same edge for both halves, so a surface slides back out the way
-it came in. A top-anchored bar slides up whether it is arriving or leaving; no
-opposite direction is configured.
-
-`"slide"` does not fade on the way out, the same as on the way in. It travels
-out whole, so what controls how far it goes is `distance`. The default,
-`"auto"`, carries it off the screen. A number too small to do that leaves the
-surface visible when the animation ends, and it disappears in one frame.
-`"slide_fade"` fades as it travels, so a short distance still ends at zero
-alpha.
-
-A surface closed part-way through its opening measures `"auto"` from where it
-actually got to, so it only travels the rest of the way out.
-
-The backdrop blur follows the same opacity. A `"slide"` carries it out at full
-strength; `"fade"` and `"slide_fade"` decay it with the surface, so the blur
-does not linger at full strength and then disappear in one frame.
-
-```lua
-sweets.animations({
-    layer_close = { enabled = true, type = "slide", duration = 160 },
-})
-```
-
-## Window minimize and restore
-
-`window_minimize` accepts the same `type`, `scale`, `direction`, and `distance`
-fields as window open and close, in addition to `enabled`, `duration`, and
-`curve`. Fade changes only alpha. Zoom scales the complete window uniformly
-about its center. Slide translates it rigidly toward the configured offset;
-Sweets does not infer a taskbar or panel target.
-
-Minimize changes focus and logical state immediately. A non-interactive,
-renderer-owned image of the complete window starts fading after sibling reflow
-is ready, then releases its snapshot and frame demand at zero alpha. Restore
-waits for complete current client content and final layout geometry.
-
-When restore interrupts a compatible outgoing effect, the same image reverses
-from the last alpha, scale, and translation accepted for presentation. A
-workspace, output, or geometry change uses a conservative ready effect at the
-destination instead, never a copy on both outputs. Activation and foreign-
-toplevel restore use the same path, and minimized-window recency is unchanged.
-
-If another minimize or restore arrives before the previous layout transaction
-has produced complete ready geometry, Sweets uses the immediate latest result
-for that operation. It does not layer an obsolete grid or stack slot over the
-new topology. Reversal remains continuous once the first ready handoff has
-started the fade.
-
-Calling `restore-minimized` when no minimized window remains is a true no-op;
-it does not capture or hold an unrelated in-progress resize animation.
-
-## Window movement and resize
-
-`window_move` animates every change to a window's geometry: moving it,
-resizing it, and both at once. The client content, popups, border, corners, and
-backdrop effect travel together.
-
-One layout change often moves some windows and resizes others. They share this
-one timeline, so the whole reflow settles together. There is no separate resize
-duration to set.
-
-It also times the slide that `drag_center_cursor` uses when a `MOD`+left drag
-centers a tiled window under the pointer. That slide is purely visual and never
-delays the drag; see [`drag_center_cursor`](/docs/configuration/general#drag_center_cursor).
-Layout and master-position movement stays clipped to its owning output, even
-when intermediate geometry or a final-size proxy reaches the output edge. Rapid
-repeated actions retain that boundary while the accepted frame waits for its
-replacement animation.
-
-A window you send to another monitor is the exception, and so is one you drag
-across the seam. Those travel across both screens and are drawn on each. Their
-neighbours on both monitors animate their own reflow at the same time.
-
-Moving a window on again while it is still travelling retargets it from where it
-is, including onto a third monitor. Pressing a movement key when the window is
-already at the edge of its layout does nothing and leaves any running animation
-running.
-
-A window moved to another monitor resizes into its new slot as it travels.
-Sweets crops a complete natural-size image during a size change. It does not
-stretch or crossfade client content. For client-decorated windows, readiness
-includes the effective window geometry's retained position inside the committed
-root surface, so an inset but undersized frame cannot start an incomplete
-animation. The final snapshot reuses that committed window-geometry result;
-imported render-element bounds do not create a second, stricter readiness rule.
-If a changed transaction member still has non-covering committed content while
-its configure is already cached, Sweets issues one fresh configure and waits for
-that serial, even when the held and destination sizes compare equal. Once every
-fence is ready, all blocked surface commits are applied before snapshot capture
-begins. Already-covering and unchanged views receive no redundant configures.
-
-A size change may grow one axis while it shrinks the other. Moving a stack
-window into a narrow master area does this. Sweets animates the size through
-the smaller of the two shapes, reaching it halfway, so each frame still comes
-from one complete image. These changes animate at every master ratio and in
-every layout.
-
-A dropped window animates its size in both directions. Dropping a window into
-a smaller slot shrinks it into that slot, and dropping one into a larger slot
-grows it, each from the geometry you released it at. The windows that make room
-resize normally, from whichever edge their new slot moves.
-
-Fullscreen is immediate in both directions. Entering or leaving fullscreen is
-the point at which an application rearranges what it draws, such as a browser
-replacing its whole window with a video. Animating the window's size across that
-change shows part of the new content growing out of the old window, which reads
-as two separate steps. Sweets still waits for the application to draw at the new
-size before showing it, so the change never flashes. Maximize is not affected
-and keeps animating.
-
-Changes that add or reveal a window, or that time out, remain immediate. A
-window that cannot animate takes its new place at once without stopping the
-others: one leaving for another screen, one that is no longer shown, or one
-whose geometry cannot be interpolated. The windows around it still animate.
-Popup pixels also wait for the resize endpoint.
-
-Interactive pointer move and resize stay pointer-matched and immediate. During
-a tiled move, vacated siblings may use coordinated relayout and a successful
-drop may animate the dragged window from its released geometry into the selected
-slot. A drop released across the seam keeps the window on both screens: its
-share of the screen it is leaving shrinks away as the window travels, and it
-stops being drawn there once its animated geometry no longer reaches it. A
-qualified keyboard output move instead carries one complete live window from
-its held source slot across the seam after both layouts are ready. Every other
-layout animation stays on the screen that paces it.
-Visibility-changing Deck/Monocle membership, workspace-number migration,
-multi-window fullscreen changes, and recovery operations remain immediate.
-
-Closing a tiled window is a safe removal-only exception. Sweets retains the
-departing complete window, waits for all affected survivor buffers, then starts
-the close effect and coordinated survivor resize together. Rapid closes follow
-the latest client-ready transaction. A change that also reveals or adds a
-window, times out, or cannot preserve complete natural-size content stays on
-the immediate path.
-
-Maximize and unmaximize use `window_move`; there is no separate maximize
-animation setting. While maximizing, the selected complete window grows above
-the previous workspace scene. Those background windows remain visual-only and
-cannot receive pointer input. Before unmaximizing, Sweets prepares every
-revealed window at its final ready geometry, then shrinks the former cover above
-them. Rapid reversal continues from the accepted resize pose. Mixed topology,
-timeout, or unrepresentable geometry uses the immediate result.
+Popups and backdrop blur travel with their surface.
 
 ## Workspace switching
 
-`workspace_switch` animates successful explicit switches between numbered
-workspaces. The outgoing and incoming windows remain clipped to the monitor
-they are on.
+`workspace_switch` animates explicit switches between numbered workspaces,
+clipped to the monitor they happen on.
+
+| `direction` | Behavior |
+| --- | --- |
+| `"auto"` | Horizontal, ordered by workspace number |
+| `"horizontal"` | Always horizontal |
+| `"vertical"` | Always vertical |
 
 The monitor that animates is the one whose workspace changed, which is not
-always the one you are on. Selecting a workspace that lives on another monitor
-switches that monitor and animates it there. A switch that changes two monitors
-animates both.
-
-Selecting a workspace that a monitor is already showing only moves focus to that
-monitor. It changes no workspace, so a slide already running on another monitor
-keeps playing.
-
-`direction` accepts these values:
-
-| Value | Behavior |
-| --- | --- |
-| `"auto"` | Horizontal movement based on workspace number |
-| `"horizontal"` | Always use the horizontal axis |
-| `"vertical"` | Always use the vertical axis |
-
-Cross-output window migration, output repair, and workspace changes interrupted
-by a grab or secure lock remain immediate.
+always the one you are on. A switch that changes two monitors animates both.
+Selecting a workspace a monitor already shows only moves focus there, and
+leaves a slide running elsewhere alone.
 
 ## Special workspace
 
-`special_workspace` owns both showing and hiding the persistent overlay. Hide
-reverses the configured effect, and a rapid toggle starts from the last frame
-accepted for presentation. All special windows share one output timeline while
-the underlying numbered workspace remains stationary.
+`special_workspace` covers both showing and hiding the overlay, using the same
+`type`, `scale`, `direction`, and `distance` as the window families. Hiding
+reverses the effect, and a rapid toggle starts from the frame on screen.
 
-The family accepts the same `type`, `scale`, `direction`, and `distance` fields
-as the window effects. Fade changes alpha. Zoom uniformly scales each complete
-special window around its own center. Slide applies the same rigid offset to
-every special window; `direction` identifies the hidden endpoint. The
-compositor-owned dim layer fades between transparent and the configured
-`sweets.special` color on the same progress sample, so an empty special
-workspace still has a visible transition.
-
-Logical focus and pointer routing change immediately. An outgoing hidden
-overlay is display-only, and the first pointer button or interactive grab
-settles an active zoom or slide before routing input. Mapping a new window while
-the special workspace is already visible uses `window_open`; moving an existing
-window into it does not replay the overlay animation. Renderer failure,
-readiness timeout, secure lock, or output ownership change settles once to the
-complete logical endpoint.
-
-## Interruptions and fallback
-
-A compatible rapid reversal continues from the most recently displayed visual
-position. It does not restart from the old endpoint.
-
-If another discrete operation arrives before the earlier layout transaction has
-reached its first renderer materialization fence, Sweets skips the unshown
-intermediate target and prepares only the latest result from the last displayed
-presentation. Close and minimize readiness ownership follows that latest
-transaction, so a rapid mixed sequence cannot strand a detached image.
-
-If that operation arrives while a newly opened window has not yet submitted its
-first animation frame, Sweets waits for that one renderer-owned image before
-continuing the transaction. The newcomer remains owned exclusively by its
-opening effect at final geometry; it is never treated as part of the old layout.
-Only windows that were already displayed enter sibling relayout, so they animate
-from pixels that actually appeared instead of dropping the entire resize batch
-to an immediate fallback.
-
-Opening several windows in quick succession does not cancel the earlier
-effects. A window whose slot the new layout does not change finishes its
-`window_open` effect at the configured pace. A window whose slot does change
-continues from the position, size and opacity it had reached, moving on into
-`window_move` without a jump. Its edges travel one way to the final
-rectangle; the window does not shrink before it grows. Disabling `window_move`
-removes that continuation: an interrupted opening reaches its new position and
-size immediately.
-
-Interactive pointer move and resize are intentionally different. Every ready
-intermediate client geometry is displayed immediately, then the next queued
-pointer target begins. Resize suppresses cosmetic relayout and retains that
-ownership through its last client-ready completion after release, so it has no
-movement or resize animation tail. A tiled move instead keeps only the dragged
-root pointer-matched; vacated siblings and successful final placement remain
-animation-eligible. A cross-output release becomes destination-owned before the
-overlay clears, including when animations are disabled. Direct manipulation
-stays responsive in either mode. While the first sibling reflow waits for
-client-ready buffers, Sweets keeps the last complete source object below the
-live roots as a vacated-slot cover. The cover retires with that exact transaction
-barrier, so neither animated nor non-animated grabs briefly expose the wallpaper.
-
-After an animation has displayed a frame, a compatible operation starts from
-that renderer-accepted frame. An incompatible operation, missing renderer
-resources, output change, secure lock, or client-readiness timeout uses one
-complete ready result. A pointer grab takes over on its first motion. Sweets
-does not show a placeholder, empty slot, duplicated window, or partially
-prepared sibling layout.
-
-Reloading a changed animation family settles that family's active transition
-once; the new curve, duration, or effect applies to later transitions. Turning
-off the master switch settles all active families without changing the final
-non-animated layout.
-
-Whole-output screenshots and recordings include the displayed animation.
-A detached closing image is visual-only and is not available through isolated
-window capture.
-
-## Family settings
-
-Every family accepts these fields:
-
-| Field | Type | Default | Allowed values |
-| --- | --- | --- | --- |
-| `enabled` | Boolean | `true` | `true` or `false` |
-| `duration` | Integer | Family-specific | `0` through `5000` milliseconds |
-| `curve` | Name or four-number array | `{ 0.33, 1.0, 0.68, 1.0 }` | A curve name, or a bounded cubic Bézier curve |
-
-Workspace, special workspace, and move durations default to 220 ms. Open,
-close, minimize, border, and window opacity durations default to 160 ms.
-
-`window_open`, `window_close`, and `window_minimize` additionally accept these
-fields independently:
-
-| Field | Type | Default | Allowed values |
-| --- | --- | --- | --- |
-| `type` | String | `"fade"` | `"fade"`, `"zoom"`, or `"slide"` |
-| `scale` | Number | `0.8` | Finite `0.1` through `1.0` |
-| `direction` | String | `"down"` | `"left"`, `"right"`, `"up"`, or `"down"` |
-| `distance` | Integer | `48` | `0` through `4096` logical pixels |
-
-`layer_open` and `layer_close` take `type`, `direction`, and `distance` with
-different values:
-
-| Field | Type | Default | Allowed values |
-| --- | --- | --- | --- |
-| `type` | String | `"fade"` | `"fade"`, `"slide"`, or `"slide_fade"` |
-| `direction` | String | `"auto"` | `"auto"`, `"left"`, `"right"`, `"up"`, or `"down"` |
-| `distance` | String or integer | `"auto"` | `"auto"`, or `0` through `4096` logical pixels |
-
-`window_move`, `border`, and `window_opacity` take only the three shared
-fields. None has a visual to choose: `window_move` paces a geometry motion,
-while `border` and `window_opacity` change a value in place.
-
-`initial_scale` is not a valid field; the public zoom field is named `scale`.
-`distance = "auto"` is accepted only by the two layer families. A window is
-placed by the layout and has no screen edge of its own to measure.
+The dimmer fades on the same curve, so an empty special workspace still has a
+visible transition. A window mapped while it is already open uses
+`window_open`; moving an existing window in does not replay the overlay.
 
 ## Border colour
 
-`animations.border` crossfades a window's border between the colours set by
-[`sweets.border`](/docs/configuration/layout#sweetsborder). Without it the colour switches
-in one frame.
+`animations.border` crossfades the border between the colours in
+[`sweets.border`](/docs/configuration/layout#sweetsborder).
 
 ```lua
-sweets.border({ focused = "#89B4FA", unfocused = "#45475A", urgent = "#F38BA8" })
-
 sweets.animations({
     enabled = true,
     border = { enabled = true, duration = 160 },
 })
 ```
 
-It takes `enabled`, `duration`, and `curve` only. A colour does not travel, so
-there is no `type`, `direction`, `distance`, or `scale`.
-
-The fade covers every reason a border changes colour: moving focus between
-windows, a window becoming urgent or having its urgency cleared, and focus
-passing to the window that survives a close.
-
-Two behaviours are worth knowing:
-
-- A window shows its border colour immediately when it opens. It does not fade
-  in from black.
-- Moving focus away and back part-way through a fade continues from the colour
-  on screen rather than restarting.
-
-Changing the colours in your configuration and reloading applies them at once
-rather than crossfading, because a reload is not a focus change.
+It covers every reason the colour changes: focus moving, urgency being set or
+cleared, and focus passing to the window that survives a close.
 
 ## Window opacity
 
-`animations.window_opacity` crossfades a window between its focused and
-unfocused opacity. Without it the change happens in one frame.
-
-Set the two opacities apart first, in
-[`sweets.window`](/docs/configuration/visuals) or a window rule. With one
-opacity there is no step and nothing animates.
+`animations.window_opacity` crossfades between the focused and unfocused
+opacity. Set the two apart first, or there is no step to animate:
 
 ```lua
 sweets.window({ opacity = { focused = 1.0, unfocused = 0.92 } })
@@ -583,22 +240,17 @@ sweets.animations({
 })
 ```
 
-It takes `enabled`, `duration`, and `curve` only, and defaults to the same
-160 ms as `border` so one focus change reads as one transition.
-
-The same two behaviours apply as for the border fade. A window shows its
-opacity immediately when it opens, and moving focus away and back part-way
-through continues from the opacity on screen. Changing the values in your
-configuration and reloading applies them at once.
+Both this and `border` show their value immediately when a window opens rather
+than fading in, and both continue from the value on screen if focus moves away
+and back mid-fade. Reloading new colours or opacities applies them at once — a
+reload is not a focus change.
 
 ## Shared defaults
 
-`animations.defaults` sets `duration` and `curve` for every family at once. A
-family that names either field wins over it.
+`defaults` sets `duration` and `curve` for every family at once. A family that
+names either field wins.
 
 ```lua
-sweets.curve("standard", { 0.33, 1.0, 0.68, 1.0 })
-
 sweets.animations({
     enabled = true,
     defaults = { duration = 200, curve = "standard" },
@@ -606,28 +258,13 @@ sweets.animations({
 })
 ```
 
-Here every family runs for 200 ms on `standard`, except `window_open`, which
-runs for 90 ms on `standard`.
-
-`defaults` accepts only `duration` and `curve`. Naming just one leaves the
-other at each family's own default, so `defaults = { curve = "standard" }`
-keeps the 220 ms and 160 ms split. Effect fields such as `type`, `scale`,
-`direction`, and `distance` stay per family.
-
-`defaults` is not a master switch. Use `animations.enabled` to turn every
-animation off, or a family's own `enabled` to turn one off.
-
-A personal layer's `defaults` also replaces durations and curves that an
-installed layer set on individual families.
+It accepts only those two fields; `type`, `scale`, `direction`, and `distance`
+stay per family. It is not a master switch — use `animations.enabled` or a
+family's own `enabled` to turn things off.
 
 ## Curves
 
-`curve` accepts a name or a Lua array in CSS cubic Bézier order.
-
-### Names
-
-`sweets.curve(NAME, { x1, y1, x2, y2 })` declares a name you can then use in
-any `curve` field:
+`curve` takes a name or four numbers in CSS cubic Bézier order.
 
 ```lua
 sweets.curve("quick", { 0.46, 1.0, 0.29, 0.99 })
@@ -635,14 +272,12 @@ sweets.curve("quick", { 0.46, 1.0, 0.29, 0.99 })
 sweets.animations({
     enabled = true,
     window_move = { duration = 180, curve = "quick" },
+    window_open = { duration = 160, curve = { 0.46, 1.0, 0.29, 0.99 } },
 })
 ```
 
-Declare a name before the `sweets.animations` call that uses it. Using an
-undeclared name is an error, and the message lists the names that would have
-worked.
-
-These names are always available:
+Declare a name before the `sweets.animations` call that uses it. These names
+always exist and cannot be redefined:
 
 | Name | Control points |
 | --- | --- |
@@ -653,43 +288,28 @@ These names are always available:
 | `ease_out` | `{ 0.0, 0.0, 0.58, 1.0 }` |
 | `ease_in_out` | `{ 0.42, 0.0, 0.58, 1.0 }` |
 
-You cannot redefine a built-in name. A name is 1 to 64 letters, digits, `_`, or
-`-`, and one configuration may declare up to 32 names.
+A name is 1 to 64 characters of letters, digits, `_`, or `-`, and one
+configuration may declare 32 of them.
 
-A personal layer may redeclare a name from the installed layer. The new value
-applies only to `curve` fields written after the redeclaration.
+In the array form, entries 1 and 3 are between `0.0` and `1.0`, and entries 2
+and 4 between `-4.0` and `4.0`. Exactly four finite numbers are required.
 
-### Control points
+## Interruptions
 
-```lua
-sweets.animations({
-    enabled = true,
-    window_move = { duration = 180, curve = { 0.46, 1.0, 0.29, 0.99 } },
-})
-```
+A compatible reversal continues from the position on screen instead of
+restarting. Opening several windows in quick succession does not cancel the
+earlier animations: a window whose slot does not change finishes normally, and
+one whose slot does change carries on into `window_move` without a jump.
 
-The first and third entries must be between `0.0` and `1.0`. The second and
-fourth entries may be between `-4.0` and `4.0`. The array must contain exactly
-four finite numbers.
+Pointer move and resize are always immediate and pointer-matched. The windows
+making room for a drag still animate.
 
-Named table fields and arrays with missing or extra entries are invalid.
+An operation that cannot animate — a window leaving for another monitor, one no
+longer shown, or a client that is too slow — takes its place at once without
+stopping the others.
 
-## Reload behavior
+## Reload
 
-A valid reload changes later transitions. An active transition keeps the
-direction, distance, scale, curve, and duration with which it started. Changing
-its effect type settles the active presentation once before later transitions
-use the new type.
-
-Disabling the master switch or an active family settles that family once and
-releases its resources. Setting its duration to zero has the same effect. An
-invalid reload keeps the last valid configuration.
-
-Validate an edited file before reloading:
-
-```sh
-sweets --check-config ~/.config/sweets/sweets.lua
-```
-
-For performance counters and renderer fallback diagnostics, see
-[Performance Diagnostics](/docs/running/performance-diagnostics#animation-lifecycle-and-snapshot-ownership).
+A valid reload applies to later transitions. An animation already running keeps
+the settings it started with. Turning off the master switch or one family
+settles it immediately.

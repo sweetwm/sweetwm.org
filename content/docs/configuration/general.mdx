@@ -1,12 +1,10 @@
 ---
 title: General
-description: Configure Sweets' modifier key, background, workspaces, and cross-monitor behavior.
+description: Modifier key, background, workspaces, and cross-monitor behavior
 icon: SlidersHorizontal
 ---
 
-`sweets.general({ ... })` configures global compositor behavior. It is where you
-choose the modifier represented by `MOD`, the output clear color, the numbered
-workspace model, and several focus and movement policies.
+`sweets.general` sets global compositor behavior.
 
 ```lua
 sweets.general({
@@ -23,105 +21,56 @@ sweets.general({
 
 ## Options
 
-| Field | Type | Built-in fallback | Description |
+| Field | Type | Default | Description |
 | --- | --- | --- | --- |
-| `background` | string | `"#06080A"` | Output clear color as `#RRGGBB` or `#RRGGBBAA` |
-| `mod_key` | string | `"SUPER"` | Modifier represented by `MOD`; accepts `"SUPER"` or `"ALT"` |
-| `workspace_mode` | string | `"shared"` | Use one global numbered workspace set or one set per monitor |
-| `workspace_count` | integer | `10` | Number of usable workspaces, from `1` through `10` |
+| `background` | string | `"#06080A"` | Clear color behind windows, `#RRGGBB` or `#RRGGBBAA` |
+| `mod_key` | string | `"SUPER"` | What `MOD` means in bindings: `"SUPER"` or `"ALT"` |
+| `workspace_mode` | string | `"shared"` | One workspace set globally, or one per monitor |
+| `workspace_count` | integer | `10` | Usable workspaces, `1` to `10` |
 | `workspace_move_follow` | boolean | `false` | Follow a window after moving it to another workspace |
-| `focus_cross_monitor` | boolean | `true` | Let directional focus continue onto an adjacent monitor |
-| `move_cross_monitor` | boolean | `true` | Let directional window movement continue onto an adjacent monitor |
-| `drag_center_cursor` | boolean | `true` | Center a tiled window under the pointer when a compositor move starts |
+| `focus_cross_monitor` | boolean | `true` | Directional focus may continue onto the next monitor |
+| `move_cross_monitor` | boolean | `true` | Directional moves may continue onto the next monitor |
+| `drag_center_cursor` | boolean | `true` | Center a tiled window under the pointer when a `MOD`+drag starts |
 
-The built-in fallback is used when no configuration can be loaded. The standard
-installed configuration overrides `background` with `"#12121c"`; its other
-general values match the fallbacks above.
-
-<Callout type="info">
-  Declare `sweets.general` at most once in your user configuration. When you
-  override the installed configuration, omitted fields keep their installed
-  values, so you only need to list the settings you want to change.
-</Callout>
-
-## `background`
-
-`background` is the solid clear color behind windows and desktop surfaces. Use
-six hexadecimal digits for red, green, and blue, with an optional final two
-digits for alpha:
-
-```lua
-sweets.general({
-  background = "#1e1e2e",
-})
-```
-
-A successful reload applies the new color immediately and redraws the outputs.
+Omitted fields keep their installed value. The installed configuration sets
+`background = "#12121c"` and leaves the rest at the defaults above.
 
 ## `mod_key`
 
-`mod_key` chooses what `MOD` means in every binding specification. It accepts
-`"SUPER"` or `"ALT"` and is case-insensitive.
-
 ```lua
-sweets.general({
-  mod_key = "ALT",
-})
+sweets.general({ mod_key = "ALT" })
 
-sweets.bind("MOD+Return", "spawn", "foot")
+sweets.bind("MOD+Return", "spawn", "foot")  -- Alt+Return
 ```
 
-Here, `MOD+Return` means `Alt+Return`. Explicit modifiers such as `Ctrl`,
-`Shift`, `Alt`, and `Super` are not changed. Reloading the configuration
-rebuilds the binding set with the new `MOD` value.
-
-See [Key bindings](/docs/configuration/key-bindings) for the full binding
-syntax.
+Explicit `Ctrl`, `Shift`, `Alt`, and `Super` in a binding are unaffected. See
+[Key bindings](/docs/configuration/key-bindings).
 
 ## `workspace_mode`
 
-`workspace_mode` controls how numbered workspaces relate to monitors.
+**`shared`** keeps one workspace per number for the whole session. A workspace
+is visible on at most one monitor at a time.
 
-### `shared`
-
-`"shared"` maintains one logical workspace for each number across the whole
-session. A numbered workspace can be visible on at most one monitor.
-
-- Selecting a workspace that is already visible focuses its monitor.
+- Selecting a visible workspace focuses its monitor.
 - A hidden workspace with windows returns to its remembered or pinned monitor.
-- An empty workspace opens on the currently selected monitor.
+- An empty workspace opens on the selected monitor.
 
-### `per_monitor`
+**`per_monitor`** gives every monitor its own set, so two monitors can each
+have a workspace `1`. Number actions apply to the selected monitor.
 
-`"per_monitor"` maintains a separate workspace for every monitor and number.
-A workspace-number action normally operates on the selected monitor, so two
-monitors can each have their own workspace `1`.
+A pin made with [`sweets.workspace`](/docs/configuration/workspaces) wins over
+the selected monitor in both modes.
 
-A monitor pin created with `sweets.workspace` takes precedence over the
-selected monitor in either mode. See [Workspaces](/docs/configuration/workspaces)
-for pinning and workspace-specific configuration.
-
-Changing `workspace_mode` on reload is supported. Switching to `per_monitor`
-keeps existing workspaces on their current or remembered monitors and creates
-the missing per-monitor workspaces. Switching to `shared` merges workspaces
-with equal numbers, preferring the selected monitor's workspace when needed.
-Windows are preserved during either transition.
+Changing the mode on reload keeps your windows. `per_monitor` creates the
+missing workspaces; `shared` merges equal numbers.
 
 ## `workspace_count`
 
-`workspace_count` sets the usable numbered workspace range from `1` through
-`10`. Requests above the configured count are ignored whether they come from a
-binding, IPC, or a desktop component. Disabled workspaces are also withdrawn
-from the workspace protocol, so panels stop showing them.
-
-The count and your bindings are independent. If you lower the count to `5`,
-bindings for workspaces `6` through `10` remain defined but do nothing. Keep a
-generated binding loop within the same range:
+Requests above the count are ignored, and disabled workspaces disappear from
+panels. Bindings are independent of the count, so keep your loop in range:
 
 ```lua
-sweets.general({
-  workspace_count = 5,
-})
+sweets.general({ workspace_count = 5 })
 
 for i = 1, 5 do
   sweets.bind("MOD+" .. i, "workspace", i)
@@ -129,83 +78,33 @@ for i = 1, 5 do
 end
 ```
 
-Lowering the count on reload does not strand windows. Sweets first moves windows
-from disabled workspaces to the last enabled workspace in the same scope, then
-withdraws the disabled workspaces. Increasing the count makes the additional
-workspace numbers available immediately.
+Lowering the count first moves windows off the disabled workspaces onto the
+last enabled one.
 
-## `workspace_move_follow`
+## Cross-monitor focus and movement
 
-`workspace_move_follow` controls what happens after `workspace_move` or the IPC
-`move-to-workspace` action.
+Sweets always looks for a target on the current monitor first. These settings
+only decide what happens when there is none in that direction.
 
-- `false`: move the window and keep the source workspace selected.
-- `true`: select the resolved destination and keep focus on the moved window.
+`focus_cross_monitor` lets `focus_left`, `focus_right`, `focus_up`, and
+`focus_down` reach the next monitor.
 
-A reload changes subsequent moves and does not switch the current workspace by
-itself.
+`move_cross_monitor` lets `move_left`, `move_right`, `move_up`, and `move_down`
+carry the focused tiled window there. Floating, maximized, and fullscreen
+windows never use this fallback, and the explicit `move_output_*` actions work
+either way.
 
-## Directional cross-monitor behavior
-
-Sweets first looks for a valid target on the current monitor. The cross-monitor
-settings control what happens only when no local target exists in the requested
-direction.
-
-### `focus_cross_monitor`
-
-When enabled, `focus_left`, `focus_right`, `focus_up`, and `focus_down` may focus
-a window on the adjacent monitor. When disabled, directional focus stays on the
-current monitor.
-
-Changing this setting on reload affects the next focus action; it does not move
-focus immediately.
-
-### `move_cross_monitor`
-
-When enabled, `move_left`, `move_right`, `move_up`, and `move_down` may carry the
-focused tiled window to the adjacent monitor's visible workspace. The moved
-window remains focused. Floating, maximized, and fullscreen windows do not use
-this fallback.
-
-When disabled, directional movement stops at the monitor edge. Explicit
-`move_output_left`, `move_output_right`, `move_output_up`, and
-`move_output_down` actions remain available regardless of this setting.
-
-Changing this setting on reload affects subsequent moves and does not move a
-window immediately.
+Both take effect on the next action; a reload never moves anything by itself.
 
 ## `drag_center_cursor`
 
-`drag_center_cursor` applies when a compositor `MOD`+left-button move starts on
-a tiled window.
+When enabled, a `MOD`+left-button drag on a tiled window centers that window
+under the pointer for the rest of the drag. When disabled, the window keeps the
+exact point you grabbed.
 
-When enabled, Sweets centers the window's outer rectangle under the pointer for
-the rest of the drag. The move target is not clamped to one output, so the drag
-overlay can cross monitor boundaries naturally. When disabled, the window keeps
-the exact point where you grabbed it.
+With [animations](/docs/configuration/animations) on, the window slides to the
+centered position over `window_move`. The slide never delays the drag — keep
+moving, reorder, cross monitors, or drop while it runs.
 
-With animations enabled, the window slides to the centered position over the
-`window_move` duration. The slide never delays the drag. You can keep moving,
-reorder, cross monitors, or drop the window while it is still running, and the
-window continues smoothly from where it is drawn.
-
-Floating-window moves and moves requested by Wayland or X11 clients always keep
-their exact grab point. Reloading this setting affects later grabs; an active
-drag keeps the value that was selected when it began.
-
-## Validate and reload
-
-Check the full layered configuration without starting Sweets:
-
-```bash
-sweets --check-config
-```
-
-Apply a valid change to a running session:
-
-```bash
-sweets msg reload
-```
-
-If validation fails, Sweets reports the error and keeps the last valid
-configuration active.
+Floating windows and client-requested moves always keep their grab point. A
+reload affects later drags only.
