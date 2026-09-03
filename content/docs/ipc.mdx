@@ -1,90 +1,73 @@
 ---
 title: IPC
-description: Inspect and control Sweets through its typed, owner-only IPC.
+description: Inspect and control Sweets through its control socket
 icon: Terminal
 ---
 
-Sweets exposes a bounded, versioned control socket for querying state,
-dispatching typed actions, and subscribing to state-change notifications. Use
-the integrated `sweets msg` client; it exits before compositor initialization.
+Sweets exposes a versioned control socket for querying state, running actions,
+and subscribing to changes. Use the built-in `sweets msg` client.
 
 ## Quick start
 
-```sh
+```bash
 sweets msg version
 sweets msg outputs
-sweets msg output DP-1
-sweets msg workspaces
-sweets msg workspace 2 DP-1
 sweets msg windows
 sweets msg window 42
-sweets msg layers
-sweets msg batch --window 42 --input event7 --frame DP-1 --workspace-at 2 DP-1
-sweets msg replay-events 37 workspace window
-sweets msg resume-events 37 workspace window
-sweets msg input event7
-sweets msg frame DP-1
+sweets msg workspace 2 DP-1
 sweets msg status
 sweets msg --json inputs
 ```
 
-Without `--json`, successful values are printed as readable indented JSON.
-With `--json`, Sweets prints the compact response envelope, including its
-version, request ID, and typed outcome. Server errors are printed to stderr and
-return a non-zero exit status.
+Plain output is readable indented JSON. `--json` prints the compact envelope
+with its version, request ID, and typed outcome. Errors go to stderr with a
+non-zero exit status.
 
-Run `sweets msg --help` for the command list accepted by the installed binary.
-The `version` query also reports the running compositor's query, action, event,
-and stream-mode capabilities.
+`sweets msg --help` lists the commands the installed binary accepts, and
+`sweets msg version` reports the running compositor's capabilities.
 
-## Discovery and trust
+## Socket and trust
 
-For `WAYLAND_DISPLAY=wayland-2`, the compositor listens on:
+For `WAYLAND_DISPLAY=wayland-2` the socket is:
 
 ```text
 $XDG_RUNTIME_DIR/sweets-wayland-2.sock
 ```
 
-Sweets exports the absolute socket path as `SWEETS_SOCKET` to launched children
-and the activation environment. The client uses that value first and otherwise
-derives the standard path from `XDG_RUNTIME_DIR` and `WAYLAND_DISPLAY`.
+Sweets exports the absolute path as `SWEETS_SOCKET` to programs it launches.
+The client uses that first, then falls back to deriving the path.
 
-IPC is an owner-only administration interface, not a sandbox boundary. A local
-process running as the compositor user can inspect window metadata and request
-every advertised action.
+<Callout type="warn">
+  IPC is an owner-only administration interface, not a sandbox boundary. Any
+  local process running as your user can read window metadata and run every
+  action.
+</Callout>
 
-Before publishing IPC, Sweets verifies that the runtime directory is absolute,
-real, owned by the compositor user, and inaccessible to group and other users.
-The socket is mode `0600`, and Linux peer credentials must match the
-compositor's effective UID. An unsafe runtime directory or mismatched peer is
-rejected. Startup continues if IPC cannot be established.
+The socket is mode `0600`, the runtime directory must be owned by you and
+closed to everyone else, and peer credentials must match the compositor's UID.
+If IPC cannot be established, Sweets still starts.
 
 ## Queries
 
-| Command | Result |
+| Command | Returns |
 | --- | --- |
-| `version` | compositor and IPC versions, capabilities, frame, replay, and batch limits |
-| `outputs` | connector identity, modes, geometry, power, scale, transform, VRR, and gamma state |
-| `output OUTPUT_ID` | one output in the same snapshot shape |
-| `workspaces` | numbered workspace instances, output, active state, layout, and master position |
-| `workspace NUMBER [OUTPUT_ID]` | one enabled numbered workspace in the same snapshot shape |
-| `batch SELECTOR ...` | ordered window/output/workspace/input/frame snapshots, typed per-item outcomes, and an event sequence boundary |
-| `replay-events SEQUENCE all\|FILTER [FILTER ...]` | bounded retained events newer than a global sequence, or typed `too_old` |
-| `special-workspace` | private-workspace visibility, host output, and window IDs |
-| `windows` | mapped window identity, workspace/output, focus, state, urgency, and icon |
-| `window WINDOW_ID` | one mapped window in the same snapshot shape |
-| `window-rule WINDOW_ID` | immutable resolved opening rule and diagnostics for one mapped window |
-| `window-icon WINDOW_ID [SIZE [SCALE]]` | one icon buffer's pixels, base64-encoded |
-| `layers` | live layer-shell identity, output/geometry, keyboard policy, and resolved opacity/blur state including an optional alpha threshold |
-| `inputs` | typed libinput devices, capabilities, settings, and switches |
-| `input INPUT_ID` | one input device in the same snapshot shape |
-| `frames` | per-output frame clock and presentation counters |
-| `frame OUTPUT_ID` | one output frame clock in the same snapshot shape |
-| `config` | path, source, generation, reload state, and last error |
-| `status` | lock, backend, rendering, and explicit-sync health |
-| `xwayland` | XWayland lifecycle, retry health, display, and window counts |
+| `version` | Compositor and IPC versions, capabilities, limits |
+| `outputs` / `output ID` | Connectors, modes, geometry, power, scale, transform, VRR |
+| `workspaces` / `workspace NUMBER [OUTPUT_ID]` | Workspaces with output, active state, layout, master position |
+| `special-workspace` | Visibility, host output, and window IDs |
+| `windows` / `window ID` | Window identity, workspace, output, focus, state, icon |
+| `window-rule ID` | The resolved opening rule and diagnostics for one window |
+| `window-icon ID [SIZE [SCALE]]` | One icon buffer's pixels, base64-encoded |
+| `layers` | Layer-shell identity, geometry, keyboard policy, opacity and blur |
+| `inputs` / `input ID` | libinput devices, capabilities, settings, switches |
+| `frames` / `frame OUTPUT_ID` | Per-output frame clock and presentation counters |
+| `config` | Path, generation, reload state, last error |
+| `status` | Lock, backend, rendering, and explicit-sync health |
+| `xwayland` | XWayland lifecycle, display, and window counts |
+| `batch SELECTOR ...` | Several singular snapshots at one event boundary |
+| `replay-events SEQUENCE FILTER ...` | Retained events newer than a sequence |
 
-Workspace state is directly suitable for bars and scripts:
+Workspace state is ready for a bar or script:
 
 ```json
 {
@@ -96,147 +79,97 @@ Workspace state is directly suitable for bars and scripts:
 }
 ```
 
+Output and input IDs are exact and case-sensitive. Window IDs are stable while
+the window is mapped. Unknown, removed, or stale targets return `not_found`.
+
+In `per_monitor` workspace mode the same number appears once per monitor, so
+name the output: `sweets msg workspace 2 DP-1`. An unqualified duplicate
+returns `ambiguous`. The special workspace is deliberately separate from the
+numbered ones.
+
+<Callout type="info">
+  Titles and application IDs can be sensitive. Treat window metadata carefully
+  when forwarding IPC output somewhere else.
+</Callout>
+
 ### Window icons
 
-A window's `icon` field carries a themed `name` and a list of the pixel
-`buffers` the client declared. Resolve the name through the XDG icon theme.
-Fetch a buffer's pixels with `window-icon`:
-
-```sh
-sweets msg window-icon 42 > icon.b64
-sweets msg window-icon 42 64 1 | base64 -d > icon-64.rgba
-```
-
-Without `SIZE`, Sweets returns the largest buffer it can deliver. The pixels are
-`size * size * 4` bytes, row-major, four bytes per pixel in R, G, B,
-premultiplied A order. Plain output prints the base64 payload alone so it pipes
-into `base64 -d`; `--json` adds the size, scale, and format.
-
-Each entry in `buffers` reports whether it is `retained`. Sweets copies icon
-pixels when the client commits them, and refuses buffers wider than 128 pixels
-or past a 256 KiB per-window budget. Asking for one of those returns
-`limit_exceeded`. A size the window never declared returns `not_found`, and a
-size that exists at several scales returns `ambiguous` until you name the scale.
-
-X11 windows work the same way. Their icons come from `_NET_WM_ICON`, which
-carries pixels only, so they always report `name: null`.
-
-In `per_monitor` workspace mode, the same number may appear once per output;
-the `output` field distinguishes those independent instances. Use that exact,
-case-sensitive ID with `workspace NUMBER OUTPUT_ID`. An unqualified duplicate
-number returns `ambiguous`. Missing targets return `not_found`. The private
-special workspace is intentionally separate from numbered workspaces.
-
-Each window reports its `icon`, the icon the client set for that window through
-`xdg-toplevel-icon-v1`, or `null` when it set none:
+Each window reports the icon its client set, or `null`:
 
 ```json
 {
   "name": "org.gnome.Nautilus",
-  "buffers": [{ "size": 32, "scale": 1 }, { "size": 64, "scale": 1 }]
+  "buffers": [{ "size": 32, "scale": 1, "retained": true }]
 }
 ```
 
-Resolve `name` through your icon theme. `buffers` only describes the pixel data
-the client offered, since IPC cannot carry images; a window with `"name": null`
-and a non-empty `buffers` has a pixel-only icon. X11 windows always report
-`null`. An icon change does not raise a `window` event, so re-query to see it.
+Resolve `name` through your XDG icon theme. `buffers` describes the pixel
+images the client supplied — a window with `"name": null` and a non-empty
+`buffers` has a pixel-only icon.
 
-Titles, application IDs, connector names, and other strings are bounded. Treat
-window metadata as potentially sensitive when forwarding IPC output elsewhere.
-Singular queries avoid collecting full output, workspace, window, input, or frame
-lists. Input and output IDs are exact and case-sensitive, and window IDs are
-stable for the mapped lifetime. Unknown, removed, disconnected, or stale
-targets return `not_found`.
+Fetch those pixels with `window-icon`:
+
+```bash
+sweets msg window-icon 42 | base64 -d > icon.rgba
+sweets msg window-icon 42 64 1 | base64 -d > icon-64.rgba
+```
+
+Without `SIZE` you get the largest buffer Sweets can deliver. The payload is
+`size × size × 4` bytes, row-major, R, G, B, premultiplied A. Plain output
+prints the base64 alone so it pipes into `base64 -d`; `--json` adds the size,
+scale, and format.
+
+Sweets copies icon pixels when the client commits them. A buffer it cannot
+keep — one wider than 128 pixels, past the 256 KiB per-window budget, or in a
+format it does not convert — reports `"retained": false`, and asking for it
+returns `limit_exceeded` or `unavailable`.
+
+A size the window never declared returns `not_found`; one that exists at
+several scales returns `ambiguous` until you name the scale.
+
+X11 icons come from `_NET_WM_ICON`, which carries pixels only, so they always
+report `"name": null`.
+
+Icon, title, and application-ID changes raise the
+[`window_metadata` event](#events), not `window`.
+
+### Layer surfaces
 
 `sweets msg layers` is the layer-rule troubleshooting view. It lists live root
-surfaces in stable-ID order and reports their exact namespace and current
-`background`, `bottom`, `top`, or `overlay` layer. The snapshot distinguishes
-the requested output from the currently resolved output, includes arranged
-global geometry and keyboard interactivity, and exposes resolved appearance:
-opacity, `inherit`/`force`/`veto` blur policy, effective blur mode, rule-mode
-override, global blur enablement, retained client blur demand, and current
-effect demand. Effect demand describes compositor policy, not whether a
-renderer allocation later succeeded. Independent XDG popups are omitted.
+surfaces in stable-ID order with their namespace and current layer, the
+requested against the resolved output, arranged geometry, keyboard
+interactivity, and the resolved opacity and blur policy.
 
-Use one bounded batch when a panel needs several unrelated singular snapshots:
+Blur demand describes compositor policy, not whether the renderer later
+succeeded. Independent popups are not roots and are omitted.
 
-```sh
-sweets msg batch --window 42 --output DP-1 --input event7 --frame DP-1 --workspace 2
+### Batches
+
+One batch fetches several unrelated snapshots together:
+
+```bash
+sweets msg batch --window 42 --output DP-1 --input event7 --workspace 2
 ```
 
-Selectors are fixed-arity flags: `--window WINDOW_ID`, `--output OUTPUT_ID`,
-`--input INPUT_ID`, `--frame OUTPUT_ID`, `--workspace NUMBER`, and
-`--workspace-at NUMBER OUTPUT_ID`. Results preserve the requested order, echo
-the selector, and carry their own typed success or error. A stale window, removed
-input, unknown output, or ambiguous unqualified workspace does not discard
-successful siblings. Duplicates are preserved for deterministic correlation.
-Every frame item in one batch uses one shared monotonic-time sample. The outer
-result includes the global event `sequence` synchronized immediately before
-the items are resolved.
+Selectors are `--window`, `--output`, `--input`, `--frame`, `--workspace`, and
+`--workspace-at NUMBER OUTPUT_ID`. Results keep the requested order, echo the
+selector, and carry their own success or error, so one stale target does not
+discard the rest. Duplicates are preserved. Every `--frame` item shares one
+time sample.
 
-For race-free refresh, establish a subscription first, then issue the batch on
-a second connection. Install the batch at its returned sequence. Buffered
-events through that value are covered only for state the batch fully refreshed;
-other events still require their normal query. Reject or retry a batch if you
-already applied a newer event. Changes after the batch receive larger
-sequences. Without an active subscriber, the value is only the current event
-position, not a continuously sampled mutation counter.
+The result carries the global event `sequence` taken just before the items
+were resolved. For a race-free refresh, subscribe first, then batch on a second
+connection and install the result at that sequence. Buffered events up to it
+are covered only for state the batch actually refreshed; retry if you already
+applied a newer event.
 
-Use atomic resume when a panel reconnects or detects a sequence gap. Supply the
-last global sequence the panel applied:
+A batch holds at most 32 items within a 32-unit budget: workspace and frame
+selectors cost 1, window and output 4, and input 16. Empty, oversized, and
+over-budget batches fail before any lookup.
 
-```sh
-sweets msg resume-events 37 workspace window
-sweets msg --json resume-events 37 all
-```
+## Actions
 
-One successful acknowledgment establishes the live stream at its returned
-`sequence`. Status `replayed` includes retained matching events newer than the
-requested cursor; apply them in order, install the boundary, then process later
-event frames from the same socket. Status `too_old` contains no replay events
-but the socket is already subscribed at the returned boundary. Keep it open,
-issue an authoritative batch on a second connection, install that snapshot at
-its sequence, and then process buffered events above the covered boundary.
-
-No event can be assigned between resume acknowledgment and live ownership.
-Malformed filters and sequences ahead of the server return an ordinary error
-without creating a subscriber. If the previous final subscriber disappeared,
-Sweets reserves a sequence gap and resume returns `too_old`, preventing
-unobserved time from appearing continuous.
-
-The bounded one-shot query remains available for diagnostics and overlapping
-handoffs:
-
-```sh
-sweets msg replay-events 37 workspace window
-sweets msg --json replay-events 37 all
-```
-
-Its response echoes the requested sequence and unique filters, includes the
-synchronized current `sequence`, and returns matching events in original
-global order. Events are strictly newer than the requested sequence and no
-newer than the response boundary.
-
-Sweets retains at most 64 events and 128 KiB of encoded event data, and only
-while at least one subscriber keeps observation active. If the cursor expired
-or the last subscriber disappeared, replay returns typed `too_old`; refresh
-authoritative state with singular or batch queries instead. Sweets reserves a
-sequence gap when observation stops, so it never presents unobserved time as a
-continuous event history.
-
-A batch contains at most 32 items and has a 32-unit response budget. Workspace
-and frame selectors cost one unit, window and output selectors cost four, and
-input selectors cost 16. This permits up to 32 workspace/frame snapshots,
-eight window/output snapshots, or two maximum input snapshots, including
-mixtures, while keeping response work and memory bounded. Empty, over-count,
-and over-budget batches fail before target lookup.
-
-## Window and workspace actions
-
-Directional actions accept `left`, `right`, `up`, or `down`:
-
-```sh
+```bash
 sweets msg close
 sweets msg focus left
 sweets msg focus-output right
@@ -253,162 +186,171 @@ sweets msg minimize
 sweets msg restore-minimized
 ```
 
-Stable IDs from `sweets msg windows` can target a window without first focusing it:
+Directions are `left`, `right`, `up`, and `down`.
 
-```sh
+### Targeting a window by ID
+
+IDs from `sweets msg windows` work without focusing the window first:
+
+```bash
 sweets msg focus-window 42
 sweets msg close-window 42
 sweets msg move-window-to-workspace 42 3
-sweets msg set-window-floating 42 on
-sweets msg set-window-floating 42 off
-sweets msg set-window-minimized 42 on
-sweets msg set-window-maximized 42 on
-sweets msg set-window-fullscreen 42 on
 sweets msg move-window-to-output 42 right
 sweets msg move-window-to-output-id 42 DP-2
+sweets msg set-window-floating 42 on
+sweets msg set-window-minimized 42 off
+sweets msg set-window-maximized 42 on
+sweets msg set-window-fullscreen 42 on
 ```
 
-Targeted focus behaves like taskbar activation: it restores a minimized window
-and reveals its numbered or special workspace. Targeted movement does not
-switch the selected workspace and preserves an existing destination focus.
-Floating assignment is idempotent, making it suitable for declarative scripts.
-Unknown, unmapped, and stale IDs return `not_found` without changing state.
-Minimize, maximize, and fullscreen also accept `on` or `off` and are
-idempotent. Unminimizing does not activate a window; use `focus-window` when restore
-and focus is intended. Output movement resolves direction from the target
-window's current output and preserves the selected output and existing
-destination focus.
-Use `move-window-to-output-id` with the exact, case-sensitive `id` reported by
-`sweets msg outputs`. Unknown or disconnected output IDs return `not_found`.
-Moving a window to its current output is a successful no-op.
+`focus-window` behaves like taskbar activation: it restores a minimized window
+and reveals its workspace. The others do not change the selected workspace and
+leave existing focus on the destination alone.
 
-### Layout actions
+The `set-window-*` actions take `on` or `off` and are idempotent, which suits
+declarative scripts. Un-minimizing does not focus — use `focus-window` when you
+want both. `move-window-to-output-id` needs the exact `id` from
+`sweets msg outputs`; moving a window to the output it is already on succeeds
+and changes nothing.
 
-Layout names are `tile`, `monocle`, `centered`, `grid`, `columns`, `deck`, and
-`dwindle`.
+### Layout
 
-```sh
+```bash
 sweets msg layout grid
 sweets msg cycle-layout
 sweets msg cycle-layout previous
 sweets msg reset-layout
 sweets msg reset-layout all
-sweets msg cycle-master-position
 sweets msg cycle-master-position previous
 sweets msg resize horizontal grow
 sweets msg resize vertical shrink
 ```
 
-Omitted cycle directions default to `next`; omitted reset scope defaults to
-`current`. Layout operations call the same policy and held-presentation paths
-as configured bindings. They do not bypass active pointer-resize ownership or
-layout-specific resize rules.
+Layouts are `tile`, `monocle`, `centered`, `grid`, `columns`, `deck`, and
+`dwindle`. A cycle direction defaults to `next` and a reset scope to `current`.
+These use the same paths as key bindings, so layout resize rules and an active
+pointer resize still apply.
 
-### Administration actions
+### Administration
 
-```sh
+```bash
 sweets msg reload
 sweets msg output-power DP-1 off
 sweets msg output-power DP-1 on
 sweets msg quit
 ```
 
-Output power is applied through the backend owner. Other output and input
-settings remain configuration-owned; IPC does not expose arbitrary mutation or
-command execution.
+Everything else about outputs and input stays configuration-owned; IPC exposes
+no arbitrary mutation or command execution.
 
-Every action returns a typed result with `changed` and `message`. A valid no-op
-is successful with `changed: false`. While the secure session lock is active,
-all state-changing actions except clean `quit` are rejected with `locked`.
+Every action returns `changed` and `message`. A valid no-op succeeds with
+`changed: false`. While the session is locked, every action except `quit` is
+rejected with `locked`.
 
 ## Events
 
-Subscribe to one or more unique filters, or use `all`:
-
-```sh
+```bash
 sweets msg subscribe focus window workspace
 sweets msg --json subscribe all
+```
+
+| Filter | Reports |
+| --- | --- |
+| `focus` | Focus changes |
+| `window` | Windows opening, closing, and moving |
+| `window_metadata` | Title, application ID, X11 class or instance, and icon changes |
+| `workspace` | Selection, assignment, layout, and master position |
+| `output` | Monitor changes |
+| `input` | Input device changes |
+| `config` | Reload results |
+| `lock` | Session lock and unlock |
+| `shutdown` | The compositor stopping |
+
+Events are small routing signals — queries stay authoritative, so use an event
+to decide what to re-query. An event fires only when the matching query would
+actually return something different.
+
+Subscribe to `window_metadata` instead of polling if you display titles or
+icons. Windows appearing and disappearing come through `window`.
+
+Normal mode prints an acknowledgment then one compact event per line; JSON mode
+prints full envelopes. Sequence numbers increase globally and may skip values
+when you subscribe to only some filters.
+
+Subscribers have bounded queues, and a client that falls behind is disconnected
+rather than allowed to grow compositor memory. Idle subscribers cause no
+repaints or polling.
+
+### Reconnecting
+
+When a panel reconnects or sees a sequence gap, resume from the last sequence
+it applied:
+
+```bash
 sweets msg resume-events 37 workspace window
 sweets msg --json resume-events 37 all
 ```
 
-Available filters are `focus`, `window`, `window_metadata`, `workspace`,
-`output`, `input`, `config`, `lock`, and `shutdown`. Workspace events cover
-selection, assignment, layout, and master-position changes. Queries remain
-authoritative: notifications are small routing signals intended to trigger a
-follow-up query.
+One acknowledgment subscribes you live at the returned `sequence`, with no
+event lost in between. Status `replayed` carries the matching retained events
+newer than your cursor — apply them in order, then process live frames from the
+same socket. Status `too_old` carries no events but the socket is already
+subscribed: keep it open, run an authoritative batch on a second connection,
+install that at its sequence, and continue from there.
 
-`window_metadata` reports the windows whose title, application ID, X11 class or
-instance, or icon changed. Subscribe to it if you display those values, so you
-do not have to poll for them. Windows that opened or closed are reported by
-`window` instead. An event fires only when the `window` query would return a
-different value.
+A malformed filter or a sequence ahead of the server returns an ordinary error
+and creates no subscriber.
 
-Normal mode prints a readable acknowledgment followed by one compact event per
-line. JSON mode prints complete acknowledgment and event envelopes. Sequence
-numbers increase globally and may contain gaps when a subscriber selects only
-some filters. The integrated client validates that resumed events match the
-requested filters, increase within the acknowledgment boundary, and precede
-every later live frame.
+`replay-events` is the one-shot equivalent for diagnostics and overlapping
+handoffs:
 
-Subscribers have bounded output queues. A client that falls behind is evicted,
-so it cannot grow compositor memory or block the event loop. Idle subscribers
-do not cause repaint or polling loops.
+```bash
+sweets msg replay-events 37 workspace window
+```
+
+Sweets retains at most 64 events and 128 KiB, and only while a subscriber is
+active. An expired cursor returns `too_old`; refresh with ordinary queries
+instead. When observation stops, Sweets reserves a sequence gap so unobserved
+time can never look continuous.
 
 ## Stability
 
-Protocol v26 is the feature-frozen panel and automation surface. Version 26
-adds the `window_metadata` event category and the `window-icon` query; version
-25 added the window `icon` field. Version 24 uses `window` consistently across queries, IDs, snapshots,
-batch selectors, targeted actions, special-workspace membership, event filters,
-and event payloads. The removed `view` spellings are not aliases. Sweets will
-continue to fix correctness issues, harden validation, and improve
-diagnostics.
-New requests, actions, event categories, or authority boundaries require a
-concrete consumer need and a deliberate protocol-version change rather than
-speculative expansion.
+Protocol v26 is the feature-frozen surface for panels and automation.
+Correctness fixes, hardening, and better diagnostics continue; a new request,
+action, or event category needs a deliberate version change.
 
-## Wire protocol v26
+Version 26 added the `window_metadata` event and the `window-icon` query.
+Version 25 added the window `icon` field. Version 24 renamed `view` to `window`
+everywhere — the old spellings are not aliases.
 
-The shared `sweets-ipc` Rust crate owns the wire schema and has no Smithay or
-live compositor-state dependency. Each frame is one UTF-8 JSON value terminated
-by a newline.
+## Wire protocol
+
+Each frame is one UTF-8 JSON value terminated by a newline.
 
 ```json
 {"version":26,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-```
-
-```json
 {"version":26,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":26,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"frame","target":"DP-2"}]}}}
+{"version":26,"id":10,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
 ```
+
+Responses echo your request ID:
 
 ```json
-{"version":26,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"input","target":"event7"},{"type":"frame","target":"DP-2"},{"type":"workspace","target":{"number":3,"output":"DP-2"}}]}}}
+{"version":26,"id":10,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
 ```
 
-```json
-{"version":26,"id":10,"request":{"replay_events":{"after":37,"filters":["workspace","window"]}}}
-```
+Error codes are `invalid_frame`, `invalid_request`, `unsupported_version`,
+`limit_exceeded`, `locked`, `not_found`, `ambiguous`, `too_old`, `unavailable`,
+and `internal`.
 
-```json
-{"version":26,"id":11,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
-```
+Unknown fields and variants, invalid JSON, trailing frames, wrong versions, and
+oversized collections are all rejected. The protocol deliberately excludes
+arbitrary command execution, force-kill, clipboard contents, raw input, and
+security tokens.
 
-```json
-{"version":26,"id":11,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
-```
-
-Success and failure echo the caller-chosen request ID. Error codes are
-`invalid_frame`, `invalid_request`, `unsupported_version`, `limit_exceeded`,
-`locked`, `not_found`, `ambiguous`, `too_old`, `unavailable`, and `internal`.
-
-The protocol rejects unknown fields and variants, invalid UTF-8 or JSON,
-trailing frames, wrong versions, invalid workspace numbers, and oversized
-collections. It deliberately excludes arbitrary command execution, force-kill,
-clipboard contents, raw input, security tokens, and configured command
-arguments.
-
-### Resource limits
+### Limits
 
 | Resource | Limit |
 | --- | ---: |
@@ -417,12 +359,12 @@ arguments.
 | Response frame | 256 KiB |
 | Event frame | 64 KiB |
 | Subscriber queue | 64 KiB |
-| Partial request lifetime | 10 seconds |
+| Partial request lifetime | 10 s |
 | String field | 512 bytes |
 | Batch items | 32 |
 | Batch response cost | 32 units |
-| Retained replay events | 64 |
-| Retained encoded event bytes | 128 KiB |
+| Retained events | 64 |
+| Retained event bytes | 128 KiB |
 | Outputs | 32 |
 | Modes per output | 64 |
 | Workspaces | 576 |
@@ -430,15 +372,14 @@ arguments.
 | Layer-shell roots | 64 |
 | Input devices | 64 |
 
-The nonblocking calloop transport performs bounded work per wake. Slow,
-malformed, disconnected, or non-reading clients are removed without blocking
-or panicking the compositor.
+Slow, malformed, or disconnected clients are removed without blocking the
+compositor.
 
 ## Exit codes
 
 | Code | Meaning |
 | ---: | --- |
-| `0` | success, including a reported no-op |
-| `2` | command usage error |
-| `3` | socket discovery or connection error |
-| `4` | transport, protocol, serialization, or typed server error |
+| `0` | Success, including a reported no-op |
+| `2` | Command usage error |
+| `3` | Socket discovery or connection error |
+| `4` | Transport, protocol, or server error |
