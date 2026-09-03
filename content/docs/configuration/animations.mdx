@@ -15,14 +15,19 @@ configuration layer. Personal fields override installed fields. Omitted fields
 inherit the lower layer or built-in default.
 
 ```lua
+sweets.curve("standard", { 0.33, 1.0, 0.68, 1.0 })
+
 sweets.animations({
     enabled = true,
+
+    defaults = {
+        curve = "standard",
+    },
 
     workspace_switch = {
         enabled = true,
         duration = 220,
         direction = "auto",
-        curve = { 0.33, 1.0, 0.68, 1.0 },
     },
 
     special_workspace = {
@@ -32,7 +37,6 @@ sweets.animations({
         direction = "down",
         distance = 48,
         duration = 220,
-        curve = { 0.33, 1.0, 0.68, 1.0 },
     },
 
     window_open = {
@@ -42,19 +46,16 @@ sweets.animations({
         direction = "down",
         distance = 48,
         duration = 160,
-        curve = { 0.33, 1.0, 0.68, 1.0 },
     },
 
     window_move = {
         enabled = true,
         duration = 220,
-        curve = { 0.33, 1.0, 0.68, 1.0 },
     },
 
-    window_resize = {
+    border = {
         enabled = true,
-        duration = 220,
-        curve = { 0.33, 1.0, 0.68, 1.0 },
+        duration = 160,
     },
 
     window_close = {
@@ -64,7 +65,6 @@ sweets.animations({
         direction = "down",
         distance = 48,
         duration = 160,
-        curve = { 0.33, 1.0, 0.68, 1.0 },
     },
 
     window_minimize = {
@@ -74,7 +74,6 @@ sweets.animations({
         direction = "down",
         distance = 48,
         duration = 160,
-        curve = { 0.33, 1.0, 0.68, 1.0 },
     },
 
     layer_open = {
@@ -83,7 +82,6 @@ sweets.animations({
         direction = "auto",
         distance = "auto",
         duration = 160,
-        curve = { 0.33, 1.0, 0.68, 1.0 },
     },
 })
 ```
@@ -94,8 +92,7 @@ sweets.animations({
 | `workspace_switch` | Enabled, 220 ms | Translates explicit numbered-workspace switches on one output |
 | `special_workspace` | Fade, 0.8 scale, down 48 px, 220 ms | Fades, zooms, or rigidly slides the special-workspace overlay |
 | `window_open` | Fade, 0.8 scale, down 48 px, 160 ms | Fades, zooms, or rigidly slides the first complete map of a managed window |
-| `window_move` | Enabled, 220 ms | Translates eligible window moves, including tiled mouse drops and `drag_center_cursor` |
-| `window_resize` | Enabled, 220 ms | Animates eligible discrete resize batches; fullscreen changes stay immediate |
+| `window_move` | Enabled, 220 ms | Animates every window geometry change: moving, resizing, and both at once; fullscreen stays immediate |
 | `window_close` | Fade, 0.8 scale, down 48 px, 160 ms | Fades, shrinks, or rigidly slides the retained final image after an irreversible close |
 | `window_minimize` | Fade, 0.8 scale, down 48 px, 160 ms | Reversibly fades, zooms, or rigidly slides a complete window during minimize and restore |
 | `layer_open` | Fade, auto 48 px, 160 ms | Fades or slides a layer-shell surface that reserves no space as it appears |
@@ -300,8 +297,13 @@ it does not capture or hold an unrelated in-progress resize animation.
 
 ## Window movement and resize
 
-`window_move` animates a complete window between ready positions. The client
-content, popups, border, corners, and backdrop effect move together.
+`window_move` animates every change to a window's geometry: moving it,
+resizing it, and both at once. The client content, popups, border, corners, and
+backdrop effect travel together.
+
+One layout change often moves some windows and resizes others. They share this
+one timeline, so the whole reflow settles together. There is no separate resize
+duration to set.
 
 It also times the slide that `drag_center_cursor` uses when a `MOD`+left drag
 centers a tiled window under the pointer. That slide is purely visual and never
@@ -320,9 +322,7 @@ is, including onto a third monitor. Pressing a movement key when the window is
 already at the edge of its layout does nothing and leaves any running animation
 running.
 
-`window_resize` handles ready, discrete layout changes. It can animate
-coordinated changes to several windows with one shared timeline. A window moved
-to another monitor resizes into its new slot as it travels.
+A window moved to another monitor resizes into its new slot as it travels.
 Sweets crops a complete natural-size image during a size change. It does not
 stretch or crossfade client content. For client-decorated windows, readiness
 includes the effective window geometry's retained position inside the committed
@@ -345,13 +345,6 @@ A dropped window animates its size in both directions. Dropping a window into
 a smaller slot shrinks it into that slot, and dropping one into a larger slot
 grows it, each from the geometry you released it at. The windows that make room
 resize normally, from whichever edge their new slot moves.
-
-A few operations still translate a window at its final size instead of
-animating its size. An explicit layout, master-position, or keyboard output
-move translates when the size change cannot be animated, for example because
-`window_resize` is disabled. The proxy normally starts at the old slot origin.
-If aspect-changing master slots share that origin, Sweets centers the proxy
-along the axis where it fits so the master still visibly repositions.
 
 Fullscreen is immediate in both directions. Entering or leaving fullscreen is
 the point at which an application rearranges what it draws, such as a browser
@@ -386,7 +379,7 @@ the latest client-ready transaction. A change that also reveals or adds a
 window, times out, or cannot preserve complete natural-size content stays on
 the immediate path.
 
-Maximize and unmaximize use `window_resize`; there is no separate maximize
+Maximize and unmaximize use `window_move`; there is no separate maximize
 animation setting. While maximizing, the selected complete window grows above
 the previous workspace scene. Those background windows remain visual-only and
 cannot receive pointer input. Before unmaximizing, Sweets prepares every
@@ -404,6 +397,10 @@ The monitor that animates is the one whose workspace changed, which is not
 always the one you are on. Selecting a workspace that lives on another monitor
 switches that monitor and animates it there. A switch that changes two monitors
 animates both.
+
+Selecting a workspace that a monitor is already showing only moves focus to that
+monitor. It changes no workspace, so a slide already running on another monitor
+keeps playing.
 
 `direction` accepts these values:
 
@@ -462,10 +459,10 @@ Opening several windows in quick succession does not cancel the earlier
 effects. A window whose slot the new layout does not change finishes its
 `window_open` effect at the configured pace. A window whose slot does change
 continues from the position, size and opacity it had reached, moving on into
-`window_resize` without a jump. Its edges travel one way to the final
-rectangle; the window does not shrink before it grows. Disabling
-`window_resize` removes that continuation: an interrupted opening reaches its
-new position and size immediately.
+`window_move` without a jump. Its edges travel one way to the final
+rectangle; the window does not shrink before it grows. Disabling `window_move`
+removes that continuation: an interrupted opening reaches its new position and
+size immediately.
 
 Interactive pointer move and resize are intentionally different. Every ready
 intermediate client geometry is displayed immediately, then the next queued
@@ -504,10 +501,10 @@ Every family accepts these fields:
 | --- | --- | --- | --- |
 | `enabled` | Boolean | `true` | `true` or `false` |
 | `duration` | Integer | Family-specific | `0` through `5000` milliseconds |
-| `curve` | Four-number array | `{ 0.33, 1.0, 0.68, 1.0 }` | A bounded cubic Bézier curve |
+| `curve` | Name or four-number array | `{ 0.33, 1.0, 0.68, 1.0 }` | A curve name, or a bounded cubic Bézier curve |
 
-Workspace, move, and resize durations default to 220 ms. Open and close
-durations default to 160 ms.
+Workspace, special workspace, and move durations default to 220 ms. Open,
+close, minimize, border, and window opacity durations default to 160 ms.
 
 `window_open`, `window_close`, and `window_minimize` additionally accept these
 fields independently:
@@ -528,20 +525,146 @@ different values:
 | `direction` | String | `"auto"` | `"auto"`, `"left"`, `"right"`, `"up"`, or `"down"` |
 | `distance` | String or integer | `"auto"` | `"auto"`, or `0` through `4096` logical pixels |
 
+`window_move`, `border`, and `window_opacity` take only the three shared
+fields. None has a visual to choose: `window_move` paces a geometry motion,
+while `border` and `window_opacity` change a value in place.
+
 `initial_scale` is not a valid field; the public zoom field is named `scale`.
 `distance = "auto"` is accepted only by the two layer families. A window is
 placed by the layout and has no screen edge of its own to measure.
 
-## Curves
+## Border colour
 
-`curve` is a Lua array in CSS cubic Bézier order:
+`animations.border` crossfades a window's border between the colours set by
+[`sweets.border`](/docs/configuration/layout#sweetsborder). Without it the colour switches
+in one frame.
 
 ```lua
-local quick = { 0.46, 1.0, 0.29, 0.99 }
+sweets.border({ focused = "#89B4FA", unfocused = "#45475A", urgent = "#F38BA8" })
 
 sweets.animations({
     enabled = true,
-    window_move = { duration = 180, curve = quick },
+    border = { enabled = true, duration = 160 },
+})
+```
+
+It takes `enabled`, `duration`, and `curve` only. A colour does not travel, so
+there is no `type`, `direction`, `distance`, or `scale`.
+
+The fade covers every reason a border changes colour: moving focus between
+windows, a window becoming urgent or having its urgency cleared, and focus
+passing to the window that survives a close.
+
+Two behaviours are worth knowing:
+
+- A window shows its border colour immediately when it opens. It does not fade
+  in from black.
+- Moving focus away and back part-way through a fade continues from the colour
+  on screen rather than restarting.
+
+Changing the colours in your configuration and reloading applies them at once
+rather than crossfading, because a reload is not a focus change.
+
+## Window opacity
+
+`animations.window_opacity` crossfades a window between its focused and
+unfocused opacity. Without it the change happens in one frame.
+
+Set the two opacities apart first, in
+[`sweets.window`](/docs/configuration/visuals) or a window rule. With one
+opacity there is no step and nothing animates.
+
+```lua
+sweets.window({ opacity = { focused = 1.0, unfocused = 0.92 } })
+
+sweets.animations({
+    enabled = true,
+    window_opacity = { enabled = true, duration = 160 },
+})
+```
+
+It takes `enabled`, `duration`, and `curve` only, and defaults to the same
+160 ms as `border` so one focus change reads as one transition.
+
+The same two behaviours apply as for the border fade. A window shows its
+opacity immediately when it opens, and moving focus away and back part-way
+through continues from the opacity on screen. Changing the values in your
+configuration and reloading applies them at once.
+
+## Shared defaults
+
+`animations.defaults` sets `duration` and `curve` for every family at once. A
+family that names either field wins over it.
+
+```lua
+sweets.curve("standard", { 0.33, 1.0, 0.68, 1.0 })
+
+sweets.animations({
+    enabled = true,
+    defaults = { duration = 200, curve = "standard" },
+    window_open = { duration = 90 },
+})
+```
+
+Here every family runs for 200 ms on `standard`, except `window_open`, which
+runs for 90 ms on `standard`.
+
+`defaults` accepts only `duration` and `curve`. Naming just one leaves the
+other at each family's own default, so `defaults = { curve = "standard" }`
+keeps the 220 ms and 160 ms split. Effect fields such as `type`, `scale`,
+`direction`, and `distance` stay per family.
+
+`defaults` is not a master switch. Use `animations.enabled` to turn every
+animation off, or a family's own `enabled` to turn one off.
+
+A personal layer's `defaults` also replaces durations and curves that an
+installed layer set on individual families.
+
+## Curves
+
+`curve` accepts a name or a Lua array in CSS cubic Bézier order.
+
+### Names
+
+`sweets.curve(NAME, { x1, y1, x2, y2 })` declares a name you can then use in
+any `curve` field:
+
+```lua
+sweets.curve("quick", { 0.46, 1.0, 0.29, 0.99 })
+
+sweets.animations({
+    enabled = true,
+    window_move = { duration = 180, curve = "quick" },
+})
+```
+
+Declare a name before the `sweets.animations` call that uses it. Using an
+undeclared name is an error, and the message lists the names that would have
+worked.
+
+These names are always available:
+
+| Name | Control points |
+| --- | --- |
+| `default` | `{ 0.33, 1.0, 0.68, 1.0 }` |
+| `linear` | `{ 0.0, 0.0, 1.0, 1.0 }` |
+| `ease` | `{ 0.25, 0.1, 0.25, 1.0 }` |
+| `ease_in` | `{ 0.42, 0.0, 1.0, 1.0 }` |
+| `ease_out` | `{ 0.0, 0.0, 0.58, 1.0 }` |
+| `ease_in_out` | `{ 0.42, 0.0, 0.58, 1.0 }` |
+
+You cannot redefine a built-in name. A name is 1 to 64 letters, digits, `_`, or
+`-`, and one configuration may declare up to 32 names.
+
+A personal layer may redeclare a name from the installed layer. The new value
+applies only to `curve` fields written after the redeclaration.
+
+### Control points
+
+```lua
+sweets.animations({
+    enabled = true,
+    window_move = { duration = 180, curve = { 0.46, 1.0, 0.29, 0.99 } },
 })
 ```
 
@@ -549,8 +672,7 @@ The first and third entries must be between `0.0` and `1.0`. The second and
 fourth entries may be between `-4.0` and `4.0`. The array must contain exactly
 four finite numbers.
 
-Named curves, strings, named table fields, and arrays with missing or extra
-entries are invalid. `{ 0.0, 0.0, 1.0, 1.0 }` is linear.
+Named table fields and arrays with missing or extra entries are invalid.
 
 ## Reload behavior
 

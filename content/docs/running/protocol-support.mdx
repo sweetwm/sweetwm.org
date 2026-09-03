@@ -145,11 +145,17 @@ IPC-driven bar can render it:
 
 Resolve `name` through your icon theme. For a pixel-only icon — `"name": null`
 with a non-empty `buffers`, which is what GTK sends — fetch the pixels with
-`window-icon`. A window whose client set no icon reports `null`, and X11 windows
-always report `null`.
+`window-icon`. A window whose client set no icon reports `null`.
+
+X11 windows get their icon from `_NET_WM_ICON` instead, which carries pixels
+only, so they always report `name: null` with buffers you can fetch the same
+way.
 
 Sweets advertises no preferred icon sizes, which tells clients it has no size
 preference.
+
+Sweets copies an icon's pixels when the window commits the icon. Freeing the
+buffers after that keeps the icon and does not disconnect the client.
 
 ```sh
 # smoke test
