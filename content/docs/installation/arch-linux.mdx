@@ -1,28 +1,19 @@
 ---
 title: Arch Linux
-description: Install Sweets from the AUR using a prebuilt or source package
+description: Install Sweets from the AUR
 icon: Archlinux
 ---
 
-## Install with an AUR helper
-
-Use an AUR helper to install the prebuilt package (recommended):
+## With an AUR helper
 
 ```bash
 yay -S sweets-bin
 ```
 
-To build the current development branch instead:
+`sweets-bin` is prebuilt. Use `sweets-git` to build the development branch
+instead. Any AUR helper works, such as `paru`.
 
-```bash
-yay -S sweets-git
-```
-
-You can replace `yay` with another AUR helper, such as `paru`.
-
-## Install without an AUR helper
-
-Clone and build the AUR package with the standard Arch packaging tools:
+## Without an AUR helper
 
 ```bash
 sudo pacman -S --needed base-devel git
@@ -31,10 +22,9 @@ cd sweets-bin
 makepkg -si
 ```
 
-Replace `sweets-bin` with `sweets-git` in the clone URL and directory name when
-you want the latest development branch.
+Use `sweets-git` in the URL and directory name for the development branch.
 
-Verify the installation:
+## Verify
 
 ```bash
 sweets --version
