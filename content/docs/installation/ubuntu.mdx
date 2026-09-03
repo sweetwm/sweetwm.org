@@ -1,18 +1,24 @@
 ---
 title: Ubuntu
-description: Install Sweets from the prebuilt Ubuntu package on Debian and based systems
+description: Install Sweets from the prebuilt Debian package on Ubuntu
 icon: Ubuntu
 ---
 
 ## DEB
 
-Download the latest Debian package for your architecture from the [GitHub releases](https://github.com/naurissteins/Sweets/releases). Use `sweets_<version>-1_amd64.deb` on x86_64 systems and `sweets_<version>-1_arm64.deb` on aarch64 systems.
+Download the package for your architecture from the
+[releases page](https://github.com/naurissteins/Sweets/releases). Use the
+`amd64` file on x86_64 and the `arm64` file on aarch64.
+
+Install it:
 
 ```bash
-wget -O /tmp/sweets_0.1.0-1_amd64.deb https://github.com/naurissteins/Sweets/releases/download/0.1.0/sweets_0.1.0-1_amd64.deb
+sudo apt install ./sweets_<version>_amd64.deb
 ```
 
-Install package:
+## Verify
+
 ```bash
-sudo apt install /tmp/sweets_0.1.0-1_amd64.deb
+sweets --version
+sweets --check-config
 ```
