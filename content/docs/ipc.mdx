@@ -117,7 +117,9 @@ pixels when the client commits them, and refuses buffers wider than 128 pixels
 or past a 256 KiB per-window budget. Asking for one of those returns
 `limit_exceeded`. A size the window never declared returns `not_found`, and a
 size that exists at several scales returns `ambiguous` until you name the scale.
-X11 windows report no icon.
+
+X11 windows work the same way. Their icons come from `_NET_WM_ICON`, which
+carries pixels only, so they always report `name: null`.
 
 In `per_monitor` workspace mode, the same number may appear once per output;
 the `output` field distinguishes those independent instances. Use that exact,

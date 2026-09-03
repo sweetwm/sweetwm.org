@@ -377,6 +377,7 @@ together.
 ```lua
 sweets.window({
   corner_radius = 12,
+  opacity = { focused = 1.0, unfocused = 0.92 },
 })
 
 -- Or configure each corner explicitly:
@@ -393,6 +394,13 @@ sweets.window({
 | Field | Type | Built-in fallback | Description |
 | --- | --- | --- | --- |
 | `corner_radius` | integer or table | `0` | One radius for every corner, or a complete named four-corner table; each value is `0` through `1024` |
+| `opacity` | number or table | `1.0` in both states | Whole-content opacity for both focus states, or a table naming `focused` and `unfocused` |
+
+`opacity` is the base every managed window starts from, and a window rule
+overrides it for one window. See
+[Visual Effects](/docs/configuration/visuals#window-opacity) for the accepted
+forms and [`animations.window_opacity`](/docs/configuration/animations#window-opacity)
+to crossfade the step.
 
 The scalar form applies one value to all corners. The table form requires
 exactly `top_left`, `top_right`, `bottom_right`, and `bottom_left`; it does not

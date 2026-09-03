@@ -28,6 +28,38 @@ sweets.window_rule({
 })
 ```
 
+## Window opacity
+
+`sweets.window({ opacity = ... })` sets the opacity every managed window starts
+from. A matching window rule overrides it for one window. Opacity applies to
+window content only; borders and popups keep their own.
+
+Write one number for every state, or a table naming the two focus states:
+
+```lua
+-- Every window dims a little when it does not hold focus.
+sweets.window({ opacity = { focused = 1.0, unfocused = 0.92 } })
+
+-- One window keeps a single opacity throughout.
+sweets.window_rule({ app_id = "mpv", opacity = 1.0 })
+
+-- One window sets its own two states.
+sweets.window_rule({ app_id = "zen", opacity = { focused = 0.95, unfocused = 0.8 } })
+```
+
+| Form | Meaning |
+| --- | --- |
+| `opacity = 0.88` | Both focus states |
+| `opacity = { focused = 0.95, unfocused = 0.8 }` | Each state named |
+| `opacity = { unfocused = 0.8 }` | Only the unfocused state; the focused one is inherited |
+
+Every value is finite and between `0.0` and `1.0`. A table naming neither state
+is rejected. Because a plain number sets both states, a rule cannot leave a
+window brighter unfocused than focused by writing only half of the pair.
+
+Use [`animations.window_opacity`](/docs/configuration/animations#window-opacity)
+to crossfade the step instead of switching it in one frame.
+
 ## Matchers and appearance
 
 Every appearance-only rule requires at least one matcher and one appearance
@@ -40,14 +72,15 @@ property. A window rule may also combine these fields with opening properties.
 | `title` | string | Initial window title |
 | `dialog` | boolean | Initial dialog fact |
 | `transient` | boolean | Initial parent or transient-for fact |
-| `opacity` | number | Finite whole-content opacity from `0.0` through `1.0` |
+| `opacity` | number or table | Whole-content opacity for both focus states, or a table naming `focused` and `unfocused` |
 | `blur` | boolean | Force or suppress blur for the matching managed window |
 | `blur_mode` | string | Per-window mode override: `"optimized"` or `"scene"` |
 | `popups` | table | Descendant XDG popup `opacity`, `blur`, and `blur_mode` |
 
 Matching strings are exact and case-sensitive. When several rules match, a
 later value replaces the earlier value for only the property it declares.
-Unmatched windows use opacity `1.0` and do not request blur. Installed rules run
+Unmatched windows use the `sweets.window` opacity, which defaults to `1.0` in
+both focus states, and do not request blur. Installed rules run
 first and personal rules append afterward.
 
 Opening-only, appearance-only, and combined declarations share one limit of 128
@@ -64,9 +97,12 @@ Opacity multiplies the managed root and all of its ordinary subsurfaces once.
 That means the complete application content—including text, images, and the
 application background—becomes translucent together.
 
-The compositor border and independent role popups stay outside this multiplier.
-Use the nested `popups` table to give descendant XDG popup trees their own
-opacity and blur policy. Popup opacity does not multiply the root's opacity.
+The compositor border, the backdrop blur behind the window, and independent
+role popups stay outside this multiplier. A translucent window shows the
+blurred backdrop behind it, never the sharp desktop, so lowering opacity does
+not make a window less frosted. Use the nested `popups` table to give
+descendant XDG popup trees their own opacity and blur policy. Popup opacity
+does not multiply the root's opacity.
 A value of `0.0` makes the selected content invisible but does not unmap it:
 keyboard focus, pointer hit testing, popup grabs, and compositor operations
 continue normally.

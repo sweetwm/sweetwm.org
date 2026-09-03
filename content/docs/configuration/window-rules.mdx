@@ -137,7 +137,7 @@ These properties use the same matcher and ordered rule declaration:
 
 | Field | Type | Effect when specified |
 | --- | --- | --- |
-| `opacity` | number | Whole-content opacity from `0.0` through `1.0` |
+| `opacity` | number or table | Whole-content opacity for both focus states, or a table naming `focused` and `unfocused`; see [Visual Effects](/docs/configuration/visuals#window-opacity) |
 | `blur` | boolean | Force or suppress compositor blur for the matching window |
 | `blur_mode` | string | Override the global mode with `"optimized"` or `"scene"` |
 | `popups` | table | Descendant XDG popup `opacity`, `blur`, and `blur_mode` |
