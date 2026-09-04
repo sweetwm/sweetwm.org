@@ -215,12 +215,37 @@ sweets.border({
 | --- | --- | --- | --- |
 | `width` | integer | `2` | Border width in pixels, `0` to `64`; `0` disables |
 | `smart` | boolean | `false` | Hide the border when exactly one tiled window is mapped |
-| `focused` | string | `"#C27AFF"` | Focused color |
-| `unfocused` | string | `"#333338"` | Unfocused color |
-| `urgent` | string | `"#F7768E"` | Unfocused window asking for attention |
+| `focused` | string or table | `"#C27AFF"` | Focused color |
+| `unfocused` | string or table | `"#333338"` | Unfocused color |
+| `urgent` | string or table | `"#F7768E"` | Unfocused window asking for attention |
 
 The installed configuration uses `width = 4`. Colors take `#RRGGBB` or
 `#RRGGBBAA`.
+
+### Gradients
+
+Any of the three colors can be a table of 1 to 8 color stops instead of one
+string, with an optional `angle`:
+
+```lua
+sweets.border({
+  width = 4,
+  focused = { "#C27AFF", "#7AA2F7", angle = 45 },
+  unfocused = "#333338",
+})
+```
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| stops | list of strings | — | 1 to 8 colors, spaced evenly along the gradient |
+| `angle` | integer | `0` | Direction in degrees, `0` to `359` |
+
+The angle is measured clockwise from left-to-right: `0` runs the first stop to
+the last across the window, `90` runs it down the window, and `180` runs it
+right to left. The gradient covers the whole window, so it stays continuous
+around the corners. A table with one stop is the same as that color on its own.
+
+Gradients crossfade like any other border color when focus changes.
 
 The border is drawn inside the window's outer rectangle. Fullscreen windows
 never have one. Smart borders count tiled windows only; floating windows keep

@@ -53,12 +53,12 @@ take:
 
 | Field | Type | Default | Values |
 | --- | --- | --- | --- |
-| `type` | string | `"fade"` | `"fade"`, `"zoom"`, `"slide"` |
+| `type` | string | `"fade"` | `"fade"`, `"zoom"`, `"slide"`, `"slide_fade"` |
 | `scale` | number | `0.8` | `0.1` to `1.0` (zoom only) |
-| `direction` | string | `"down"` | `"left"`, `"right"`, `"up"`, `"down"` (slide only) |
-| `distance` | integer | `48` | `0` to `4096` pixels (slide only) |
+| `direction` | string | `"auto"` | `"auto"`, `"left"`, `"right"`, `"up"`, `"down"` (slide only) |
+| `distance` | string or integer | `"auto"` | `"auto"`, or `0` to `4096` pixels (slide only) |
 
-`layer_open` and `layer_close` take the same three names with different values:
+`layer_open` and `layer_close` take the same names, without `zoom`:
 
 | Field | Type | Default | Values |
 | --- | --- | --- | --- |
@@ -73,15 +73,61 @@ fields — nothing about them travels or scales.
 
 `type` chooses the effect:
 
+| `type` | Travels | Fades |
+| --- | --- | --- |
+| `"fade"` | No | Yes |
+| `"zoom"` | No | Yes |
+| `"slide"` | Yes | No |
+| `"slide_fade"` | Yes | Yes |
+
 - **`fade`** changes only alpha.
 - **`zoom`** scales the whole window from `scale` to its final size while
   fading.
 - **`slide`** moves it in from `distance` pixels away in `direction`, at its
-  natural size, while fading.
+  natural size and full opacity.
+- **`slide_fade`** does both.
+
+A `slide` does not fade, because the window arrives whole from beyond the
+screen edge rather than appearing out of nothing. Use `slide_fade` for both.
 
 Content, border, corners, and backdrop move as one object. `scale` and the
 slide fields stay validated even when `type = "fade"`, so switching type later
 keeps your tuning.
+
+### Distance
+
+`distance = "auto"` is the default. It measures how far this window must travel
+to sit just off the screen edge it slides toward, from its own position and
+size. A window near the bottom of the screen sliding down travels a short way;
+one near the top travels the height of the screen. Duration does not change
+with distance, so a longer slide is faster rather than slower.
+
+Write a number instead for a shorter nudge. With `"slide"` and a distance too
+small to clear the screen, the window is still visible when the animation ends
+and disappears in one frame — use `"slide_fade"`, or leave `distance` at
+`"auto"`.
+
+### Direction
+
+`direction = "auto"` is the default. Each window enters from the screen edge its
+own slot lies along, so a layout slides in as a shape rather than as one window
+repeated:
+
+| Slot lies along | Enters from |
+| --- | --- |
+| One edge, or that edge plus both sides | That edge |
+| A corner | The left or right edge of that corner |
+| All four edges, two opposite edges, or none | Below |
+
+In tile with the master on the left, the master enters from the left and every
+stack window from the right. A 2×2 grid gives each column its own side. Rotate
+the layout with [`master_position`](/docs/configuration/layout#master_position)
+and the same slots derive top and bottom instead.
+
+A window on its own lies along every edge, derives nothing, and enters from
+below. So does a centered column, which lies along two opposite edges.
+
+Write a direction instead to send every window the same way.
 
 `window_open` runs on the first map only — remapping a window does not replay
 it. `window_close` runs only after the client actually closes, so a close the
@@ -122,18 +168,13 @@ still waits for the new frame, so there is no flash.
 displays. There is no `zoom` and no `scale` — a layer surface is drawn from its
 live content, which the compositor can move and blend but not resize.
 
-| `type` | Travels | Fades |
-| --- | --- | --- |
-| `"fade"` | No | Yes |
-| `"slide"` | Yes | No |
-| `"slide_fade"` | Yes | Yes |
-
-A `slide` does not fade, because the surface arrives whole from beyond the
-screen edge rather than appearing out of nothing. Use `slide_fade` for both.
+`type` behaves as it does for windows: `"slide"` travels at full opacity,
+`"slide_fade"` travels and fades, and `"fade"` only fades.
 
 ### Direction
 
-`"auto"` derives the edge from the surface's anchor:
+`"auto"` works as it does for windows, but a layer surface has an anchor to
+derive from rather than a slot:
 
 | Anchored to | Enters from |
 | --- | --- |
