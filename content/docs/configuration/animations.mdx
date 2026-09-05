@@ -28,7 +28,7 @@ sweets.animations({
 | `window_close` | fade, 160 ms | A window's final image after it closes |
 | `window_minimize` | fade, 160 ms | Minimize and restore, in both directions |
 | `window_move` | 220 ms | Every geometry change: move, resize, or both |
-| `window_opacity` | 160 ms | The focused/unfocused opacity step |
+| `window_opacity` | 160 ms | The focused, unfocused, and dragged opacity step |
 | `border` | 160 ms | The border colour step |
 | `workspace_switch` | 220 ms | Switching numbered workspaces on a monitor |
 | `special_workspace` | fade, 220 ms | Showing and hiding the special workspace |
@@ -116,13 +116,26 @@ repeated:
 | Slot lies along | Enters from |
 | --- | --- |
 | One edge, or that edge plus both sides | That edge |
-| A corner | The left or right edge of that corner |
+| A corner | The edge on the layout's stack axis |
 | All four edges, two opposite edges, or none | Below |
 
-In tile with the master on the left, the master enters from the left and every
-stack window from the right. A 2×2 grid gives each column its own side. Rotate
-the layout with [`master_position`](/docs/configuration/layout#master_position)
-and the same slots derive top and bottom instead.
+A slot on a corner lies along two edges, so the layout decides. Tile, centered,
+deck and columns use the axis their stack grows along: a master on the left or
+right stacks downward, so those windows enter from the top or bottom edge; a
+master on the top or bottom stacks sideways, so they enter from the left or
+right. Grid and monocle use the left or right edge.
+
+Dwindle decides per window, because it splits the screen a different way at each
+step. Each window enters along the split that placed it, so directions alternate
+as you open more: with the master on the left, the second window enters from the
+right, the third from the bottom, the fourth from the right again.
+
+In tile with the master on the left and two windows, the master enters from the
+left and the stack window from the right — neither is on a corner. Add a third
+and it joins the stack below the second, which puts it on a corner, so it enters
+from the bottom and follows the column it was added to. Rotate the layout with
+[`master_position`](/docs/configuration/layout#master_position) and the same
+windows enter from the top and then the side.
 
 A window on its own lies along every edge, derives nothing, and enters from
 below. So does a centered column, which lies along two opposite edges.
@@ -181,6 +194,10 @@ derive from rather than a slot:
 | One edge (or that edge plus both sides) | That edge |
 | A corner | The left or right edge of that corner |
 | All four edges, or none | Below |
+
+A corner-anchored surface always uses the left or right edge. A layer surface
+is not part of a layout, so no stack axis decides it, and a notification stack
+growing from a corner keeps entering from one edge as it fills.
 
 A close uses the same edge, so a surface slides back out the way it came in.
 
@@ -269,11 +286,13 @@ cleared, and focus passing to the window that survives a close.
 
 ## Window opacity
 
-`animations.window_opacity` crossfades between the focused and unfocused
-opacity. Set the two apart first, or there is no step to animate:
+`animations.window_opacity` crossfades between the opacities a window resolves:
+its focused and unfocused values, and the
+[`dragged`](/docs/configuration/visuals#dragged-windows) value while the pointer
+is moving it. Set them apart first, or there is no step to animate:
 
 ```lua
-sweets.window({ opacity = { focused = 1.0, unfocused = 0.92 } })
+sweets.window({ opacity = { focused = 1.0, unfocused = 0.92, dragged = 0.7 } })
 
 sweets.animations({
     enabled = true,
@@ -285,6 +304,10 @@ Both this and `border` show their value immediately when a window opens rather
 than fading in, and both continue from the value on screen if focus moves away
 and back mid-fade. Reloading new colours or opacities applies them at once — a
 reload is not a focus change.
+
+A dragged window returns to its normal opacity as it lands, carried by its
+movement. Keep this duration no longer than `window_move` so both halves of that
+landing finish together.
 
 ## Shared defaults
 

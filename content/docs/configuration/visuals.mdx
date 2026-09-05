@@ -21,27 +21,56 @@ sweets.window({ opacity = { focused = 1.0, unfocused = 0.92 } })
 -- One window stays fully opaque.
 sweets.window_rule({ app_id = "mpv", opacity = 1.0 })
 
--- One window sets both of its states.
+-- One window sets each of its states.
 sweets.window_rule({ app_id = "zen", opacity = { focused = 0.95, unfocused = 0.8 } })
 ```
 
 | Form | Meaning |
 | --- | --- |
-| `opacity = 0.88` | Both focus states |
+| `opacity = 0.88` | Every state |
 | `opacity = { focused = 0.95, unfocused = 0.8 }` | Each state named |
 | `opacity = { unfocused = 0.8 }` | Only unfocused; focused is inherited |
+| `opacity = { dragged = 0.7 }` | Only while a drag carries the window |
 
-Values are between `0.0` and `1.0`. A table naming neither state is rejected.
+Values are between `0.0` and `1.0`. A table naming no state is rejected.
 
 Opacity multiplies the window content — text, images, and background together.
 Borders, the blur behind the window, and popups are excluded. Use the nested
 `popups` table to give popups their own opacity.
 
+`dragged` is the exception: it fades the blur behind the window too. Otherwise
+the blur would still hide the windows you are dragging over, and a blurred
+window would look brighter rather than more transparent.
+
 `0.0` makes a window invisible but not unmapped: focus, clicking, and popup
 grabs all still work.
 
 Use [`animations.window_opacity`](/docs/configuration/animations#window-opacity)
-to crossfade the focus step instead of switching it in one frame.
+to crossfade the step instead of switching it in one frame.
+
+### Dragged windows
+
+`dragged` is the opacity a window uses while you are moving it with the pointer.
+It makes the windows underneath visible, so you can see where the window will
+land.
+
+```lua
+-- Windows fade while you drag them, over 200ms.
+sweets.window({ opacity = { dragged = 0.7 } })
+sweets.animations({ window_opacity = { duration = 200 } })
+
+-- One window stays opaque while dragged.
+sweets.window_rule({ app_id = "mpv", opacity = 1.0 })
+```
+
+It applies to tiled and floating windows, whether you drag with a compositor
+binding or by a window's own titlebar. The step begins once the drag actually
+moves, and the window returns to its normal opacity as it lands.
+
+There is no separate switch. `dragged` has no default: leave it out and the
+window keeps its focused or unfocused opacity throughout, so nothing changes.
+Set `animations.window_opacity` to `enabled = false`, or `duration = 0`, for an
+instant change instead of a fade.
 
 <Callout type="info">
   Client alpha and Sweets opacity multiply. A Foot background pixel at `0.70`
@@ -56,7 +85,7 @@ These fields are available in both `sweets.window_rule` and
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `opacity` | number or table | Content opacity, one value or per focus state |
+| `opacity` | number or table | Content opacity, one value or per state |
 | `blur` | boolean | Force or suppress blur for this window |
 | `blur_mode` | string | Override the global mode: `"optimized"` or `"scene"` |
 | `popups` | table | `opacity`, `blur`, and `blur_mode` for descendant popups |
