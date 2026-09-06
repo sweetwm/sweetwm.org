@@ -25,12 +25,26 @@ Every rule needs at least one matcher and at least one property.
 
 | Field | Type | Matches |
 | --- | --- | --- |
-| `namespace` | string | The namespace the client declares |
+| `namespace` | string or pattern | The namespace the client declares |
 | `layer` | string | The current `"background"`, `"bottom"`, `"top"`, or `"overlay"` |
 
-Matching is exact and case-sensitive. A namespace never changes, but a client
-can move between layers — a `namespace`-only rule follows it, while a rule
-naming `layer` applies only while the surface is on that layer.
+A bare `namespace` string matches exactly and case-sensitively. A namespace
+never changes, but a client can move between layers — a `namespace`-only rule
+follows it, while a rule naming `layer` applies only while the surface is on
+that layer.
+
+`namespace` also accepts a table naming one of `exact`, `prefix`, `suffix`, or
+`contains`, with an optional `ignore_case` that defaults to `false` and folds
+ASCII case only:
+
+```lua
+sweets.layer_rule({ namespace = { suffix = "-notifications" }, animation_distance = 60 })
+sweets.layer_rule({ namespace = { prefix = "waybar", ignore_case = true }, blur = true })
+```
+
+An empty pattern is rejected. There are no globs or regular expressions. When
+patterns overlap, every matching rule applies in declaration order and the last
+one to set a property wins.
 
 ## Properties
 
