@@ -85,6 +85,10 @@ Sweets implements `ext-idle-notify-v1` and `idle-inhibit-v1`. Tools like
 `swayidle` can observe inactivity, and apps like video players can block idle
 behavior. Keyboard and pointer input reset the idle timer.
 
+For an application that inhibits unreliably, or an X11 one that cannot inhibit
+at all, use the
+[`idle_inhibit` window rule](/docs/configuration/window-rules#keeping-the-screen-awake).
+
 Sweets also implements `wlr-output-power-management-unstable-v1`. Tools such as
 `wlopm` can power outputs directly, and `sweetctl` exposes the same for scripts:
 

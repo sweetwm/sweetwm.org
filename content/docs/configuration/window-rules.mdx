@@ -108,6 +108,7 @@ Use `floating = false` to keep it tiled anyway.
 | `blur` | boolean | Force or suppress blur |
 | `blur_mode` | string | `"optimized"` or `"scene"` |
 | `popups` | table | `opacity`, `blur`, `blur_mode`, `corner_radius` for popups |
+| `idle_inhibit` | string | `"none"`, `"always"`, `"focus"`, or `"fullscreen"` |
 
 These are live: a valid reload restyles open windows without moving, resizing,
 restacking, or refocusing them. Blur still needs the global
@@ -121,6 +122,44 @@ sweets.window_rule({
   blur = true,
 })
 ```
+
+### Keeping the screen awake
+
+`idle_inhibit` holds the idle timers off while its mode is satisfied. Use it for
+X11 clients, which cannot inhibit at all, and for players that inhibit
+unreliably.
+
+```lua
+sweets.window_rule({
+  backend = "xwayland",
+  app_id = "vlc",
+  idle_inhibit = "fullscreen",
+})
+```
+
+A well-behaved Wayland player already keeps the screen awake by itself and needs
+no rule. Check before adding one: play something, wait, and see whether the
+screen blanks.
+
+| Mode | Holds the timers off |
+| --- | --- |
+| `"none"` | Never. This is the default, and overrides an earlier rule |
+| `"always"` | While the window is on screen |
+| `"focus"` | While the window is on screen and focused |
+| `"fullscreen"` | While the window is on screen and fullscreen |
+
+Every mode needs the window on screen. A minimized window, one on a hidden
+workspace, and one another window covers all release it.
+
+This adds inhibition; it never removes a client's own. `"none"` does not stop an
+application that already keeps the screen awake by itself. A locked session
+never inhibits.
+
+`sweets msg window WINDOW_ID` reports the current value as `idle_inhibit`.
+
+<Callout type="info">
+  With `pointer.follow_focus` enabled, `"focus"` follows the pointer.
+</Callout>
 
 ### Popups
 
