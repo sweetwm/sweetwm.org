@@ -152,6 +152,30 @@ error goes to the session log, so a failed launch is visible there and never
 affects the compositor. Add variables with
 [`sweets.env`](/docs/configuration/environment).
 
+## Running a binding while locked
+
+The lock screen ignores your bindings. Add `allow_when_locked` to let one
+through:
+
+```lua
+sweets.bind("XF86AudioMute", "spawn", {
+    "wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle",
+}, { allow_when_locked = true })
+```
+
+The options table goes after the action's argument, or in its place when the
+action takes none. It defaults to off.
+
+Only a single-key `spawn` may use it. Any other action, or a multi-step
+sequence, rejects the configuration. Keys that have not opted in still reach
+the lock screen, so password entry is unaffected.
+
+<Callout type="warn">
+  A program launched this way runs with your session's full access while the
+  screen is locked. Bind only what you would be comfortable letting someone at
+  your keyboard run.
+</Callout>
+
 ## Replacing and removing bindings
 
 Binding the same key again in your configuration replaces it:
@@ -168,7 +192,8 @@ sweets.unbind("MOD+Space")
 
 An unbind removes that exact sequence only, not longer ones sharing its steps.
 Unbinding something that is not bound is an error, as is binding the same key
-twice in one layer.
+twice in one layer. Replacing a binding also replaces its `allow_when_locked`
+setting, so rebinding a key without that option turns it off.
 
 Up to 256 bindings are kept. Any duplicate, ambiguous prefix, unknown action,
 or wrong argument rejects the whole configuration and keeps the previous
@@ -231,6 +256,10 @@ they work straight from a laptop keyboard, but each needs its tool installed.
 | `XF86AudioPlay` / `XF86AudioPause` | Play / pause | playerctl |
 | `XF86AudioNext` / `XF86AudioPrev` | Next / previous track | playerctl |
 | `XF86AudioStop` | Stop playback | playerctl |
+
+All of them set [`allow_when_locked`](#running-a-binding-while-locked), so they
+keep working on the lock screen. Rebind any key without that option to turn
+that off.
 
 <Callout type="info">
   Volume uses `wpctl` from PipeWire and WirePlumber. On PulseAudio, rebind to
