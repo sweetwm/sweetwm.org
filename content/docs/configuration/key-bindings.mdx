@@ -110,10 +110,16 @@ sweets.bind("MOD+Q Q", "close")
 | `move_output_left/right/up/down` | — | Move it to an adjacent monitor |
 | `workspace` | `1`–`10` | Switch workspace |
 | `workspace_move` | `1`–`10` | Move the focused window to a workspace |
+| `workspace_previous` | — | Return this monitor to the workspace it showed before |
 
 Directional focus and movement look for a local target first; whether they
 continue onto the next monitor is set by `focus_cross_monitor` and
 `move_cross_monitor`. The `*_output_*` actions always cross.
+
+`workspace_previous` uses the same per-monitor memory as
+`workspace_back_and_forth`, but works whether or not that option is on: the
+option redirects a repeated number key, this is a key of its own. It does
+nothing on a monitor you have not switched away from yet.
 
 ### Layout and resizing
 
