@@ -17,6 +17,7 @@ sweets.layout({
   new_window = "master",
   reorder_ratio = 0.3,
   cycle = { "tile", "monocle", "centered", "grid", "columns", "deck", "dwindle" },
+  struts = { left = 48, right = 48 },
 })
 ```
 
@@ -28,9 +29,26 @@ sweets.layout({
 | `new_window` | string | `"master"` | Insert new tiled windows at `"master"` or `"stack"` |
 | `reorder_ratio` | number | `0.3` | Drag depth needed to reorder, `0.1` to `0.9` |
 | `cycle` | array | all layouts | Order used by the layout-cycle actions |
+| `struts` | integer or table | `0` | Margin no window may claim, `0` to `4096` per edge |
 
 Every workspace keeps its own layout state. Changing one does not affect
 another.
+
+### Struts
+
+Struts reserve a margin on each screen edge that no window can use — a camera
+notch, a bezel, or simply space off the screen edge. Write one number for all
+four edges, or a table naming any of `top`, `bottom`, `left`, and `right`. An
+omitted side is `0`.
+
+```lua
+sweets.layout({ struts = { top = 32 } })
+```
+
+Struts are taken after a panel's reserved space, so they add to it rather than
+replace it. They do not move layer-shell surfaces such as bars, and clients
+cannot see or claim them. Negative values are rejected. A margin too large for
+an output is reduced so the tiling area keeps at least one pixel.
 
 ## Layouts
 
@@ -167,7 +185,7 @@ sweets.layout_style("monocle", {
 | --- | --- | --- | --- |
 | `border.width` | integer | `sweets.border.width` | `0`–`64` |
 | `gaps.inner` | integer | `sweets.gaps.inner` | `0`–`4096` |
-| `gaps.outer` | integer | `sweets.gaps.outer` | `0`–`4096` |
+| `gaps.outer` | integer or table | `sweets.gaps.outer` | `0`–`4096` per edge |
 | `gaps.smart` | boolean | `sweets.gaps.smart` | — |
 | `window.corner_radius` | integer or four-corner table | `sweets.window.corner_radius` | `0`–`1024` |
 
@@ -191,8 +209,15 @@ sweets.gaps({
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `inner` | integer | `8` | Pixels between tiled windows, `0` to `4096` |
-| `outer` | integer | `8` | Margin inside the work area, `0` to `4096` |
-| `smart` | boolean | `false` | Drop the outer margin when one tiled window is visible |
+| `outer` | integer or table | `8` | Margin inside the work area, `0` to `4096` per edge |
+| `smart` | boolean | `false` | Drop the outer margin on all four edges when one tiled window is visible |
+
+`outer` takes one number for all four edges, or a table naming any of `top`,
+`bottom`, `left`, and `right`. An omitted side is `0`, not the global value.
+
+```lua
+sweets.gaps({ inner = 8, outer = { top = 4, bottom = 12, left = 8, right = 8 } })
+```
 
 The installed configuration enables `smart`. A window presented edge-to-edge by
 smart gaps is also square — the configured rounding returns with the margin.
