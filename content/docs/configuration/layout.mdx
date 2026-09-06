@@ -112,6 +112,17 @@ sweets.bind("MOD+Shift+I", "cycle_master_position_reverse")
 Centered toggles between its two axes. Monocle and grid have no orientation, so
 these do nothing there.
 
+## Master swap
+
+Send the focused window to the master slot, or bring it back:
+
+```lua
+sweets.bind("MOD+Shift+Return", "swap_with_master")
+```
+
+A window that is already master swaps with the stack member you focused most
+recently, so the same key undoes it. Floating windows are unaffected.
+
 ## `new_window`
 
 `"master"` makes each new tiled window the master. `"stack"` appends it after
