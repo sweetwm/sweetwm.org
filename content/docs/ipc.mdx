@@ -176,6 +176,7 @@ sweets msg focus-output right
 sweets msg move down
 sweets msg move-to-output left
 sweets msg switch-workspace 3
+sweets msg workspace-previous
 sweets msg move-to-workspace 4
 sweets msg special-toggle
 sweets msg special-move
@@ -187,6 +188,10 @@ sweets msg restore-minimized
 ```
 
 Directions are `left`, `right`, `up`, and `down`.
+
+`workspace-previous` returns the monitor you are on to the workspace it showed
+before. It works whether or not `workspace_back_and_forth` is enabled, and does
+nothing on a monitor you have not switched away from yet.
 
 ### Targeting a window by ID
 
@@ -316,10 +321,11 @@ time can never look continuous.
 
 ## Stability
 
-Protocol v26 is the feature-frozen surface for panels and automation.
+Protocol v27 is the feature-frozen surface for panels and automation.
 Correctness fixes, hardening, and better diagnostics continue; a new request,
 action, or event category needs a deliberate version change.
 
+Version 27 added the `workspace-previous` action.
 Version 26 added the `window_metadata` event and the `window-icon` query.
 Version 25 added the window `icon` field. Version 24 renamed `view` to `window`
 everywhere — the old spellings are not aliases.
@@ -329,16 +335,16 @@ everywhere — the old spellings are not aliases.
 Each frame is one UTF-8 JSON value terminated by a newline.
 
 ```json
-{"version":26,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":26,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":26,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"frame","target":"DP-2"}]}}}
-{"version":26,"id":10,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
+{"version":27,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":27,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":27,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"frame","target":"DP-2"}]}}}
+{"version":27,"id":10,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
 ```
 
 Responses echo your request ID:
 
 ```json
-{"version":26,"id":10,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
+{"version":27,"id":10,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
 ```
 
 Error codes are `invalid_frame`, `invalid_request`, `unsupported_version`,
