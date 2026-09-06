@@ -42,6 +42,7 @@ active configuration. Virtual keyboards keep their own keymap.
 sweets.cursor({
   size = 24,
   theme = "Adwaita",
+  hide_on_key_press = false,
 })
 ```
 
@@ -49,8 +50,27 @@ sweets.cursor({
 | --- | --- | --- | --- |
 | `size` | integer | `24` | Cursor size in logical pixels, `1`–`256` |
 | `theme` | string | backend | Installed xcursor theme name |
+| `hide_on_key_press` | boolean | `false` | Hide the cursor while you type until you use the mouse |
 
-Both apply on reload. An unknown theme falls back to whatever xcursor resolves.
+All three apply on reload. An unknown theme falls back to whatever xcursor
+resolves.
+
+### `hide_on_key_press`
+
+Set this to keep the pointer out of the way while you type. Any key press on a
+real keyboard hides the cursor. Moving the mouse, clicking, or scrolling brings
+it back.
+
+Typing does not move the pointer, so clicking where it was hidden still works.
+
+Keys sent by a virtual keyboard, such as an on-screen keyboard or a
+remote-control tool, do not hide the cursor.
+
+<Callout type="info">
+  `pointer.hide_when_following` hides the cursor for a different reason, after
+  Sweets moves it for you. The two are independent, and turning one off leaves
+  a cursor hidden by the other alone.
+</Callout>
 
 ### How clients pick this up
 
