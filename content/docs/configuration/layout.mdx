@@ -16,6 +16,7 @@ sweets.layout({
   master_position = "left",
   new_window = "master",
   reorder_ratio = 0.3,
+  floating_step = 50,
   cycle = { "tile", "monocle", "centered", "grid", "columns", "deck", "dwindle" },
   struts = { left = 48, right = 48 },
 })
@@ -28,6 +29,7 @@ sweets.layout({
 | `master_position` | string | `"left"` | `"left"`, `"right"`, `"top"`, or `"bottom"` |
 | `new_window` | string | `"master"` | Insert new tiled windows at `"master"` or `"stack"` |
 | `reorder_ratio` | number | `0.3` | Drag depth needed to reorder, `0.1` to `0.9` |
+| `floating_step` | integer | `50` | Keyboard floating move and resize step, `1` to `1024` |
 | `cycle` | array | all layouts | Order used by the layout-cycle actions |
 | `struts` | integer or table | `0` | Margin no window may claim, `0` to `4096` per edge |
 
@@ -133,6 +135,27 @@ ignore this. A reload affects later windows only.
 
 How far a `MOD`+left drag must move into a neighbor before they swap. Lower
 reorders sooner. Sampled when the drag begins.
+
+## Moving and resizing floating windows
+
+```lua
+sweets.bind("MOD+Ctrl+Left", "move_floating_left")
+sweets.bind("MOD+Ctrl+Right", "move_floating_right")
+sweets.bind("MOD+Ctrl+Up", "move_floating_up")
+sweets.bind("MOD+Ctrl+Down", "move_floating_down")
+sweets.bind("MOD+Ctrl+equal", "resize_floating_grow")
+sweets.bind("MOD+Ctrl+minus", "resize_floating_shrink")
+sweets.bind("MOD+Ctrl+Shift+equal", "resize_floating_grow_vertical")
+sweets.bind("MOD+Ctrl+Shift+minus", "resize_floating_shrink_vertical")
+```
+
+Each action travels one `layout.floating_step`. Moving stays on the window's
+own output and always leaves a strip on screen; use `move_output_*` to cross to
+another monitor. Resizing keeps the top-left corner fixed and respects the
+window's size hints and any `min_size` or `max_size` window rule.
+
+These actions do nothing on a tiled, maximized, or fullscreen window. Changing
+`floating_step` affects later presses only.
 
 ## Keyboard resizing
 

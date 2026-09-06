@@ -97,6 +97,9 @@ sweets.bind("MOD+Q Q", "close")
 | `minimize` | — | Hide the focused window |
 | `restore_minimized` | — | Restore the most recently minimized window |
 | `center_window` | — | Recenter the focused floating window |
+| `move_floating_left/right/up/down` | — | Move the focused floating window one step |
+| `resize_floating_grow`, `resize_floating_shrink` | — | Resize a floating window horizontally |
+| `resize_floating_grow_vertical`, `resize_floating_shrink_vertical` | — | Resize a floating window vertically |
 | `special_toggle` | — | Show or hide the special workspace |
 | `special_move` | — | Move the focused window into it |
 
@@ -149,6 +152,10 @@ recently, so the same key sends it back. Floating windows are unaffected.
 
 `center_window` only moves a floating window, and keeps its size. On a tiled
 window it does nothing.
+
+The `move_floating_*` and `resize_floating_*` actions travel one
+`layout.floating_step`. They act only on floating windows; `resize_grow` and
+its variants act only on tiled ones.
 
 See [Layout](/docs/configuration/layout) for how each layout resizes.
 
