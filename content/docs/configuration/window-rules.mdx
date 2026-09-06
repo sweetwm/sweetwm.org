@@ -85,6 +85,7 @@ matched, and any conflicts. Add `--json` for machine-readable output.
 | `floating` | boolean | Force floating or force tiling |
 | `focus` | boolean | `false` suppresses automatic focus |
 | `size` | table | Floating size, `{ width, height }` |
+| `min_size`, `max_size` | table | Size bounds, `{ width, height }` |
 | `position` | string or table | Floating anchor or `{ x, y }` |
 | `maximized` | boolean | Start maximized |
 | `fullscreen` | boolean | Start fullscreen |
@@ -251,6 +252,24 @@ Client minimum and maximum hints are respected, and oversized geometry is
 clamped into the work area. Combined with `maximized` or `fullscreen`, `size`
 becomes the geometry the window restores to.
 
+## Size bounds
+
+`min_size` and `max_size` bound the size Sweets asks a window to be. They read
+their components exactly like `size`, and unlike `size` they do not imply
+floating.
+
+```lua
+sweets.window_rule({ app_id = "pavucontrol", floating = true, max_size = { 900, 700 } })
+```
+
+Each one replaces the client's own hint for that axis, so it is also how you
+correct an application that reports a bad minimum or none at all. The bound
+applies from the window's first frame and to every later move or resize, and it
+feeds the automatic floating decision above.
+
+A `min_size` larger than the `max_size` in the same rule is rejected. When two
+separate rules combine into that, the maximum wins.
+
 ## Focus, state, and stacking
 
 `focus = false` stops a window taking keyboard focus when it opens. `focus =
@@ -302,6 +321,7 @@ stay square until that changes back.
 - `workspace` with `monitor`
 - `floating = false` with `size` or `position`
 - `maximized = true` with `fullscreen = true`
+- `min_size` larger than `max_size` in the same rule
 
 A conflict inside one rule is rejected at validation. A conflict formed by
 several rules matching one window can only be found when that window opens:
