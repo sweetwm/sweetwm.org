@@ -43,6 +43,7 @@ sweets.cursor({
   size = 24,
   theme = "Adwaita",
   hide_on_key_press = false,
+  inactive_timeout = 0,
 })
 ```
 
@@ -51,9 +52,9 @@ sweets.cursor({
 | `size` | integer | `24` | Cursor size in logical pixels, `1`–`256` |
 | `theme` | string | backend | Installed xcursor theme name |
 | `hide_on_key_press` | boolean | `false` | Hide the cursor while you type until you use the mouse |
+| `inactive_timeout` | integer | `0` | Seconds without mouse input before hiding; `0` never hides |
 
-All three apply on reload. An unknown theme falls back to whatever xcursor
-resolves.
+All apply on reload. An unknown theme falls back to whatever xcursor resolves.
 
 ### `hide_on_key_press`
 
@@ -66,10 +67,21 @@ Typing does not move the pointer, so clicking where it was hidden still works.
 Keys sent by a virtual keyboard, such as an on-screen keyboard or a
 remote-control tool, do not hide the cursor.
 
+### `inactive_timeout`
+
+Set this to a number of seconds to hide a cursor you have left alone. Moving
+the mouse, clicking, or scrolling brings it back and restarts the countdown.
+
+Typing does not count, so the cursor still disappears while you write even
+without `hide_on_key_press`. Use `hide_on_key_press` instead when you want it
+gone the moment you start typing.
+
+Keys and pointer events sent by virtual devices do not restart the countdown.
+
 <Callout type="info">
-  `pointer.hide_when_following` hides the cursor for a different reason, after
-  Sweets moves it for you. The two are independent, and turning one off leaves
-  a cursor hidden by the other alone.
+  `pointer.hide_when_following` hides the cursor for a third reason, after
+  Sweets moves it for you. All three are independent, and turning one off
+  leaves a cursor hidden by another alone.
 </Callout>
 
 ### How clients pick this up
