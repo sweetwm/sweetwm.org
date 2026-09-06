@@ -18,6 +18,10 @@ sweets.bind("MOD+B f", "spawn", { "firefox" })
 Only `spawn`, `workspace`, `workspace_move`, and `layout` take a third
 argument.
 
+Mouse buttons and scroll directions use
+[`sweets.bind_mouse` and `sweets.bind_scroll`](/docs/configuration/mouse-bindings),
+which take the same actions and options.
+
 ## Key specifications
 
 Zero or more modifiers and one XKB keysym, joined with `+`:
@@ -213,6 +217,13 @@ Remove one with `sweets.unbind`:
 
 ```lua
 sweets.unbind("MOD+Space")
+```
+
+`sweets.unbind` also removes a mouse or scroll binding — it works out which
+kind you named:
+
+```lua
+sweets.unbind("MOD+BTN_LEFT")
 ```
 
 An unbind removes that exact sequence only, not longer ones sharing its steps.

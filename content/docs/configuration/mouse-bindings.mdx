@@ -1,29 +1,97 @@
 ---
 title: Mouse Bindings
-description: The built-in pointer gestures for moving, reordering, and resizing windows
+description: Bind mouse buttons and scroll directions to Sweets actions
 icon: MousePointerClick
 ---
 
-Sweets has a fixed set of mouse gestures. There is no `sweets.mouse_bind` API
-yet, so buttons and scroll directions cannot be assigned to actions.
+`sweets.bind_mouse(spec, action [, argument])` maps a mouse button to any
+action a key can reach. `sweets.bind_scroll` does the same for wheel travel.
 
-| Input | Action |
+```lua
+sweets.bind_mouse("MOD+BTN_LEFT", "move_window")
+sweets.bind_mouse("MOD+BTN_RIGHT", "resize_window")
+sweets.bind_mouse("MOD+BTN_MIDDLE", "close")
+sweets.bind_scroll("MOD+ScrollDown", "focus_next", { cooldown = 150 })
+sweets.bind_scroll("MOD+ScrollUp", "focus_prev", { cooldown = 150 })
+```
+
+Modifiers, actions, arguments, `allow_when_locked`, and `sweets.unbind` all
+work exactly as they do for
+[key bindings](/docs/configuration/key-bindings). A mouse or scroll binding is
+always one combination — there are no pointer sequences.
+
+## Button and scroll names
+
+| Kind | Names |
 | --- | --- |
-| `Super` + left drag | Move a window |
-| `Super` + right drag | Resize a window from the pointer's quadrant |
-| Click | Focus the window and pass the button to it |
-| Scroll | Goes to the surface under the pointer |
+| Buttons | `BTN_LEFT`, `BTN_RIGHT`, `BTN_MIDDLE`, `BTN_SIDE`, `BTN_EXTRA`, `BTN_FORWARD`, `BTN_BACK`, `BTN_TASK` |
+| Scroll | `ScrollUp`, `ScrollDown`, `ScrollLeft`, `ScrollRight` |
+
+Names are case-insensitive. Use `sweets.bind_mouse` for a button and
+`sweets.bind_scroll` for a direction; `sweets.bind` rejects both and tells you
+which one to use.
+
+## Interactive move and resize
+
+`move_window` and `resize_window` start a drag. They hold the button that
+started them, so they work only on a mouse binding.
+
+| Action | Result |
+| --- | --- |
+| `move_window` | Move the window under the pointer |
+| `resize_window` | Resize it from the pointer's quadrant |
+
+The first two lines of the example above are Sweets' defaults, so an
+unconfigured session already drags and resizes. Rebind them to swap the
+buttons, or remove a gesture entirely:
+
+```lua
+sweets.unbind("MOD+BTN_LEFT")
+```
 
 <Callout type="warn">
-  The move and resize modifier is always `Super`. Changing
-  [`mod_key`](/docs/configuration/general#mod_key) affects keyboard bindings
-  only.
+  Binding `MOD+BTN_LEFT` to anything else removes the drag gesture.
 </Callout>
 
-Hold `Super` over a window, then press the left or right button. Sweets focuses
-the window and swallows that button so the application does not also react. A
-grab does not start while the session is locked or another grab is active, and
-a maximized or fullscreen window must leave that state first.
+Hold the modifier over a window, then press the button. Sweets focuses the
+window and swallows that button so the application does not also react. A grab
+does not start while the session is locked or another grab is active, and a
+maximized or fullscreen window must leave that state first.
+
+## What a bound button does
+
+A bound button never reaches the application — neither its press nor its
+release. It first focuses whatever it was pressed over, so `close` and other
+window actions act on the window under the pointer, not the previously focused
+one.
+
+Buttons you have not bound behave normally: they focus the window and pass
+through.
+
+## Scroll bindings
+
+Only a wheel fires a scroll binding. Touchpad scrolling is continuous rather
+than stepped, and Sweets does not turn it into detents. A high-resolution wheel
+fires once per physical notch.
+
+`cooldown` is the smallest gap in milliseconds between two runs of that
+binding, `0` to `5000`, default `0`. Use it to slow down a fast wheel:
+
+```lua
+sweets.bind_scroll("MOD+ScrollDown", "workspace", 2, { cooldown = 200 })
+```
+
+Only `sweets.bind_scroll` accepts `cooldown`.
+
+<Callout type="warn">
+  While a modifier that has any scroll binding is held, **no** scrolling under
+  it reaches the application — not even directions you did not bind. This stops
+  one gesture from both switching workspace and scrolling the page. Binding a
+  direction with no modifier takes all plain scrolling away from every
+  application.
+</Callout>
+
+Sweets ships no scroll bindings.
 
 ## Moving tiled windows
 
@@ -72,8 +140,8 @@ area. Releasing over another monitor transfers it there without moving it.
 
 ## Resizing
 
-`Super` + right drag picks its edges from where the pointer sits in the window,
-so a corner drag changes both axes.
+`resize_window` picks its edges from where the pointer sits in the window, so a
+corner drag changes both axes.
 
 Floating windows resize freely within the client's own minimum and maximum
 sizes. Tiled windows stay tiled and adjust only the boundaries their layout
@@ -101,5 +169,6 @@ keep the exact grab point.
 
 ## See also
 
+- [Key Bindings](/docs/configuration/key-bindings) — the full action list
 - [Pointer](/docs/configuration/pointer) — automatic cursor movement
 - [Input](/docs/configuration/input) — scrolling and acceleration
