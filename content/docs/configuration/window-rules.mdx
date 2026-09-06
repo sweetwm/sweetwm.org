@@ -64,6 +64,7 @@ Add `--json` for machine-readable output.
 | `adaptive_sync` | boolean | Allow on-demand VRR while fullscreen |
 | `stacking` | string | `"normal"`, `"above"`, or `"below"` |
 | `corner_radius` | integer or table | Override `sweets.window`, `0` to `1024` per corner |
+| `on_xdg_activate` | string | `"ignore"`, `"set_urgent"`, or `"focus"` |
 
 Opening properties resolve once, before the window first appears. **A reload
 affects only new windows** — relaunch the application to test a change.
@@ -200,6 +201,30 @@ fullscreen and visible.
 
 `stacking` keeps a window `"above"` or `"below"` normal windows, tiled or
 floating.
+
+`on_xdg_activate` decides what an activation request from that window does.
+Without it, a request carrying a seat serial Sweets recognizes focuses the
+window, and a request without one only marks it urgent.
+
+```lua
+sweets.window_rule({
+    title = "Picture-in-Picture",
+    floating = true,
+    on_xdg_activate = "set_urgent",
+})
+```
+
+| Value | Effect |
+| --- | --- |
+| `"ignore"` | Drop the request; focus and urgency stay as they are |
+| `"set_urgent"` | Mark the window urgent, never focus it |
+| `"focus"` | Focus the window, even without a recognized serial |
+
+The rule changes only that choice. A locked session and a stale or foreign
+token still reject the request first, so `"focus"` cannot bypass them. The same
+value applies to XWayland windows. Because it is an opening property, the rule
+that applies is the one that matched when the window opened, not one matching
+its current title.
 
 `corner_radius` overrides the global radius. A scalar covers all corners; a
 table needs all four names. A later rule replaces the whole radius rather than
