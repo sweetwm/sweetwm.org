@@ -96,6 +96,7 @@ sweets.bind("MOD+Q Q", "close")
 | `toggle_maximize` | — | Maximized |
 | `minimize` | — | Hide the focused window |
 | `restore_minimized` | — | Restore the most recently minimized window |
+| `center_window` | — | Recenter the focused floating window |
 | `special_toggle` | — | Show or hide the special workspace |
 | `special_move` | — | Move the focused window into it |
 
@@ -104,6 +105,8 @@ sweets.bind("MOD+Q Q", "close")
 | Action | Argument | Result |
 | --- | --- | --- |
 | `focus_next`, `focus_prev` | — | Cycle focus in the workspace |
+| `focus_last` | — | Return to the previously focused window in the workspace |
+| `focus_urgent` | — | Focus the window that has been urgent the longest |
 | `focus_left/right/up/down` | — | Focus in a direction |
 | `focus_output_left/right/up/down` | — | Select an adjacent monitor |
 | `move_left/right/up/down` | — | Move the focused window in a direction |
@@ -115,6 +118,13 @@ sweets.bind("MOD+Q Q", "close")
 Directional focus and movement look for a local target first; whether they
 continue onto the next monitor is set by `focus_cross_monitor` and
 `move_cross_monitor`. The `*_output_*` actions always cross.
+
+`focus_last` is a toggle: it records the window you left, so pressing it again
+returns. It skips minimized and closed windows. `focus_prev` is a different
+action — it walks layout order, not recency.
+
+`focus_urgent` reaches any monitor. It switches workspace and restores a
+minimized window if it has to, then obeys `pointer.follow_focus`.
 
 `workspace_previous` uses the same per-monitor memory as
 `workspace_back_and_forth`, but works whether or not that option is on: the
@@ -129,8 +139,16 @@ nothing on a monitor you have not switched away from yet.
 | `cycle_layout`, `cycle_layout_reverse` | — | Step through the layout cycle |
 | `reset_layout`, `reset_all_layouts` | — | Restore layout proportions |
 | `cycle_master_position`, `cycle_master_position_reverse` | — | Rotate the master position |
+| `swap_with_master` | — | Swap the focused tiled window with the master slot |
 | `resize_grow`, `resize_shrink` | — | Resize horizontally |
 | `resize_grow_vertical`, `resize_shrink_vertical` | — | Resize vertically |
+
+`swap_with_master` promotes the focused tiled window to the master slot. A
+window that is already master swaps with the stack member you focused most
+recently, so the same key sends it back. Floating windows are unaffected.
+
+`center_window` only moves a floating window, and keeps its size. On a tiled
+window it does nothing.
 
 See [Layout](/docs/configuration/layout) for how each layout resizes.
 
