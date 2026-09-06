@@ -13,6 +13,7 @@ sweets.general({
   workspace_mode = "shared",
   workspace_count = 10,
   workspace_move_follow = false,
+  workspace_back_and_forth = false,
   focus_cross_monitor = true,
   move_cross_monitor = true,
   drag_center_cursor = true,
@@ -28,6 +29,7 @@ sweets.general({
 | `workspace_mode` | string | `"shared"` | One workspace set globally, or one per monitor |
 | `workspace_count` | integer | `10` | Usable workspaces, `1` to `10` |
 | `workspace_move_follow` | boolean | `false` | Follow a window after moving it to another workspace |
+| `workspace_back_and_forth` | boolean | `false` | Re-selecting the workspace you are on returns to the previous one |
 | `focus_cross_monitor` | boolean | `true` | Directional focus may continue onto the next monitor |
 | `move_cross_monitor` | boolean | `true` | Directional moves may continue onto the next monitor |
 | `drag_center_cursor` | boolean | `true` | Center a tiled window under the pointer when a `MOD`+drag starts |
