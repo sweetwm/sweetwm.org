@@ -289,10 +289,16 @@ cleared, and focus passing to the window that survives a close.
 `animations.window_opacity` crossfades between the opacities a window resolves:
 its focused and unfocused values, and the
 [`dragged`](/docs/configuration/visuals#dragged-windows) value while the pointer
-is moving it. Set them apart first, or there is no step to animate:
+is moving it. It carries
+[`dim_inactive`](/docs/configuration/visuals#dimming-inactive-windows) on the
+same timeline, because both are the same focus change. Set them apart first, or
+there is no step to animate:
 
 ```lua
-sweets.window({ opacity = { focused = 1.0, unfocused = 0.92, dragged = 0.7 } })
+sweets.window({
+    opacity = { focused = 1.0, unfocused = 0.92, dragged = 0.7 },
+    dim_inactive = 0.15,
+})
 
 sweets.animations({
     enabled = true,

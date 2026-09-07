@@ -1,6 +1,6 @@
 ---
 title: Visual Effects
-description: Window and layer opacity, backdrop blur, and client surface alpha
+description: Window and layer opacity, inactive dimming, backdrop blur, and client surface alpha
 icon: Sparkles
 ---
 
@@ -78,6 +78,33 @@ instant change instead of a fade.
   ends up at `0.75`.
 </Callout>
 
+## Dimming inactive windows
+
+`dim_inactive` darkens a window while another window holds focus.
+
+```lua
+-- Every window darkens slightly when it loses focus.
+sweets.window({ dim_inactive = 0.15 })
+
+-- One window never darkens.
+sweets.window_rule({ app_id = "mpv", dim_inactive = 0.0 })
+```
+
+Values are between `0.0` and `1.0`. `0.0` disables it, and is the default.
+
+Dimming is not the same as `opacity.unfocused`. Opacity shows the desktop
+through the window, which makes it harder to read. Dimming pushes the window
+back and leaves it readable. You can use both.
+
+The dim covers the window content and the blur behind it, inside the same
+rounded corners. Borders and popups are excluded, and the blur itself is not
+weakened.
+
+The focused window never dims, and neither does a fullscreen one. Maximized
+windows do.
+
+`animations.window_opacity` crossfades the dim along with the opacity step.
+
 ## Appearance properties
 
 These fields are available in both `sweets.window_rule` and
@@ -86,6 +113,7 @@ These fields are available in both `sweets.window_rule` and
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `opacity` | number or table | Content opacity, one value or per state |
+| `dim_inactive` | number | Darkening while another window holds focus; window rules only |
 | `blur` | boolean | Force or suppress blur for this window |
 | `blur_mode` | string | Override the global mode: `"optimized"` or `"scene"` |
 | `popups` | table | `opacity`, `blur`, and `blur_mode` for descendant popups |
