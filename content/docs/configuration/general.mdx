@@ -33,6 +33,7 @@ sweets.general({
 | `focus_cross_monitor` | boolean | `true` | Directional focus may continue onto the next monitor |
 | `move_cross_monitor` | boolean | `true` | Directional moves may continue onto the next monitor |
 | `drag_center_cursor` | boolean | `true` | Center a tiled window under the pointer when a `MOD`+drag starts |
+| `snap` | table | disabled | Snap a dragged or resized floating window to nearby edges |
 
 Omitted fields keep their installed value. The installed configuration sets
 `background = "#12121c"` and leaves the rest at the defaults above.
@@ -110,3 +111,35 @@ moving, reorder, cross monitors, or drop while it runs.
 
 Floating windows and client-requested moves always keep their grab point. A
 reload affects later drags only.
+
+## `snap`
+
+Snapping pulls a floating window's edges onto the work area and onto the other
+floating windows on its monitor while you drag or resize it with the pointer.
+
+```lua
+sweets.general({
+  snap = { enabled = true, monitor_gap = 10, window_gap = 10, respect_gaps = false },
+})
+```
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `false` | Turn snapping on |
+| `monitor_gap` | integer | `10` | How close an edge must come to the work area to snap, in pixels. `0` turns this off |
+| `window_gap` | integer | `10` | How close an edge must come to another floating window to snap. `0` turns this off |
+| `respect_gaps` | boolean | `false` | Leave your configured [gaps](/docs/configuration/layout#sweetsgaps) instead of snapping flush |
+
+An edge snaps to the work area, to another floating window's matching edge, or
+against another floating window it lies beside. A snapped edge stays put until
+you drag twice the capture distance away, so it does not flicker at the
+boundary.
+
+<Callout>
+Snapping applies to floating windows only. A tiled `MOD`+drag is a reorder, so
+there is nothing for its edges to land on.
+</Callout>
+
+The work area excludes panels and struts, so a snapped window never lands under
+a bar. Size limits set by the application still win. A reload affects later
+drags only.
