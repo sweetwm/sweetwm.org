@@ -111,6 +111,7 @@ Use `floating = false` to keep it tiled anyway.
 | `blur_mode` | string | `"optimized"` or `"scene"` |
 | `popups` | table | `opacity`, `blur`, `blur_mode`, `corner_radius` for popups |
 | `idle_inhibit` | string | `"none"`, `"always"`, `"focus"`, or `"fullscreen"` |
+| `render_unfocused` | boolean | Keep the window drawing while it is on screen nowhere |
 
 These are live: a valid reload restyles open windows without moving, resizing,
 restacking, or refocusing them. Blur still needs the global
@@ -161,6 +162,42 @@ never inhibits.
 
 <Callout type="info">
   With `pointer.follow_focus` enabled, `"focus"` follows the pointer.
+</Callout>
+
+### Keeping a hidden window drawing
+
+A window that is on screen nowhere gets no frame callbacks, so a client that
+draws only when told a frame is due freezes. Most GPU-backed applications do.
+Switch workspaces while sharing one to a call and the call sees a still image.
+
+`render_unfocused` keeps such a window drawing anyway.
+
+```lua
+-- The window being captured, not the tool capturing it.
+sweets.window_rule({
+  app_id = "org.mozilla.firefox",
+  render_unfocused = true,
+})
+
+sweets.general({ render_unfocused_fps = 15 })
+```
+
+Set it on the window whose pixels are being captured — the browser, the game,
+the terminal in the scene. That is the one that freezes. A rule on OBS keeps
+OBS's own window drawing and does nothing for its sources.
+
+The window is still drawn on no output — only its own rendering continues, at
+`render_unfocused_fps` frames per second. That rate is a cap from `1` to `60`,
+and 15 is enough for a shared window.
+
+Set it on the windows you share, not broadly: each one keeps a client rendering
+that would otherwise be idle. A minimized window is never paced, and pacing
+stops while the session is locked and while the window's monitor is off.
+
+<Callout type="info">
+  On more than one monitor, each shows its own workspace. Switching workspaces
+  on a different monitor leaves the window on screen, so nothing is paced —
+  switch the workspace on the monitor the window is on.
 </Callout>
 
 ### Popups

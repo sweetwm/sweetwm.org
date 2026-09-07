@@ -196,6 +196,11 @@ were requested and which were skipped.
   Relaunching through `sweets-session` resyncs it.
 </Callout>
 
+If you share a single window and then switch workspaces, the share can freeze
+on a still image: a window that is on screen nowhere stops drawing. Add
+[`render_unfocused`](/docs/configuration/window-rules#keeping-a-hidden-window-drawing)
+to the rule for the window being shared — the browser or the game, not OBS.
+
 ### Keyring and secrets (optional)
 
 Most password storage does not involve the compositor. Native apps talk to a
