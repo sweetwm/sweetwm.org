@@ -321,10 +321,11 @@ time can never look continuous.
 
 ## Stability
 
-Protocol v27 is the feature-frozen surface for panels and automation.
+Protocol v28 is the feature-frozen surface for panels and automation.
 Correctness fixes, hardening, and better diagnostics continue; a new request,
 action, or event category needs a deliberate version change.
 
+Version 28 added the window `pinned` field.
 Version 27 added the `workspace-previous` action.
 Version 26 added the `window_metadata` event and the `window-icon` query.
 Version 25 added the window `icon` field. Version 24 renamed `view` to `window`
@@ -335,16 +336,16 @@ everywhere — the old spellings are not aliases.
 Each frame is one UTF-8 JSON value terminated by a newline.
 
 ```json
-{"version":27,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":27,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":27,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"frame","target":"DP-2"}]}}}
-{"version":27,"id":10,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
+{"version":28,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":28,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":28,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"frame","target":"DP-2"}]}}}
+{"version":28,"id":10,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
 ```
 
 Responses echo your request ID:
 
 ```json
-{"version":27,"id":10,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
+{"version":28,"id":10,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
 ```
 
 Error codes are `invalid_frame`, `invalid_request`, `unsupported_version`,

@@ -83,6 +83,7 @@ matched, and any conflicts. Add `--json` for machine-readable output.
 | `workspace` | integer | Open on workspace `1` to `10` |
 | `monitor` | string | Open on that monitor's visible workspace |
 | `floating` | boolean | Force floating or force tiling |
+| `pin` | boolean | Keep the window on its monitor across every workspace |
 | `focus` | boolean | `false` suppresses automatic focus |
 | `size` | table | Floating size, `{ width, height }` |
 | `min_size`, `max_size` | table | Size bounds, `{ width, height }` |
@@ -100,6 +101,48 @@ affects only new windows** — relaunch the application to test a change.
 Without an explicit `floating`, Sweets automatically floats a window with a
 fixed-size axis, or one whose maximum size is smaller than its tile would be.
 Use `floating = false` to keep it tiled anyway.
+
+### Pinning a window to its monitor
+
+A pinned window stays visible on its monitor whichever workspace you switch to.
+Use it for a Picture-in-Picture video, a notes window, or a chat window.
+
+```lua
+sweets.window_rule({
+  title = "Picture-in-Picture",
+  pin = true,
+  size = { 480, 270 },
+  position = "bottom-right",
+})
+```
+
+`pin` implies `floating`, so you do not need to write both. Only an ordinary
+floating window can be pinned: `pin = true` alongside `floating = false`,
+`maximized` or `fullscreen` in one rule is a configuration error.
+
+Bind [`toggle_pin`](/docs/configuration/key-bindings) to pin a window by hand.
+
+```lua
+sweets.bind("MOD+P", "toggle_pin")
+```
+
+A pinned window is a full member of the workspace it is on, so `sweets msg
+windows` reports the workspace you are looking at. Its `pinned` field is what
+says it is pinned.
+
+| Action | Result |
+| --- | --- |
+| Switch workspace | The window comes with you |
+| Move it to another monitor | It pins to that monitor instead |
+| Maximize or fullscreen it | The pin is dropped |
+| Tile it | The pin is dropped |
+| Unplug its monitor | It moves to a remaining monitor, still pinned |
+
+<Callout type="info">
+  Pinning is not the [special workspace](/docs/configuration/workspaces). The
+  special workspace is modal — showing it dims the desktop — and holds a set of
+  windows. A pin is one window and changes nothing else.
+</Callout>
 
 ## Appearance properties
 
