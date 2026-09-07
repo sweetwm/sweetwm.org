@@ -34,6 +34,7 @@ sweets.general({
 | `move_cross_monitor` | boolean | `true` | Directional moves may continue onto the next monitor |
 | `drag_center_cursor` | boolean | `true` | Center a tiled window under the pointer when a `MOD`+drag starts |
 | `snap` | table | disabled | Snap a dragged or resized floating window to nearby edges |
+| `render_unfocused_fps` | integer | `15` | Frame rate for windows kept drawing by [`render_unfocused`](/docs/configuration/window-rules#keeping-a-hidden-window-drawing), `1` to `60` |
 
 Omitted fields keep their installed value. The installed configuration sets
 `background = "#12121c"` and leaves the rest at the defaults above.
@@ -143,3 +144,18 @@ there is nothing for its edges to land on.
 The work area excludes panels and struts, so a snapped window never lands under
 a bar. Size limits set by the application still win. A reload affects later
 drags only.
+
+## `render_unfocused_fps`
+
+The rate windows named by the
+[`render_unfocused`](/docs/configuration/window-rules#keeping-a-hidden-window-drawing)
+window rule keep drawing at while they are on screen nowhere.
+
+```lua
+sweets.general({ render_unfocused_fps = 15 })
+```
+
+It is a cap from `1` to `60`, and it applies to every such window. 15 is enough
+for a shared window; higher values spend power without being seen, since a
+paced window is drawn on no monitor. With no window using the rule, nothing is
+paced and the setting does nothing.
