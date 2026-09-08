@@ -103,12 +103,12 @@ or its input region.
 ```lua
 sweets.layer_rule({ namespace = "waybar", shadow = true, corner_radius = 12 })
 
--- A table names all four corners. Use it for a bar whose top corners are
--- square because they sit against the screen edge.
+-- A table names the corners that are round. An omitted corner is square, which
+-- suits a bar whose top edge sits against the screen.
 sweets.layer_rule({
   namespace = "waybar",
   shadow = true,
-  corner_radius = { top_left = 0, top_right = 0, bottom_right = 12, bottom_left = 12 },
+  corner_radius = { bottom_right = 12, bottom_left = 12 },
 })
 ```
 
