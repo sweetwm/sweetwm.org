@@ -105,6 +105,58 @@ windows do.
 
 `animations.window_opacity` crossfades the dim along with the opacity step.
 
+## Window shadows
+
+`sweets.shadow` draws a drop shadow behind managed windows. It is off by
+default.
+
+```lua
+sweets.shadow({
+    enabled = true,
+    range = 20,
+    offset = { 0, 6 },
+    color = "#000000B0",
+    color_inactive = "#00000060",
+})
+```
+
+| Field | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `false` | Draw shadows at all |
+| `range` | `0`–`100` | `0` | How far the falloff reaches, in logical pixels |
+| `render_power` | `1`–`4` | `3` | How fast it decays; higher is faster |
+| `offset` | `{ x, y }` | `{ 0, 0 }` | Move the shadow, `-512` to `512` per axis |
+| `scale` | `0.05`–`2.0` | `1.0` | Grow or shrink the shadow about its centre |
+| `sharp` | boolean | `false` | Replace the falloff with a hard edge |
+| `floating_only` | boolean | `false` | Only floating windows cast a shadow |
+| `color` | color or gradient | `"#000000B0"` | Shadow paint; its alpha is the strength |
+| `color_inactive` | color or gradient | unset | Paint while another window holds focus |
+
+The shadow follows the window's outer rectangle and its corner radius. `sharp`
+makes the shadow a hard silhouette, so `range` no longer applies to it.
+
+Shadows are drawn around a window, never through it. A translucent window shows
+the desktop behind it, not its own shadow, so `opacity` and `blur` keep working
+unchanged. A `scale` below `1` with no `offset` is hidden behind its own
+window.
+
+Two adjacent tiled windows cast into the same gap, which darkens it twice over.
+Set `floating_only` to keep shadows only for floating windows, or raise your
+gaps.
+
+```lua
+-- Shadows for dialogs and launchers, none between tiles.
+sweets.shadow({ enabled = true, range = 24, offset = { 0, 8 }, floating_only = true })
+
+-- One window never casts one, whatever the global policy says.
+sweets.window_rule({ app_id = "foot", shadow = false })
+```
+
+Fullscreen, maximized, and smart-gap single windows draw no shadow, the same
+way they stay square. Layer-shell surfaces do not cast one.
+
+The active and inactive colours crossfade on the `animations.border` timeline.
+
 ## Appearance properties
 
 These fields are available in both `sweets.window_rule` and
@@ -116,6 +168,7 @@ These fields are available in both `sweets.window_rule` and
 | `dim_inactive` | number | Darkening while another window holds focus; window rules only |
 | `blur` | boolean | Force or suppress blur for this window |
 | `blur_mode` | string | Override the global mode: `"optimized"` or `"scene"` |
+| `shadow` | boolean | Force or suppress the drop shadow; window rules only |
 | `popups` | table | `opacity`, `blur`, and `blur_mode` for descendant popups |
 
 Every rule needs at least one matcher and one property. When several rules

@@ -152,6 +152,7 @@ says it is pinned.
 | `dim_inactive` | number | Darkening while another window holds focus; `0.0` disables it |
 | `blur` | boolean | Force or suppress blur |
 | `blur_mode` | string | `"optimized"` or `"scene"` |
+| `shadow` | boolean | Force or suppress the drop shadow |
 | `popups` | table | `opacity`, `blur`, `blur_mode`, `corner_radius` for popups |
 | `idle_inhibit` | string | `"none"`, `"always"`, `"focus"`, or `"fullscreen"` |
 | `render_unfocused` | boolean | Keep the window drawing while it is on screen nowhere |
@@ -159,7 +160,8 @@ says it is pinned.
 
 These are live: a valid reload restyles open windows without moving, resizing,
 restacking, or refocusing them. Blur still needs the global
-[`sweets.blur`](/docs/configuration/visuals#backdrop-blur) switch.
+[`sweets.blur`](/docs/configuration/visuals#backdrop-blur) switch, and `shadow`
+the global [`sweets.shadow`](/docs/configuration/visuals#window-shadows) one.
 
 ```lua
 sweets.window_rule({
