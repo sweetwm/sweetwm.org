@@ -57,6 +57,7 @@ one to set a property wins.
 | `animation` | boolean | Allow or suppress the layer open and close animations |
 | `animation_direction` | string | `"auto"`, `"left"`, `"right"`, `"up"`, or `"down"` |
 | `animation_distance` | string or number | `"auto"`, or `0` to `4096` pixels |
+| `block_out_from` | string | `"none"`, `"screencast"`, or `"screen_capture"` |
 | `popups` | table | `opacity`, `blur`, `blur_mode`, `corner_radius` for popups |
 
 `opacity` covers the surface and its subsurfaces, but not its popups. At `0.0`
@@ -113,6 +114,22 @@ is `"auto"`.
 Direction and distance do nothing while the type is `"fade"`, since a fade does
 not travel. A reload affects surfaces mapped afterwards and never disturbs a
 running animation.
+
+## Hiding a surface from captures
+
+`block_out_from` replaces a layer surface with a solid black rectangle in
+screen captures, leaving the screen itself unchanged. Its popups go with it.
+
+```lua
+-- Notifications off screen shares, still on your own screenshots.
+sweets.layer_rule({ namespace = "notifications", block_out_from = "screencast" })
+```
+
+The values and their limits are the same as for
+[window rules](/docs/configuration/window-rules#hiding-a-window-from-captures):
+`"screencast"` blocks streams, `"screen_capture"` blocks every capture, and
+`"none"` releases an earlier rule. It reduces accidental exposure rather than
+guaranteeing confidentiality.
 
 ## Popups
 
