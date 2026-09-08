@@ -221,7 +221,7 @@ sweets.layout_style("monocle", {
 | `gaps.inner` | integer | `sweets.gaps.inner` | `0`–`4096` |
 | `gaps.outer` | integer or table | `sweets.gaps.outer` | `0`–`4096` per edge |
 | `gaps.smart` | boolean | `sweets.gaps.smart` | — |
-| `window.corner_radius` | integer or four-corner table | `sweets.window.corner_radius` | `0`–`1024` |
+| `window.corner_radius` | integer or corner table | `sweets.window.corner_radius` | `0`–`1024` |
 
 Every field is optional and falls back to the global value. Each layout may be
 styled once per configuration layer.
@@ -322,10 +322,10 @@ sweets.window({
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
-| `corner_radius` | integer or table | `0` | One radius for all corners, or a four-corner table; `0` to `1024` each |
+| `corner_radius` | integer or table | `0` | One radius for every corner, or a table naming the round ones; `0` to `1024` each |
 | `opacity` | number or table | `1.0` | Content opacity, or a table naming `focused` and `unfocused` |
 
-Set corners individually with a complete table — all four names are required:
+Set corners individually with a table. An omitted corner is square:
 
 ```lua
 sweets.window({
