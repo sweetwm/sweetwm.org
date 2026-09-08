@@ -15,7 +15,7 @@ sweets.bind("MOD+Ctrl+Right", "focus_output_right")
 sweets.bind("MOD+B f", "spawn", { "firefox" })
 ```
 
-Only `spawn`, `workspace`, `workspace_move`, and `layout` take a third
+Only `spawn`, `workspace`, `workspace_move`, `layout`, and `mode` take a third
 argument.
 
 Mouse buttons and scroll directions use
@@ -94,6 +94,7 @@ sweets.bind("MOD+Q Q", "close")
 | `quit` | — | Stop Sweets |
 | `reload` | — | Reload the configuration |
 | `dismiss_error` | — | Hide the config-error bar |
+| `mode` | mode name | Switch to a [binding mode](/docs/configuration/binding-modes), or `"default"` to leave one |
 | `toggle_shortcuts_inhibit` | — | Toggle shortcut inhibition for the focused window |
 | `toggle_floating` | — | Tiled or floating |
 | `toggle_pin` | — | Keep the focused floating window on its monitor across every workspace |
