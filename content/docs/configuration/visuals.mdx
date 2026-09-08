@@ -153,7 +153,33 @@ sweets.window_rule({ app_id = "foot", shadow = false })
 ```
 
 Fullscreen, maximized, and smart-gap single windows draw no shadow, the same
-way they stay square. Layer-shell surfaces do not cast one.
+way they stay square.
+
+### Layer-shell surfaces
+
+Bars, launchers, and notifications cast a shadow only where a rule asks:
+
+```lua
+sweets.layer_rule({ namespace = "waybar", shadow = true, corner_radius = 12 })
+```
+
+A layer surface's rectangle is not always its visual shape. A notification
+daemon often owns a full-output surface and draws one small toast inside it, so
+Sweets does not assume a silhouette for every layer surface.
+
+`corner_radius` is the shape you tell Sweets to assume. It rounds the shadow and
+any blur Sweets draws for that surface. It never clips the client's own pixels
+or its input region. A table names all four corners:
+
+```lua
+sweets.layer_rule({
+  namespace = "waybar",
+  shadow = true,
+  corner_radius = { top_left = 0, top_right = 0, bottom_right = 12, bottom_left = 12 },
+})
+```
+
+`floating_only` does not apply to layer surfaces.
 
 The active and inactive colours crossfade on the `animations.border` timeline.
 

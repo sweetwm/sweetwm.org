@@ -54,6 +54,8 @@ one to set a property wins.
 | `blur` | boolean | Force or suppress blur |
 | `blur_mode` | string | `"optimized"` or `"scene"` |
 | `blur_ignore_alpha` | number | Skip forced blur where client alpha is at or below this |
+| `shadow` | boolean | Cast a drop shadow behind this surface |
+| `corner_radius` | number or table | The visual corner radius Sweets assumes |
 | `animation` | boolean | Allow or suppress the layer open and close animations |
 | `animation_direction` | string | `"auto"`, `"left"`, `"right"`, `"up"`, or `"down"` |
 | `animation_distance` | string or number | `"auto"`, or `0` to `4096` pixels |
@@ -85,6 +87,29 @@ surface.
 
 ```lua
 sweets.layer_rule({ namespace = "rofi", blur = true, blur_ignore_alpha = 0.35 })
+```
+
+## Shadows
+
+`shadow` casts a drop shadow behind a layer surface. It needs the global
+[`sweets.shadow`](/docs/configuration/visuals#window-shadows) switch, and it is
+off unless a rule asks. A layer surface's rectangle is not always its visual
+shape, so Sweets does not assume one for every surface.
+
+`corner_radius` is the shape you tell Sweets to assume. It rounds the shadow and
+any blur Sweets draws for that surface, and never clips the client's own pixels
+or its input region.
+
+```lua
+sweets.layer_rule({ namespace = "waybar", shadow = true, corner_radius = 12 })
+
+-- A table names all four corners. Use it for a bar whose top corners are
+-- square because they sit against the screen edge.
+sweets.layer_rule({
+  namespace = "waybar",
+  shadow = true,
+  corner_radius = { top_left = 0, top_right = 0, bottom_right = 12, bottom_left = 12 },
+})
 ```
 
 ## Animation
