@@ -155,6 +155,7 @@ says it is pinned.
 | `popups` | table | `opacity`, `blur`, `blur_mode`, `corner_radius` for popups |
 | `idle_inhibit` | string | `"none"`, `"always"`, `"focus"`, or `"fullscreen"` |
 | `render_unfocused` | boolean | Keep the window drawing while it is on screen nowhere |
+| `block_out_from` | string | `"none"`, `"screencast"`, or `"screen_capture"` |
 
 These are live: a valid reload restyles open windows without moving, resizing,
 restacking, or refocusing them. Blur still needs the global
@@ -241,6 +242,53 @@ stops while the session is locked and while the window's monitor is off.
   On more than one monitor, each shows its own workspace. Switching workspaces
   on a different monitor leaves the window on screen, so nothing is paced —
   switch the workspace on the monitor the window is on.
+</Callout>
+
+### Hiding a window from captures
+
+`block_out_from` replaces a window with a solid black rectangle in screen
+captures. The screen itself is unchanged. Its popups, border and blur go with
+it, so nothing of the window reaches a blocked capture.
+
+```lua
+-- Off screen shares and recordings, still screenshottable.
+sweets.window_rule({
+  app_id = "org.keepassxc.KeePassXC",
+  block_out_from = "screencast",
+})
+
+-- Never captured at all.
+sweets.window_rule({
+  app_id = "com.bank.App",
+  block_out_from = "screen_capture",
+})
+```
+
+| Value | Blocks |
+| --- | --- |
+| `"none"` | Nothing. Releases an earlier matching rule |
+| `"screencast"` | Screen sharing, video calls, and recorders |
+| `"screen_capture"` | Every capture, screenshots included |
+
+<Callout type="warn">
+  This reduces accidental exposure. It is not a confidentiality guarantee. It
+  controls only what Sweets hands to a capture request, and cannot protect
+  against a camera pointed at the screen or a compromised client.
+</Callout>
+
+Sweets cannot tell a screen share from a screenshot tool: both ask over the
+same interfaces. What the two modes select is whether a request is part of a
+continuing stream or a single copy. Screenshot tools that ask the newer way —
+`grim` among them — count as a stream, so `"screencast"` blocks them too.
+
+Choose `"screen_capture"` when the answer is "never captured". Reach for
+`"screencast"` only when you want your own screenshots of the window to keep
+working with an older screenshot tool.
+
+<Callout type="info">
+  Match on `app_id`, not on a live `title`. A rule always uses the identity the
+  window had when it opened, so a title that changes later cannot start or stop
+  blocking it.
 </Callout>
 
 ### Popups
