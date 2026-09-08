@@ -354,7 +354,7 @@ crossfade it.
 
 ## `sweets.special`
 
-Configures the dimmer behind the private special workspace.
+Configures the dimmer behind the private special workspaces.
 
 ```lua
 sweets.special({
@@ -363,21 +363,26 @@ sweets.special({
 
 sweets.bind("MOD+S", "special_toggle")
 sweets.bind("MOD+Shift+S", "special_move")
+
+sweets.bind("MOD+M", "special_toggle", "music")
 ```
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `dim` | string | `"#000000A6"` | Dimmer color; the alpha sets the strength |
 
-`special_toggle` shows or hides it on the selected monitor. `special_move`
-sends the focused window there without revealing it.
+`special_toggle` shows or hides one on the selected monitor. `special_move`
+sends the focused window there without revealing it. Both take an optional
+name, so you can keep several separate scratchpads; see
+[Workspaces](/docs/configuration/workspaces#special-workspaces).
 
-The special workspace keeps its own layout, focus, and floating state while
-hidden. While shown it is modal on its host monitor only — other monitors stay
-interactive. New windows open in it unless a rule sends them elsewhere, and
-transients follow their parent. It hides when its last window closes.
+Each keeps its own layout, focus, and floating state while hidden. Only one is
+shown at a time, and the dimmer is shared. While shown it is modal on its host
+monitor only — other monitors stay interactive. New windows open in it unless a
+rule sends them elsewhere, and transients follow their parent. It hides when its
+last window closes.
 
 <Callout type="warn">
-  The special workspace is a workflow, not a security boundary. Use session lock
+  A special workspace is a workflow, not a security boundary. Use session lock
   when content must be protected.
 </Callout>
