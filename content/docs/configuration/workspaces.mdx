@@ -109,22 +109,39 @@ sweets.window_rule({ app_id = "org.mozilla.firefox", workspace = 2 })
 
 See [Window rules](/docs/configuration/window-rules).
 
-## Special workspace
+## Special workspaces
 
-The special workspace is separate. It cannot be pinned and does not appear in
-`sweets msg workspaces`.
+Special workspaces are separate scratchpads. They cannot be pinned and do not
+appear in `sweets msg workspaces`.
+
+`special_toggle` shows or hides one. `special_move` puts the focused window into
+one without showing it. Both take an optional name.
 
 ```lua
-sweets.bind("MOD+S", "special_toggle")
+sweets.bind("MOD+S", "special_toggle")            -- the default scratchpad
 sweets.bind("MOD+Shift+S", "special_move")
+
+sweets.bind("MOD+M", "special_toggle", "music")   -- a second, separate one
+sweets.bind("MOD+Shift+M", "special_move", "music")
 ```
+
+A name is 1 to 32 characters of ASCII letters, digits, `_` or `-`, and is
+case-sensitive. Omitting it uses the built-in `default` name.
+
+Only one special workspace is shown at a time. Showing `music` hides whichever
+was up, so each name keeps its own windows.
+
+You can have up to 16. One keeps its windows for as long as it holds any, even
+if you remove its binding; once the last window leaves, a workspace your
+configuration no longer names is discarded.
 
 ```bash
-sweets msg special-workspace
+sweets msg special-workspace       # every scratchpad and what it holds
+sweets msg special-toggle music
 ```
 
-See [Layout](/docs/configuration/layout#sweetsspecial) for its dimmer and
-behavior.
+See [Layout](/docs/configuration/layout#sweetsspecial) for the dimmer and
+overlay behavior.
 
 ## Reload
 

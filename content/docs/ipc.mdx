@@ -54,7 +54,7 @@ If IPC cannot be established, Sweets still starts.
 | `version` | Compositor and IPC versions, capabilities, limits |
 | `outputs` / `output ID` | Connectors, modes, geometry, power, scale, transform, VRR |
 | `workspaces` / `workspace NUMBER [OUTPUT_ID]` | Workspaces with output, active state, layout, master position |
-| `special-workspace` | Visibility, host output, and window IDs |
+| `special-workspace` | Every special workspace: name, visibility, host output, and window IDs |
 | `windows` / `window ID` | Window identity, workspace, output, focus, state, icon |
 | `window-rule ID` | The resolved opening rule, the rules that matched, and diagnostics for one window |
 | `window-icon ID [SIZE [SCALE]]` | One icon buffer's pixels, base64-encoded |
@@ -84,7 +84,7 @@ the window is mapped. Unknown, removed, or stale targets return `not_found`.
 
 In `per_monitor` workspace mode the same number appears once per monitor, so
 name the output: `sweets msg workspace 2 DP-1`. An unqualified duplicate
-returns `ambiguous`. The special workspace is deliberately separate from the
+returns `ambiguous`. Special workspaces are deliberately separate from the
 numbered ones.
 
 <Callout type="info">
@@ -178,8 +178,8 @@ sweets msg move-to-output left
 sweets msg switch-workspace 3
 sweets msg workspace-previous
 sweets msg move-to-workspace 4
-sweets msg special-toggle
-sweets msg special-move
+sweets msg special-toggle [NAME]
+sweets msg special-move [NAME]
 sweets msg toggle-floating
 sweets msg toggle-fullscreen
 sweets msg toggle-maximize
@@ -326,10 +326,14 @@ time can never look continuous.
 
 ## Stability
 
-Protocol v29 is the feature-frozen surface for panels and automation.
+Protocol v30 is the feature-frozen surface for panels and automation.
 Correctness fixes, hardening, and better diagnostics continue; a new request,
 action, or event category needs a deliberate version change.
 
+Version 30 added named special workspaces. `special-workspace` now returns a
+list with a `name` per entry, a window's `workspace` reads
+`{"special":"NAME"}` instead of `"special"`, and `special-toggle` and
+`special-move` take an optional name.
 Version 29 added the status `binding_mode` field and the `reset-binding-mode`
 action.
 Version 28 added the window `pinned` field.
