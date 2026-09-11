@@ -21,6 +21,7 @@
     "startup",
     "key-bindings",
     "mouse-bindings",
-    "binding-modes"
+    "binding-modes",
+    "recent-windows"
   ]
 }
