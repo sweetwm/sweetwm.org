@@ -116,6 +116,7 @@ sweets.bind("MOD+Q Q", "close")
 | `focus_next`, `focus_prev` | — | Cycle focus in the workspace |
 | `focus_last` | — | Return to the previously focused window in the workspace |
 | `focus_urgent` | — | Focus the window that has been urgent the longest |
+| `recent_next`, `recent_previous` | — | Walk the held-modifier recent-windows switcher |
 | `focus_left/right/up/down` | — | Focus in a direction |
 | `focus_output_left/right/up/down` | — | Select an adjacent monitor |
 | `move_left/right/up/down` | — | Move the focused window in a direction |
@@ -131,6 +132,9 @@ continue onto the next monitor is set by `focus_cross_monitor` and
 `focus_last` is a toggle: it records the window you left, so pressing it again
 returns. It skips minimized and closed windows. `focus_prev` is a different
 action — it walks layout order, not recency.
+
+`recent_next` and `recent_previous` are the held-modifier switcher, which
+spans every workspace and monitor. See [Recent Windows](/configuration/recent-windows).
 
 `focus_urgent` reaches any monitor. It switches workspace and restores a
 minimized window if it has to, then obeys `pointer.follow_focus`.

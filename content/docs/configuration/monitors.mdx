@@ -1,6 +1,6 @@
 ---
 title: Monitors
-description: Modes, refresh rate, scale, position, transform, and adaptive sync
+description: Modes, refresh rate, scale, position, transform, adaptive sync, and RGB range
 icon: Monitor
 ---
 
@@ -35,6 +35,7 @@ sweets.monitor("eDP-1", {
 | `transform` | string | `"normal"`, `"90"`, `"180"`, `"270"`, and the `"flipped-*"` variants | `"normal"` |
 | `enabled` | boolean | — | `true` |
 | `adaptive_sync` | boolean or string | `false`/`"disabled"`, `true`/`"always"`, `"on_demand"` | `false` |
+| `rgb_range` | string | `"auto"`, `"full"`, `"limited"` | `"auto"` |
 
 Each rule must set at least one field, and each connector may appear once per
 configuration layer. Up to 32 rules are allowed.
@@ -161,6 +162,36 @@ Nested sessions are always fixed refresh.
 
 In `sweets msg outputs`, `adaptive_sync_mode` stays `"on_demand"` while
 `adaptive_sync` changes as eligible content comes and goes.
+
+## RGB range
+
+```lua
+sweets.monitor("DP-1", { rgb_range = "full" })
+```
+
+Pick the value that makes the monitor match the others:
+
+| Symptom | Try |
+| --- | --- |
+| Darker, crushed blacks, too much contrast | `"limited"` |
+| Washed out, grey blacks | `"full"` |
+
+`"full"` always sends `0`–`255`, and `"limited"` always sends `16`–`235`.
+Some monitors expect limited range for TV-style modes, whatever the signal says.
+
+<Callout type="info">
+  Many monitors have their own range setting, often called **Black level** on
+  HDMI inputs. Check it first: an adapter between the graphics card and the
+  monitor can change the range before the monitor sees it.
+</Callout>
+
+`"auto"` lets the graphics driver choose. Intel drivers pick limited range for
+TV-style modes, which many 4K monitors use at 60 Hz.
+
+Sweets applies the range at startup, on reload, and when you switch back from
+another session. Changing it briefly blanks that monitor. The option needs
+driver support, which Intel has; elsewhere `"full"` and `"limited"` are
+rejected.
 
 ## Output-management clients
 
