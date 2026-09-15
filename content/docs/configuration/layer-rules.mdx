@@ -156,6 +156,11 @@ The values and their limits are the same as for
 `"none"` releases an earlier rule. It reduces accidental exposure rather than
 guaranteeing confidentiality.
 
+Blocking a `background` or `bottom` surface also removes optimized blur from
+that capture, so windows appear without their backdrop in it. The screen is
+unaffected. Optimized blur samples those layers, and keeping it would show the
+blocked surface through the blur it feeds.
+
 ## Popups
 
 ```lua

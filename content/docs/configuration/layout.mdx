@@ -17,7 +17,7 @@ sweets.layout({
   new_window = "master",
   reorder_ratio = 0.3,
   floating_step = 50,
-  cycle = { "tile", "monocle", "centered", "grid", "columns", "deck", "dwindle" },
+  cycle = { "tile", "monocle", "centered", "grid", "columns", "deck", "dwindle", "scrolling" },
   struts = { left = 48, right = 48 },
 })
 ```
@@ -63,6 +63,7 @@ an output is reduced so the tiling area keeps at least one pixel.
 | `columns` | One weighted full-height column or full-width row per window |
 | `deck` | A master beside a shared stack slot showing its focused member |
 | `dwindle` | Each new window recursively splits the remaining area |
+| `scrolling` | Columns on a strip wider than the screen, scrolled to the focused one |
 
 Exceptions to `master` and `master_position`:
 
@@ -76,6 +77,181 @@ Exceptions to `master` and `master_position`:
 - **`deck`** supports both, but only the master-to-stack divider resizes.
 - **`dwindle`** uses `master` for the outer split. Deeper splits start at half
   and resize independently.
+- **`scrolling`** ignores both. Resizing changes column widths and heights
+  instead. See [Scrolling](#scrolling).
+
+## Scrolling
+
+The `scrolling` layout opens each tiled window as a column on a strip. The strip
+can be wider than the screen, and each workspace scrolls to show the focused
+column.
+
+```lua
+sweets.layout({ default = "scrolling" })
+
+sweets.scrolling({
+  column_width = 0.5,
+  column_widths = { 0.333, 0.5, 0.667, 1.0 },
+  resize_step = 0.1,
+  focus = "fit",
+  follow_min_visible = 0.0,
+  wrap_focus = false,
+  single_column = "fill",
+  narrow_strip = "center",
+  direction = "right",
+})
+```
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `column_width` | number | `0.5` | Share of the screen up to `1`, from `0.05`; whole logical pixels above `1` |
+| `column_widths` | array | `{ 0.333, 0.5, 0.667, 1.0 }` | Widths `cycle_column_width` steps through, one to eight different widths |
+| `resize_step` | number | `0.1` | One `resize_grow` or `resize_shrink` step, `0.01` to `0.5` of the screen |
+| `focus` | string | `"fit"` | Where focusing puts a column: `"fit"`, `"center"`, or `"center_on_overflow"` |
+| `follow_min_visible` | number | `0.0` | How much of a window must already be on screen for the pointer to scroll to it. `0` never scrolls |
+| `wrap_focus` | boolean | `false` | Whether focus wraps at the ends of the strip |
+| `single_column` | string | `"fill"` | A lone column: `"fill"`, `"center"`, or `"start"` |
+| `narrow_strip` | string | `"center"` | Columns narrower than the screen: `"center"` or `"start"` |
+| `direction` | string | `"right"` | Which way the strip grows: `"right"`, `"left"`, `"down"`, or `"up"` |
+
+- A new window opens as the column after the focused one. So does a window
+  moved here from another workspace or monitor.
+- A workspace moved to a monitor of another size keeps its focused column on
+  screen.
+- Closing a column you are not looking at leaves the view in place.
+- A column partly off the screen is cut at the screen edge. It never appears on
+  another monitor.
+
+### Where focus puts a column
+
+| `focus` | Result |
+| --- | --- |
+| `"fit"` | Scroll only as far as needed. A column already on screen does not move the view |
+| `"center"` | Put the column in the middle of the screen |
+| `"center_on_overflow"` | Fit while the column and the one the view is anchored to both fit; center once they do not |
+
+No policy scrolls past either end of the strip, so an end column stops there.
+A column wider than the screen lines its left edge up with the screen's.
+`center_window` centers the focused column whatever `focus` says.
+
+Clicking a partly visible window scrolls it into view when you let go of the
+button. Dragging a window does not.
+
+Moving the pointer onto a partly visible window focuses it without scrolling.
+Raise `follow_min_visible` to scroll instead, once that share of the window is
+already on screen. `0.4` is a good starting point.
+
+With `wrap_focus`, `focus_left` and `focus_right` continue from one end of the
+strip to the other. A monitor on that side still wins, and focus up or down out
+of a column still goes to the next monitor rather than wrapping.
+
+### Columns
+
+A column can hold several windows stacked top to bottom.
+
+| Action | Result |
+| --- | --- |
+| `focus_left`, `focus_right` | Focus the neighbouring column's most recently used window |
+| `focus_up`, `focus_down` | Focus within the column |
+| `move_left`, `move_right` | Move a lone window's column one place; move a stacked window out into a new column on that side |
+| `move_up`, `move_down` | Reorder the window within its column |
+| `consume_or_expel_left`, `consume_or_expel_right` | Stack a lone window into the neighbouring column; move a stacked one out |
+| `move_column_left`, `move_column_right` | Move the whole column one place |
+| `focus_column_first`, `focus_column_last` | Focus the first or last column |
+
+```lua
+sweets.bind("MOD+Comma", "consume_or_expel_left")
+sweets.bind("MOD+Period", "consume_or_expel_right")
+sweets.bind("MOD+Ctrl+Shift+Left", "move_column_left")
+sweets.bind("MOD+Ctrl+Shift+Right", "move_column_right")
+sweets.bind("MOD+Home", "focus_column_first")
+sweets.bind("MOD+End", "focus_column_last")
+```
+
+Each action scrolls the column it acts on into view. The column actions do
+nothing on other layouts. At the end of the strip or column, directional
+actions continue to the next monitor when `focus_cross_monitor` or
+`move_cross_monitor` allows it.
+
+### Column sizes
+
+| Action | Result |
+| --- | --- |
+| `resize_grow`, `resize_shrink` | Widen or narrow the focused column by `resize_step` |
+| `resize_grow_vertical`, `resize_shrink_vertical` | Trade height with a neighbour in the same column |
+| `cycle_column_width`, `cycle_column_width_reverse` | Step through `column_widths` |
+| `toggle_full_width` | Fill the screen with the focused column, or return it to its width |
+| `expand_column` | Widen the column into the space the other fully visible columns leave |
+
+```lua
+sweets.bind("MOD+Ctrl+R", "cycle_column_width")
+sweets.bind("MOD+Ctrl+Shift+R", "cycle_column_width_reverse")
+sweets.bind("MOD+Ctrl+F", "toggle_full_width")
+sweets.bind("MOD+Ctrl+E", "expand_column")
+```
+
+- Widening a column pushes the columns after it along. It takes no width from
+  its neighbours.
+- A column keeps the width you give it. Columns you have not resized follow
+  `column_width`, including after a reload.
+- A window stacked into a column takes that column's width.
+- A window's own minimum and maximum size limit its column. An action that
+  cannot change any size does nothing.
+- A lone column with `single_column = "fill"` always fills the screen.
+
+The [`column_width` window rule](/docs/configuration/window-rules) opens a
+window at its own width.
+
+### Dragging and resizing with the mouse
+
+A `MOD`+left drag lets go of a window by where the pointer is:
+
+| Where you let go | Result |
+| --- | --- |
+| Over the middle of a column | The window joins it, above or below the window under the pointer |
+| Within 30% of a column's left or right edge | The window becomes a new column on that side |
+| Between columns or past the end | The window becomes a new column at the nearest gap |
+
+The edges count from what is on screen, so a column mostly scrolled away is
+joined by dropping over its visible part. This works the same when the drag
+comes from another monitor. The dropped window scrolls into view.
+
+A `MOD`+right drag resizes the column under the pointer:
+
+- The right half drags the column's right edge. Its left edge stays put.
+- The left half drags its left edge. The right edge stays put and the view
+  scrolls with the drag, until the start of the strip is reached.
+- In a column of several windows, the upper or lower half moves the divider to
+  the window above or below.
+
+### Direction
+
+The rest of this section describes the default `direction = "right"`. Other
+directions turn the strip:
+
+- `"left"` starts at the right edge of the screen and grows left.
+- `"down"` and `"up"` stack columns vertically. Windows in a column sit side
+  by side.
+
+```lua
+sweets.scrolling({ direction = "down" })
+```
+
+On a vertical strip, the arrow directions swap roles:
+
+| Action | Result on `"down"` or `"up"` |
+| --- | --- |
+| `focus_up`, `focus_down`, `move_up`, `move_down` | Work between columns |
+| `focus_left`, `focus_right`, `move_left`, `move_right` | Work within the column |
+| `resize_grow_vertical`, `resize_shrink_vertical` | Change the column's size |
+| `resize_grow`, `resize_shrink` | Trade size with a neighbour in the column |
+
+`consume_or_expel_left`, `move_column_left` and the other `_left` column
+actions always work toward the first column, whatever the direction.
+
+The mouse rules above turn with the strip. On `"left"`, swap left and right.
+On `"down"` or `"up"`, read left and right as the edges facing the start and
+end of the strip, and upper and lower as left and right.
 
 ## Cycling layouts
 
@@ -85,7 +261,7 @@ sweets.bind("MOD+Shift+W", "cycle_layout_reverse")
 ```
 
 Without `cycle`, the order is
-`tile → monocle → centered → grid → columns → deck → dwindle`. Restrict or
+`tile → monocle → centered → grid → columns → deck → dwindle → scrolling`. Restrict or
 reorder it freely:
 
 ```lua
@@ -134,7 +310,8 @@ ignore this. A reload affects later windows only.
 ## `reorder_ratio`
 
 How far a `MOD`+left drag must move into a neighbor before they swap. Lower
-reorders sooner. Sampled when the drag begins.
+reorders sooner. Sampled when the drag begins. The scrolling layout places a
+drop by the pointer instead.
 
 ## Moving and resizing floating windows
 
@@ -195,7 +372,8 @@ sweets.bind("MOD+Shift+U", "reset_all_layouts")
 
 `reset_layout` restores the active layout's proportions and orientation on the
 visible workspace from the latest configured values, and equalizes window
-weights. `reset_all_layouts` does the same everywhere. Neither changes the
+weights. On `scrolling` it returns every column to `column_width` and even
+heights. `reset_all_layouts` does the same everywhere. Neither changes the
 selected layout, window order, focus, or floating geometry. Monocle is a no-op.
 
 ## `sweets.layout_style`

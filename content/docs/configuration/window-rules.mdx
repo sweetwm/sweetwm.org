@@ -94,6 +94,7 @@ matched, and any conflicts. Add `--json` for machine-readable output.
 | `stacking` | string | `"normal"`, `"above"`, or `"below"` |
 | `corner_radius` | integer or table | Override `sweets.window`, `0` to `1024` per corner |
 | `on_xdg_activate` | string | `"ignore"`, `"set_urgent"`, or `"focus"` |
+| `column_width` | number | Scrolling column width, as `scrolling.column_width` |
 
 Opening properties resolve once, before the window first appears. **A reload
 affects only new windows** — relaunch the application to test a change.
@@ -400,6 +401,16 @@ feeds the automatic floating decision above.
 
 A `min_size` larger than the `max_size` in the same rule is rejected. When two
 separate rules combine into that, the maximum wins.
+
+## Column width
+
+`column_width` opens a tiled window as a scrolling column of that width instead
+of `scrolling.column_width`. It has no effect on other layouts or on floating
+windows.
+
+```lua
+sweets.window_rule({ app_id = "firefox", column_width = 0.75 })
+```
 
 ## Focus, state, and stacking
 
