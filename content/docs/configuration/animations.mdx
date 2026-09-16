@@ -311,9 +311,10 @@ than fading in, and both continue from the value on screen if focus moves away
 and back mid-fade. Reloading new colours or opacities applies them at once — a
 reload is not a focus change.
 
-A dragged window returns to its normal opacity as it lands, carried by its
-movement. Keep this duration no longer than `window_move` so both halves of that
-landing finish together.
+A dragged window starts returning to its normal opacity the moment you release
+it, over this duration, while it is still moving into place. This and
+`window_move` are independent: opacity always uses this duration, even while a
+window is moving or resizing.
 
 ## Shared defaults
 

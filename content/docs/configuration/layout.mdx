@@ -237,6 +237,15 @@ directions turn the strip:
 sweets.scrolling({ direction = "down" })
 ```
 
+`cycle_master_position` turns the strip on the current workspace. It goes
+right, down, left, up, and `cycle_master_position_reverse` goes back. The turn
+lasts until `reset_layout`, which restores the configured direction.
+
+```lua
+sweets.bind("MOD+I", "cycle_master_position")
+sweets.bind("MOD+Shift+I", "cycle_master_position_reverse")
+```
+
 On a vertical strip, the arrow directions swap roles:
 
 | Action | Result on `"down"` or `"up"` |

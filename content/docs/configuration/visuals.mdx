@@ -65,7 +65,7 @@ sweets.window_rule({ app_id = "mpv", opacity = 1.0 })
 
 It applies to tiled and floating windows, whether you drag with a compositor
 binding or by a window's own titlebar. The step begins once the drag actually
-moves, and the window returns to its normal opacity as it lands.
+moves. The window starts returning to its normal opacity when you release it.
 
 There is no separate switch. `dragged` has no default: leave it out and the
 window keeps its focused or unfocused opacity throughout, so nothing changes.
