@@ -119,8 +119,10 @@ sweets.bind("MOD+Q Q", "close")
 | `recent_next`, `recent_previous` | — | Walk the held-modifier recent-windows switcher |
 | `focus_left/right/up/down` | — | Focus in a direction |
 | `focus_output_left/right/up/down` | — | Select an adjacent monitor |
+| `focus_output_next`, `focus_output_prev` | — | Select the next or previous monitor, wrapping |
 | `move_left/right/up/down` | — | Move the focused window in a direction |
 | `move_output_left/right/up/down` | — | Move it to an adjacent monitor |
+| `move_output_next`, `move_output_prev` | — | Move it to the next or previous monitor, wrapping |
 | `workspace` | `1`–`10` | Switch workspace |
 | `workspace_move` | `1`–`10` | Move the focused window to a workspace |
 | `workspace_previous` | — | Return this monitor to the workspace it showed before |
@@ -139,6 +141,10 @@ spans every workspace and monitor. See [Recent Windows](/configuration/recent-wi
 `focus_urgent` reaches any monitor. It switches workspace and restores a
 minimized window if it has to, then obeys `pointer.follow_focus`.
 
+The `*_output_next`/`*_output_prev` actions cycle monitors in connector-name
+order and wrap at either end. They are the ones to bind on three or more
+monitors, where a direction runs out at the edge.
+
 `workspace_previous` uses the same per-monitor memory as
 `workspace_back_and_forth`, but works whether or not that option is on: the
 option redirects a repeated number key, this is a key of its own. It does
@@ -153,6 +159,8 @@ nothing on a monitor you have not switched away from yet.
 | `reset_layout`, `reset_all_layouts` | — | Restore layout proportions |
 | `cycle_master_position`, `cycle_master_position_reverse` | — | Rotate the master position, or the scrolling strip's direction |
 | `swap_with_master` | — | Swap the focused tiled window with the master slot |
+| `rotate_next`, `rotate_prev` | — | Roll the tiled order so the next or previous window becomes master |
+| `focus_master` | — | Focus the master slot, or its stack from the master |
 | `consume_or_expel_left`, `consume_or_expel_right` | — | Scrolling: stack into the neighbouring column, or leave a column |
 | `move_column_left`, `move_column_right` | — | Scrolling: move the focused column |
 | `focus_column_first`, `focus_column_last` | — | Scrolling: focus the first or last column |
@@ -165,6 +173,14 @@ nothing on a monitor you have not switched away from yet.
 `swap_with_master` promotes the focused tiled window to the master slot. A
 window that is already master swaps with the stack member you focused most
 recently, so the same key sends it back. Floating windows are unaffected.
+
+`rotate_next` and `rotate_prev` roll the whole stack by one instead of swapping
+two windows, and leave focus where it is. A minimized window keeps its place in
+the order. On a scrolling workspace they roll whole columns along the strip.
+
+`focus_master` jumps to the master slot from anywhere in the stack. From the
+master it focuses the stack member you used most recently, so the same key
+sends you back. On a scrolling workspace use `focus_column_first` instead.
 
 `center_window` moves a floating window and keeps its size. On a scrolling
 workspace it centers the focused column on screen instead. On a tiled window of

@@ -19,8 +19,8 @@ Layer-shell surfaces — panels, launchers, wallpapers — use
 
 ## Matchers
 
-Every rule needs at least one matcher and at least one property. All matchers in
-one rule must match the same window.
+Every rule needs at least one matcher or exclusion, and at least one property.
+All matchers in one rule must match the same window.
 
 | Field | Type | Matches |
 | --- | --- | --- |
@@ -29,9 +29,18 @@ one rule must match the same window.
 | `title` | string or pattern | Initial window title |
 | `dialog` | boolean | The window is a dialog |
 | `transient` | boolean | The window has a parent |
+| `at_startup` | boolean | The window opened within 60 seconds of compositor start |
 
 A bare string matches exactly and case-sensitively. Titles often change, so
 prefer `app_id`.
+
+`at_startup` is measured from compositor start, so reloading the configuration
+does not reopen the window. Use it for placement you want when restoring a
+session but not for every later launch:
+
+```lua
+sweets.window_rule({ app_id = "org.gnome.Fractal", at_startup = true, workspace = 4 })
+```
 
 ### Patterns
 
@@ -60,6 +69,44 @@ regular expressions, or callbacks.
   `sweets msg window-rule WINDOW_ID` to see which rules a window matched.
 </Callout>
 
+### Exclusions
+
+`exclude` takes the same matcher fields and skips the rule for any window it
+accepts:
+
+```lua
+sweets.window_rule({
+    app_id = { suffix = "term" },
+    exclude = { title = { contains = "mpv" } },
+    blur = true,
+})
+```
+
+Write several exclusions as a list. Each clause is complete in itself, so a
+window is skipped only when it satisfies every field of one of them:
+
+```lua
+sweets.window_rule({
+    app_id = "chromium",
+    exclude = { { dialog = true }, { title = "Save File" } },
+    workspace = 2,
+})
+```
+
+A rule may declare only exclusions, which applies it to everything else:
+
+```lua
+sweets.window_rule({ exclude = { app_id = "mpv" }, blur = true })
+```
+
+One rule accepts at most 16 exclusions. An empty `exclude` table, or a clause
+naming no field, is rejected.
+
+<Callout type="info">
+  Reach for `exclude` when a later rule cannot help. A later rule can set a
+  property to a different value, but it can never clear one.
+</Callout>
+
 <Callout type="info">
   XWayland `app_id` matches the X11 class, not the instance. Add
   `backend = "xwayland"` when a native application shares the identifier.
@@ -73,8 +120,9 @@ sweets msg window-rule WINDOW_ID    # identity and resolved policy for one
 ```
 
 The second command reports the initial backend, app ID, title, X11 class and
-instance, dialog and transient facts, the effective policy, every rule that
-matched, and any conflicts. Add `--json` for machine-readable output.
+instance, dialog, transient and startup facts, the effective policy, every rule
+that matched, every rule an exclusion skipped, and any conflicts. Add `--json`
+for machine-readable output.
 
 ## Opening properties
 
@@ -333,7 +381,8 @@ from the second. Installed rules run first, then yours, in include order.
 <Callout type="warn">
   A later rule cannot clear an earlier property. Keep placement rules disjoint —
   adding `monitor` does not remove an inherited `workspace`, and that
-  combination is invalid.
+  combination is invalid. Use `exclude` to keep the first rule off the window
+  instead.
 </Callout>
 
 ## Placement
