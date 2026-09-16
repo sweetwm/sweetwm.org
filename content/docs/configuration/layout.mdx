@@ -310,6 +310,23 @@ sweets.bind("MOD+Shift+Return", "swap_with_master")
 A window that is already master swaps with the stack member you focused most
 recently, so the same key undoes it. Floating windows are unaffected.
 
+## Stack rotation
+
+Roll the whole stack by one so the next window takes the master slot:
+
+```lua
+sweets.bind("MOD+Shift+J", "rotate_next")
+sweets.bind("MOD+Shift+K", "rotate_prev")
+sweets.bind("MOD+Return",  "focus_master")
+```
+
+Rotation keeps the stack's order where a swap scrambles it, and it leaves focus
+alone. A minimized window keeps its place. On a scrolling workspace it rolls
+whole columns along the strip.
+
+`focus_master` jumps to the master from anywhere in the stack, and from the
+master to the stack member you used most recently.
+
 ## `new_window`
 
 `"master"` makes each new tiled window the master. `"stack"` appends it after

@@ -21,7 +21,7 @@ sweets.layer_rule({
 
 ## Matchers
 
-Every rule needs at least one matcher and at least one property.
+Every rule needs at least one matcher or exclusion, and at least one property.
 
 | Field | Type | Matches |
 | --- | --- | --- |
@@ -45,6 +45,20 @@ sweets.layer_rule({ namespace = { prefix = "waybar", ignore_case = true }, blur 
 An empty pattern is rejected. There are no globs or regular expressions. When
 patterns overlap, every matching rule applies in declaration order and the last
 one to set a property wins.
+
+### Exclusions
+
+`exclude` takes the same two matcher fields and skips the rule for any surface
+it accepts. Write several as a list, each clause complete in itself:
+
+```lua
+-- Blur every top-layer surface except the notification stack.
+sweets.layer_rule({ layer = "top", exclude = { namespace = "mako" }, blur = true })
+```
+
+A rule may declare only exclusions, which applies it to every other surface. One
+rule accepts at most 16 exclusions. An empty `exclude` table, or a clause naming
+no field, is rejected.
 
 ## Properties
 
