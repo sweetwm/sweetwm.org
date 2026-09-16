@@ -234,6 +234,38 @@ the lock screen, so password entry is unaffected.
   your keyboard run.
 </Callout>
 
+## Binding options
+
+The options table also takes these keys:
+
+| Option | Values | Default | Effect |
+|---|---|---|---|
+| `repeating` | `true`, `false` | `false` | Runs the binding again while its key is held. |
+| `cooldown` | `0`–`5000` ms | `0` | Smallest gap between two runs. |
+| `description` | text, up to 128 bytes | none | A label for the binding. |
+
+```lua
+sweets.bind("XF86AudioRaiseVolume", "spawn", {
+    "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%+",
+}, { repeating = true })
+
+sweets.bind("MOD+Ctrl+r", "cycle_column_width", { cooldown = 120 })
+sweets.bind("MOD+d", "spawn", { "fuzzel" }, { description = "Launcher" })
+```
+
+A held binding repeats at your
+[keyboard](/docs/configuration/input-devices#sweetskeyboard) `repeat_delay` and `repeat_rate`.
+It stops when you release the key or press another one. `repeat_rate = 0`
+turns it off. Only a single key can repeat; a key sequence rejects the option.
+
+<Callout type="info">
+  Write `repeating`, not `repeat`. `repeat` is a reserved word in Lua, so
+  `{ repeat = true }` is a syntax error.
+</Callout>
+
+A press during the cooldown does nothing and does not reach the application.
+The shipped configuration repeats the volume and brightness keys.
+
 ## Replacing and removing bindings
 
 Binding the same key again in your configuration replaces it:
@@ -257,8 +289,8 @@ sweets.unbind("MOD+BTN_LEFT")
 
 An unbind removes that exact sequence only, not longer ones sharing its steps.
 Unbinding something that is not bound is an error, as is binding the same key
-twice in one layer. Replacing a binding also replaces its `allow_when_locked`
-setting, so rebinding a key without that option turns it off.
+twice in one layer. Replacing a binding also replaces all of its options, so
+rebinding a key without `allow_when_locked` turns it off.
 
 Up to 256 bindings are kept. Any duplicate, ambiguous prefix, unknown action,
 or wrong argument rejects the whole configuration and keeps the previous

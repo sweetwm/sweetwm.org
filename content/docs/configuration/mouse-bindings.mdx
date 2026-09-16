@@ -81,7 +81,9 @@ binding, `0` to `5000`, default `0`. Use it to slow down a fast wheel:
 sweets.bind_scroll("MOD+ScrollDown", "workspace", 2, { cooldown = 200 })
 ```
 
-Only `sweets.bind_scroll` accepts `cooldown`.
+Mouse bindings accept `cooldown` too. A click during the cooldown does
+nothing and does not reach the application. `move_window` and `resize_window`
+do not accept it. Mouse and scroll bindings cannot use `repeating`.
 
 <Callout type="warn">
   While a modifier that has any scroll binding is held, **no** scrolling under
