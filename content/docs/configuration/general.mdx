@@ -110,7 +110,12 @@ With [animations](/docs/configuration/animations) on, the window slides to the
 centered position over `window_move`. The slide never delays the drag — keep
 moving, reorder, cross monitors, or drop while it runs.
 
-Floating windows and client-requested moves always keep their grab point. A
+A drag started while the pointer is already moving fast skips the centering.
+The window keeps the point you grabbed and follows from the first frame, so
+quick repeated drags stay direct.
+
+Where a drop lands is decided by the pointer, so centering changes only what you
+see. Floating windows and client-requested moves always keep their grab point. A
 reload affects later drags only.
 
 ## `snap`
