@@ -25,6 +25,9 @@ sweets.input("mouse", {
 
 sweets.input("name:ELAN", {
   accel_speed = -0.25,
+  click_method = "clickfinger",
+  tap_button_map = "lmr",
+  scroll_factor = 0.6,
 })
 ```
 
@@ -45,18 +48,68 @@ and when a device connects.
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
+| `enabled` | boolean | `true` | `false` stops the device sending any input |
 | `tap` | boolean | libinput | Tap to click |
 | `tap_drag` | boolean | libinput | Tap and drag |
 | `tap_drag_lock` | boolean | libinput | Tap-drag lock |
+| `tap_button_map` | string | libinput | Two- and three-finger tap: `"lrm"` is right, middle; `"lmr"` is middle, right |
+| `click_method` | string | libinput | `"button_areas"` or `"clickfinger"` (clickpads) |
 | `natural_scroll` | boolean | libinput | Reverse scroll direction |
+| `scroll_method` | string | libinput | `"two_finger"`, `"edge"`, `"on_button_down"` or `"none"` |
+| `scroll_button` | string | libinput | Button held for `on_button_down`, such as `"BTN_MIDDLE"` |
+| `scroll_button_lock` | boolean | libinput | Click the scroll button once to start scrolling, again to stop |
+| `scroll_factor` | number | `1.0` | Scroll speed multiplier, `0.01` to `10.0` |
 | `left_handed` | boolean | libinput | Swap left and right buttons |
 | `middle_emulation` | boolean | libinput | Middle click from left+right |
 | `disable_while_typing` | boolean | libinput | Ignore the touchpad while typing |
+| `disable_while_trackpointing` | boolean | libinput | Ignore the touchpad while a trackpoint moves |
 | `accel_speed` | number | libinput | Pointer acceleration, `-1.0` to `1.0` |
 | `accel_profile` | string | libinput | `"adaptive"` or `"flat"` |
 
+`scroll_button` accepts `BTN_LEFT`, `BTN_RIGHT`, `BTN_MIDDLE`, `BTN_SIDE`,
+`BTN_EXTRA`, `BTN_FORWARD`, `BTN_BACK` and `BTN_TASK`.
+
 Unsupported options are ignored per device, so one block can cover a mouse, a
 touchpad, and a trackpoint. Virtual and nested devices are skipped.
+
+The `mouse` selector never matches a touchpad, so it rejects touchpad-only
+options: the `tap` options, `click_method`, `disable_while_trackpointing`, and
+the `two_finger` and `edge` scroll methods.
+
+## Trackballs and trackpoints
+
+These devices have no wheel. Hold a button and move the ball to scroll:
+
+```lua
+sweets.input("name:Trackball", {
+  scroll_method = "on_button_down",
+  scroll_button = "BTN_SIDE",
+  scroll_button_lock = true,
+})
+```
+
+With `scroll_button_lock`, you click the button once instead of holding it.
+
+## Scroll speed
+
+`scroll_factor` scales how far applications scroll. It does not change
+[scroll bindings](/docs/configuration/mouse-bindings): one wheel notch still
+fires a binding once.
+
+## Turning a device off
+
+```lua
+sweets.input("name:SynPS/2 Synaptics TouchPad", { enabled = false })
+```
+
+The device still appears in `sweets msg inputs`, so a reload with the block
+removed turns it back on.
+
+<Callout type="warn">
+  `enabled = false` in the global block or under `pointer` turns off every
+  mouse and touchpad. Your keyboard still works, so you can fix the file and
+  reload.
+</Callout>
 
 ## Listing devices
 
