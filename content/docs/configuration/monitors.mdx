@@ -4,9 +4,9 @@ description: Modes, refresh rate, scale, position, transform, adaptive sync, and
 icon: Monitor
 ---
 
-`sweets.monitor(name, { ... })` configures one output by connector name. Any
-monitor you do not list uses its preferred mode, scale `1`, no transform, and
-automatic placement.
+`sweets.monitor(name, { ... })` configures one output. Name it by connector, or
+by what the monitor reports about itself. Any monitor you do not list uses its
+preferred mode, scale `1`, no transform, and automatic placement.
 
 ```lua
 sweets.monitor("DP-1", {
@@ -29,15 +29,17 @@ sweets.monitor("eDP-1", {
 | Field | Type | Values | If omitted |
 | --- | --- | --- | --- |
 | `position` | table | `{ x, y }`, may be negative | Automatic |
-| `mode` | table | `{ width, height }` in physical pixels | Preferred mode |
-| `refresh_hz` | number | `1` to `1000`; needs `mode` | Preferred or highest |
-| `scale` | number | `0.1` to `16`, in steps of `1/120` | `1` |
+| `mode` | table or string | `{ width, height }` in physical pixels, or `"preferred"`, `"highest"`, `"highest_refresh"` | `"preferred"` |
+| `refresh_hz` | number | `1` to `1000`; needs an explicit `mode` size | Preferred or highest |
+| `scale` | number or string | `0.1` to `16`, in steps of `1/120`, or `"auto"` | `1` |
 | `transform` | string | `"normal"`, `"90"`, `"180"`, `"270"`, and the `"flipped-*"` variants | `"normal"` |
 | `enabled` | boolean | — | `true` |
 | `adaptive_sync` | boolean or string | `false`/`"disabled"`, `true`/`"always"`, `"on_demand"` | `false` |
 | `rgb_range` | string | `"auto"`, `"full"`, `"limited"` | `"auto"` |
+| `background` | string | `#RRGGBB` or `#RRGGBBAA` | `general.background` |
+| `focus_at_startup` | boolean | — | `false` |
 
-Each rule must set at least one field, and each connector may appear once per
+Each rule must set at least one field, and each name may appear once per
 configuration layer. Up to 32 rules are allowed.
 
 <Callout type="warn">
@@ -47,21 +49,49 @@ configuration layer. Up to 32 rules are allowed.
 
 HDR, tearing, and custom modes are not configurable.
 
-## Finding connector names
+## Naming a monitor
 
 ```bash
 sweets msg outputs
 ```
 
-This lists each connector with its modes, current mode, position, scale,
-transform, power state, and adaptive-sync capability. Names such as `DP-1`,
-`HDMI-A-1`, and `eDP-1` are matched exactly and are case-sensitive. Add
-`--json` for scripts.
+This lists each connector with its make, model, serial, modes, current mode,
+position, scale, transform, power state, and adaptive-sync capability. Add
+`--json` for scripts. Every name below is matched exactly and is
+case-sensitive.
+
+### By connector
+
+```lua
+sweets.monitor("DP-1", { scale = 1.5 })
+```
+
+Names such as `DP-1`, `HDMI-A-1`, and `eDP-1`. Connector names change when a
+cable moves ports or a laptop changes dock, and the rule then stops applying.
+
+### By description
+
+```lua
+sweets.monitor({ make = "DEL", model = "S2719DGF" }, { scale = 1.5 })
+```
+
+Give any of `make`, `model`, and `serial`; every field you name must match. The
+rule follows the monitor between ports and docks.
+
+Use the values `sweets msg outputs` prints, not the names on the box. `make` is
+the three-letter manufacturer code from the monitor's EDID, so Dell reports
+`DEL` and LG reports `GSM`.
+
+<Callout>
+  Two identical panels usually differ only in `serial`. Name `serial` to
+  configure one of them; name `make` and `model` to configure both.
+</Callout>
+
+A connector rule wins over a description rule for the same monitor. Between two
+description rules, the first one declared wins. A rule that matches no
+connected monitor is not an error, but Sweets logs a warning naming it.
 
 ## Mode and refresh rate
-
-`mode` must match a mode the monitor advertises. Without `refresh_hz`, Sweets
-picks the preferred rate for that size, or the highest if none is preferred.
 
 ```lua
 sweets.monitor("DP-1", {
@@ -70,9 +100,26 @@ sweets.monitor("DP-1", {
 })
 ```
 
-Sweets picks the closest advertised rate within `0.5 Hz`, so `60` may select
-`59.94`. An unavailable size or rate is rejected and the previous output state
-is kept.
+An explicit `mode` must match a size the monitor advertises. Without
+`refresh_hz`, Sweets picks the preferred rate for that size, or the highest if
+none is preferred. Sweets picks the closest advertised rate within `0.5 Hz`, so
+`60` may select `59.94`. An unavailable size or rate is rejected and the
+previous output state is kept.
+
+Instead of a size, `mode` takes a keyword. A keyword ranks the whole advertised
+list, so it keeps working after a firmware update changes the modes.
+
+| Keyword | Picks |
+| --- | --- |
+| `"preferred"` | The mode the monitor prefers. The default. |
+| `"highest"` | The largest mode, whatever the monitor prefers |
+| `"highest_refresh"` | The highest refresh rate, then the largest mode at it |
+
+```lua
+sweets.monitor({ model = "S2719DGF" }, { mode = "highest_refresh" })
+```
+
+`refresh_hz` needs an explicit size, because a keyword already chooses the rate.
 
 ## Scale
 
@@ -83,6 +130,45 @@ sweets.monitor("eDP-1", { scale = 1.5 })
 Scale must be an exact multiple of `1/120`, so `1.25`, `1.5`, and `2` work but
 `1.31` is rejected. The logical size is the mode divided by the scale: a
 `3840 × 2160` monitor at `1.5` becomes `2560 × 1440` logically.
+
+### Automatic scale
+
+```lua
+sweets.monitor("DP-1", { scale = "auto" })
+```
+
+Sweets picks a scale from the monitor's size and resolution, in quarter steps
+from `1` to `4`. It targets the same density GNOME does, so `auto` usually gives
+the same number GNOME would.
+
+<Callout>
+  `auto` is a sensible starting point, not a preference. A 32-inch 4K monitor
+  gets `1.25`; if you prefer `1.5`, write the number.
+</Callout>
+
+A monitor that reports no physical size stays at `1`. Nested and headless
+outputs always do.
+
+## Background
+
+```lua
+sweets.monitor("DP-1", { background = "#101018" })
+```
+
+The colour behind windows on that monitor. Without it, the monitor uses
+`general.background`.
+
+## Focus at startup
+
+```lua
+sweets.monitor({ model = "S2719DGF" }, { focus_at_startup = true })
+```
+
+Selects this monitor when the session starts. Without it, Sweets picks the
+first output. It applies once: reconnecting a monitor later never moves your
+selection back.
+
+If several rules set it, the first matching monitor wins.
 
 ## Transform
 
@@ -104,6 +190,25 @@ sweets.monitor("DP-2", { position = { 2560, 0 }, mode = { 2560, 1440 }, scale = 
 
 `DP-2` starts after `DP-1`'s 2560 logical pixels. Explicitly positioned
 monitors must not overlap.
+
+A position is in logical pixels, so it depends on the scale: the same monitor is
+2560 wide at scale `1.5` and 3072 wide at `1.25`. Changing a scale moves where
+the next monitor has to start. If the result overlaps, Sweets rejects the
+configuration and names both rectangles:
+
+```
+configured output `DP-1` at (2560, 0) sized 3072x1728 logical
+overlaps configured output `DP-4` at (0, 0) sized 3072x1728 logical
+```
+
+Use those sizes to work out the new positions.
+
+<Callout type="warn">
+  `scale = "auto"` picks the scale for you, so you cannot know the logical size
+  in advance. Either leave `position` off and let Sweets place the monitors, or
+  run `sweets msg outputs` once to read the derived scale and size, then write
+  positions to match.
+</Callout>
 
 Monitors without a position are sorted by name and placed left to right at
 `y = 0`, starting past the rightmost explicitly placed one. Disabled monitors

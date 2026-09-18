@@ -17,6 +17,7 @@ sweets.general({
   focus_cross_monitor = true,
   move_cross_monitor = true,
   drag_center_cursor = true,
+  resize_on_border = false,
 })
 ```
 
@@ -34,10 +35,16 @@ sweets.general({
 | `move_cross_monitor` | boolean | `true` | Directional moves may continue onto the next monitor |
 | `drag_center_cursor` | boolean | `true` | Center a tiled window under the pointer when a `MOD`+drag starts |
 | `snap` | table | disabled | Snap a dragged or resized floating window to nearby edges |
+| `resize_on_border` | boolean | `false` | Resize a window by dragging its border, with no modifier held |
+| `resize_border_grab` | integer | `8` | Extra pixels outside the border you can still grab, `0` to `64` |
+| `insert_hint` | colour, gradient, or `false` | `"#C27AFF80"` | Show where a dragged tiled window will land |
 | `render_unfocused_fps` | integer | `15` | Frame rate for windows kept drawing by [`render_unfocused`](/docs/configuration/window-rules#keeping-a-hidden-window-drawing), `1` to `60` |
+| `spawn_origin_placement` | boolean | `true` | Open a launched app on the workspace you launched it from |
+| `spawn_origin_timeout` | integer | `30` | Seconds a launched app has to open its window, `1` to `600` |
 
 Omitted fields keep their installed value. The installed configuration sets
-`background = "#12121c"` and leaves the rest at the defaults above.
+`background = "#12121c"` and `insert_hint = false`, and leaves the rest at the
+defaults above.
 
 ## `mod_key`
 
@@ -149,6 +156,86 @@ there is nothing for its edges to land on.
 The work area excludes panels and struts, so a snapped window never lands under
 a bar. Size limits set by the application still win. A reload affects later
 drags only.
+
+## `resize_on_border`
+
+Drag a window's border, or the gap just outside it, to resize it. No modifier
+key. `MOD`+right-drag keeps working either way.
+
+```lua
+sweets.general({
+  resize_on_border = true,
+  resize_border_grab = 8,
+})
+```
+
+A thin border is hard to hit, so `resize_border_grab` extends the grab area
+outward by that many pixels. The cursor changes shape when you are on it.
+
+The area never takes a click from a window. Your press goes to whatever is drawn
+under the pointer first: the application, a menu, a panel. Only when nothing
+claims the pixel does the nearest window's border area get it, which is why the
+extra pixels work over the wallpaper and in the gap between two windows.
+
+<Callout>
+Fullscreen and maximized windows have no border to grab. With `border.width = 0`
+and `resize_border_grab = 0` there is nothing to grab at all.
+</Callout>
+
+A tiled window resizes the layout boundary that edge belongs to, exactly as
+`MOD`+right-drag does, so nothing happens on an edge its layout cannot move -
+monocle, or a single tile filling the workspace. Floating windows follow
+[`snap`](#snap). A reload affects later presses only.
+
+## `insert_hint`
+
+While you `MOD`+drag a tiled window, Sweets shades the spot it will land in if
+you let go now.
+
+```lua
+sweets.general({ insert_hint = "#C27AFF80" })
+sweets.general({ insert_hint = { "#C27AFF80", "#7AA2F780", angle = 90 } })
+sweets.general({ insert_hint = false })  -- no hint
+```
+
+It takes the same colours as a [border](/docs/configuration/layout#sweetsborder). What it
+shows:
+
+| Drop target | Hint |
+| --- | --- |
+| A tiled layout | The slot the window will take |
+| An empty workspace | The whole work area |
+| The middle of a scrolling column | That column, which the window joins |
+| Near a scrolling column's edge | A bar where the new column opens |
+
+The hint appears once the window moves and disappears when you let go. Moving
+a floating window shows no hint.
+
+## `spawn_origin_placement`
+
+An app started by a `spawn` binding opens on the workspace you pressed the key
+on, even if you switched away while it was starting.
+
+```lua
+sweets.general({
+    spawn_origin_placement = true,
+    spawn_origin_timeout = 30,
+})
+```
+
+It only works for apps that read the `XDG_ACTIVATION_TOKEN` variable before they
+show their first window. GTK 4 apps and foot do. Other apps open where you are
+when their window appears, as before.
+
+| Situation | Where the window opens |
+| --- | --- |
+| A [window rule](/docs/configuration/window-rules) sets `workspace`, `monitor` or `pin` | Where the rule says |
+| A dialog with a parent window | With its parent |
+| The app took longer than `spawn_origin_timeout` | Where you are now |
+| The launch workspace no longer exists | Where you are now |
+
+The window does not take focus away from the workspace you moved to. Apps
+started by `exec_once` are not affected.
 
 ## `render_unfocused_fps`
 

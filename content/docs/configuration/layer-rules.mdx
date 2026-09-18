@@ -69,6 +69,7 @@ no field, is rejected.
 | `blur_mode` | string | `"optimized"` or `"scene"` |
 | `blur_ignore_alpha` | number | Skip forced blur where client alpha is at or below this |
 | `shadow` | boolean | Cast a drop shadow behind this surface |
+| `dim_around` | string or `false` | Darken the rest of the output behind this surface |
 | `corner_radius` | number or table | The visual corner radius Sweets assumes |
 | `animation` | boolean | Allow or suppress the layer open and close animations |
 | `animation_direction` | string | `"auto"`, `"left"`, `"right"`, `"up"`, or `"down"` |
@@ -125,6 +126,20 @@ sweets.layer_rule({
   corner_radius = { bottom_right = 12, bottom_left = 12 },
 })
 ```
+
+## Dimming behind a surface
+
+`dim_around` darkens everything below a layer surface on its monitor, which
+makes a launcher easier to read over a busy desktop. It takes a `#RRGGBB` or
+`#RRGGBBAA` colour, or `false` to clear an earlier rule.
+
+```lua
+sweets.layer_rule({ namespace = "fuzzel", dim_around = "#00000099" })
+```
+
+It follows the same rules as the
+[window-rule field](/docs/configuration/window-rules#dimming-behind-a-window):
+one dimmer per monitor, fading with the surface's open and close animations.
 
 ## Animation
 
