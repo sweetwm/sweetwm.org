@@ -38,6 +38,8 @@ sweets.monitor("eDP-1", {
 | `rgb_range` | string | `"auto"`, `"full"`, `"limited"` | `"auto"` |
 | `background` | string | `#RRGGBB` or `#RRGGBBAA` | `general.background` |
 | `focus_at_startup` | boolean | — | `false` |
+| `gaps`, `border`, `window` | table | Same as [`sweets.layout_style`](/docs/configuration/layout#sweetslayout_style) | Inherited |
+| `struts` | integer or table | `0` to `4096` per edge | `layout.struts` |
 
 Each rule must set at least one field, and each name may appear once per
 configuration layer. Up to 32 rules are allowed.
@@ -164,11 +166,28 @@ The colour behind windows on that monitor. Without it, the monitor uses
 sweets.monitor({ model = "S2719DGF" }, { focus_at_startup = true })
 ```
 
-Selects this monitor when the session starts. Without it, Sweets picks the
-first output. It applies once: reconnecting a monitor later never moves your
-selection back.
+Selects this monitor when the session starts, and starts the pointer in its
+middle. Without it, Sweets picks the first output. It applies once: reconnecting
+a monitor later never moves your selection back.
 
 If several rules set it, the first matching monitor wins.
+
+## Gaps, borders, and struts
+
+```lua
+sweets.monitor("eDP-1", {
+  gaps = { inner = 4, outer = 4 },
+  border = { width = 1 },
+  window = { corner_radius = 6 },
+  struts = { top = 0 },
+})
+```
+
+Layout appearance for the workspace shown on this monitor. Omitted fields
+inherit the global values. A [workspace rule](/docs/configuration/workspaces#layout-and-appearance)
+or [`layout_style`](/docs/configuration/layout#sweetslayout_style) overrides them.
+
+`struts` replaces `layout.struts` on this monitor. It does not add to it.
 
 ## Transform
 

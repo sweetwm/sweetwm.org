@@ -50,7 +50,8 @@ sweets.layout({ struts = { top = 32 } })
 ```
 
 Struts are taken after a panel's reserved space, so they add to it rather than
-replace it. They do not move layer-shell surfaces such as bars, and clients
+replace it. A [monitor rule](/docs/configuration/monitors#gaps-borders-and-struts)
+can set its own. They do not move layer-shell surfaces such as bars, and clients
 cannot see or claim them. Negative values are rejected. A margin too large for
 an output is reduced so the tiling area keeps at least one pixel.
 
@@ -457,9 +458,14 @@ sweets.layout_style("monocle", {
 Every field is optional and falls back to the global value. Each layout may be
 styled once per configuration layer.
 
-Styles apply to tiled windows only. Floating windows keep the global border and
-radius, and fullscreen windows stay square and borderless. A matching
-[window rule](/docs/configuration/window-rules) overrides the layout radius.
+Styles apply to tiled windows only, and fullscreen windows stay square and
+borderless. A matching [window rule](/docs/configuration/window-rules)
+overrides the layout radius.
+
+The same `border`, `gaps`, and `window` sections work on a
+[monitor](/docs/configuration/monitors#gaps-borders-and-struts) and a
+[workspace](/docs/configuration/workspaces#layout-and-appearance). The order is
+global, monitor, workspace, then `layout_style`, and the last one set wins.
 
 ## `sweets.gaps`
 
