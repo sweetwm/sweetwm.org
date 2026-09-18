@@ -6,7 +6,8 @@ icon: SquareStack
 
 Sweets has numbered workspaces `1` to `10`. Their count and multi-monitor model
 come from [`sweets.general`](/docs/configuration/general); `sweets.workspace`
-optionally pins a number to a monitor.
+optionally pins a number to a monitor or gives it its own layout and
+appearance.
 
 ```lua
 sweets.general({
@@ -50,6 +51,34 @@ from other monitors move into it.
 
 If the monitor is missing, Sweets places the workspace elsewhere and moves it
 back when the monitor returns, keeping windows and focus.
+
+## Layout and appearance
+
+```lua
+sweets.workspace(3, {
+  layout = "monocle",
+  gaps = { inner = 0, outer = 0, smart = false },
+  border = { width = 0 },
+  window = { corner_radius = 0 },
+})
+```
+
+| Field | Default | Description |
+| --- | --- | --- |
+| `layout` | `layout.default` | The layout this workspace starts in |
+| `gaps`, `border`, `window` | Inherited | Same fields as [`sweets.layout_style`](/docs/configuration/layout#sweetslayout_style) |
+| `monitor` | None | Pin to a monitor, as above |
+
+A rule needs at least one field. `layout` is only the starting layout:
+`cycle_layout` still changes it, and your choice survives a reload.
+
+Settings resolve in this order, the last one set winning: global, then
+[monitor](/docs/configuration/monitors#gaps-borders-and-struts), then workspace,
+then the active layout's `layout_style`. A window rule wins over all four.
+`layout_style` reaches tiled windows only.
+
+In `per_monitor` mode, a rule applies to that number on every monitor.
+Special workspaces take their monitor's values, not a workspace rule.
 
 ## Workspace count
 
@@ -146,6 +175,7 @@ overlay behavior.
 ## Reload
 
 A valid reload applies pin changes at once, keeping the selected workspace and
-focused window where it can. A new pin may move a workspace and its windows to
+focused window where it can. Layout and appearance changes apply at once too;
+a workspace whose layout you changed by hand keeps it. A new pin may move a workspace and its windows to
 the named monitor. Removing a pin stops enforcing it but does not move anything
 immediately.
