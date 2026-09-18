@@ -91,6 +91,7 @@ sweets.bind("MOD+Q Q", "close")
 | --- | --- | --- |
 | `spawn` | argv table | Launch a program |
 | `close` | — | Ask the focused window to close |
+| `force_close` | — | [End the focused window's application](#force-close) |
 | `quit` | — | Stop Sweets |
 | `reload` | — | Reload the configuration |
 | `dismiss_error` | — | Hide the config-error bar |
@@ -99,6 +100,7 @@ sweets.bind("MOD+Q Q", "close")
 | `toggle_floating` | — | Tiled or floating |
 | `toggle_pin` | — | Keep the focused floating window on its monitor across every workspace |
 | `toggle_fullscreen` | — | Fullscreen |
+| `toggle_windowed_fullscreen` | — | Fullscreen without leaving the slot |
 | `toggle_maximize` | — | Maximized |
 | `minimize` | — | Hide the focused window |
 | `restore_minimized` | — | Restore the most recently minimized window |
@@ -161,6 +163,7 @@ nothing on a monitor you have not switched away from yet.
 | `swap_with_master` | — | Swap the focused tiled window with the master slot |
 | `rotate_next`, `rotate_prev` | — | Roll the tiled order so the next or previous window becomes master |
 | `focus_master` | — | Focus the master slot, or its stack from the master |
+| `add_master`, `remove_master` | — | Put one more or one fewer window in the master area |
 | `consume_or_expel_left`, `consume_or_expel_right` | — | Scrolling: stack into the neighbouring column, or leave a column |
 | `move_column_left`, `move_column_right` | — | Scrolling: move the focused column |
 | `focus_column_first`, `focus_column_last` | — | Scrolling: focus the first or last column |
@@ -172,7 +175,8 @@ nothing on a monitor you have not switched away from yet.
 
 `swap_with_master` promotes the focused tiled window to the master slot. A
 window that is already master swaps with the stack member you focused most
-recently, so the same key sends it back. Floating windows are unaffected.
+recently, so the same key sends it back. With several masters, a stack window
+swaps with the master you focused most recently. Floating windows are unaffected.
 
 `rotate_next` and `rotate_prev` roll the whole stack by one instead of swapping
 two windows, and leave focus where it is. A minimized window keeps its place in
@@ -363,6 +367,46 @@ that off.
   the `pactl` equivalents shown in the installed `sweets.lua`. Sweets does not
   install these tools.
 </Callout>
+
+## Windowed fullscreen
+
+`toggle_windowed_fullscreen` tells the focused window it is fullscreen without
+moving it. The window hides its own chrome and keeps its slot, its border and
+its gaps.
+
+```lua
+sweets.bind("MOD+Ctrl+Shift+F", "toggle_windowed_fullscreen")
+```
+
+Use it to share a browser presentation, or a video, while keeping your notes on
+screen beside it.
+
+A window that is already fullscreen returns to its slot and stays chromeless.
+Pressing `toggle_fullscreen`, or the window asking for fullscreen itself, takes
+over and clears the windowed state.
+
+<Callout type="info">
+  Not every application reacts to the fullscreen state, so on some windows this
+  appears to do nothing. XWayland windows are refused outright. Either way the
+  compositor logs what it decided at debug level.
+</Callout>
+
+## Force close
+
+`force_close` ends an application that will not close. It sends `SIGTERM`, then
+`SIGKILL` three seconds later if the application is still connected.
+
+```lua
+sweets.bind("MOD+Ctrl+Q", "force_close")
+```
+
+It ends the whole application, so its other windows close too. XWayland windows
+are refused, because they all share one Xwayland process.
+
+A window that ignores `close` for five seconds is marked unresponsive. Its
+border takes [`border.unresponsive`](/docs/configuration/layout#sweetsborder),
+and `sweets msg windows` reports `unresponsive: true`. The mark clears as soon
+as the application responds again.
 
 ## Shortcut inhibition
 

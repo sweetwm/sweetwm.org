@@ -143,6 +143,8 @@ for machine-readable output.
 | `corner_radius` | integer or table | Override `sweets.window`, `0` to `1024` per corner |
 | `on_xdg_activate` | string | `"ignore"`, `"set_urgent"`, or `"focus"` |
 | `column_width` | number | Scrolling column width, as `scrolling.column_width` |
+| `animation` | boolean | `false` stops this window animating |
+| `shortcuts_inhibit` | boolean | `false` refuses this window's shortcut inhibiting |
 
 Opening properties resolve once, before the window first appears. **A reload
 affects only new windows** — relaunch the application to test a change.
@@ -201,7 +203,9 @@ says it is pinned.
 | `dim_inactive` | number | Darkening while another window holds focus; `0.0` disables it |
 | `blur` | boolean | Force or suppress blur |
 | `blur_mode` | string | `"optimized"` or `"scene"` |
+| `border` | boolean or table | Override `sweets.border` for this window |
 | `shadow` | boolean | Force or suppress the drop shadow |
+| `dim_around` | string or `false` | Darken the rest of the output behind a floating window |
 | `popups` | table | `opacity`, `blur`, `blur_mode`, `corner_radius` for popups |
 | `idle_inhibit` | string | `"none"`, `"always"`, `"focus"`, or `"fullscreen"` |
 | `render_unfocused` | boolean | Keep the window drawing while it is on screen nowhere |
@@ -220,6 +224,66 @@ sweets.window_rule({
   blur = true,
 })
 ```
+
+### Per-window borders
+
+`border` overrides [`sweets.border`](/docs/configuration/layout#sweetsborder)
+for the windows a rule matches. `false` removes the border; a table sets any of
+`width`, `focused`, `unfocused`, `urgent`, and `unresponsive`.
+
+```lua
+-- A colour you cannot miss on the window holding your passwords.
+sweets.window_rule({
+  app_id = "org.keepassxc.KeePassXC",
+  border = { focused = "#F7768E", unfocused = "#7D0D2D" },
+})
+
+-- Nothing around the video.
+sweets.window_rule({ app_id = "mpv", border = false })
+
+-- A thinner border with a gradient on the focused one.
+sweets.window_rule({
+  app_id = "foot",
+  border = { width = 2, focused = { "#C27AFF", "#7AA2F7", angle = 45 } },
+})
+```
+
+Each field is independent: a rule naming only `focused` leaves the other states
+as the global policy set them. Colours take the same value as `sweets.border` —
+one `#RRGGBB` or `#RRGGBBAA` string, or a list of up to eight stops with an
+optional `angle`.
+
+`width` wins over both `sweets.border.width` and any
+[`layout_style`](/docs/configuration/layouts) width. A later rule replaces an
+earlier one field by field, so `border = true` gives a window back the width an
+earlier `border = false` removed.
+
+Three things still remove the border whatever a rule says: fullscreen, an X11
+window that draws its own decoration, and a sole tiled window under
+`sweets.border({ smart = true })`.
+
+### Dimming behind a window
+
+`dim_around` darkens the output behind a window with a `#RRGGBB` or
+`#RRGGBBAA` colour. Use it to make a prompt or dialog stand out.
+
+```lua
+sweets.window_rule({ app_id = "gcr-prompter", floating = true, dim_around = "#000000B3" })
+
+-- A later rule can turn it off for a narrower match.
+sweets.window_rule({ app_id = "gcr-prompter", title = "Unlock", dim_around = false })
+```
+
+- It applies only while the window floats and is not fullscreen or maximized.
+- Everything below the window on its monitor is darkened. The window, its
+  popups, and anything above it are not.
+- Several dimmers on one monitor never stack. The monitor is darkened once,
+  with the strongest colour asked for, including the special workspace's dim.
+- It fades in and out with the window's open and close animations.
+- It appears in screenshots and screen shares, but not on the lock screen.
+
+While a dimmer is up, a fullscreen window on that monitor cannot use direct
+scanout.
 
 ### Keeping the screen awake
 
@@ -460,6 +524,37 @@ windows.
 ```lua
 sweets.window_rule({ app_id = "firefox", column_width = 0.75 })
 ```
+
+## Opting a window out
+
+`animation = false` stops one window animating when it opens, closes, or
+minimizes.
+
+```lua
+-- A password prompt should just appear.
+sweets.window_rule({ app_id = "gcr-prompter", animation = false })
+```
+
+Moving and resizing are not covered. A relayout moves every affected window on
+one shared clock, so excluding one would leave it jumping while its neighbours
+travel. The rule removes only that window's own animation; its neighbours still
+reflow normally around it.
+
+`shortcuts_inhibit = false` refuses that window's requests to take over the
+keyboard, so your bindings keep working while it has focus.
+
+```lua
+sweets.window_rule({ app_id = "org.gnome.Boxes", shortcuts_inhibit = false })
+```
+
+This only affects windows that ask. A VM viewer, a remote desktop client, or a
+browser page using the Keyboard Lock API will; most applications never do, and
+the rule does nothing for them. If your bindings already work while the window
+has focus, it was not asking in the first place.
+
+The window is told its request was declined. `toggle_shortcuts_inhibit` cannot
+grant it either, though it still switches an already-granted window off. To
+allow the window again, remove the rule and relaunch it.
 
 ## Focus, state, and stacking
 

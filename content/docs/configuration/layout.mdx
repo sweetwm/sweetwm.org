@@ -13,6 +13,7 @@ drag reordering, and cycling.
 sweets.layout({
   default = "tile",
   master = 50,
+  master_count = 1,
   master_position = "left",
   new_window = "master",
   reorder_ratio = 0.3,
@@ -26,6 +27,7 @@ sweets.layout({
 | --- | --- | --- | --- |
 | `default` | string | `"tile"` | Initial layout for each workspace |
 | `master` | integer | `50` | Master area size in percent, `10` to `90` |
+| `master_count` | integer | `1` | Windows in the master area, `1` to `16` |
 | `master_position` | string | `"left"` | `"left"`, `"right"`, `"top"`, or `"bottom"` |
 | `new_window` | string | `"master"` | Insert new tiled windows at `"master"` or `"stack"` |
 | `reorder_ratio` | number | `0.3` | Drag depth needed to reorder, `0.1` to `0.9` |
@@ -65,18 +67,20 @@ an output is reduced so the tiling area keeps at least one pixel.
 | `dwindle` | Each new window recursively splits the remaining area |
 | `scrolling` | Columns on a strip wider than the screen, scrolled to the focused one |
 
-Exceptions to `master` and `master_position`:
+Exceptions to `master`, `master_count`, and `master_position`:
 
 - **`monocle`** ignores both, and tiled resize does nothing. Floating windows
   stay visible above it, and fullscreen still works.
-- **`grid`** ignores both. A short final row expands across the width.
-- **`columns`** ignores `master`. `right` and `bottom` reverse the visual order.
+- **`grid`** ignores all three. A short final row expands across the width.
+- **`columns`** ignores `master` and `master_count`. `right` and `bottom`
+  reverse the visual order.
 - **`centered`** reads `left`/`right` as a vertical master column and
   `top`/`bottom` as a horizontal row. The exact side is remembered when you
   switch layouts.
-- **`deck`** supports both, but only the master-to-stack divider resizes.
+- **`deck`** supports all three, but only the master-to-stack divider resizes.
+  Its masters always share the master area equally.
 - **`dwindle`** uses `master` for the outer split. Deeper splits start at half
-  and resize independently.
+  and resize independently. It ignores `master_count`.
 - **`scrolling`** ignores both. Resizing changes column widths and heights
   instead. See [Scrolling](#scrolling).
 
@@ -299,6 +303,27 @@ sweets.bind("MOD+Shift+I", "cycle_master_position_reverse")
 Centered toggles between its two axes. Monocle and grid have no orientation, so
 these do nothing there.
 
+## Master count
+
+`master_count` puts more than one window in the master area of `tile`,
+`centered`, and `deck`. The masters split the master area along the stack, so
+with `master_position = "left"` they sit one above another.
+
+```lua
+sweets.layout({ master_count = 2 })
+
+sweets.bind("MOD+bracketright", "add_master")
+sweets.bind("MOD+bracketleft", "remove_master")
+```
+
+`add_master` and `remove_master` change the count on the current workspace
+only. They stop at one master and at the number of tiled windows, so every
+press changes the layout. With every window a master, the master area fills
+the whole screen. `centered` keeps its masters in the middle column.
+
+A reload leaves a count you changed this way alone. `reset_layout` returns to
+the configured `master_count`.
+
 ## Master swap
 
 Send the focused window to the master slot, or bring it back:
@@ -308,7 +333,9 @@ sweets.bind("MOD+Shift+Return", "swap_with_master")
 ```
 
 A window that is already master swaps with the stack member you focused most
-recently, so the same key undoes it. Floating windows are unaffected.
+recently, so the same key undoes it. With several masters, a stack window
+swaps with the master you focused most recently. Floating windows are
+unaffected.
 
 ## Stack rotation
 
@@ -324,8 +351,8 @@ Rotation keeps the stack's order where a swap scrambles it, and it leaves focus
 alone. A minimized window keeps its place. On a scrolling workspace it rolls
 whole columns along the strip.
 
-`focus_master` jumps to the master from anywhere in the stack, and from the
-master to the stack member you used most recently.
+`focus_master` jumps to the master you used most recently from anywhere in the
+stack, and from a master to the stack member you used most recently.
 
 ## `new_window`
 
@@ -374,17 +401,17 @@ work vertically.
 
 | Layout | Resizes |
 | --- | --- |
-| `tile` | The master split, or a neighboring stack pair |
-| `centered` | The master width or height, or one side stack |
+| `tile` | The master split, or a neighboring pair of masters or stack windows |
+| `centered` | The master width or height, a pair of masters, or one side stack |
 | `grid` | The focused cell against its neighboring column or row |
 | `columns` | Neighboring bands along the running axis |
 | `deck` | The master-to-stack divider only |
 | `dwindle` | The focused window's nearest split |
 | `monocle` | Nothing |
 
-One exception: after a top or bottom rotation, the horizontal actions follow
-that vertical axis for a two-window `tile`, deck's master boundary, and columns'
-running boundaries.
+When a layout can only be resized along one axis, the horizontal actions follow
+that axis. This covers a two-window `tile` with one master, a `tile` where every
+window is a master, deck's divider, and columns' running boundaries.
 
 `MOD`+right-button drag resizes the divider under the pointer. On a floating
 window it resizes the window itself.
@@ -396,7 +423,7 @@ sweets.bind("MOD+U", "reset_layout")
 sweets.bind("MOD+Shift+U", "reset_all_layouts")
 ```
 
-`reset_layout` restores the active layout's proportions and orientation on the
+`reset_layout` restores the active layout's proportions, master count, and orientation on the
 visible workspace from the latest configured values, and equalizes window
 weights. On `scrolling` it returns every column to `column_width` and even
 heights. `reset_all_layouts` does the same everywhere. Neither changes the
@@ -471,6 +498,7 @@ sweets.border({
   focused = "#C27AFF",
   unfocused = "#333338",
   urgent = "#F7768E",
+  unresponsive = "#E0AF68",
 })
 ```
 
@@ -481,13 +509,14 @@ sweets.border({
 | `focused` | string or table | `"#C27AFF"` | Focused color |
 | `unfocused` | string or table | `"#333338"` | Unfocused color |
 | `urgent` | string or table | `"#F7768E"` | Unfocused window asking for attention |
+| `unresponsive` | string or table | `"#E0AF68"` | Window that [stopped responding](/docs/configuration/key-bindings#force-close) |
 
 The installed configuration uses `width = 4`. Colors take `#RRGGBB` or
 `#RRGGBBAA`.
 
 ### Gradients
 
-Any of the three colors can be a table of 1 to 8 color stops instead of one
+Any of the four colors can be a table of 1 to 8 color stops instead of one
 string, with an optional `angle`:
 
 ```lua
@@ -512,8 +541,12 @@ Gradients crossfade like any other border color when focus changes.
 
 The border is drawn inside the window's outer rectangle. Fullscreen windows
 never have one. Smart borders count tiled windows only; floating windows keep
-theirs. Focused beats urgent, urgent beats unfocused, and focusing a window
-clears its urgent state.
+theirs. Unresponsive beats focused, focused beats urgent, and urgent beats
+unfocused. Focusing a window clears its urgent state.
+
+A [window rule](/docs/configuration/window-rules#per-window-borders) can
+override any of these fields for the windows it matches, or remove the border
+with `border = false`.
 
 ## `sweets.window`
 

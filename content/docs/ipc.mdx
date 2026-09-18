@@ -171,6 +171,7 @@ over-budget batches fail before any lookup.
 
 ```bash
 sweets msg close
+sweets msg force-close
 sweets msg focus left
 sweets msg focus-output right
 sweets msg move down
@@ -182,12 +183,17 @@ sweets msg special-toggle [NAME]
 sweets msg special-move [NAME]
 sweets msg toggle-floating
 sweets msg toggle-fullscreen
+sweets msg toggle-windowed-fullscreen
 sweets msg toggle-maximize
 sweets msg minimize
 sweets msg restore-minimized
 ```
 
 Directions are `left`, `right`, `up`, and `down`.
+
+`force-close` ends the focused window's application. It fails with
+`unavailable` for an XWayland window; see
+[Force close](/docs/configuration/key-bindings#force-close).
 
 `workspace-previous` returns the monitor you are on to the workspace it showed
 before. It works whether or not `workspace_back_and_forth` is enabled, and does
@@ -200,6 +206,7 @@ IDs from `sweets msg windows` work without focusing the window first:
 ```bash
 sweets msg focus-window 42
 sweets msg close-window 42
+sweets msg force-close-window 42
 sweets msg move-window-to-workspace 42 3
 sweets msg move-window-to-output 42 right
 sweets msg move-window-to-output-id 42 DP-2
@@ -349,16 +356,16 @@ the protocol version, and Sweets refuses any other with `unsupported_version`.
 Run `sweets msg version` to read the version your compositor speaks.
 
 ```json
-{"version": 33,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version": 33,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version": 33,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"frame","target":"DP-2"}]}}}
-{"version": 33,"id":10,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
+{"version": 35,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version": 35,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version": 35,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"frame","target":"DP-2"}]}}}
+{"version": 35,"id":10,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
 ```
 
 Responses echo your request ID:
 
 ```json
-{"version": 33,"id":10,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
+{"version": 35,"id":10,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
 ```
 
 Error codes are `invalid_frame`, `invalid_request`, `unsupported_version`,
