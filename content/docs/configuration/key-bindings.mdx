@@ -95,6 +95,7 @@ sweets.bind("MOD+Q Q", "close")
 | `quit` | — | Stop Sweets |
 | `reload` | — | Reload the configuration |
 | `dismiss_error` | — | Hide the config-error bar |
+| `show_bindings` | — | [List the active bindings](#listing-your-bindings) |
 | `mode` | mode name | Switch to a [binding mode](/docs/configuration/binding-modes), or `"default"` to leave one |
 | `toggle_shortcuts_inhibit` | — | Toggle shortcut inhibition for the focused window |
 | `toggle_floating` | — | Tiled or floating |
@@ -246,7 +247,7 @@ The options table also takes these keys:
 |---|---|---|---|
 | `repeating` | `true`, `false` | `false` | Runs the binding again while its key is held. |
 | `cooldown` | `0`–`5000` ms | `0` | Smallest gap between two runs. |
-| `description` | text, up to 128 bytes | none | A label for the binding. |
+| `description` | text, up to 128 bytes | none | The label shown in the [bindings list](#listing-your-bindings). |
 
 ```lua
 sweets.bind("XF86AudioRaiseVolume", "spawn", {
@@ -313,6 +314,7 @@ configuration at all:
 | `MOD+Shift+R` | Reload the configuration |
 | `MOD+Shift+E` | Dismiss the config-error bar |
 | `MOD+Escape` | Toggle shortcut inhibition |
+| `MOD+Shift+slash` | List the active bindings |
 | `MOD+Space` | Toggle floating |
 | `MOD+F` | Toggle fullscreen |
 | `MOD+J`, `MOD+K` | Focus next or previous |
@@ -341,6 +343,42 @@ The installed configuration adds the full workflow:
 
 Bindings your configuration does not mention stay active. Changing `mod_key`
 moves every `MOD` binding; ones written with an explicit `Super` do not move.
+
+## Listing your bindings
+
+`MOD+Shift+slash` opens a list of every binding in the active set on the
+focused monitor. The next key press, click, or scroll closes it, so pressing the
+same binding again closes it too. The press still reaches its binding or window.
+
+Bindings with a `description` come first and show it. The rest show their
+action. Inside a [binding mode](/docs/configuration/binding-modes), the list
+shows that mode's bindings. `MOD+Shift+slash` is built in, so it works in every
+mode. If you open the list with another key, bind that key inside each mode as
+well.
+
+```lua
+sweets.bind("MOD+Shift+slash", "show_bindings")
+
+sweets.bindings_overlay({
+    columns = 2,
+    background = "#1C1F26F2",
+    text = "#E6E9F0",
+    accent = "#7AA2F7",
+    font = "Monospace 10",
+})
+```
+
+| Field | Default | Effect |
+| --- | --- | --- |
+| `columns` | `2` | `1`–`4` columns |
+| `background` | `"#1C1F26F2"` | Panel color, `#RRGGBB` or `#RRGGBBAA` |
+| `text` | `"#E6E9F0"` | Label color |
+| `accent` | `"#7AA2F7"` | Title and key color |
+| `font` | `"Monospace 10"` | Pango font description |
+
+The list shows as many bindings as fit on one screen. When some are left out,
+its last line says how many. `sweets msg binds` prints every binding in a
+terminal.
 
 ## Media keys
 
