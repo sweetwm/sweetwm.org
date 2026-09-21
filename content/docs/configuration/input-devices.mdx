@@ -36,6 +36,31 @@ Omitted XKB fields keep the system default, normally from `XKB_DEFAULT_*`.
 Sweets compiles the keymap before accepting a reload, so a bad layout keeps the
 active configuration. Virtual keyboards keep their own keymap.
 
+### Switching layout
+
+Bind `keyboard_layout` to switch between the layouts in `layout`. The argument
+is `next`, `prev`, or a position in the list starting at `1`.
+
+```lua
+sweets.keyboard({ layout = "us,lv", variant = ",apostrophe" })
+
+sweets.bind("MOD+space", "keyboard_layout", "next")
+sweets.bind("MOD+F1", "keyboard_layout", 1)
+sweets.bind("MOD+F2", "keyboard_layout", 2)
+```
+
+Your other bindings keep working in every layout. `MOD+D` still reaches its
+action while a non-Latin layout is active.
+
+XKB compiles at most four layouts and drops any after the fourth, so an index
+above `4` is rejected.
+
+<Callout type="warn">
+  A `keyboard_layout` binding does not work on the lock screen. Use an XKB
+  option such as `options = "grp:alt_shift_toggle"` if you need to change
+  layout while locked.
+</Callout>
+
 ## `sweets.cursor`
 
 ```lua
@@ -129,7 +154,8 @@ binding. Several bindings may match one event and run in declaration order.
 They keep working while the session is locked, so a lid policy still applies.
 
 The state at startup does not run a command, and repeated reports are ignored.
-A reload affects later transitions only. `sweets msg inputs` shows the switches
+A lid opened during suspend still runs `lid:open` when the laptop wakes. A reload affects later
+transitions only. `sweets msg inputs` shows the switches
 Sweets can see. The nested backend has no physical switches.
 
 <Callout type="info">

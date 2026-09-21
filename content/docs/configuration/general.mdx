@@ -41,6 +41,8 @@ sweets.general({
 | `render_unfocused_fps` | integer | `15` | Frame rate for windows kept drawing by [`render_unfocused`](/docs/configuration/window-rules#keeping-a-hidden-window-drawing), `1` to `60` |
 | `spawn_origin_placement` | boolean | `true` | Open a launched app on the workspace you launched it from |
 | `spawn_origin_timeout` | integer | `30` | Seconds a launched app has to open its window, `1` to `600` |
+| `lid_switch` | string | `"disable_panel"` | What closing a laptop lid does to the built-in screen |
+| `power_key` | string | `"system"` | Who acts on the power key |
 
 Omitted fields keep their installed value. The installed configuration sets
 `background = "#12121c"` and `insert_hint = false`, and leaves the rest at the
@@ -246,3 +248,57 @@ It is a cap from `1` to `60`, and it applies to every such window. 15 is enough
 for a shared window; higher values spend power without being seen, since a
 paced window is drawn on no monitor. With no window using the rule, nothing is
 paced and the setting does nothing.
+
+## `lid_switch`
+
+Closing a laptop lid turns the built-in screen off and moves its windows to
+your other monitors. Opening it brings both back.
+
+```lua
+sweets.general({ lid_switch = "disable_panel" })
+```
+
+| Value | Effect |
+| --- | --- |
+| `"disable_panel"` | The built-in screen is disabled while the lid is shut |
+| `"none"` | The lid never changes your outputs |
+
+Built-in means the connector type, so eDP, LVDS, DSI and DPI screens are
+covered and nothing else is. A [monitor rule](/docs/configuration/monitors)
+that disables a screen still wins; the lid can only turn one off.
+
+<Callout>
+With no other monitor attached, the built-in screen stays on: a desktop with no
+screen at all would leave your windows nowhere to go. On most laptops the
+system suspends a moment later anyway.
+</Callout>
+
+A lid [switch binding](/docs/configuration/input-devices#sweetsbind_switch)
+still runs whichever value you choose. A laptop booted or resumed with the lid
+already shut starts with its screen off.
+
+## `power_key`
+
+Press the power key and the system powers off. `"compositor"` asks logind to
+leave the key alone, so your own binding runs instead.
+
+```lua
+sweets.general({ power_key = "compositor" })
+sweets.bind("XF86PowerOff", "spawn", { "veila", "lock" })
+```
+
+| Value | Effect |
+| --- | --- |
+| `"system"` | logind keeps the key and powers the machine off |
+| `"compositor"` | Sweets takes the key, so only your binding runs |
+
+<Callout>
+Bind `XF86PowerOff` before setting `"compositor"`, or the key does nothing.
+Sweets warns in its log when it is set with nothing bound.
+</Callout>
+
+With `"system"` a binding on `XF86PowerOff` still runs, and the machine powers
+off as well, so the two are rarely useful together.
+
+This needs logind and `systemd-inhibit`. Without them the key stays with the
+system and Sweets says so once in its log.
