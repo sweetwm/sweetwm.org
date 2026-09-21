@@ -27,7 +27,7 @@ sweets.input("name:ELAN", {
   accel_speed = -0.25,
   click_method = "clickfinger",
   tap_button_map = "lmr",
-  scroll_factor = 0.6,
+  scroll_factor = { horizontal = 0.4, vertical = 0.6 },
 })
 ```
 
@@ -48,7 +48,7 @@ and when a device connects.
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
-| `enabled` | boolean | `true` | `false` stops the device sending any input |
+| `enabled` | boolean or string | `true` | `false` stops the device sending any input; `"disabled_on_external_mouse"` stops it only while a mouse is plugged in |
 | `tap` | boolean | libinput | Tap to click |
 | `tap_drag` | boolean | libinput | Tap and drag |
 | `tap_drag_lock` | boolean | libinput | Tap-drag lock |
@@ -58,7 +58,7 @@ and when a device connects.
 | `scroll_method` | string | libinput | `"two_finger"`, `"edge"`, `"on_button_down"` or `"none"` |
 | `scroll_button` | string | libinput | Button held for `on_button_down`, such as `"BTN_MIDDLE"` |
 | `scroll_button_lock` | boolean | libinput | Click the scroll button once to start scrolling, again to stop |
-| `scroll_factor` | number | `1.0` | Scroll speed multiplier, `0.01` to `10.0` |
+| `scroll_factor` | number or table | `1.0` | Scroll speed multiplier, `0.01` to `10.0`, for both axes or per axis |
 | `left_handed` | boolean | libinput | Swap left and right buttons |
 | `middle_emulation` | boolean | libinput | Middle click from left+right |
 | `disable_while_typing` | boolean | libinput | Ignore the touchpad while typing |
@@ -96,6 +96,15 @@ With `scroll_button_lock`, you click the button once instead of holding it.
 [scroll bindings](/docs/configuration/mouse-bindings): one wheel notch still
 fires a binding once.
 
+A number scales both axes. A table scales the axes it names and leaves the
+other one alone, which is useful when a touchpad scrolls sideways too fast:
+
+```lua
+sweets.input("touchpad", {
+  scroll_factor = { horizontal = 0.4 },
+})
+```
+
 ## Turning a device off
 
 ```lua
@@ -104,6 +113,24 @@ sweets.input("name:SynPS/2 Synaptics TouchPad", { enabled = false })
 
 The device still appears in `sweets msg inputs`, so a reload with the block
 removed turns it back on.
+
+To turn the touchpad off only while a mouse is plugged in:
+
+```lua
+sweets.input("touchpad", { enabled = "disabled_on_external_mouse" })
+```
+
+libinput offers this mode on built-in touchpads. A device without it stays
+enabled and lists `enabled` in `unsupported_settings`.
+
+To turn a device off and on from the keyboard, bind `toggle_input` to an input
+selector:
+
+```lua
+sweets.bind("XF86TouchpadToggle", "toggle_input", "touchpad")
+```
+
+A second press restores the configured value, and so does any reload.
 
 <Callout type="warn">
   `enabled = false` in the global block or under `pointer` turns off every

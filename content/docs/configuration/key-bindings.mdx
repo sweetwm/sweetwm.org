@@ -98,6 +98,8 @@ sweets.bind("MOD+Q Q", "close")
 | `show_bindings` | — | [List the active bindings](#listing-your-bindings) |
 | `mode` | mode name | Switch to a [binding mode](/docs/configuration/binding-modes), or `"default"` to leave one |
 | `toggle_shortcuts_inhibit` | — | Toggle shortcut inhibition for the focused window |
+| `toggle_input` | input selector | [Turn a pointer device off and on](/docs/configuration/input#turning-a-device-off) |
+| `keyboard_layout` | `next`, `prev`, or `1`–`4` | [Switch the active keyboard layout](/docs/configuration/input-devices#switching-layout) |
 | `toggle_floating` | — | Tiled or floating |
 | `toggle_pin` | — | Keep the focused floating window on its monitor across every workspace |
 | `toggle_fullscreen` | — | Fullscreen |
@@ -396,9 +398,26 @@ they work straight from a laptop keyboard, but each needs its tool installed.
 | `XF86AudioNext` / `XF86AudioPrev` | Next / previous track | playerctl |
 | `XF86AudioStop` | Stop playback | playerctl |
 
-All of them set [`allow_when_locked`](#running-a-binding-while-locked), so they
-keep working on the lock screen. Rebind any key without that option to turn
-that off.
+`XF86TouchpadToggle` is bound too, to
+[turn the touchpad off and on](/docs/configuration/input#turning-a-device-off).
+
+All the spawning keys set
+[`allow_when_locked`](#running-a-binding-while-locked), so they keep working on
+the lock screen. Rebind any key without that option to turn that off.
+
+The installed file also carries commented recipes for the keyboard backlight,
+the lock key, the radio key and the power key, which not every laptop has.
+
+The power key is the one that needs more than a binding: logind powers the
+machine off on its own. Set
+[`general.power_key = "compositor"`](/docs/configuration/general#power_key) to
+take the key away from it.
+
+<Callout type="warn">
+  Some laptops report brightness keys from two devices at once, so one press
+  runs the binding twice and the backlight jumps by double the step. Run
+  `libinput debug-events` and press the key to see whether yours does.
+</Callout>
 
 <Callout type="info">
   Volume uses `wpctl` from PipeWire and WirePlumber. On PulseAudio, rebind to
