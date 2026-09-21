@@ -132,6 +132,49 @@ sweets.bind("XF86TouchpadToggle", "toggle_input", "touchpad")
 
 A second press restores the configured value, and so does any reload.
 
+## Touchpad swipe gestures
+
+Bind a physical touchpad swipe with `sweets.gesture`:
+
+```lua
+sweets.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+sweets.gesture({ fingers = 3, direction = "vertical", action = "scroll_strip" })
+sweets.gesture({ fingers = 4, direction = "up", action = "special_toggle" })
+sweets.gesture({ fingers = 4, direction = "down", action = "spawn", command = { "fuzzel" } })
+```
+
+`workspace` previews an adjacent numbered workspace one-to-one, then commits
+or returns at release. `scroll_strip` moves a scrolling layout with the fingers.
+Other key-binding actions are discrete: they run once when the swipe crosses
+the cancel ratio. `move_window` and `resize_window` are excluded because they
+require a pointer button grab. Use `argument` for an action argument; `spawn`
+also accepts `command`. Optional `mods = "MOD+Shift"` restricts a declaration.
+
+Direction can be `left`, `right`, `up`, `down`, `horizontal`, or `vertical`.
+After 16 units of movement it locks for the rest of the sequence. An exact
+direction takes precedence over an axis-wide declaration. An unmatched swipe
+is forwarded completely to the focused application.
+
+```lua
+sweets.gestures({
+  swipe_distance = 300,
+  cancel_ratio = 0.5,
+  min_speed_to_force = 30,
+  natural = true,
+})
+```
+
+| Field | Range | Default | Meaning |
+| --- | --- | --- | --- |
+| `swipe_distance` | 50–2000 | `300` | Travel that reaches full progress |
+| `cancel_ratio` | 0–1 | `0.5` | Progress that commits or fires |
+| `min_speed_to_force` | 0–100 | `30` | Release speed in units/ms that commits below the ratio |
+| `natural` | boolean | `true` | Left/up advances; strip content follows the fingers |
+
+Reloads affect the next swipe, not one already in progress. A swipe beginning
+during session lock, a pointer grab, shortcut inhibition, or a visible special
+workspace is never acted on. Compositor-owned swipes stay on their start output.
+
 <Callout type="warn">
   `enabled = false` in the global block or under `pointer` turns off every
   mouse and touchpad. Your keyboard still works, so you can fix the file and
