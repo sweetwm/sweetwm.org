@@ -20,6 +20,18 @@
     --color-fd-secondary: hsl(240deg, 21%, 15%);
 }
 
+/* Inline code shares the code block surface in dark mode; the default
+   --color-fd-muted reads too light next to it. */
+.dark .prose code:not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    background: var(--color-fd-card);
+}
+
+/* Inside tables the row surface is already dark, so keep the lighter muted
+   fill to separate the chips from the cell. */
+.dark .prose table code:not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    background: var(--color-fd-muted);
+}
+
 /* Floating content card + flat sidebar, mirroring the solar theme's layout
    but using the active (Catppuccin) palette. */
 @variant md {
