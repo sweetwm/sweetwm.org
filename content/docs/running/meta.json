@@ -1,6 +1,0 @@
-{
-  "title": "Running",
-  "icon": "Rocket",
-  "defaultOpen": true,
-  "pages": ["window-management", "protocol-support", "desktop-integration", "performance-diagnostics"]
-}

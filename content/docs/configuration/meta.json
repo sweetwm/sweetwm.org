@@ -1,7 +1,7 @@
 {
   "title": "Configuration",
   "icon": "Cog",
-  "defaultOpen": true,
+  "defaultOpen": false,
   "pages": [
     "basic-configuration",
     "splitting-config",
@@ -23,6 +23,7 @@
     "key-bindings",
     "mouse-bindings",
     "binding-modes",
-    "recent-windows"
+    "recent-windows",
+    "portals"
   ]
 }
