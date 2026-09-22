@@ -200,7 +200,7 @@ says it is pinned.
 | Field | Type | Effect |
 | --- | --- | --- |
 | `opacity` | number or table | Content opacity, one value or per state (`focused`, `unfocused`, `dragged`) |
-| `dim_inactive` | number | Darkening while another window holds focus; `0.0` disables it |
+| `dim_inactive` | number, colour, or `false` | Overlay while another window holds focus; a number is black at that alpha, and `false` clears an earlier rule |
 | `blur` | boolean | Force or suppress blur |
 | `blur_mode` | string | `"optimized"` or `"scene"` |
 | `border` | boolean or table | Override `sweets.border` for this window |
