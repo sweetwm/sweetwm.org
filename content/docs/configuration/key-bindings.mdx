@@ -123,6 +123,7 @@ sweets.bind("MOD+Q Q", "close")
 | `focus_urgent` | — | Focus the window that has been urgent the longest |
 | `recent_next`, `recent_previous` | — | Walk the held-modifier recent-windows switcher |
 | `focus_left/right/up/down` | — | Focus in a direction |
+| `focus_or_workspace_left/right/up/down` | — | Focus in a direction, then fall through to the adjacent workspace |
 | `focus_output_left/right/up/down` | — | Select an adjacent monitor |
 | `focus_output_next`, `focus_output_prev` | — | Select the next or previous monitor, wrapping |
 | `move_left/right/up/down` | — | Move the focused window in a direction |
@@ -131,6 +132,8 @@ sweets.bind("MOD+Q Q", "close")
 | `workspace` | `1`–`10` | Switch workspace |
 | `workspace_move` | `1`–`10` | Move the focused window to a workspace |
 | `workspace_previous` | — | Return this monitor to the workspace it showed before |
+| `workspace_relative_next`, `workspace_relative_prev` | — | Switch to the next or previous numbered workspace |
+| `workspace_move_relative_next`, `workspace_move_relative_prev` | — | Move the focused window to the relative workspace |
 
 Directional focus and movement look for a local target first; whether they
 continue onto the next monitor is set by `focus_cross_monitor` and
@@ -154,6 +157,14 @@ monitors, where a direction runs out at the edge.
 `workspace_back_and_forth`, but works whether or not that option is on: the
 option redirects a repeated number key, this is a key of its own. It does
 nothing on a monitor you have not switched away from yet.
+
+Relative workspace actions use `general.workspace_wrap` and
+`general.workspace_skip_empty`; relative moves also use
+`general.workspace_move_follow`. They still pass the resolved number through
+the ordinary workspace path, so a visible or pinned target selects its monitor.
+The `focus_or_workspace_*` family preserves ordinary directional focus,
+including monitor and off-axis fallbacks, and changes workspace only when that
+search has no target.
 
 ### Layout and resizing
 

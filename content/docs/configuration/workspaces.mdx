@@ -14,6 +14,8 @@ sweets.general({
   workspace_mode = "shared",
   workspace_count = 10,
   workspace_move_follow = false,
+  workspace_wrap = false,
+  workspace_skip_empty = false,
 })
 ```
 
@@ -22,6 +24,8 @@ sweets.general({
 | `workspace_mode` | `"shared"` | One set across all monitors, or one set per monitor |
 | `workspace_count` | `10` | Enable workspaces `1` through this number |
 | `workspace_move_follow` | `false` | Follow a window after moving it to another workspace |
+| `workspace_wrap` | `false` | Wrap relative navigation between the first and last workspace |
+| `workspace_skip_empty` | `false` | Pass over workspaces with no non-pinned windows |
 
 ## Pinning a workspace to a monitor
 
@@ -108,6 +112,26 @@ that is visible on another monitor selects that monitor rather than making a
 second copy.
 
 `workspace_move_follow` decides whether you follow the window you moved.
+
+Relative bindings need no number:
+
+```lua
+sweets.bind("MOD+Ctrl+Right", "workspace_relative_next")
+sweets.bind("MOD+Ctrl+Left", "workspace_relative_prev")
+sweets.bind("MOD+Ctrl+Shift+Right", "workspace_move_relative_next")
+sweets.bind("MOD+Ctrl+Shift+Left", "workspace_move_relative_prev")
+```
+
+They resolve from the workspace shown on the selected monitor, then use the
+same switch or move path as a numbered binding. A workspace already visible or
+pinned elsewhere therefore selects that monitor. `workspace_wrap` controls the
+ends of the range. `workspace_skip_empty` skips workspaces with no mapped,
+non-pinned windows; minimized windows still count.
+
+`focus_or_workspace_left/right/up/down` first uses ordinary directional focus,
+including `focus_cross_monitor` and an off-axis local window. It changes
+workspace only when there is no focus target, using previous for left/up and
+next for right/down.
 
 The same actions over IPC:
 
