@@ -145,6 +145,9 @@ for machine-readable output.
 | `column_width` | number | Scrolling column width, as `scrolling.column_width` |
 | `animation` | boolean | `false` stops this window animating |
 | `shortcuts_inhibit` | boolean | `false` refuses this window's shortcut inhibiting |
+| `maximize_requests` | boolean | `false` refuses client maximize and unmaximize requests |
+| `minimize_requests` | boolean | `false` refuses client minimize requests |
+| `fullscreen_requests` | boolean | `false` refuses client fullscreen and unfullscreen requests |
 
 Opening properties resolve once, before the window first appears. **A reload
 affects only new windows** — relaunch the application to test a change.
@@ -555,6 +558,40 @@ has focus, it was not asking in the first place.
 The window is told its request was declined. `toggle_shortcuts_inhibit` cannot
 grant it either, though it still switches an already-granted window off. To
 allow the window again, remove the rule and relaunch it.
+
+The three client-state request fields stop an application changing its own
+state after it opens:
+
+```lua
+sweets.window_rule({
+  app_id = "org.example.Game",
+  maximize_requests = false,
+  minimize_requests = false,
+  fullscreen_requests = false,
+})
+```
+
+Each omitted field, and `true`, allows that request. `false` covers both
+directions where the protocol has them: maximize and unmaximize, fullscreen
+and unfullscreen, and X11 minimize and unminimize. XDG has only a minimize
+hint. Your bindings and IPC commands remain authoritative and can still change
+all three states.
+
+These fields do not replace the opening-state fields. Use `maximized = false`
+or `fullscreen = false` to override what the application requested before its
+first map. The request fields govern later client-driven transitions. A
+refused XDG maximize or fullscreen transition is acknowledged with a configure
+carrying the state Sweets kept; minimize is a one-way hint with no state to
+acknowledge. X11 keeps the corresponding EWMH property unchanged.
+
+<Callout type="warning">
+  Refusing fullscreen is a compatibility choice. Video players usually remain
+  usable in a window, but some games assume fullscreen succeeded. Test the
+  application before keeping this rule.
+</Callout>
+
+All five opt-outs in this section are opening properties. A reload affects only
+new windows, so relaunch the application after changing one.
 
 ## Focus, state, and stacking
 
