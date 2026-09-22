@@ -86,11 +86,18 @@ instant change instead of a fade.
 -- Every window darkens slightly when it loses focus.
 sweets.window({ dim_inactive = 0.15 })
 
+-- Use a coloured overlay; its alpha is the strength.
+sweets.window_rule({ app_id = "foot", dim_inactive = "#30105066" })
+
 -- One window never darkens.
-sweets.window_rule({ app_id = "mpv", dim_inactive = 0.0 })
+sweets.window_rule({ app_id = "mpv", dim_inactive = false })
 ```
 
-Values are between `0.0` and `1.0`. `0.0` disables it, and is the default.
+A number between `0.0` and `1.0` draws black at that alpha, preserving the
+original form of this setting. A `#RRGGBB` or `#RRGGBBAA` colour controls both
+the hue and strength; the six-digit form is opaque. `0.0` and `false` disable
+the dim, and a later window rule can use `false` to clear an earlier rule.
+The default is no dim.
 
 Dimming is not the same as `opacity.unfocused`. Opacity shows the desktop
 through the window, which makes it harder to read. Dimming pushes the window
@@ -192,7 +199,7 @@ These fields are available in both `sweets.window_rule` and
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `opacity` | number or table | Content opacity, one value or per state |
-| `dim_inactive` | number | Darkening while another window holds focus; window rules only |
+| `dim_inactive` | number, colour, or `false` | Coloured overlay while another window holds focus; window rules only |
 | `blur` | boolean | Force or suppress blur for this window |
 | `blur_mode` | string | Override the global mode: `"optimized"` or `"scene"` |
 | `shadow` | boolean | Force or suppress the drop shadow; window rules only |

@@ -101,7 +101,10 @@ sweets.bind("MOD+Q Q", "close")
 | `toggle_input` | input selector | [Turn a pointer device off and on](/docs/configuration/input#turning-a-device-off) |
 | `keyboard_layout` | `next`, `prev`, or `1`–`4` | [Switch the active keyboard layout](/docs/configuration/input-devices#switching-layout) |
 | `toggle_floating` | — | Tiled or floating |
+| `toggle_all_floating` | — | Float every eligible window on the selected workspace, or tile them when all are floating |
+| `toggle_above`, `toggle_below` | — | Temporarily put the focused window above or below ordinary windows; reload restores its opening rule |
 | `toggle_pin` | — | Keep the focused floating window on its monitor across every workspace |
+| `monitor_power` | `on`, `off`, or `toggle` | Temporarily change power on the selected monitor |
 | `toggle_fullscreen` | — | Fullscreen |
 | `toggle_windowed_fullscreen` | — | Fullscreen without leaving the slot |
 | `toggle_maximize` | — | Maximized |
@@ -113,6 +116,15 @@ sweets.bind("MOD+Q Q", "close")
 | `resize_floating_grow_vertical`, `resize_floating_shrink_vertical` | — | Resize a floating window vertically |
 | `special_toggle` | name (optional) | Show or hide a special workspace; omit the name for `default` |
 | `special_move` | name (optional) | Move the focused window into a special workspace |
+
+`toggle_all_floating` leaves minimized, pinned, maximized, and fullscreen
+windows alone. It is a batch toggle, not a saved snapshot of the old mixture:
+when any eligible window is tiled, all eligible windows float; when all are
+floating, the next press tiles all of them through their remembered slots.
+
+`toggle_above` and `toggle_below` affect drawing and pointer hit testing
+together. Their override is temporary; every valid configuration reload clears
+it and restores the stacking class retained from the window's opening rules.
 
 ### Focus, movement, and workspaces
 

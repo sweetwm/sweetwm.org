@@ -245,6 +245,13 @@ apply when the connector returns.
 
 To turn a monitor off temporarily without changing the configuration:
 
+```lua
+sweets.bind("MOD+Ctrl+P", "monitor_power", "toggle")
+```
+
+The binding targets the selected monitor and accepts `on`, `off`, or `toggle`.
+To target a monitor by name instead, use IPC:
+
 ```bash
 sweets msg output-power DP-1 off
 sweets msg output-power DP-1 on
