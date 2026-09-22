@@ -176,6 +176,11 @@ sweets.bind("MOD+Shift+S", "special_move")
 
 sweets.bind("MOD+M", "special_toggle", "music")   -- a second, separate one
 sweets.bind("MOD+Shift+M", "special_move", "music")
+
+sweets.bind("MOD+grave", "special_toggle", "notes", {
+  spawn = { "foot", "--app-id", "sweets-notes" },
+  cooldown = 1000,
+})
 ```
 
 A name is 1 to 32 characters of ASCII letters, digits, `_` or `-`, and is
@@ -183,6 +188,18 @@ case-sensitive. Omitting it uses the built-in `default` name.
 
 Only one special workspace is shown at a time. Showing `music` hides whichever
 was up, so each name keeps its own windows.
+
+The `spawn` option belongs only to `special_toggle`. When `notes` holds no
+windows, Sweets shows it first and launches the direct argv command. The first
+ordinary window then opens there unless an explicit opening rule redirects it.
+Once any window belongs to `notes`—including a minimized one—the binding only
+shows or hides the workspace and does not launch again. Window rules cannot
+target special workspaces.
+
+Set a `cooldown` to rate-limit another press while a slow program starts. It
+does not reserve the scratchpad for one client: any ordinary window that maps
+while the empty workspace is active follows the same placement policy. A launch
+failure is logged and leaves the empty overlay visible so you can retry.
 
 You can have up to 16. One keeps its windows for as long as it holds any, even
 if you remove its binding; once the last window leaves, a workspace your
