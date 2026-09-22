@@ -4,17 +4,36 @@ description: A held-modifier switcher over the windows you actually used
 icon: History
 ---
 
-Hold a modifier and step through your windows, most recently used first, across
-every workspace and monitor. Letting the modifier go focuses the selection.
+Hold a modifier and step through your windows, most recently used first. Letting
+the modifier go focuses the selection.
 
 ```lua
-sweets.bind("Alt+Tab", "recent_next")
-sweets.bind("Alt+Shift+Tab", "recent_previous")
+sweets.bind("Alt+Tab", "recent_next", "workspace")
+sweets.bind("Alt+Shift+Tab", "recent_previous", "workspace")
 ```
 
 `recent_next` selects the runner-up first, so a quick tap swaps the two windows
 you were using. Each further press moves the selection, and the walk wraps.
 `recent_previous` walks the other way.
+
+## Scope
+
+Each action accepts an optional scope:
+
+| Scope | Windows offered |
+| --- | --- |
+| `workspace` | The selected workspace, including a pinned window carried onto it |
+| `monitor` | Every numbered workspace owned by the selected monitor |
+| `all` | Every workspace and monitor, including hidden special workspaces |
+
+`all` is the default, so existing bindings without an argument keep their
+behavior. A hidden populated workspace remains part of its monitor scope in
+both shared and per-monitor workspace modes. A special workspace belongs to a
+monitor only while it is shown there.
+
+The scope is resolved when the switcher opens. Changing focus or pressing a
+binding with another scope while the walk is open does not rebuild its frozen
+list.
 
 The switcher stays open while any modifier from the chord is still held.
 Releasing the `Shift` of `Alt+Shift+Tab` does not end an `Alt` walk.
