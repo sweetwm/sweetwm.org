@@ -274,6 +274,7 @@ The options table also takes these keys:
 | Option | Values | Default | Effect |
 |---|---|---|---|
 | `repeating` | `true`, `false` | `false` | Runs the binding again while its key is held. |
+| `on` | `"press"`, `"release"` | `"press"` | Runs a single-key binding when pressed or tapped and released. |
 | `cooldown` | `0`–`5000` ms | `0` | Smallest gap between two runs. |
 | `description` | text, up to 128 bytes | none | The label shown in the [bindings list](#listing-your-bindings). |
 | `spawn` | argv table | none | Show an empty `special_toggle` workspace and launch its first window. |
@@ -285,6 +286,7 @@ sweets.bind("XF86AudioRaiseVolume", "spawn", {
 
 sweets.bind("MOD+Ctrl+r", "cycle_column_width", { cooldown = 120 })
 sweets.bind("MOD+d", "spawn", { "fuzzel" }, { description = "Launcher" })
+sweets.bind("Super_L", "spawn", { "fuzzel" }, { on = "release" })
 ```
 
 A held binding repeats at your
@@ -299,6 +301,10 @@ turns it off. Only a single key can repeat; a key sequence rejects the option.
 
 A press during the cooldown does nothing and does not reach the application.
 The shipped configuration repeats the volume and brightness keys.
+
+`on = "release"` fires only if you release that key without pressing another
+key, clicking, or scrolling in between. Both the press and release still reach
+the focused app. It accepts one key and cannot be combined with `repeating`.
 
 ## Replacing and removing bindings
 
