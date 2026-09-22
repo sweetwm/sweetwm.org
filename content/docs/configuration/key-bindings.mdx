@@ -185,7 +185,9 @@ search has no target.
 | --- | --- | --- |
 | `layout` | layout name | Select `tile`, `monocle`, `centered`, `grid`, `columns`, `deck`, `dwindle`, or `scrolling` |
 | `cycle_layout`, `cycle_layout_reverse` | — | Step through the layout cycle |
-| `reset_layout`, `reset_all_layouts` | — | Restore layout proportions |
+| `reset_layout`, `reset_all_layouts` | — | Restore layout proportions and runtime gap overrides |
+| `gaps_grow`, `gaps_shrink` | optional `inner` or `outer` | Adjust the selected workspace by `layout.gaps_step`; defaults to `inner` |
+| `toggle_gaps` | — | Hide or restore the selected workspace's gaps |
 | `cycle_master_position`, `cycle_master_position_reverse` | — | Rotate the master position, or the scrolling strip's direction |
 | `swap_with_master` | — | Swap the focused tiled window with the master slot |
 | `rotate_next`, `rotate_prev` | — | Roll the tiled order so the next or previous window becomes master |
