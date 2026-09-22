@@ -18,6 +18,7 @@ sweets.layout({
   new_window = "master",
   reorder_ratio = 0.3,
   floating_step = 50,
+  gaps_step = 5,
   cycle = { "tile", "monocle", "centered", "grid", "columns", "deck", "dwindle", "scrolling" },
   struts = { left = 48, right = 48 },
 })
@@ -32,6 +33,7 @@ sweets.layout({
 | `new_window` | string | `"master"` | Insert new tiled windows at `"master"` or `"stack"` |
 | `reorder_ratio` | number | `0.3` | Drag depth needed to reorder, `0.1` to `0.9` |
 | `floating_step` | integer | `50` | Keyboard floating move and resize step, `1` to `1024` |
+| `gaps_step` | integer | `5` | Runtime inner or outer gap adjustment, `1` to `4096` |
 | `cycle` | array | all layouts | Order used by the layout-cycle actions |
 | `struts` | integer or table | `0` | Margin no window may claim, `0` to `4096` per edge |
 
@@ -424,11 +426,12 @@ sweets.bind("MOD+U", "reset_layout")
 sweets.bind("MOD+Shift+U", "reset_all_layouts")
 ```
 
-`reset_layout` restores the active layout's proportions, master count, and orientation on the
-visible workspace from the latest configured values, and equalizes window
+`reset_layout` restores the active layout's proportions, master count, orientation, and runtime
+gap override on the visible workspace from the latest configured values, and equalizes window
 weights. On `scrolling` it returns every column to `column_width` and even
 heights. `reset_all_layouts` does the same everywhere. Neither changes the
-selected layout, window order, focus, or floating geometry. Monocle is a no-op.
+selected layout, window order, focus, or floating geometry. Monocle clears a
+runtime gap override and otherwise remains a no-op.
 
 ## `sweets.layout_style`
 
@@ -494,6 +497,14 @@ The installed configuration enables `smart`. A window presented edge-to-edge by
 smart gaps is also square — the configured rounding returns with the margin.
 Monocle counts as one visible window. Floating windows get no gaps and are not
 counted; fullscreen uses the whole output.
+
+Use `gaps_grow` and `gaps_shrink` to adjust the selected workspace temporarily.
+They change `inner` by default; pass `"outer"` to change all four outer sides
+together. Each press moves by `layout.gaps_step`, clamps at `0` and `4096`, and
+starts from the currently resolved global, monitor, workspace, and layout-style
+value. `toggle_gaps` hides both inner and outer gaps and restores the exact
+runtime adjustment on the next press. `reset_layout` and every accepted reload
+clear these temporary overrides without changing the stored configuration.
 
 ## `sweets.border`
 
