@@ -18,7 +18,9 @@ sweets.bind_scroll("MOD+ScrollUp", "focus_prev", { cooldown = 150 })
 Modifiers, actions, arguments, `allow_when_locked`, and `sweets.unbind` all
 work exactly as they do for
 [key bindings](/docs/configuration/key-bindings). A mouse or scroll binding is
-always one combination — there are no pointer sequences.
+always one combination — there are no pointer sequences. `allow_inhibiting`
+is keyboard-only and is rejected here; shortcut inhibition does not affect
+pointer bindings.
 
 ## Button and scroll names
 
