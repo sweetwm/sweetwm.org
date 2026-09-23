@@ -209,6 +209,7 @@ search has no target.
 | `cycle_master_position`, `cycle_master_position_reverse` | — | Rotate the master position, or the scrolling strip's direction |
 | `swap_with_master` | — | Swap the focused tiled window with the master slot |
 | `rotate_next`, `rotate_prev` | — | Roll the tiled order so the next or previous window becomes master |
+| `move_next`, `move_prev` | — | Swap the focused tile with its next or previous tiled-order neighbour, wrapping |
 | `focus_master` | — | Focus the master slot, or its stack from the master |
 | `add_master`, `remove_master` | — | Put one more or one fewer window in the master area |
 | `consume_or_expel_left`, `consume_or_expel_right` | — | Scrolling: stack into the neighbouring column, or leave a column |
@@ -228,6 +229,18 @@ swaps with the master you focused most recently. Floating windows are unaffected
 `rotate_next` and `rotate_prev` roll the whole stack by one instead of swapping
 two windows, and leave focus where it is. A minimized window keeps its place in
 the order. On a scrolling workspace they roll whole columns along the strip.
+
+`move_next` and `move_prev` swap only the focused tiled window with the
+next or previous participating tile in layout order, wrapping at either end.
+They keep focus on that window. On a scrolling workspace they swap whole
+columns and keep minimized members with their columns. Floating and covering
+windows, and a workspace with only one tile or column, do nothing. Unlike
+`rotate_next`, the other order positions remain in place.
+
+```lua
+sweets.bind("MOD+Alt+J", "move_next")
+sweets.bind("MOD+Alt+K", "move_prev")
+```
 
 `focus_master` jumps to the master slot from anywhere in the stack. From the
 master it focuses the stack member you used most recently, so the same key
