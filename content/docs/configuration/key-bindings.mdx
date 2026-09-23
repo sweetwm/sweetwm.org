@@ -103,6 +103,7 @@ sweets.bind("MOD+Q Q", "close")
 | `toggle_floating` | — | Tiled or floating |
 | `toggle_all_floating` | — | Float every eligible window on the selected workspace, or tile them when all are floating |
 | `toggle_above`, `toggle_below` | — | Temporarily put the focused window above or below ordinary windows; reload restores its opening rule |
+| `toggle_opacity` | — | Make the focused window fully opaque until pressed again or the configuration reloads |
 | `toggle_pin` | — | Keep the focused floating window on its monitor across every workspace |
 | `monitor_power` | `on`, `off`, or `toggle` | Temporarily change power on the selected monitor |
 | `toggle_fullscreen` | — | Fullscreen |
@@ -125,6 +126,12 @@ floating, the next press tiles all of them through their remembered slots.
 `toggle_above` and `toggle_below` affect drawing and pointer hit testing
 together. Their override is temporary; every valid configuration reload clears
 it and restores the stacking class retained from the window's opening rules.
+
+`toggle_opacity` makes the focused window fully opaque, including while it is
+being dragged. Press it again to use the window's configured opacity. A valid
+reload also clears the override. The opacity change uses
+`animations.window_opacity`; unfocused dimming remains separate. An already
+opaque window is unchanged.
 
 ### Focus, movement, and workspaces
 
