@@ -16,6 +16,7 @@ sweets.general({
   workspace_back_and_forth = false,
   workspace_wrap = false,
   workspace_skip_empty = false,
+  primary_selection = true,
   focus_cross_monitor = true,
   move_cross_monitor = true,
   drag_center_cursor = true,
@@ -35,6 +36,7 @@ sweets.general({
 | `workspace_back_and_forth` | boolean | `false` | Re-selecting the workspace you are on returns to the previous one |
 | `workspace_wrap` | boolean | `false` | Relative workspace actions wrap between the first and last number |
 | `workspace_skip_empty` | boolean | `false` | Relative workspace actions pass over empty workspaces |
+| `primary_selection` | boolean | `true` | Carry primary selection between Wayland applications and XWayland |
 | `focus_cross_monitor` | boolean | `true` | Directional focus may continue onto the next monitor |
 | `move_cross_monitor` | boolean | `true` | Directional moves may continue onto the next monitor |
 | `drag_center_cursor` | boolean | `true` | Center a tiled window under the pointer when a `MOD`+drag starts |
@@ -51,6 +53,16 @@ sweets.general({
 Omitted fields keep their installed value. The installed configuration sets
 `background = "#12121c"` and `insert_hint = false`, and leaves the rest at the
 defaults above.
+
+## Primary selection
+
+Set `primary_selection = false` to stop Sweets from carrying selected text
+between applications for middle-click paste. The setting applies to Wayland
+clients that connect after startup or a reload; clients already connected keep
+the protocol they received. The XWayland `PRIMARY` bridge changes on reload,
+though two X11 applications can still paste between each other. Clipboard
+managers with data-control access and application-local paste features are
+unaffected.
 
 ## `mod_key`
 

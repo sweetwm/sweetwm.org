@@ -502,14 +502,25 @@ as the application responds again.
 
 Games, virtual machines, and remote-desktop clients can ask to receive
 shortcuts themselves. While such a window has focus, your bindings go to it
-instead.
+instead. Set `allow_inhibiting = false` on selected keyboard bindings to keep
+them with Sweets:
+
+```lua
+sweets.bind("MOD+1", "workspace", 1, { allow_inhibiting = false })
+```
+
+That key's press and release are consumed, so the client never receives it.
+The default is `true`. The option is rejected on mouse or scroll bindings,
+which shortcut inhibition does not affect, and with `on = "release"`, which
+forwards both edges. It is separate from `allow_when_locked`.
 
 `toggle_shortcuts_inhibit` stays with the compositor, and the built-in
 `MOD+Escape` is the escape hatch. If you remove it, bind that action to
 something else.
 
-A sequence cannot start while inhibition is active unless one of its branches
-reaches `toggle_shortcuts_inhibit`. Virtual-terminal switching always stays
+A sequence can start while inhibition is active only if a branch reaches an
+exempt action. A shared prefix is consumed; choosing a non-exempt branch
+cancels the sequence and consumes that key too. Virtual-terminal switching always stays
 with the compositor, and no binding runs while the session is locked.
 
 ## Reload
