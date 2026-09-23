@@ -87,6 +87,13 @@ follows windows that open alongside existing ones.
 Hides the cursor after an automatic move only. Moving the mouse, clicking, or
 scrolling brings it back.
 
+## Client pointer warp
+
+Apps using `wp_pointer_warp_v1` can move the cursor within their focused
+surface. Sweets accepts a valid pointer-enter serial and keeps the cursor
+within the surface and active monitor. A session lock, compositor drag, pointer
+lock, or confinement region can block the request. No setting is required.
+
 ## Hot corners
 
 Use `sweets.hot_corner` to run a binding action when a physical pointer enters
