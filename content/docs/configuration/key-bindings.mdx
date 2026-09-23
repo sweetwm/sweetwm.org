@@ -148,8 +148,10 @@ opaque window is unchanged.
 | `move_left/right/up/down` | — | Move the focused window in a direction |
 | `move_output_left/right/up/down` | — | Move it to an adjacent monitor |
 | `move_output_next`, `move_output_prev` | — | Move it to the next or previous monitor, wrapping |
-| `workspace` | `1`–`10` | Switch workspace |
+| `workspace` | `1`–`10` | Switch workspace; its `spawn` option can launch on an empty target |
 | `workspace_move` | `1`–`10` | Move the focused window to a workspace |
+| `workspace_empty` | — | Switch to the first empty workspace on the selected monitor |
+| `workspace_move_empty` | — | Move the focused window to that empty workspace |
 | `workspace_previous` | — | Return this monitor to the workspace it showed before |
 | `workspace_relative_next`, `workspace_relative_prev` | — | Switch to the next or previous numbered workspace |
 | `workspace_move_relative_next`, `workspace_move_relative_prev` | — | Move the focused window to the relative workspace |
@@ -182,6 +184,15 @@ Relative workspace actions use `general.workspace_wrap` and
 `general.workspace_skip_empty`; relative moves also use
 `general.workspace_move_follow`. They still pass the resolved number through
 the ordinary workspace path, so a visible or pinned target selects its monitor.
+`workspace_empty` and `workspace_move_empty` select the lowest available
+workspace on the selected monitor. Minimized windows count as occupants;
+pinned windows do not. A workspace already shown or pinned to another monitor
+is skipped. An already selected empty target is a no-op. A numbered `workspace`
+binding with `spawn` launches only when its requested target remains selected
+and empty; use `cooldown` while an application starts. With
+`general.spawn_origin_placement` enabled, its first window opens there unless
+an opening rule specifies a different workspace.
+
 The `focus_or_workspace_*` family preserves ordinary directional focus,
 including monitor and off-axis fallbacks, and changes workspace only when that
 search has no target.
@@ -284,7 +295,7 @@ The options table also takes these keys:
 | `on` | `"press"`, `"release"` | `"press"` | Runs a single-key binding when pressed or tapped and released. |
 | `cooldown` | `0`–`5000` ms | `0` | Smallest gap between two runs. |
 | `description` | text, up to 128 bytes | none | The label shown in the [bindings list](#listing-your-bindings). |
-| `spawn` | argv table | none | Show an empty `special_toggle` workspace and launch its first window. |
+| `spawn` | argv table | none | Launch on an empty `special_toggle` or numbered `workspace` target. |
 
 ```lua
 sweets.bind("XF86AudioRaiseVolume", "spawn", {

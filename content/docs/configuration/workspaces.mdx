@@ -128,6 +128,38 @@ pinned elsewhere therefore selects that monitor. `workspace_wrap` controls the
 ends of the range. `workspace_skip_empty` skips workspaces with no mapped,
 non-pinned windows; minimized windows still count.
 
+To open the first free workspace on the selected monitor, bind the empty
+workspace actions:
+
+```lua
+sweets.bind("MOD+N", "workspace_empty")
+sweets.bind("MOD+Shift+N", "workspace_move_empty")
+```
+
+They choose the lowest enabled number with no mapped, non-pinned windows;
+minimized windows count. A workspace visible or pinned to another connected
+monitor is skipped. In `per_monitor` mode, the search uses the selected
+monitor's workspace identities. When the lowest empty workspace is already
+shown, the action does nothing. `workspace_move_empty` obeys
+`workspace_move_follow`. Neither action uses `workspace_wrap`,
+`workspace_skip_empty`, or `workspace_back_and_forth`.
+
+A numbered binding may launch an application after selecting its empty target:
+
+```lua
+sweets.bind("MOD+2", "workspace", 2, {
+  spawn = { "firefox" },
+  cooldown = 1000,
+})
+```
+
+The command runs only while the requested workspace is selected and has no
+mapped, non-pinned windows. A repeated press can launch again before a slow
+client maps, so set a cooldown. With `spawn_origin_placement = true`, the
+launch token places its first window on that workspace; an opening window
+rule can override it. Disabling spawn-origin placement uses ordinary opening
+placement.
+
 `focus_or_workspace_left/right/up/down` first uses ordinary directional focus,
 including `focus_cross_monitor` and an off-axis local window. It changes
 workspace only when there is no focus target, using previous for left/up and
@@ -189,7 +221,7 @@ case-sensitive. Omitting it uses the built-in `default` name.
 Only one special workspace is shown at a time. Showing `music` hides whichever
 was up, so each name keeps its own windows.
 
-The `spawn` option belongs only to `special_toggle`. When `notes` holds no
+On `special_toggle`, the `spawn` option launches into the named scratchpad. When `notes` holds no
 windows, Sweets shows it first and launches the direct argv command. The first
 ordinary window then opens there unless an explicit opening rule redirects it.
 Once any window belongs to `notes`—including a minimized one—the binding only
