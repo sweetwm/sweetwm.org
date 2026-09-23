@@ -86,3 +86,36 @@ follows windows that open alongside existing ones.
 
 Hides the cursor after an automatic move only. Moving the mouse, clicking, or
 scrolling brings it back.
+
+## Hot corners
+
+Use `sweets.hot_corner` to run a binding action when a physical pointer enters
+an output corner:
+
+```lua
+sweets.hot_corner("top-left", "special_toggle", "notes")
+sweets.hot_corner("bottom-right", "spawn", { "fuzzel" }, { size = 4 })
+```
+
+The corners are `top-left`, `top-right`, `bottom-right`, and `bottom-left`.
+`size` defaults to 8 logical pixels and accepts 1 through 256. The optional
+`monitor` selects a connector name or a `{ make, model, serial }` identity,
+using the same syntax as [monitor rules](/docs/configuration/monitors). Without
+it, the corner applies to every enabled, powered output. Set `fullscreen = true`
+to allow the action while that output shows a real fullscreen window; the
+default is `false`. For an action without an argument, pass `nil` before options:
+
+```lua
+sweets.hot_corner("top-right", "workspace_relative_next", nil, {
+  monitor = "DP-1",
+  fullscreen = true,
+})
+```
+
+A corner runs once on entry. Move out and back in to run it again. Pointer
+motion while locked, paused, dragging, or grabbed does not run it. Virtual
+pointer motion and automatic cursor movement do not run it either. A reload
+while the pointer is already in a corner waits for an exit and re-entry.
+Declarations append across configuration layers, up to 64 total; no corner is
+configured by default. Use any binding action except `move_window` and
+`resize_window`, which need a held pointer-button grab.
