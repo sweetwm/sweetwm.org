@@ -355,6 +355,8 @@ The protocol is feature-frozen for panels and automation. Correctness fixes,
 hardening, and better diagnostics continue; a new request, action, or event
 category needs a deliberate version change.
 
+Version 40 adds `pointer` and `anchored_offset` positions to the typed
+`window-rule` policy snapshot. Older IPC clients receive `unsupported_version`.
 Version 39 adds a mapped-window ID list to each numbered workspace and the
 `pointer` query. The list includes minimized windows and a pinned window on
 the one workspace its output shows. `output: null` on a pointer result means
@@ -386,18 +388,18 @@ the protocol version, and Sweets refuses any other with `unsupported_version`.
 Run `sweets msg version` to read the version your compositor speaks.
 
 ```json
-{"version": 39,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version": 39,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version": 39,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"frame","target":"DP-2"}]}}}
-{"version": 39,"id":10,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
-{"version": 39,"id":11,"request":"pointer"}
+{"version": 40,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version": 40,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version": 40,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"frame","target":"DP-2"}]}}}
+{"version": 40,"id":10,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
+{"version": 40,"id":11,"request":"pointer"}
 ```
 
 Responses echo your request ID:
 
 ```json
-{"version": 39,"id":10,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
-{"version": 39,"id":11,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version": 40,"id":10,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
+{"version": 40,"id":11,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 Error codes are `invalid_frame`, `invalid_request`, `unsupported_version`,

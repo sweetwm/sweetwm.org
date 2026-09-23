@@ -476,7 +476,7 @@ Rules cannot target the special workspace.
 
 Each component is read the same way:
 
-- `0` to `1` — a fraction of the work area. Exactly `1` means the full width or
+- Above `0` through `1` — a fraction of the work area. Exactly `1` means the full width or
   height, not one pixel.
 - Above `1` — logical pixels, up to `16384`.
 
@@ -495,6 +495,15 @@ bottom-left  bottom  bottom-right
 ```lua
 sweets.window_rule({ app_id = "mpv", size = { 960, 540 }, position = { 40, 0.1 } })
 ```
+
+For an inset from an anchor, use `position = { anchor = "bottom-right", x = 32, y = 32 }`.
+Offsets move inward from each edge; at `center`, positive offsets move right and
+down. Offsets accept zero and the same work-area fractions or logical pixels as
+size. `position = "pointer"` centers the window on the pointer at opening. If
+no input pointer has moved yet, or the pointer is on another output, Sweets
+uses the center of the opening output instead. Pointer placement is clamped
+inside that output's work area. These rules apply when a new window opens;
+editing them does not move an existing window.
 
 Client minimum and maximum hints are respected, and oversized geometry is
 clamped into the work area. Combined with `maximized` or `fullscreen`, `size`
