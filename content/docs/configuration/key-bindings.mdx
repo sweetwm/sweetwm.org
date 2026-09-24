@@ -146,7 +146,7 @@ opaque window is unchanged.
 | `focus_next`, `focus_prev` | — | Cycle focus in the workspace |
 | `focus_last` | — | Return to the previously focused window in the workspace |
 | `focus_urgent` | — | Focus the window that has been urgent the longest |
-| `recent_next`, `recent_previous` | `workspace`, `monitor`, or `all` (optional) | Walk the held-modifier recent-windows switcher in that scope; the default is `all` |
+| `recent_next`, `recent_previous` | scope string or `{ scope = "all", filter = "app_id" }` (optional) | Walk the held-modifier recent-windows switcher; the default scope is `all` |
 | `focus_left/right/up/down` | — | Focus in a direction |
 | `focus_or_workspace_left/right/up/down` | — | Focus in a direction, then fall through to the adjacent workspace |
 | `focus_output_left/right/up/down` | — | Select an adjacent monitor |
