@@ -16,6 +16,25 @@ sweets.bind("Alt+Shift+Tab", "recent_previous", "workspace")
 you were using. Each further press moves the selection, and the walk wraps.
 `recent_previous` walks the other way.
 
+To walk only windows of the focused application:
+
+```lua
+sweets.bind("Alt+grave", "recent_next", { scope = "all", filter = "app_id" })
+sweets.bind("Alt+Shift+grave", "recent_previous", { scope = "all", filter = "app_id" })
+```
+
+The filter compares the full application ID (X11 class for X11 windows) when
+the walk opens. It refuses if the focused window has no application ID or if
+fewer than two windows match. The filtered list stays fixed until the walk
+closes. An options-only table after the action retains its binding-options
+meaning.
+
+While the switcher is open, physical Escape cancels without changing focus.
+Physical Return or keypad Enter commits the selected window immediately.
+These presses and their releases are consumed before bindings or clients see
+them, including an Alt+Escape or Alt+Return binding. Virtual-keyboard keys do
+not use this physical-key path.
+
 ## Scope
 
 Each action accepts an optional scope:
@@ -91,7 +110,7 @@ none.
 ## When it refuses
 
 The switcher will not open while the session is locked, while a pointer grab is
-active, or while a workspace is sliding on the selected monitor. It closes
+active, while a keyboard grab is active, or while a workspace is sliding on the selected monitor. It closes
 without changing focus if the session locks, a client grabs your shortcuts, a
 binding mode changes, the session pauses, or you reload with a changed
 `sweets.recent_windows`.
