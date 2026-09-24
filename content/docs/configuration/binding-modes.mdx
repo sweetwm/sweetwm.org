@@ -1,11 +1,12 @@
 ---
 title: Binding Modes
-description: A named binding set that replaces the global one until you leave it
+description: A named binding set with optional shared global shortcuts
 icon: Layers
 ---
 
 `sweets.mode(name, function)` declares a named binding set. The `mode` action
-switches to it, and it replaces the global bindings until you leave.
+switches to it. Ordinary global bindings pause until you leave; bindings
+marked `all_modes = true` stay active.
 
 ```lua
 sweets.mode("resize", function()
@@ -27,6 +28,26 @@ be called `default`, and `mode "default"` always means "go back".
 
 Modes do not nest. A mode's bindings may only name `default`, so you always
 enter from the global set and leave back to it.
+
+## Shared bindings
+
+Use `all_modes = true` on a binding in the default set when it should work
+inside every mode. The shipped volume, media, and brightness keys use it.
+
+```lua
+sweets.bind("XF86AudioMute", "spawn", {
+  "wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle",
+}, { all_modes = true, allow_when_locked = true })
+```
+
+A binding inside a mode takes precedence when it uses the same trigger.
+`sweets.unbind` inside a mode removes an inherited binding there; unbinding
+it in a later default-set layer removes it everywhere. The active set in
+`sweets msg binds` and the bindings overlay includes shared bindings.
+A mode body cannot declare `all_modes`, even as `false`. A shared binding
+with a `mode` action can only return to `default`, since modes do not nest.
+If a shared key conflicts with a sequence in one mode, configuration loading
+reports that mode.
 
 ## Every mode must have a way out
 

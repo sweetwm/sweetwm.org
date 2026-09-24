@@ -52,6 +52,12 @@ Modifiers must match exactly, so an extra held modifier prevents a match. Caps
 Lock and Num Lock are ignored, and Latin-letter bindings stay put when you
 switch keyboard layouts.
 
+Set `all_modes = true` on a default binding to keep it active in named
+[binding modes](/docs/configuration/binding-modes). The shipped volume, media,
+and brightness bindings use it. A mode can override or unbind the same trigger.
+The option is invalid inside a mode body, and a shared `mode` action can only
+return to `default`.
+
 ## Multi-step sequences
 
 Separate steps with a space. Each step has its own modifiers:
@@ -305,6 +311,7 @@ The options table also takes these keys:
 | Option | Values | Default | Effect |
 |---|---|---|---|
 | `repeating` | `true`, `false` | `false` | Runs the binding again while its key is held. |
+| `all_modes` | `true`, `false` | `false` | Makes a default-set binding active in every named mode. |
 | `on` | `"press"`, `"release"` | `"press"` | Runs a single-key binding when pressed or tapped and released. |
 | `cooldown` | `0`–`5000` ms | `0` | Smallest gap between two runs. |
 | `description` | text, up to 128 bytes | none | The label shown in the [bindings list](#listing-your-bindings). |
