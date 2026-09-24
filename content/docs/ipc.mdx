@@ -274,7 +274,8 @@ sweets msg quit
 
 `reset-binding-mode` returns to the global bindings from a
 [binding mode](/docs/configuration/binding-modes). It cannot select a mode, so
-it is only ever a way out.
+it is only ever a way out. `sweets msg quit` exits immediately; the three-second
+confirmation applies to bindings only.
 
 Everything else about outputs and input stays configuration-owned; IPC exposes
 no arbitrary mutation or command execution.

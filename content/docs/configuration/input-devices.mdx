@@ -29,6 +29,7 @@ sweets.keyboard({
 | `options` | string | XKB default | Comma-separated XKB options; `""` clears them |
 | `model` | string | XKB default | Usually `pc105` |
 | `rules` | string | XKB default | Usually `evdev` |
+| `track_layout` | `"global"` or `"window"` | `"global"` | Remember the active layout for each window |
 
 For a faster backspace, try `repeat_rate = 50` with `repeat_delay = 250`.
 
@@ -54,6 +55,20 @@ action while a non-Latin layout is active.
 
 XKB compiles at most four layouts and drops any after the fourth, so an index
 above `4` is rejected.
+
+To keep separate layouts in different windows, set `track_layout = "window"`:
+
+```lua
+sweets.keyboard({ layout = "us,lv", track_layout = "window" })
+sweets.bind("MOD+space", "keyboard_layout", "next")
+```
+
+New windows start in the first layout. Focusing a window restores its last
+layout, including changes made by an XKB group-switch option. The default,
+`"global"`, keeps the active layout across focus changes. Layer surfaces and
+the lock screen use the current layout without their own saved layout.
+Changing `track_layout` on reload resets saved layouts; a keymap with fewer
+groups clamps a saved group when its window next receives focus.
 
 <Callout type="warn">
   A `keyboard_layout` binding does not work on the lock screen. Use an XKB

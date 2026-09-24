@@ -98,7 +98,7 @@ sweets.bind("MOD+Q Q", "close")
 | `spawn` | argv table | Launch a program |
 | `close` | — | Ask the focused window to close |
 | `force_close` | — | [End the focused window's application](#force-close) |
-| `quit` | — | Stop Sweets |
+| `quit` | — or `"now"` | Show a confirmation notice; a second quit binding within three seconds exits. `"now"` exits immediately |
 | `reload` | — | Reload the configuration |
 | `dismiss_error` | — | Hide the config-error bar |
 | `show_bindings` | — | [List the active bindings](#listing-your-bindings) |
@@ -374,6 +374,17 @@ Up to 256 bindings are kept. Any duplicate, ambiguous prefix, unknown action,
 or wrong argument rejects the whole configuration and keeps the previous
 bindings.
 
+A quit binding confirms by default. The notice appears on every monitor and
+names the binding you pressed. Any quit binding pressed again within three
+seconds exits; a timeout, an accepted reload, a binding mode change, or
+session lock clears the confirmation. To make one binding exit immediately, use:
+
+```lua
+sweets.bind("MOD+Ctrl+Shift+Q", "quit", "now")
+```
+
+`sweets msg quit` exits immediately for scripts.
+
 ## Default bindings
 
 Sweets always starts from a small built-in map, which works even with no
@@ -383,7 +394,7 @@ configuration at all:
 | --- | --- |
 | `MOD+Return` | Spawn `foot` |
 | `MOD+Q` | Close the focused window |
-| `MOD+Shift+Q` | Quit Sweets |
+| `MOD+Shift+Q` | Show a quit notice; press again within three seconds to exit |
 | `MOD+Shift+R` | Reload the configuration |
 | `MOD+Shift+E` | Dismiss the config-error bar |
 | `MOD+Escape` | Toggle shortcut inhibition |
