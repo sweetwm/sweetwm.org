@@ -135,6 +135,7 @@ for machine-readable output.
 | `focus` | boolean | `false` suppresses automatic focus |
 | `size` | table | Floating size, `{ width, height }` |
 | `min_size`, `max_size` | table | Size bounds, `{ width, height }` |
+| `keep_aspect_ratio` | boolean | Preserve the starting ratio during floating resize |
 | `position` | string or table | Floating anchor or `{ x, y }` |
 | `maximized` | boolean | Start maximized |
 | `fullscreen` | boolean | Start fullscreen |
@@ -474,6 +475,24 @@ sweets.window_rule({ app_id = "org.example.Editor", transient = true, workspace 
 Rules cannot target the special workspace.
 
 ## Floating size and position
+
+To keep a floating window's ratio while dragging or using the keyboard resize
+actions, set `keep_aspect_ratio = true` in an opening rule. It is resolved when
+the window opens, so relaunch the application after changing the rule.
+Pointer side drags grow the other axis about its centre; corners follow the
+larger relative movement. Only the driving edge snaps. Client and rule size
+bounds win when they conflict with the ratio. Tiled windows are unaffected.
+
+```lua
+sweets.window_rule({ app_id = "sweets-aspect-demo", floating = true, keep_aspect_ratio = true })
+sweets.window_rule({ app_id = "sweets-aspect-control", floating = true })
+```
+
+To see the difference, reload configuration and launch `foot -a sweets-aspect-demo`
+and `foot -a sweets-aspect-control`. Resize each with `MOD`+right drag, moving
+mostly horizontally. The demo changes height along with width; the control
+keeps its height. Chromium video Picture-in-Picture windows already constrain
+their own aspect ratio, so they are a poor test for this rule.
 
 `size` and `position` apply to floating windows and imply `floating = true`.
 

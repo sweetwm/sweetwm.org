@@ -43,6 +43,13 @@ started them, so they work only on a mouse binding.
 | `move_window` | Move the window under the pointer |
 | `resize_window` | Resize it from the pointer's quadrant |
 
+Pass `"keep_aspect"` as the third argument to preserve the window's starting
+ratio for that drag, even without a matching window rule:
+
+```lua
+sweets.bind_mouse("MOD+Shift+BTN_RIGHT", "resize_window", "keep_aspect")
+```
+
 The first two lines of the example above are Sweets' defaults, so an
 unconfigured session already drags and resizes. Rebind them to swap the
 buttons, or remove a gesture entirely:
