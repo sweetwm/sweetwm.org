@@ -532,13 +532,23 @@ sweets.border({
 | `unfocused` | string or table | `"#333338"` | Unfocused color |
 | `urgent` | string or table | `"#F7768E"` | Unfocused window asking for attention |
 | `unresponsive` | string or table | `"#E0AF68"` | Window that [stopped responding](/docs/configuration/key-bindings#force-close) |
+| `captured` | string or table | absent | Window selected by a live window capture session |
+| `pinned` | string or table | absent | Pinned window when it is not focused or urgent |
+| `above` | string or table | absent | Above-stacked window when higher states do not apply |
 
 The installed configuration uses `width = 4`. Colors take `#RRGGBB` or
 `#RRGGBBAA`.
 
+The paint order is unresponsive, captured, focused, urgent, pinned, above,
+unfocused. An absent optional paint falls through. `captured` follows a live
+window capture session. Output sharing does not mark every window. The border
+is a visual cue: borderless windows show no cue, and window capture excludes
+the compositor border. Use `window_rule.block_out_from` to exclude content
+from capture.
+
 ### Gradients
 
-Any of the four colors can be a table of 1 to 8 color stops instead of one
+Any border paint can be a table of 1 to 8 color stops instead of one
 string, with an optional `angle`:
 
 ```lua
