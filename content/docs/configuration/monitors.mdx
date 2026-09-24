@@ -4,9 +4,11 @@ description: Modes, refresh rate, scale, position, transform, adaptive sync, and
 icon: Monitor
 ---
 
-`sweets.monitor(name, { ... })` configures one output. Name it by connector, or
-by what the monitor reports about itself. Any monitor you do not list uses its
-preferred mode, scale `1`, no transform, and automatic placement.
+`sweets.monitor(name, { ... })` configures an output by connector or by what
+the monitor reports about itself. Use `"*"` as a fallback for every output
+without a matching connector or description rule. With no matching rule, an
+output uses its preferred mode, scale `1`, no transform, and automatic
+placement.
 
 ```lua
 sweets.monitor("DP-1", {
@@ -89,9 +91,25 @@ the three-letter manufacturer code from the monitor's EDID, so Dell reports
   configure one of them; name `make` and `model` to configure both.
 </Callout>
 
-A connector rule wins over a description rule for the same monitor. Between two
-description rules, the first one declared wins. A rule that matches no
-connected monitor is not an error, but Sweets logs a warning naming it.
+### Fallback for unconfigured monitors
+
+```lua
+sweets.monitor("*", { scale = "auto", mode = "highest_refresh" })
+```
+
+A connector rule wins over a description rule, and both win over `"*"`,
+regardless of declaration order. Between two description rules, the first
+declared wins. The fallback applies independently to every remaining output.
+It can set `mode`, `refresh_hz`, `scale`, `transform`, `adaptive_sync`,
+`rgb_range`, `background`, `gaps`, `border`, `window`, and `struts`. It cannot
+set `position`, `enabled`, or `focus_at_startup`, even to `false`. Placement
+remains automatic, and unknown outputs remain enabled. One fallback rule is
+allowed per configuration layer; a later layer replaces the whole earlier
+rule. The native and nested backends use it; headless ignores monitor rules.
+
+Sweets logs each fallback resolution separately. An unused fallback produces
+no warning. A connector or description rule that matches no connected monitor
+is not an error, but Sweets logs a warning naming it.
 
 ## Mode and refresh rate
 
@@ -358,7 +376,9 @@ overlap, or hardware without a running compositor.
 ```lua
 sweets.workspace(1, { monitor = "eDP-1" })
 sweets.workspace(4, { monitor = "DP-1" })
+sweets.workspace(2, { monitor = { make = "DEL", serial = "123" } })
 ```
 
-Pins survive a disconnect and reclaim the monitor when it returns. See
+Pins survive a disconnect and reclaim the monitor when it returns, even on a
+different connector when described by EDID. See
 [Workspaces](/docs/configuration/workspaces).
