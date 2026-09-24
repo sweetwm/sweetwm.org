@@ -53,7 +53,7 @@ If IPC cannot be established, Sweets still starts.
 | --- | --- |
 | `version` | Compositor and IPC versions, capabilities, limits |
 | `outputs` / `output ID` | Connectors, modes, geometry, power, scale, transform, VRR |
-| `workspaces` / `workspace NUMBER [OUTPUT_ID]` | Workspaces with output, active state, layout, master position, mapped window IDs |
+| `workspaces` / `workspace NUMBER [OUTPUT_ID]` | Workspaces with output, display name, active and urgent states, layout, master position, mapped window IDs |
 | `pointer` | Global logical coordinates and containing output, if any |
 | `special-workspace` | Every special workspace: name, visibility, host output, and window IDs |
 | `windows` / `window ID` | Window identity, workspace, output, focus, state, icon |
@@ -102,7 +102,7 @@ SUPER+CTRL+x             spawn foot -e htop  System monitor
 
 Release bindings show `(release)` after the trigger. With `--json`, each
 binding also reports `on` (`press` or `release`), `allow_when_locked`,
-`repeating`, and `cooldown_ms`. Name a mode to list it while another
+`allow_inhibiting`, `all_modes`, `repeating`, and `cooldown_ms`. Name a mode to list it while another
 set is active, or `default` for the default set.
 
 <Callout type="info">
@@ -355,6 +355,11 @@ The protocol is feature-frozen for panels and automation. Correctness fixes,
 hardening, and better diagnostics continue; a new request, action, or event
 category needs a deliberate version change.
 
+Version 41 adds workspace names and urgency, and reports `allow_inhibiting`
+and `all_modes` in `binds`. The `window-rule` monitor policy now uses a tagged
+selector such as `{"kind":"connector","connector":"DP-1"}`; a description
+variant is reserved for monitor identity rules. Name and urgency changes use
+the existing workspace event. A v40 frame receives `unsupported_version`.
 Version 40 adds `pointer` and `anchored_offset` positions to the typed
 `window-rule` policy snapshot. Older IPC clients receive `unsupported_version`.
 Version 39 adds a mapped-window ID list to each numbered workspace and the
@@ -388,18 +393,18 @@ the protocol version, and Sweets refuses any other with `unsupported_version`.
 Run `sweets msg version` to read the version your compositor speaks.
 
 ```json
-{"version": 40,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version": 40,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version": 40,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"frame","target":"DP-2"}]}}}
-{"version": 40,"id":10,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
-{"version": 40,"id":11,"request":"pointer"}
+{"version": 41,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version": 41,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version": 41,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"frame","target":"DP-2"}]}}}
+{"version": 41,"id":10,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
+{"version": 41,"id":11,"request":"pointer"}
 ```
 
 Responses echo your request ID:
 
 ```json
-{"version": 40,"id":10,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
-{"version": 40,"id":11,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version": 41,"id":10,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
+{"version": 41,"id":11,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 Error codes are `invalid_frame`, `invalid_request`, `unsupported_version`,

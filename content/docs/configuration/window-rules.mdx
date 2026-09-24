@@ -129,7 +129,7 @@ for machine-readable output.
 | Field | Type | Effect |
 | --- | --- | --- |
 | `workspace` | integer | Open on workspace `1` to `10` |
-| `monitor` | string | Open on that monitor's visible workspace |
+| `monitor` | string or description table | Open on that monitor's visible workspace |
 | `floating` | boolean | Force floating or force tiling |
 | `pin` | boolean | Keep the window on its monitor across every workspace |
 | `focus` | boolean | `false` suppresses automatic focus |
@@ -455,8 +455,11 @@ from the second. Installed rules run first, then yours, in include order.
 ## Placement
 
 `workspace` picks a numbered workspace, which may be hidden. `monitor` picks
-whatever workspace that monitor currently shows. Find connector names with
-`sweets msg outputs`. One rule cannot use both.
+whatever workspace that monitor currently shows. Give a connector name or a
+table such as `{ make = "DEL", serial = "123" }`, using the identity fields
+from `sweets msg outputs`. Every named field must match. If identical panels
+match, the first connector in name order wins; add `serial` to select one.
+One rule cannot use both `workspace` and `monitor`.
 
 If the monitor is not connected, the window opens normally and
 `sweets msg window-rule` reports `monitor_unavailable`.
