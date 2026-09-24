@@ -233,7 +233,8 @@ sweets.window_rule({
 
 `border` overrides [`sweets.border`](/docs/configuration/layout#sweetsborder)
 for the windows a rule matches. `false` removes the border; a table sets any of
-`width`, `focused`, `unfocused`, `urgent`, and `unresponsive`.
+`width`, `focused`, `unfocused`, `urgent`, `unresponsive`, `captured`,
+`pinned`, and `above`.
 
 ```lua
 -- A colour you cannot miss on the window holding your passwords.
@@ -256,6 +257,13 @@ Each field is independent: a rule naming only `focused` leaves the other states
 as the global policy set them. Colours take the same value as `sweets.border` —
 one `#RRGGBB` or `#RRGGBBAA` string, or a list of up to eight stops with an
 optional `angle`.
+
+The paint order is unresponsive, captured, focused, urgent, pinned, above,
+unfocused. Optional paints that are absent fall through. `captured` follows a
+live window capture session, including one selected through a supported portal
+window chooser. Output sharing does not mark every window. This border is only
+a visual cue: a borderless window has no cue, and window capture does not include
+the compositor border. Use `block_out_from` to exclude content from capture.
 
 `width` wins over both `sweets.border.width` and any
 [`layout_style`](/docs/configuration/layouts) width. A later rule replaces an
