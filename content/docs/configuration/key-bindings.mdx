@@ -24,12 +24,14 @@ which take the same actions and options.
 
 ## Key specifications
 
-Zero or more modifiers and one XKB keysym, joined with `+`:
+Zero or more modifiers and one XKB keysym or physical XKB keycode, joined with `+`:
 
 ```text
 MOD+Shift+Return
 Ctrl+Alt+Delete
 XF86AudioMute
+MOD+code:51
+AltGr+Return
 ```
 
 | Modifier | Meaning |
@@ -39,18 +41,27 @@ XF86AudioMute
 | `Shift` | Shift |
 | `Alt` | Alt |
 | `Super` | Logo / Windows key |
+| `AltGr`, `ISO_Level3_Shift`, `Mod5` | XKB level 3 |
+| `ISO_Level5_Shift` | XKB level 5 |
 
 Names are case-insensitive, and `Control`, `Mod1`, `Logo`, `Mod4`, and `Win`
 also work. Do not combine `MOD` with the modifier it stands for —
-`MOD+Super+Q` is invalid while `mod_key = "SUPER"`.
+`MOD+Super+Q` is invalid while `mod_key = "SUPER"`. `mod_key` accepts
+`Super` or `Alt`; the level modifiers must be named explicitly.
 
 Key names are XKB keysyms such as `q`, `Return`, `Escape`, `space`, `equal`,
 `KP_Add`, or `XF86AudioRaiseVolume`. `q` and `Q` are the same key; add `Shift`
-when you mean Shift.
+when you mean Shift. `code:N` matches XKB keycode `N` (8 through 255)
+regardless of the symbol produced by the active layout. Read the XKB code in
+`wev`; it is the raw evdev code plus eight. If a keycode and keysym binding
+both match a press with the same modifiers, the keycode binding wins.
 
 Modifiers must match exactly, so an extra held modifier prevents a match. Caps
 Lock and Num Lock are ignored, and Latin-letter bindings stay put when you
-switch keyboard layouts.
+switch keyboard layouts. Level-3 and level-5 modifiers are included in this
+exact comparison. A keysym binding with either level modifier still names the
+key by its level-one symbol, such as `AltGr+h`, even when the key types a
+different symbol while that modifier is held.
 
 Set `all_modes = true` on a default binding to keep it active in named
 [binding modes](/docs/configuration/binding-modes). The shipped volume, media,
