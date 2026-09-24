@@ -555,7 +555,7 @@ sweets.window_rule({ app_id = "org.gnome.Nautilus", scroll_factor = { vertical =
 The setting also covers the window's popups. Reloading it affects newly opened
 windows. Virtual pointer and nested input are unscaled.
 
-## Opting a window out
+## Window animation styles and opt-outs
 
 `animation = false` stops one window animating when it opens, closes, or
 minimizes.
@@ -563,12 +563,26 @@ minimizes.
 ```lua
 -- A password prompt should just appear.
 sweets.window_rule({ app_id = "gcr-prompter", animation = false })
+
+-- Change one window's entrance while leaving the other families global.
+sweets.window_rule({ app_id = "dropdown", animation = {
+    open = { type = "slide", direction = "down", duration = 260 },
+    minimize = false,
+} })
 ```
+
+`animation` accepts `true`, `false`, or a table with `open`, `close`, and
+`minimize`. Each family accepts `false` or a style table with `type`, `scale`,
+`direction`, `distance`, `duration`, and `curve`. Style fields use the same
+values and limits as the corresponding global animation family. Unspecified
+fields keep the global value. Matching rules overlay style fields in declaration
+order; a later `animation = true` clears earlier overrides. The rule is chosen
+when the window first maps and remains attached to that window.
 
 Moving and resizing are not covered. A relayout moves every affected window on
 one shared clock, so excluding one would leave it jumping while its neighbours
-travel. The rule removes only that window's own animation; its neighbours still
-reflow normally around it.
+travel. With `animation = false`, the rule removes only that window's own
+animation; its neighbours still reflow normally around it.
 
 `shortcuts_inhibit = false` refuses that window's requests to take over the
 keyboard, so your bindings keep working while it has focus.
