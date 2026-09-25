@@ -12,6 +12,7 @@ layout and appearance.
 ```lua
 sweets.general({
   workspace_mode = "shared",
+  workspace_shown_elsewhere = "select",
   workspace_count = 10,
   workspace_move_follow = false,
   workspace_wrap = false,
@@ -22,6 +23,7 @@ sweets.general({
 | Field | Default | Description |
 | --- | --- | --- |
 | `workspace_mode` | `"shared"` | One set across all monitors, or one set per monitor |
+| `workspace_shown_elsewhere` | `"select"` | Select a workspace's current monitor, or `"swap"` it onto the selected one |
 | `workspace_count` | `10` | Enable workspaces `1` through this number |
 | `workspace_move_follow` | `false` | Follow a window after moving it to another workspace |
 | `workspace_wrap` | `false` | Wrap relative navigation between the first and last workspace |
@@ -57,6 +59,12 @@ their output currently shows. Special workspaces remain separate.
 **In `shared` mode**, a pinned workspace returns to its monitor whenever that
 monitor is connected. Switching to it selects that monitor, and moving a window
 there sends it to that monitor.
+
+Set `workspace_shown_elsewhere = "swap"` to bring a visible, unpinned workspace
+from another monitor to the selected one when you press its number key. The
+workspaces exchange monitors. Pinned windows stay with their monitor; a pinned
+workspace never moves. The special workspace overlay is left alone, and an
+exchange is refused while it covers the selected monitor.
 
 **In `per_monitor` mode**, every monitor normally has its own copy of each
 number. A pin makes one monitor the owner, and existing same-number contents
@@ -123,9 +131,9 @@ sweets.bind("MOD+0", "workspace", 10)
 sweets.bind("MOD+Shift+0", "workspace_move", 10)
 ```
 
-The installed configuration already provides these. Switching to a workspace
-that is visible on another monitor selects that monitor rather than making a
-second copy.
+The installed configuration already provides these. By default, switching to
+a workspace visible on another monitor selects that monitor. With
+`workspace_shown_elsewhere = "swap"`, it exchanges the two monitors' workspaces.
 
 `workspace_move_follow` decides whether you follow the window you moved.
 
@@ -139,8 +147,10 @@ sweets.bind("MOD+Ctrl+Shift+Left", "workspace_move_relative_prev")
 ```
 
 They resolve from the workspace shown on the selected monitor, then use the
-same switch or move path as a numbered binding. A workspace already visible or
-pinned elsewhere therefore selects that monitor. `workspace_wrap` controls the
+same switch or move path as a numbered binding. By default, a workspace
+already visible or pinned elsewhere selects that monitor; with
+`workspace_shown_elsewhere = "swap"`, a visible, unpinned target exchanges
+workspaces with the selected monitor. `workspace_wrap` controls the
 ends of the range. `workspace_skip_empty` skips workspaces with no mapped,
 non-pinned windows; minimized windows still count.
 
@@ -241,8 +251,8 @@ On `special_toggle`, the `spawn` option launches into the named scratchpad. When
 windows, Sweets shows it first and launches the direct argv command. The first
 ordinary window then opens there unless an explicit opening rule redirects it.
 Once any window belongs to `notes`—including a minimized one—the binding only
-shows or hides the workspace and does not launch again. Window rules cannot
-target special workspaces.
+shows or hides the workspace and does not launch again. A window rule can also
+put an application into a named scratchpad while it is hidden.
 
 Set a `cooldown` to rate-limit another press while a slow program starts. It
 does not reserve the scratchpad for one client: any ordinary window that maps

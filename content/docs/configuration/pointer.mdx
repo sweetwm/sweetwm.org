@@ -102,7 +102,11 @@ an output corner:
 ```lua
 sweets.hot_corner("top-left", "special_toggle", "notes")
 sweets.hot_corner("bottom-right", "spawn", { "fuzzel" }, { size = 4 })
+sweets.hot_corner("top-right", { { "toggle_floating" }, { "center_window" } }, { size = 12 })
 ```
+
+A corner also accepts the bounded action list used by key bindings. Its
+options table follows the list directly, without a `nil` placeholder.
 
 The corners are `top-left`, `top-right`, `bottom-right`, and `bottom-left`.
 `size` defaults to 8 logical pixels and accepts 1 through 256. The optional
