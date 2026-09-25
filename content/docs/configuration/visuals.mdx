@@ -112,6 +112,33 @@ windows do.
 
 `animations.window_opacity` crossfades the dim along with the opacity step.
 
+## Modal dialog parents
+
+```lua
+sweets.window({ modal_parent = { dim = "#00000066", focus = "dialog" } })
+```
+
+`modal_parent.dim` darkens a parent while a mapped modal dialog names it as its
+parent. It accepts the same values as `dim_inactive`, and defaults to `false`.
+When both apply, the stronger dim wins. `animations.window_opacity` fades the
+change as the dialog opens or closes.
+
+`modal_parent.focus = "dialog"` redirects an explicit click or activation of
+the parent to the modal dialog. The default is `"parent"`. Minimized or
+layout-hidden dialogs are not selected. If the dialog is on another workspace,
+Sweets switches to it. Pointer hover focus keeps its existing behavior.
+This controls keyboard focus; clicks still reach the parent window.
+Focus cycling skips a parent that would redirect straight back to its dialog.
+
+XDG clients must set both an `xdg_toplevel` parent and the `xdg-dialog-v1`
+modal hint. XWayland clients must set `WM_TRANSIENT_FOR` and
+`_NET_WM_STATE_MODAL`. A non-modal child has no effect. The dialog must be a
+separate window: an in-window dialog, such as GNOME Text Editor's save-changes
+confirmation, has no child toplevel for Sweets to detect or dim. Geany's
+native Wayland dialog is a separate GTK 3 window, but it does not send the
+`xdg-dialog-v1` modal hint; Geany under XWayland can use the supported X11
+parent and modal hints.
+
 ## Window shadows
 
 `sweets.shadow` draws a drop shadow behind managed windows. It is off by
