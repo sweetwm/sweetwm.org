@@ -18,6 +18,26 @@ sweets.bind("MOD+B f", "spawn", { "firefox" })
 Only `spawn`, `workspace`, `workspace_move`, `layout`, and `mode` take a third
 argument.
 
+To run several actions from one binding, use a list of one through eight
+action entries. Each entry has a name and its optional argument:
+
+```lua
+sweets.bind("MOD+Alt+F", {
+  { "toggle_floating" },
+  { "center_window" },
+}, { description = "Float and centre" })
+```
+
+The list runs in order. Each member uses the usual typed action validation.
+`move_window` and `resize_window` cannot be members because they start a held
+pointer grab; `quit` and `mode` must be last. Binding options such as repeat,
+release, cooldown, and description apply to the whole list. A list cannot use
+`allow_when_locked` or the `spawn` binding option. If one action is refused,
+later members still run. Two actions that change window or workspace geometry
+may complete in separate presentation rounds. The bindings overlay shows the
+list, and `sweets msg binds` reports `action = "actions"` with bounded argument
+text naming its members.
+
 Mouse buttons and scroll directions use
 [`sweets.bind_mouse` and `sweets.bind_scroll`](/docs/configuration/mouse-bindings),
 which take the same actions and options.
@@ -162,6 +182,8 @@ opaque window is unchanged.
 | `focus_or_workspace_left/right/up/down` | — | Focus in a direction, then fall through to the adjacent workspace |
 | `focus_output_left/right/up/down` | — | Select an adjacent monitor |
 | `focus_output_next`, `focus_output_prev` | — | Select the next or previous monitor, wrapping |
+| `workspace_swap_output_left/right/up/down` | — | Exchange this monitor's workspace with an adjacent monitor's in shared mode |
+| `workspace_swap_output_next`, `workspace_swap_output_prev` | — | Exchange with the next or previous monitor, wrapping, in shared mode |
 | `move_left/right/up/down` | — | Move the focused window in a direction |
 | `move_output_left/right/up/down` | — | Move it to an adjacent monitor |
 | `move_output_next`, `move_output_prev` | — | Move it to the next or previous monitor, wrapping |
@@ -200,7 +222,8 @@ nothing on a monitor you have not switched away from yet.
 Relative workspace actions use `general.workspace_wrap` and
 `general.workspace_skip_empty`; relative moves also use
 `general.workspace_move_follow`. They still pass the resolved number through
-the ordinary workspace path, so a visible or pinned target selects its monitor.
+the ordinary workspace path: a pinned target selects its monitor, while a
+visible, unpinned target follows `workspace_shown_elsewhere`.
 `workspace_empty` and `workspace_move_empty` select the lowest available
 workspace on the selected monitor. Minimized windows count as occupants;
 pinned windows do not. A workspace already shown or pinned to another monitor

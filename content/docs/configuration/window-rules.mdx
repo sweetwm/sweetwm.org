@@ -130,6 +130,7 @@ for machine-readable output.
 | --- | --- | --- |
 | `workspace` | integer | Open on workspace `1` to `10` |
 | `monitor` | string or description table | Open on that monitor's visible workspace |
+| `special` | string | Open in a named special workspace |
 | `floating` | boolean | Force floating or force tiling |
 | `pin` | boolean | Keep the window on its monitor across every workspace |
 | `focus` | boolean | `false` suppresses automatic focus |
@@ -480,7 +481,16 @@ A generic rule does not pull a transient window away from its parent. Add a
 sweets.window_rule({ app_id = "org.example.Editor", transient = true, workspace = 3 })
 ```
 
-Rules cannot target the special workspace.
+Use `special` to open a window in a named scratchpad without showing it:
+
+```lua
+sweets.window_rule({ app_id = "spotify", special = "music" })
+```
+
+When `music` is hidden, the window stays hidden and does not take focus. Show it
+with `special_toggle`. The name follows the same rules as other special names.
+Transients stay with their parent. A rule may name only one of `workspace`,
+`monitor`, or `special`.
 
 ## Floating size and position
 
@@ -710,6 +720,7 @@ stay square until that changes back.
 ## Invalid combinations
 
 - `workspace` with `monitor`
+- `special` with `workspace`, `monitor`, or `pin = true`
 - `floating = false` with `size` or `position`
 - `maximized = true` with `fullscreen = true`
 - `min_size` larger than `max_size` in the same rule

@@ -11,6 +11,7 @@ sweets.general({
   background = "#12121c",
   mod_key = "SUPER",
   workspace_mode = "shared",
+  workspace_shown_elsewhere = "select",
   workspace_count = 10,
   workspace_move_follow = false,
   workspace_back_and_forth = false,
@@ -31,6 +32,7 @@ sweets.general({
 | `background` | string | `"#06080A"` | Clear color behind windows, `#RRGGBB` or `#RRGGBBAA` |
 | `mod_key` | string | `"SUPER"` | What `MOD` means in bindings: `"SUPER"` or `"ALT"` |
 | `workspace_mode` | string | `"shared"` | One workspace set globally, or one per monitor |
+| `workspace_shown_elsewhere` | string | `"select"` | Select the monitor showing a requested workspace, or `"swap"` to bring it to this monitor |
 | `workspace_count` | integer | `10` | Usable workspaces, `1` to `10` |
 | `workspace_move_follow` | boolean | `false` | Follow a window after moving it to another workspace |
 | `workspace_back_and_forth` | boolean | `false` | Re-selecting the workspace you are on returns to the previous one |
@@ -93,6 +95,12 @@ the selected monitor in both modes.
 
 Changing the mode on reload keeps your windows. `per_monitor` creates the
 missing workspaces; `shared` merges equal numbers.
+
+With `workspace_shown_elsewhere = "swap"`, a numbered workspace action exchanges
+the requested visible workspace with the one on the selected monitor. A pinned
+target still selects its owner, and a swap that would move a pinned workspace
+is refused. This policy refuses in `per_monitor` mode. The exchange waits for
+both monitors' windows to resize and has no workspace slide.
 
 ## `workspace_count`
 

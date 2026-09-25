@@ -149,6 +149,10 @@ Other key-binding actions are discrete: they run once when the swipe crosses
 the cancel ratio. `move_window` and `resize_window` are excluded because they
 require a pointer button grab. Use `argument` for an action argument; `spawn`
 also accepts `command`. Optional `mods = "MOD+Shift"` restricts a declaration.
+For several discrete actions, set `action` to a bounded action list and put
+arguments inside its entries. Omit the gesture's `argument` and `command`
+fields. The continuous `workspace` and `scroll_strip` gestures stay single
+actions.
 
 Direction can be `left`, `right`, `up`, `down`, `horizontal`, or `vertical`.
 After 16 units of movement it locks for the rest of the sequence. An exact
