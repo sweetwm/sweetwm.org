@@ -49,6 +49,7 @@ sweets.general({
 | `spawn_origin_timeout` | integer | `30` | Seconds a launched app has to open its window, `1` to `600` |
 | `lid_switch` | string | `"disable_panel"` | What closing a laptop lid does to the built-in screen |
 | `power_key` | string | `"system"` | Who acts on the power key |
+| `lock_restart` | direct argv table | unset | Restart a crashed screen locker, at most three launches per locked period; leave unset if the locker supervises itself |
 
 Omitted fields keep their installed value. The installed configuration sets
 `background = "#12121c"` and `insert_hint = false`, and leaves the rest at the
