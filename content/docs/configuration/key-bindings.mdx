@@ -15,8 +15,7 @@ sweets.bind("MOD+Ctrl+Right", "focus_output_right")
 sweets.bind("MOD+B f", "spawn", { "firefox" })
 ```
 
-Only `spawn`, `workspace`, `workspace_move`, `layout`, and `mode` take a third
-argument.
+The action tables below list which actions take an argument.
 
 To run several actions from one binding, use a list of one through eight
 action entries. Each entry has a name and its optional argument:
@@ -40,7 +39,24 @@ text naming its members.
 
 Mouse buttons and scroll directions use
 [`sweets.bind_mouse` and `sweets.bind_scroll`](/docs/configuration/mouse-bindings),
-which take the same actions and options.
+which accept the same general actions. `noop` is keyboard-only.
+
+## Consume a key
+
+Use `noop` to consume a key without running a command or changing window focus:
+
+```lua
+sweets.bind("F7", "noop")
+```
+
+The application receives neither the press nor the release. `sweets.unbind("F7")`
+instead removes the binding and lets the key reach the application. A mode-local
+`noop` can block a shared binding while keeping its key consumed.
+
+`noop` supports press-triggered keyboard bindings only, including key sequences.
+It cannot use `on = "release"` or `allow_when_locked`, or appear in mouse,
+scroll, gesture, or hot-corner actions. In a keyboard action list, later members
+still run. Normal shortcut inhibition applies.
 
 ## Key specifications
 
@@ -126,6 +142,7 @@ sweets.bind("MOD+Q Q", "close")
 
 | Action | Argument | Result |
 | --- | --- | --- |
+| `noop` | — | Consume a press-triggered keyboard binding |
 | `spawn` | argv table | Launch a program |
 | `close` | — | Ask the focused window to close |
 | `force_close` | — | [End the focused window's application](#force-close) |
@@ -181,6 +198,7 @@ opaque window is unchanged.
 | `focus_left/right/up/down` | — | Focus in a direction |
 | `focus_or_workspace_left/right/up/down` | — | Focus in a direction, then fall through to the adjacent workspace |
 | `focus_output_left/right/up/down` | — | Select an adjacent monitor |
+| `focus_output` | connector string or description table | Select a named monitor |
 | `focus_output_next`, `focus_output_prev` | — | Select the next or previous monitor, wrapping |
 | `workspace_swap_output_left/right/up/down` | — | Exchange this monitor's workspace with an adjacent monitor's in shared mode |
 | `workspace_swap_output_next`, `workspace_swap_output_prev` | — | Exchange with the next or previous monitor, wrapping, in shared mode |
@@ -236,6 +254,24 @@ an opening rule specifies a different workspace.
 The `focus_or_workspace_*` family preserves ordinary directional focus,
 including monitor and off-axis fallbacks, and changes workspace only when that
 search has no target.
+
+#### Select a named monitor
+
+`focus_output` selects a monitor by connector name or by its identity from
+`sweets msg outputs`.
+
+```lua
+sweets.bind("MOD+F8", "focus_output", "DP-1")
+sweets.bind("MOD+F9", "focus_output", { make = "DEL", serial = "ABC123" })
+```
+
+A description accepts `make`, `model`, and `serial`; supply at least one.
+Every supplied field must match exactly. If several enabled monitors match,
+the first connector in name order wins.
+
+Missing, disabled, powered-off, and already-selected monitors leave focus unchanged.
+The fallback `*` is not accepted. An active special workspace follows focus to
+the selected monitor; ordinary windows stay on their workspaces.
 
 ### Layout and resizing
 

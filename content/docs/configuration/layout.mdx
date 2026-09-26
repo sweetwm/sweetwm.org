@@ -623,11 +623,12 @@ crossfade it.
 
 ## `sweets.special`
 
-Configures the dimmer behind the private special workspaces.
+Configures the dimmer and optional desktop blur behind the private special workspaces.
 
 ```lua
 sweets.special({
   dim = "#000000A6",
+  blur = false,
 })
 
 sweets.bind("MOD+S", "special_toggle")
@@ -639,6 +640,13 @@ sweets.bind("MOD+M", "special_toggle", "music")
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `dim` | string | `"#000000A6"` | Dimmer color; the alpha sets the strength |
+| `blur` | boolean | `false` | Blur the desktop on the special workspace's monitor, behind its dimmer and windows |
+
+Set `blur = true` and enable [`sweets.blur`](/docs/configuration/visuals#backdrop-blur) to use it.
+This uses scene blur so ordinary windows behind the overlay are blurred, even
+when the global blur mode is `"optimized"`. It follows the overlay's show/hide
+animation and uses the global blur strength and color controls. Full-monitor
+scene blur can be costly on a busy or high refresh desktop.
 
 `special_toggle` shows or hides one on the selected monitor. `special_move`
 sends the focused window there without revealing it. Both take an optional
