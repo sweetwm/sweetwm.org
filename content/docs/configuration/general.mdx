@@ -10,6 +10,7 @@ icon: SlidersHorizontal
 sweets.general({
   background = "#12121c",
   mod_key = "SUPER",
+  -- mod_key_nested = "ALT",
   workspace_mode = "shared",
   workspace_shown_elsewhere = "select",
   workspace_count = 10,
@@ -31,6 +32,7 @@ sweets.general({
 | --- | --- | --- | --- |
 | `background` | string | `"#06080A"` | Clear color behind windows, `#RRGGBB` or `#RRGGBBAA` |
 | `mod_key` | string | `"SUPER"` | What `MOD` means in bindings: `"SUPER"` or `"ALT"` |
+| `mod_key_nested` | string | unset | Optional `MOD` override on the nested backend: `"SUPER"` or `"ALT"` |
 | `workspace_mode` | string | `"shared"` | One workspace set globally, or one per monitor |
 | `workspace_shown_elsewhere` | string | `"select"` | Select the monitor showing a requested workspace, or `"swap"` to bring it to this monitor |
 | `workspace_count` | integer | `10` | Usable workspaces, `1` to `10` |
@@ -77,6 +79,15 @@ sweets.bind("MOD+Return", "spawn", "foot")  -- Alt+Return
 
 Explicit `Ctrl`, `Shift`, `Alt`, and `Super` in a binding are unaffected. See
 [Key bindings](/docs/configuration/key-bindings).
+
+Set `mod_key_nested = "ALT"` to use Alt for `MOD` only while running with
+`SWEETS_BACKEND=nested`. Native and headless sessions continue to use `mod_key`.
+The override applies to keyboard, mouse, scroll, gesture, and emergency
+bindings. Omit it to use `mod_key` everywhere. `sweets --check-config` resolves
+bindings for the backend selected by `SWEETS_BACKEND` (nested by default), so
+check once with each backend you plan to run; backend-specific collisions are
+reported for the selected backend. A reload replaces the resolved bindings.
+This does not make a host compositor forward shortcuts it intercepts.
 
 ## `workspace_mode`
 
