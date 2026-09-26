@@ -117,6 +117,15 @@ sweets msg config
 Individual pages note when a valid reload affects only future actions or future
 windows.
 
+## X11 applications
+
+XWayland is disabled by default. To run X11 applications, add this to your
+personal configuration and restart Sweets:
+
+```lua
+sweets.xwayland({ enabled = true })
+```
+
 ## The `sweets` table
 
 The global `sweets` table is the only API available to your configuration.
