@@ -10,6 +10,7 @@ workspace changes, and whether moving the cursor into a window focuses it.
 ```lua
 sweets.pointer({
   focus_follows_mouse = true,
+  focus_follows_mouse_threshold = 8,
   follow_focus = true,
   follow_focus_restore = true,
   follow_workspace = true,
@@ -22,6 +23,7 @@ sweets.pointer({
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `focus_follows_mouse` | boolean | `true` | Focus a window when the pointer moves into it |
+| `focus_follows_mouse_threshold` | integer, `0`–`100` | `0` | Movement in logical pixels required inside a newly entered window before it receives keyboard focus |
 | `follow_focus` | boolean | `true` | Move the pointer onto a window when keyboard focus moves to it |
 | `follow_focus_restore` | boolean | `true` | Return to the last position on that window; `false` always centers |
 | `follow_workspace` | boolean | `true` | Move the pointer after a workspace switch |
@@ -42,6 +44,11 @@ sweets.pointer({
 Pointer entry then changes nothing and a click focuses the window. This helps
 with a trackball or tablet parked over the wrong window, and with applications
 whose hover menus reach past their own edge.
+
+Set `focus_follows_mouse_threshold = 8` to ignore a small movement across a
+window edge. Pointer events still reach the window immediately. Moving another
+8 logical pixels from the entry point gives it keyboard focus. A click focuses
+it immediately. Set the threshold to `0` for immediate entry focus.
 
 Moving onto another monitor still selects that monitor either way, so an empty
 monitor stays reachable without a click. Selecting a monitor does not change

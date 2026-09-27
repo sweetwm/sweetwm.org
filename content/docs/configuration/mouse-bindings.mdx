@@ -44,7 +44,7 @@ started them, so they work only on a mouse binding.
 | Action | Result |
 | --- | --- |
 | `move_window` | Move the window under the pointer |
-| `resize_window` | Resize it from the pointer's quadrant |
+| `resize_window` | Resize it from the pointer's quadrant, or from a selected corner |
 
 Pass `"keep_aspect"` as the third argument to preserve the window's starting
 ratio for that drag, even without a matching window rule:
@@ -53,9 +53,25 @@ ratio for that drag, even without a matching window rule:
 sweets.bind_mouse("MOD+Shift+BTN_RIGHT", "resize_window", "keep_aspect")
 ```
 
-The first two lines of the example above are Sweets' defaults, so an
-unconfigured session already drags and resizes. Rebind them to swap the
-buttons, or remove a gesture entirely:
+Pass a corner name as the third argument to always resize that corner of a
+floating window: `"top_left"`, `"top_right"`, `"bottom_left"`, or
+`"bottom_right"`. `"automatic"` keeps the pointer-quadrant behavior. To combine
+a fixed corner with the starting aspect ratio, use a table:
+
+```lua
+sweets.bind_mouse("MOD+BTN_SIDE", "resize_window", "bottom_right")
+sweets.bind_mouse("MOD+Shift+BTN_SIDE", "resize_window",
+    { corner = "bottom_right", keep_aspect = true })
+```
+
+The corner is chosen when the grab starts and stays fixed until release, even
+if the binding is reloaded. Tiled windows still use the pointer quadrant to
+choose an adjustable layout boundary. Border grabs and client resize requests
+keep their requested edges.
+
+The `MOD+BTN_LEFT` and `MOD+BTN_RIGHT` bindings in the opening example are
+Sweets' defaults, so an unconfigured session already drags and resizes.
+Rebind them to swap the buttons, or remove a gesture entirely:
 
 ```lua
 sweets.unbind("MOD+BTN_LEFT")
@@ -158,8 +174,9 @@ beside it.
 
 ## Resizing
 
-`resize_window` picks its edges from where the pointer sits in the window, so a
-corner drag changes both axes.
+By default, `resize_window` picks its edges from where the pointer sits in the
+window, so a corner drag changes both axes. A fixed corner changes both axes
+of a floating window even when the pointer starts in another quadrant.
 
 Floating windows resize freely within the client's own minimum and maximum
 sizes. Tiled windows stay tiled and adjust only the boundaries their layout
