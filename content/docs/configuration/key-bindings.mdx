@@ -156,6 +156,7 @@ sweets.bind("MOD+Q Q", "close")
 | `keyboard_layout` | `next`, `prev`, or `1`–`4` | [Switch the active keyboard layout](/docs/configuration/input-devices#switching-layout) |
 | `toggle_floating` | — | Tiled or floating |
 | `toggle_all_floating` | — | Float every eligible window on the selected workspace, or tile them when all are floating |
+| `raise_floating`, `lower_floating` | — | Move the focused floating window to the top or bottom among peers in its current stacking class |
 | `toggle_above`, `toggle_below` | — | Temporarily put the focused window above or below ordinary windows; reload restores its opening rule |
 | `toggle_opacity` | — | Make the focused window fully opaque until pressed again or the configuration reloads |
 | `toggle_pin` | — | Keep the focused floating window on its monitor across every workspace |
@@ -176,6 +177,12 @@ sweets.bind("MOD+Q Q", "close")
 windows alone. It is a batch toggle, not a saved snapshot of the old mixture:
 when any eligible window is tiled, all eligible windows float; when all are
 floating, the next press tiles all of them through their remembered slots.
+
+`raise_floating` and `lower_floating` change order among peers in the current
+Above, Normal, or Below class. Focus, geometry, and class stay unchanged. A
+second press at the edge does nothing; a tiled or covering window is refused.
+A move that would put a transient child below its parent is refused. Later
+explicit focus can raise a lowered window normally.
 
 `toggle_above` and `toggle_below` affect drawing and pointer hit testing
 together. Their override is temporary; every valid configuration reload clears
