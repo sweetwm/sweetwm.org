@@ -137,6 +137,7 @@ for machine-readable output.
 | `size` | table | Floating size, `{ width, height }` |
 | `min_size`, `max_size` | table | Size bounds, `{ width, height }` |
 | `keep_aspect_ratio` | boolean | Preserve the starting ratio during floating resize |
+| `close_protection_ms` | integer, `0` to `5000` | Refuse ordinary compositor close requests briefly after first map |
 | `position` | string or table | Floating anchor or `{ x, y }` |
 | `maximized` | boolean | Start maximized |
 | `fullscreen` | boolean | Start fullscreen |
@@ -153,6 +154,14 @@ for machine-readable output.
 
 Opening properties resolve once, before the window first appears. **A reload
 affects only new windows** — relaunch the application to test a change.
+
+`close_protection_ms` defaults to `0` (disabled). A later matching rule can
+set it to `0` to clear an earlier value. The timer starts at the first map
+and does not restart on reload, refocus, workspace/output movement, or remap.
+While protected, `close` and `close-window` report `unavailable` without
+sending a close request or responsiveness ping. `force-close` and closing from
+the application still work. Use this for brief accidental-close protection,
+not as a data-loss safeguard.
 
 Without an explicit `floating`, Sweets automatically floats a window with a
 fixed-size axis, or one whose maximum size is smaller than its tile would be.
