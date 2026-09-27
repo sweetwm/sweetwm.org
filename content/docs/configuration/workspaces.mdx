@@ -93,12 +93,29 @@ sweets.workspace(3, {
 | Field | Default | Description |
 | --- | --- | --- |
 | `layout` | `layout.default` | The layout this workspace starts in |
+| `open_as_floating` | `false` | Open new ordinary windows floating on this numbered workspace |
 | `gaps`, `border`, `window` | Inherited | Same fields as [`sweets.layout_style`](/docs/configuration/layout#sweetslayout_style) |
 | `monitor` | None | Pin to a monitor, as above |
 | `name` | Workspace number | Label for panels and IPC |
 
 A rule needs at least one field. `layout` is only the starting layout:
 `cycle_layout` still changes it, and your choice survives a reload.
+
+Set `open_as_floating = true` to make new ordinary windows float when they
+open on that workspace. For example:
+
+```lua
+sweets.workspace(5, { open_as_floating = true })
+```
+
+The opening destination can come from a window rule, parent, launch token, or
+selected workspace. An explicit window rule `floating = true` or
+`floating = false` wins. Dialogs and size hints keep their usual behavior.
+In `per_monitor` mode the setting applies to that workspace number on every
+monitor. It does not apply to special workspaces. Reloading changes later
+opening decisions; moving or remapping an existing window does not change its
+floating state. `sweets msg window-rule ID` reports the workspace number in
+`workspace_floating_default` when this setting made that window float.
 
 Settings resolve in this order, the last one set winning: global, then
 [monitor](/docs/configuration/monitors#gaps-borders-and-struts), then workspace,

@@ -167,6 +167,11 @@ Without an explicit `floating`, Sweets automatically floats a window with a
 fixed-size axis, or one whose maximum size is smaller than its tile would be.
 Use `floating = false` to keep it tiled anyway.
 
+A numbered workspace can set [`open_as_floating`](/docs/configuration/workspaces#layout-and-appearance)
+as a fallback for new windows opening there. An explicit `floating = true` or
+`floating = false` in a window rule takes precedence. The `window-rule` IPC
+snapshot identifies a workspace fallback separately from rule policy.
+
 ### Pinning a window to its monitor
 
 A pinned window stays visible on its monitor whichever workspace you switch to.
