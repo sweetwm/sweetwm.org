@@ -14,6 +14,7 @@ sweets.layout({
   default = "tile",
   master = 50,
   master_count = 1,
+  center_when_single_stack = false,
   master_position = "left",
   new_window = "master",
   reorder_ratio = 0.3,
@@ -29,6 +30,7 @@ sweets.layout({
 | `default` | string | `"tile"` | Initial layout for each workspace |
 | `master` | integer | `50` | Master area size in percent, `10` to `90` |
 | `master_count` | integer | `1` | Windows in the master area, `1` to `16` |
+| `center_when_single_stack` | boolean | `false` | Keep the centered master in the middle with one stack window; the empty side shows the background |
 | `master_position` | string | `"left"` | `"left"`, `"right"`, `"top"`, or `"bottom"` |
 | `new_window` | string | `"master"` | `"master"`, `"stack"`, or `"after_focused"` |
 | `reorder_ratio` | number | `0.3` | Drag depth needed to reorder, `0.1` to `0.9` |
@@ -79,7 +81,12 @@ Exceptions to `master`, `master_count`, and `master_position`:
   reverse the visual order.
 - **`centered`** reads `left`/`right` as a vertical master column and
   `top`/`bottom` as a horizontal row. The exact side is remembered when you
-  switch layouts.
+  switch layouts. With no stack window, masters fill the work area. With one
+  stack window, it uses a plain split unless `center_when_single_stack` is
+  enabled. When enabled, that stack sits on the right or bottom and the other
+  side remains background. A work area too narrow for three positive bands
+  uses the ordinary split. Reloading the setting updates existing centered
+  workspaces.
 - **`deck`** supports all three, but only the master-to-stack divider resizes.
   Its masters always share the master area equally.
 - **`dwindle`** uses `master` for the outer split. Deeper splits start at half
