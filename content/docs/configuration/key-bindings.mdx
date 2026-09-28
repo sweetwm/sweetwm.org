@@ -388,6 +388,7 @@ The options table also takes these keys:
 | Option | Values | Default | Effect |
 |---|---|---|---|
 | `repeating` | `true`, `false` | `false` | Runs the binding again while its key is held. |
+| `allow_extra_modifiers` | `true`, `false` | `false` | A single key press still matches when other modifiers are held. |
 | `all_modes` | `true`, `false` | `false` | Makes a default-set binding active in every named mode. |
 | `on` | `"press"`, `"release"` | `"press"` | Runs a single-key binding when pressed or tapped and released. |
 | `cooldown` | `0`–`5000` ms | `0` | Smallest gap between two runs. |
@@ -416,6 +417,16 @@ turns it off. Only a single key can repeat; a key sequence rejects the option.
 
 A press during the cooldown does nothing and does not reach the application.
 The shipped configuration repeats the volume and brightness keys.
+
+`allow_extra_modifiers = true` is useful for media keys while Shift, Ctrl,
+Alt, Super, or a level modifier is held. Any modifiers named in the binding
+are still required. Exact bindings win first; among equal matches a physical
+`code:` binding wins over a keysym binding. Two permissive bindings for the
+same key in one mode are rejected because their modifier sets overlap.
+Sequences, mouse and scroll bindings, and `on = "release"` cannot use this
+option. Extra modifiers can change the keysym through XKB, so use a `code:`
+binding when the physical key must work across such translations. This option
+does not change lock or shortcut inhibition permission.
 
 `on = "release"` fires only if you release that key without pressing another
 key, clicking, or scrolling in between. Both the press and release still reach
@@ -545,6 +556,8 @@ terminal.
 
 The installed configuration binds the `XF86` keys. They carry no modifier, so
 they work straight from a laptop keyboard, but each needs its tool installed.
+They remain exact by default. Redeclare a key with
+`allow_extra_modifiers = true` to use it while other modifiers are held.
 
 | Binding | Action | Tool |
 | --- | --- | --- |
