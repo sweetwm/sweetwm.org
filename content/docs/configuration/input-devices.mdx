@@ -76,6 +76,24 @@ groups clamps a saved group when its window next receives focus.
   layout while locked.
 </Callout>
 
+## `sweets.native`
+
+```lua
+-- Optional native DRM workaround; the default is false.
+sweets.native({ disable_cursor_plane = true })
+```
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `disable_cursor_plane` | boolean | `false` | On native DRM, compose the cursor instead of using a hardware cursor plane |
+
+This can work around a missing, corrupted, or incorrectly scaled hardware
+cursor. It applies on reload and forces a fresh frame so an assigned cursor
+plane is removed. Session lock still disables cursor planes independently.
+Nested and headless backends keep their normal composited cursors. A visible
+software cursor can prevent fullscreen direct scanout because it must be
+drawn over the window. Capture requests keep their own cursor setting.
+
 ## `sweets.cursor`
 
 ```lua
