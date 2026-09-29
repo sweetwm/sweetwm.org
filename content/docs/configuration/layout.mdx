@@ -399,6 +399,9 @@ own output and always leaves a strip on screen; use `move_output_*` to cross to
 another monitor. Resizing keeps the top-left corner fixed and respects the
 window's size hints and any `min_size` or `max_size` window rule.
 
+Keyboard moves use the `window_move` animation when enabled. With animations
+disabled, each step appears immediately.
+
 These actions do nothing on a tiled, maximized, or fullscreen window. Changing
 `floating_step` affects later presses only.
 
