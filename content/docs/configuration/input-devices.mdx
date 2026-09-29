@@ -79,13 +79,14 @@ groups clamps a saved group when its window next receives focus.
 ## `sweets.native`
 
 ```lua
--- Optional native DRM workaround; the default is false.
-sweets.native({ disable_cursor_plane = true })
+-- Optional native DRM workarounds; both default to false.
+sweets.native({ disable_cursor_plane = true, disable_direct_scanout = true })
 ```
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `disable_cursor_plane` | boolean | `false` | On native DRM, compose the cursor instead of using a hardware cursor plane |
+| `disable_direct_scanout` | boolean | `false` | On native DRM, compose fullscreen windows instead of scanning them out directly |
 
 This can work around a missing, corrupted, or incorrectly scaled hardware
 cursor. It applies on reload and forces a fresh frame so an assigned cursor
@@ -93,6 +94,11 @@ plane is removed. Session lock still disables cursor planes independently.
 Nested and headless backends keep their normal composited cursors. A visible
 software cursor can prevent fullscreen direct scanout because it must be
 drawn over the window. Capture requests keep their own cursor setting.
+
+Use `disable_direct_scanout` when fullscreen direct scanout fails or to compare
+it with ordinary composition. It applies on reload and forces a fresh frame.
+The cursor-plane setting is independent. Turning direct scanout back on only
+restores eligibility; the scene and driver still decide if it is used.
 
 ## `sweets.cursor`
 

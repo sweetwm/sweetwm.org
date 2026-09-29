@@ -63,7 +63,7 @@ If IPC cannot be established, Sweets still starts.
 | `inputs` / `input ID` | libinput devices, capabilities, settings, switches |
 | `frames` / `frame OUTPUT_ID` | Per-output frame clock and presentation counters |
 | `config` | Path, generation, reload state, last error |
-| `status` | Lock, backend, rendering, explicit-sync health, and the active binding mode |
+| `status` | Lock, backend, rendering, gaming mode, explicit-sync health, and the active binding mode |
 | `xwayland` | XWayland lifecycle, display, and window counts |
 | `binds [MODE]` | Every binding in the active set, or in `MODE` |
 | `batch SELECTOR ...` | Several singular snapshots at one event boundary |
@@ -273,6 +273,9 @@ pointer resize still apply.
 
 ```bash
 sweets msg reload
+sweets msg gaming-mode on
+sweets msg gaming-mode off
+sweets msg gaming-mode toggle
 sweets msg reset-binding-mode
 sweets msg output-power DP-1 off
 sweets msg output-power DP-1 on
@@ -363,6 +366,10 @@ The protocol is feature-frozen for panels and automation. Correctness fixes,
 hardening, and better diagnostics continue; a new request, action, or event
 category needs a deliberate version change.
 
+Version 47 adds `gaming-mode on|off|toggle` and the `gaming_mode` status
+field. The mode survives a valid reload, which updates the configuration it
+will restore when switched off. Older clients receive `unsupported_version`.
+
 Version 46 adds `move_to_output_keep_number` for focused windows in
 `per_monitor` mode. It selects and reveals the destination output's workspace
 with the source number. A v45 frame receives `unsupported_version`.
@@ -423,18 +430,18 @@ the protocol version, and Sweets refuses any other with `unsupported_version`.
 Run `sweets msg version` to read the version your compositor speaks.
 
 ```json
-{"version": 46,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version": 46,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version": 46,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"frame","target":"DP-2"}]}}}
-{"version": 46,"id":10,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
-{"version": 46,"id":11,"request":"pointer"}
+{"version": 47,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version": 47,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version": 47,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"frame","target":"DP-2"}]}}}
+{"version": 47,"id":10,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
+{"version": 47,"id":11,"request":"pointer"}
 ```
 
 Responses echo your request ID:
 
 ```json
-{"version": 46,"id":10,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
-{"version": 46,"id":11,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version": 47,"id":10,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
+{"version": 47,"id":11,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 Error codes are `invalid_frame`, `invalid_request`, `unsupported_version`,

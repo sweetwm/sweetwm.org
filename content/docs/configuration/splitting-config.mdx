@@ -108,6 +108,10 @@ Errors name the included file and Lua line. Sweets watches every included file,
 so saving one reloads the whole tree. A missing include rejects the
 configuration, and Sweets watches for that path to appear.
 
+The check lists roots and includes in their evaluation order. With no path
+argument, it lists the installed layer before your override; an explicit path
+checks only that root and its includes.
+
 Includes count against the
 [configuration limits](/docs/configuration/basic-configuration#sandbox): 32
 sources, 16 levels of nesting, 256 KiB per file, and 512 KiB in total.

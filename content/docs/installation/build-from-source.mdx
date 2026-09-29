@@ -85,6 +85,10 @@ Verify the build and the default configuration:
 ./target/release/sweets --check-config config/sweets.lua
 ```
 
+That explicit check validates only the repository file. After installing,
+run `sweets --check-config` to validate the installed defaults together with
+your personal override and see every evaluated source in order.
+
 ## Test the nested backend
 
 Run Sweets in a window inside your current Wayland session:
