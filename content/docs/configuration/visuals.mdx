@@ -186,8 +186,9 @@ sweets.shadow({ enabled = true, range = 24, offset = { 0, 8 }, floating_only = t
 sweets.window_rule({ app_id = "foot", shadow = false })
 ```
 
-Fullscreen, maximized, and smart-gap single windows draw no shadow, the same
-way they stay square.
+Fullscreen and smart-gap single windows draw no shadow. Maximized windows keep
+their shadow where outer gaps or reserved panels leave room for it; the shadow
+is clipped at the output edge.
 
 ### Layer-shell surfaces
 
