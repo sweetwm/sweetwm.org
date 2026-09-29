@@ -134,6 +134,7 @@ for machine-readable output.
 | `floating` | boolean | Force floating or force tiling |
 | `pin` | boolean | Keep the window on its monitor across every workspace |
 | `focus` | boolean | `false` suppresses automatic focus |
+| `decorations` | `"client"` or `"server"` | Request client-drawn chrome for a native XDG window |
 | `size` | table | Floating size, `{ width, height }` |
 | `min_size`, `max_size` | table | Size bounds, `{ width, height }` |
 | `keep_aspect_ratio` | boolean | Preserve the starting ratio during floating resize |
@@ -154,6 +155,18 @@ for machine-readable output.
 
 Opening properties resolve once, before the window first appears. **A reload
 affects only new windows** — relaunch the application to test a change.
+
+Sweets requests `"server"` decorations by default and draws a border without a
+title bar. To let one native Wayland app draw its own header bar or frame:
+
+```lua
+sweets.window_rule({ backend = "xdg", app_id = "your.app.id", decorations = "client" })
+```
+
+Find the app ID with `sweets msg windows`. The app must support
+`xdg-decoration` and decide to draw that chrome. A later
+matching rule with `decorations = "server"` restores Sweets' default for that
+app. This setting does not affect XWayland windows.
 
 `close_protection_ms` defaults to `0` (disabled). A later matching rule can
 set it to `0` to clear an earlier value. The timer starts at the first map
