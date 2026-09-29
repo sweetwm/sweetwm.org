@@ -90,9 +90,12 @@ sweets --check-config              # installed and personal together
 sweets --check-config ./test.lua   # one file on its own
 ```
 
-A successful check prints the resolved path and exits `0`. Syntax errors,
-unknown fields, wrong types, duplicate declarations, and unsafe include paths
-exit nonzero with the failing source and message. Neither form opens a Wayland
+A successful check prints the resolved path, then every evaluated source in
+order: installed defaults, their includes, your override, and its includes.
+If no file exists, it reports built-in defaults. An explicit path lists only
+that file and its includes. Syntax errors, unknown fields, wrong types,
+duplicate declarations, and unsafe include paths exit nonzero, list sources
+attempted so far, and name the failing source. Neither form opens a Wayland
 socket.
 
 ## Reload

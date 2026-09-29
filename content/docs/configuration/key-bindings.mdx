@@ -159,6 +159,7 @@ sweets.bind("MOD+Q Q", "close")
 | `raise_floating`, `lower_floating` | — | Move the focused floating window to the top or bottom among peers in its current stacking class |
 | `toggle_above`, `toggle_below` | — | Temporarily put the focused window above or below ordinary windows; reload restores its opening rule |
 | `toggle_opacity` | — | Make the focused window fully opaque until pressed again or the configuration reloads |
+| `toggle_gaming_mode` | — | Toggle the runtime visual override for gaming |
 | `toggle_pin` | — | Keep the focused floating window on its monitor across every workspace |
 | `monitor_power` | `on`, `off`, or `toggle` | Temporarily change power on the selected monitor |
 | `toggle_fullscreen` | — | Fullscreen |
@@ -193,6 +194,22 @@ being dragged. Press it again to use the window's configured opacity. A valid
 reload also clears the override. The opacity change uses
 `animations.window_opacity`; unfocused dimming remains separate. An already
 opaque window is unchanged.
+
+`toggle_gaming_mode` temporarily suppresses Sweets window shadows, blur,
+compositor opacity (including XDG popups), inactive dimming, and visual
+animations. Switching it off restores the latest accepted Lua configuration;
+a valid reload while it is on updates those values without switching the mode
+off. It cannot change transparency drawn by a client. To keep the binding
+available when a game inhibits shortcuts, use:
+
+```lua
+sweets.bind("MOD+G", "toggle_gaming_mode", { allow_inhibiting = false })
+```
+
+The same state is available through `sweets msg gaming-mode on|off|toggle` and
+`sweets msg status`. For fullscreen games, check the compositor's actual plane
+assignment: removing effects can allow direct scanout but does not guarantee
+that the driver selects it.
 
 ### Focus, movement, and workspaces
 
