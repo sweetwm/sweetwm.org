@@ -33,7 +33,7 @@ sweets.monitor("eDP-1", {
 | `position` | table | `{ x, y }`, may be negative | Automatic |
 | `mode` | table or string | `{ width, height }` in physical pixels, or `"preferred"`, `"highest"`, `"highest_refresh"` | `"preferred"` |
 | `refresh_hz` | number | `1` to `1000`; needs an explicit `mode` size | Preferred or highest |
-| `scale` | number or string | `0.1` to `16`, in steps of `1/120`, or `"auto"` | `1` |
+| `scale` | number or string | `0.1` to `16`, in steps of `1/120`, or `"auto"` | `"auto"` |
 | `transform` | string | `"normal"`, `"90"`, `"180"`, `"270"`, and the `"flipped-*"` variants | `"normal"` |
 | `enabled` | boolean | — | `true` |
 | `adaptive_sync` | boolean or string | `false`/`"disabled"`, `true`/`"always"`, `"on_demand"` | `false` |
@@ -161,6 +161,9 @@ Sweets picks a scale from the monitor's size and resolution, in quarter steps
 from `1` to `4`. It targets the same density GNOME does, so `auto` usually gives
 the same number GNOME would.
 
+`auto` is the default. A rule that leaves out `scale`, such as one that only
+sets `position`, still gets the automatic scale.
+
 <Callout>
   `auto` is a sensible starting point, not a preference. A 32-inch 4K monitor
   gets `1.25`; if you prefer `1.5`, write the number.
@@ -241,7 +244,7 @@ overlaps configured output `DP-4` at (0, 0) sized 3072x1728 logical
 Use those sizes to work out the new positions.
 
 <Callout type="warn">
-  `scale = "auto"` picks the scale for you, so you cannot know the logical size
+  The automatic scale is chosen for you, so you cannot know the logical size
   in advance. Either leave `position` off and let Sweets place the monitors, or
   run `sweets msg outputs` once to read the derived scale and size, then write
   positions to match.

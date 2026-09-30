@@ -4,28 +4,7 @@ description: Create, validate, and reload your Sweets Lua configuration
 icon: Cog
 ---
 
-Sweets is configured in Lua. It loads the installed defaults first, then your
-personal file as an override.
 
-## Create a personal configuration
-
-```bash
-sweets --init-config
-```
-
-This creates `~/.config/sweets/sweets.lua` with commented examples. It never
-overwrites an existing file, and it checks the result.
-
-| Command | Result |
-| --- | --- |
-| `sweets --init-config` | Commented examples. Every default stays active. |
-| `sweets --init-config --full` | A copy of every default to edit in place. |
-| `sweets --init-config PATH` | Writes to `PATH` instead. |
-
-<Callout type="warning">
-  A full copy overrides every setting it declares. Later changes to those
-  defaults will not reach you. Delete the parts you do not change.
-</Callout>
 
 Put only the values you want to change in `~/.config/sweets/sweets.lua`:
 
@@ -128,6 +107,9 @@ personal configuration and restart Sweets:
 ```lua
 sweets.xwayland({ enabled = true })
 ```
+
+X11 menus and tooltips keep their application-requested positions when reopened,
+including on mixed-scale monitors.
 
 ## The `sweets` table
 
