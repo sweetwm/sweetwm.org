@@ -94,6 +94,10 @@ Exceptions to `master`, `master_count`, and `master_position`:
 - **`scrolling`** ignores both. Resizing changes column widths and heights
   instead. See [Scrolling](#scrolling).
 
+With one left master in `tile`, moving right from master trades places with the
+top stack window. Returning from another monitor keeps this placement predictable.
+Directional focus can still return to a recently focused stack window.
+
 ## Scrolling
 
 The `scrolling` layout opens each tiled window as a column on a strip. The strip

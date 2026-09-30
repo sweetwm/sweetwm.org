@@ -44,7 +44,7 @@ started them, so they work only on a mouse binding.
 | Action | Result |
 | --- | --- |
 | `move_window` | Move the window under the pointer |
-| `resize_window` | Resize it from the pointer's quadrant, or from a selected corner |
+| `resize_window` | Resize it from the pointer's quadrant, a selected corner, or a floating resize mode |
 
 Pass `"keep_aspect"` as the third argument to preserve the window's starting
 ratio for that drag, even without a matching window rule:
@@ -64,10 +64,29 @@ sweets.bind_mouse("MOD+Shift+BTN_SIDE", "resize_window",
     { corner = "bottom_right", keep_aspect = true })
 ```
 
-The corner is chosen when the grab starts and stays fixed until release, even
-if the binding is reloaded. Tiled windows still use the pointer quadrant to
-choose an adjustable layout boundary. Border grabs and client resize requests
-keep their requested edges.
+For floating windows, `mode` accepts `automatic` (default), `horizontal`,
+`vertical`, or `directional`. The three new mode names also work as string
+arguments. A `corner` field requires omitted or `automatic` mode.
+
+```lua
+sweets.bind_mouse("MOD+BTN_RIGHT", "resize_window", { mode = "directional" })
+sweets.bind_mouse("MOD+Shift+BTN_RIGHT", "resize_window", { mode = "horizontal" })
+sweets.bind_mouse("MOD+Ctrl+BTN_RIGHT", "resize_window", { mode = "vertical" })
+```
+
+| Mode | Result |
+| --- | --- |
+| `automatic` | Resize a corner chosen by the pointer quadrant, or the specified `corner` |
+| `horizontal` | Resize left or right, chosen by the pointer's starting half; ignore vertical pointer movement |
+| `vertical` | Resize top or bottom, chosen by the pointer's starting half; ignore horizontal pointer movement |
+| `directional` | Use thirds of the window: side regions resize one axis, corner regions resize both; the center uses pointer quadrants |
+
+The edges are chosen at button press and stay fixed until release, including
+across reloads. Client size constraints still apply. With `keep_aspect` or a
+`keep_aspect_ratio` rule, both dimensions can change to preserve the ratio.
+
+Tiled windows use the pointer quadrant to choose an adjustable layout boundary.
+Border grabs and client resize requests keep their requested edges.
 
 The `MOD+BTN_LEFT` and `MOD+BTN_RIGHT` bindings in the opening example are
 Sweets' defaults, so an unconfigured session already drags and resizes.
