@@ -132,6 +132,7 @@ for machine-readable output.
 | `monitor` | string or description table | Open on that monitor's visible workspace |
 | `special` | string | Open in a named special workspace |
 | `floating` | boolean | Force floating or force tiling |
+| `group` | boolean | Override joining the focused group for new tiled windows |
 | `pin` | boolean | Keep the window on its monitor across every workspace |
 | `focus` | boolean | `false` suppresses automatic focus |
 | `decorations` | `"client"` or `"server"` | Request client-drawn chrome for a native XDG window |
@@ -167,6 +168,10 @@ Find the app ID with `sweets msg windows`. The app must support
 `xdg-decoration` and decide to draw that chrome. A later
 matching rule with `decorations = "server"` restores Sweets' default for that
 app. This setting does not affect XWayland windows.
+
+`group = false` refuses automatic tab joining. `group = true` enables it when
+[tab opening policy](/docs/configuration/tabs#open-new-windows-as-tabs) defaults to ordinary tiles.
+Placement rules, dialogs, transients and floating openings take precedence.
 
 `close_protection_ms` defaults to `0` (disabled). A later matching rule can
 set it to `0` to clear an earlier value. The timer starts at the first map

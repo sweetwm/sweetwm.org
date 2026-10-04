@@ -56,7 +56,7 @@ If IPC cannot be established, Sweets still starts.
 | `workspaces` / `workspace NUMBER [OUTPUT_ID]` | Workspaces with output, display name, active and urgent states, layout, master position, mapped window IDs |
 | `pointer` | Global logical coordinates and containing output, if any |
 | `special-workspace` | Every special workspace: name, visibility, host output, and window IDs |
-| `windows` / `window ID` | Window identity, workspace, output, focus, state, icon |
+| `windows` / `window ID` | Window identity, workspace, output, focus, state, icon, tab group |
 | `window-rule ID` | The resolved opening rule, the rules that matched or were excluded, and diagnostics for one window |
 | `window-icon ID [SIZE [SCALE]]` | One icon buffer's pixels, base64-encoded |
 | `layers` | Layer-shell identity, geometry, keyboard policy, opacity and blur |
@@ -112,6 +112,25 @@ set is active, or `default` for the default set.
   Titles and application IDs can be sensitive. Treat window metadata carefully
   when forwarding IPC output somewhere else.
 </Callout>
+
+### Tab groups
+
+Each window has `"group": null` or a group object:
+
+```json
+"group": { "id": 7, "index": 0, "shown": true }
+```
+
+Group IDs last for the session. Sort members by the zero-based `index`, which
+includes minimized tabs. Minimized tabs have `shown: false`.
+
+`shown` marks the group's selected tab, even on a hidden workspace.
+An entirely minimized group has no shown tab. During an animation, the panel
+can show the new selection before the compositor's tab bar changes.
+
+Subscribe to `window` for membership, order, and selection changes.
+Use `window_metadata` for titles. The
+[Waybar module](/docs/configuration/tabs#waybar-module) displays the focused group.
 
 ### Window icons
 
@@ -307,7 +326,7 @@ sweets msg --json subscribe all
 | Filter | Reports |
 | --- | --- |
 | `focus` | Focus changes |
-| `window` | Windows opening, closing, and moving |
+| `window` | Windows opening, closing, moving, or changing group membership, order, or shown tab |
 | `window_metadata` | Title, application ID, X11 class or instance, and icon changes |
 | `workspace` | Selection, assignment, layout, and master position |
 | `output` | Monitor changes |
@@ -369,6 +388,12 @@ The protocol is feature-frozen for panels and automation. Correctness fixes,
 hardening, and better diagnostics continue; a new request, action, or event
 category needs a deliberate version change.
 
+Version 49 adds tab opening diagnostics to `window-rule`. `policy.group` is the
+optional rule override, and `group_enabled` reports the retained preference.
+`group_after` names the original target window, or is `null` when none was selected.
+These describe opening decisions, so they remain unchanged after later group edits.
+Older clients receive `unsupported_version`.
+
 Version 48 adds `policy.decorations` to `window-rule`: `null` if unset, or
 `"client"` or `"server"` when a rule chooses one.
 
@@ -429,6 +454,9 @@ Version 26 added the `window_metadata` event and the `window-icon` query.
 Version 25 added the window `icon` field. Version 24 renamed `view` to `window`
 everywhere — the old spellings are not aliases.
 
+Move actions for the focused window carry its complete group. A move targeting
+a window ID moves that window alone and takes it out of its group.
+
 ## Wire protocol
 
 Each frame is one UTF-8 JSON value terminated by a newline. Every frame carries
@@ -436,18 +464,18 @@ the protocol version, and Sweets refuses any other with `unsupported_version`.
 Run `sweets msg version` to read the version your compositor speaks.
 
 ```json
-{"version": 48,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version": 48,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version": 48,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"frame","target":"DP-2"}]}}}
-{"version": 48,"id":10,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
-{"version": 48,"id":11,"request":"pointer"}
+{"version": 50,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version": 50,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version": 50,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"frame","target":"DP-2"}]}}}
+{"version": 50,"id":10,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
+{"version": 50,"id":11,"request":"pointer"}
 ```
 
 Responses echo your request ID:
 
 ```json
-{"version": 48,"id":10,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
-{"version": 48,"id":11,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version": 50,"id":10,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
+{"version": 50,"id":11,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 Error codes are `invalid_frame`, `invalid_request`, `unsupported_version`,

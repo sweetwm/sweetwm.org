@@ -165,7 +165,11 @@ of a column still goes to the next monitor rather than wrapping.
 
 ### Columns
 
-A column can hold several windows stacked top to bottom.
+A column can hold several windows stacked top to bottom. Use `group_toggle`
+to turn the whole column into tabs, and toggle again to restore its stack.
+Consuming into a tabbed column joins its group; expelling takes one tab out.
+Cross-axis focus walks tabs without wrapping before normal monitor crossing.
+See [window groups and tabs](./tabs) for optional bindings and pointer actions.
 
 | Action | Result |
 | --- | --- |
@@ -173,7 +177,7 @@ A column can hold several windows stacked top to bottom.
 | `focus_up`, `focus_down` | Focus within the column |
 | `move_left`, `move_right` | Move a lone window's column one place; move a stacked window out into a new column on that side |
 | `move_up`, `move_down` | Reorder the window within its column |
-| `consume_or_expel_left`, `consume_or_expel_right` | Stack a lone window into the neighbouring column; move a stacked one out |
+| `consume_or_expel_left`, `consume_or_expel_right` | Join the neighbouring column or tab group; take a stacked window or tab out |
 | `move_column_left`, `move_column_right` | Move the whole column one place |
 | `focus_column_first`, `focus_column_last` | Focus the first or last column |
 
