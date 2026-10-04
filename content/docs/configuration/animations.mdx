@@ -162,9 +162,12 @@ and settle together, so there is no separate resize duration.
 It also paces the slide from
 [`drag_center_cursor`](/docs/configuration/general#drag_center_cursor).
 
-Moving a window again while it travels retargets it from where it is, including
-onto a third monitor. Pressing a movement key when the window is already at the
-edge of its layout does nothing and leaves the running animation alone.
+Moving a window again while it travels retargets it from its last submitted
+frame, including onto a third monitor or between monitors with different refresh
+rates. Each monitor advances ready animation frames at its own pace, so a
+60Hz monitor does not hold back a 144Hz monitor. Pressing a movement key when
+the window is already at the edge of its layout does nothing and leaves the
+running animation alone.
 
 A window sent or dragged to another monitor is drawn on both screens as it
 crosses, and resizes into its new slot on the way. Every other animation stays
