@@ -14,8 +14,10 @@ sweets msg version
 sweets msg outputs
 sweets msg windows
 sweets msg window 42
+sweets msg window-appearance 42
 sweets msg workspace 2 DP-1
 sweets msg status
+sweets msg keyboard
 sweets msg --json inputs
 ```
 
@@ -54,20 +56,66 @@ If IPC cannot be established, Sweets still starts.
 | `version` | Compositor and IPC versions, capabilities, limits |
 | `outputs` / `output ID` | Connectors, modes, geometry, power, scale, transform, VRR |
 | `workspaces` / `workspace NUMBER [OUTPUT_ID]` | Workspaces with output, display name, active and urgent states, layout, master position, mapped window IDs |
+| `keyboard` | Compiled keyboard layout names, active index, and tracking mode |
 | `pointer` | Global logical coordinates and containing output, if any |
 | `special-workspace` | Every special workspace: name, visibility, host output, and window IDs |
 | `windows` / `window ID` | Window identity, workspace, output, focus, state, icon, tab group |
+| `window-appearance ID` | Effective opacity, dim, blur, border and shadow policy for one window |
 | `window-rule ID` | The resolved opening rule, the rules that matched or were excluded, and diagnostics for one window |
 | `window-icon ID [SIZE [SCALE]]` | One icon buffer's pixels, base64-encoded |
 | `layers` | Layer-shell identity, geometry, keyboard policy, opacity and blur |
 | `inputs` / `input ID` | libinput devices, capabilities, settings, switches |
 | `frames` / `frame OUTPUT_ID` | Per-output frame clock and presentation counters |
 | `config` | Path, generation, reload state, last error |
-| `status` | Lock, backend, rendering, gaming mode, explicit-sync health, and the active binding mode |
+| `status` | Lock, backend, rendering, gaming mode, binding mode, shortcut inhibition, and explicit-sync health |
 | `xwayland` | XWayland lifecycle, display, and window counts |
 | `binds [MODE]` | Every binding in the active set, or in `MODE` |
 | `batch SELECTOR ...` | Several singular snapshots at one event boundary |
 | `replay-events SEQUENCE FILTER ...` | Retained events newer than a sequence |
+
+### Runtime status
+
+`sweets msg status` reports `gaming_mode`, optional `binding_mode`, and
+`shortcuts_inhibited`, alongside backend, lock, and explicit-sync diagnostics.
+`binding_mode` is omitted while the default binding set is active.
+
+`shortcuts_inhibited` is true when the focused surface has an active keyboard-shortcut inhibitor.
+It is false during secure lock, without an inhibitor, or when that inhibitor is refused or disabled.
+Bindings allowed during inhibition can still run.
+
+```bash
+sweets msg status
+sweets msg --json subscribe status
+```
+
+Subscribe before fetching the initial state, then refetch `status` after each event.
+The event covers changes to gaming mode, binding mode, and effective shortcut inhibition.
+Rendering activity and explicit-sync counters do not trigger it; lock state has its own `lock` event.
+
+### Keyboard layout
+
+`sweets msg keyboard` reports the seat's compiled XKB layouts and active group:
+
+```json
+{"layouts":["English (US)","Latvian"],"active_layout":1,"track_layout":"window"}
+```
+
+`active_layout` is a zero-based index into `layouts`. `track_layout` is `global`
+or `window`, matching `sweets.keyboard.track_layout`.
+The names come from the compiled keymap, including inherited XKB defaults.
+
+```bash
+sweets msg --json keyboard
+sweets msg --json subscribe keyboard
+```
+
+Subscribe first, then query for the initial state. Refetch after each `keyboard`
+event and resubscribe/refetch after a disconnect.
+Changes include XKB shortcuts, per-window restoration, and accepted keymap or tracking-mode reloads.
+
+This query reports the compositor seat. A virtual keyboard's separate keymap
+delivered directly to an application is outside this snapshot.
+Names are limited to 512 bytes; more than 32 layouts returns `limit_exceeded`.
 
 Workspace state is ready for a bar or script:
 
@@ -131,6 +179,36 @@ can show the new selection before the compositor's tab bar changes.
 Subscribe to `window` for membership, order, and selection changes.
 Use `window_metadata` for titles. The
 [Waybar module](/docs/configuration/tabs#waybar-module) displays the focused group.
+
+### Window appearance
+
+Use `sweets msg windows` to find an ID, then inspect it:
+
+```bash
+sweets msg window-appearance 42
+```
+
+This explains the current appearance policy for one mapped window:
+
+- `generation` and `identity` show the accepted appearance rules and the sealed
+  identity used to match them. A late XDG app ID can differ from the opening
+  identity reported by `window-rule`. Later metadata changes leave it intact.
+- `visually_focused`, `dragged` and `gaming_mode` explain runtime selection.
+  `dragged` requires an actual move, not merely a held button.
+  `opacity` shows focused, unfocused and optional dragged values, the current
+  target, a per-window forced-opacity override, and target dim alpha.
+- `blur.rule` is `null` to inherit client requests, `true` to force blur, or
+  `false` to veto it. The snapshot also gives the resolved mode, global
+  enablement, and whether policy forces blur or permits client-requested blur.
+- `border` gives effective logical width, optional rule width, RGBA-byte color
+  stops, gradient angle in degrees, and effective corner radii. `shadow` gives the optional
+  rule override, global enablement, and effective eligibility.
+
+These are policy targets before animation fades and client transparency. Blur
+permission and shadow eligibility do not guarantee an effect was drawn. Corner
+radii and shadow eligibility are `null` without a current layout target;
+minimized windows remain queryable. A rejected reload retains the accepted
+generation and policy. Unknown or closed window IDs return `not_found`.
 
 ### Window icons
 
@@ -331,6 +409,8 @@ sweets msg --json subscribe all
 | `workspace` | Selection, assignment, layout, and master position |
 | `output` | Monitor changes |
 | `input` | Input device changes |
+| `keyboard` | Keyboard layout names, active group, or tracking mode changed |
+| `status` | Gaming mode, binding mode, or effective shortcut inhibition changed |
 | `config` | Reload results |
 | `lock` | Session lock and unlock |
 | `shutdown` | The compositor stopping |
@@ -387,6 +467,15 @@ time can never look continuous.
 The protocol is feature-frozen for panels and automation. Correctness fixes,
 hardening, and better diagnostics continue; a new request, action, or event
 category needs a deliberate version change.
+
+Version 53 adds `window-appearance ID` for appearance-rule troubleshooting.
+A v52 frame receives `unsupported_version`; install matching compositor and client builds.
+
+Version 52 adds the `status` event and the `shortcuts_inhibited` status field.
+A v51 frame receives `unsupported_version`; install matching compositor and client builds.
+
+Version 51 adds the `keyboard` query and event. A v50 frame receives
+`unsupported_version`; use a matching `sweets msg` binary.
 
 Version 49 adds tab opening diagnostics to `window-rule`. `policy.group` is the
 optional rule override, and `group_enabled` reports the retained preference.
@@ -464,18 +553,18 @@ the protocol version, and Sweets refuses any other with `unsupported_version`.
 Run `sweets msg version` to read the version your compositor speaks.
 
 ```json
-{"version": 50,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version": 50,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version": 50,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"frame","target":"DP-2"}]}}}
-{"version": 50,"id":10,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
-{"version": 50,"id":11,"request":"pointer"}
+{"version": 53,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version": 53,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version": 53,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"frame","target":"DP-2"}]}}}
+{"version": 53,"id":10,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
+{"version": 53,"id":11,"request":"pointer"}
 ```
 
 Responses echo your request ID:
 
 ```json
-{"version": 50,"id":10,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
-{"version": 50,"id":11,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version": 53,"id":10,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
+{"version": 53,"id":11,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 Error codes are `invalid_frame`, `invalid_request`, `unsupported_version`,
@@ -498,6 +587,7 @@ security tokens.
 | Subscriber queue | 64 KiB |
 | Partial request lifetime | 10 s |
 | String field | 512 bytes |
+| Compiled keyboard layouts | 32 |
 | Batch items | 32 |
 | Batch response cost | 32 units |
 | Retained events | 64 |

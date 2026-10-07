@@ -16,7 +16,7 @@ launcher.
 
 ## Requirements
 
-Rust 1.85 or newer, Cargo, Git, a C compiler, and `pkg-config`, plus the
+Rust 1.87 or newer, Cargo, Git, a C compiler, and `pkg-config`, plus the
 development files for these libraries:
 
 | Library | Used for |
@@ -28,15 +28,20 @@ development files for these libraries:
 | libxkbcommon | Keyboard keymaps |
 | Pango, Cairo | Config-error bar text |
 
+### NixOS
+
+Use the [NixOS module or development shell](/docs/installation/nixos). Run Cargo commands inside
+`nix develop`, and install the login session through the module.
+
 ### Arch Linux
 
 ```bash
 sudo pacman -S --needed base-devel git rustup pkgconf libdrm mesa libinput \
-  libseat systemd-libs wayland libxkbcommon pango cairo
+  seatd systemd-libs wayland libxkbcommon pango cairo
 rustup default stable
 ```
 
-Add `seatd` if the native session will not use systemd-logind.
+`seatd` supplies libseat. A systemd-logind session does not need the seatd daemon enabled.
 
 ### Fedora
 
@@ -57,7 +62,7 @@ sudo apt install build-essential git pkg-config libdrm-dev libegl1-mesa-dev \
 
 <Callout type="info">
   Use [rustup](https://www.rust-lang.org/tools/install) if your distribution
-  ships a Rust older than 1.85.
+  ships a Rust older than 1.87.
 </Callout>
 
 ## Optional runtime packages
@@ -88,6 +93,10 @@ Verify the build and the default configuration:
 That explicit check validates only the repository file. After installing,
 run `sweets --check-config` to validate the installed defaults together with
 your personal override and see every evaluated source in order.
+
+When deploying from NixOS to Arch Linux, copy the source and build on Arch.
+Nix-built executables depend on Nix store paths and cannot run as ordinary Arch binaries.
+Keep the target build directory between updates to reuse Cargo's cache.
 
 ## Test the nested backend
 
