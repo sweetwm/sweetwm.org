@@ -119,10 +119,12 @@ sweets msg windows                  # list windows and IDs
 sweets msg window-rule WINDOW_ID    # identity and resolved policy for one
 ```
 
-The second command reports the initial backend, app ID, title, X11 class and
-instance, dialog, transient and startup facts, the effective policy, every rule
-that matched, every rule an exclusion skipped, and any conflicts. Add `--json`
-for machine-readable output.
+The second command reports the opening identity and policy: initial backend,
+app ID, title, X11 class and instance, dialog, transient and startup facts,
+matched and excluded rules, and conflicts. Add `--json` for machine-readable
+output. A native window can send its app ID after the opening decision but
+before it first appears; that ID can select appearance properties even when
+it is absent from this opening diagnostic.
 
 ## Opening properties
 
@@ -772,10 +774,16 @@ sweets --check-config
 sweets msg reload
 ```
 
-A rule decision is fixed before the window first appears and survives unmap and
-remap, so later title or app-ID changes do not re-run the rules. Appearance
-properties re-resolve on every valid reload; opening properties need a
-relaunch.
+Opening properties use the identity available when Sweets sends the initial
+configure. Native Wayland appearance properties capture the app ID and title
+through the first buffered map, so clients such as Zed can send them after the
+initial empty handshake. Dialog, transient and startup facts still come from
+the opening decision. XWayland uses its map-request identity for both.
+
+Both identities remain fixed after first map, including across unmap and
+remap. Later title or app-ID changes do not re-run the rules. Appearance
+properties re-resolve against their retained identity on every valid reload;
+opening properties need a relaunch.
 
 <Callout type="info">
   `sweets.rule` and `sweets.appearance_rule` are the older, split spellings.

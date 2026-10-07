@@ -1,17 +1,58 @@
 ---
 title: NixOS
-description: Install with the NixOS module, flake package, or flake apps
+description: Install Sweets with its NixOS module or build a local package
 icon: Nixos
 ---
 
-Sweets exposes a flake package, runnable flake apps, and a NixOS module.
-
-## Module
-
-Add it as a flake input:
+Add Sweets to your system flake and import its module:
 
 ```nix
 {
-  inputs.sweets.url = "github:naurissteins/sweets";
+  inputs.sweets = {
+    url = "github:naurissteins/Sweets";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
+  # Add these modules to your existing nixosSystem modules list.
+  # sweets is the input argument from your flake's outputs function.
+  outputs = { nixpkgs, sweets, ... }: {
+    nixosConfigurations.yourHost = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        ./configuration.nix
+        sweets.nixosModules.default
+        { programs.sweets.enable = true; }
+      ];
+    };
+  };
 }
 ```
+
+Replace `yourHost` with your host name and set `system` for your platform.
+
+The module installs Sweets, login-session entries, the session target and portal
+preferences. It enables graphics, XWayland and polkit unless already configured.
+
+Rebuild your system, then log out and select **Sweets** in your display manager.
+Choose **Sweets (Debug Log)** for detailed session logs.
+
+## Local checkout
+
+From the Sweets source directory, build the package without activating it:
+
+```sh
+nix build
+./result/bin/sweets --version
+```
+
+For Cargo builds and checks, use the development shell with a stable rustup
+toolchain, rustfmt and Clippy installed:
+
+```sh
+nix develop
+cargo build --release --locked --workspace --all-features
+```
+
+The shell supplies native libraries and development tools. New files in a Git
+checkout must be tracked before Nix includes them. Use the NixOS module for
+system installation; do not copy binaries into `/usr`.
