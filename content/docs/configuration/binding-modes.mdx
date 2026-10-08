@@ -1,94 +1,61 @@
 ---
 title: Binding Modes
-description: A named binding set with optional shared global shortcuts
+description: Switch to a separate set of bindings, like a resize mode
 icon: Layers
 ---
 
-`sweets.mode(name, function)` declares a named binding set. The `mode` action
-switches to it. Ordinary global bindings pause until you leave; bindings
-marked `all_modes = true` stay active.
+A binding mode is a separate set of bindings. While it's active, your normal
+bindings pause.
 
 ```lua
 sweets.mode("resize", function()
   sweets.bind("Left", "resize_shrink")
   sweets.bind("Right", "resize_grow")
+  sweets.bind_scroll("ScrollUp", "resize_grow")
+  sweets.bind_scroll("ScrollDown", "resize_shrink")
   sweets.bind("Escape", "mode", "default")
 end)
 
 sweets.bind("MOD+R", "mode", "resize")
 ```
 
-Press `MOD+R`, then bare arrow keys resize the focused window. `Escape` returns
-to the normal bindings.
+Press `MOD+R`, then the arrow keys resize the window. `Escape` takes you back.
 
-## The default set
+- `"default"` means your normal bindings.
+- Every mode needs a binding back to `"default"`.
+- Modes can't open other modes.
+- Names use letters, digits, `_`, and `-`. You can have up to 16 modes.
 
-`default` is the name of your global bindings. It is reserved, so a mode cannot
-be called `default`, and `mode "default"` always means "go back".
+## Keys that work in every mode
 
-Modes do not nest. A mode's bindings may only name `default`, so you always
-enter from the global set and leave back to it.
-
-## Shared bindings
-
-Use `all_modes = true` on a binding in the default set when it should work
-inside every mode. The shipped volume, media, and brightness keys use it.
+Add `all_modes = true` to a normal binding to keep it active inside modes. The
+installed volume, brightness, and media keys do this.
 
 ```lua
 sweets.bind("XF86AudioMute", "spawn", {
   "wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle",
-}, { all_modes = true, allow_when_locked = true })
+}, { all_modes = true })
 ```
 
-A binding inside a mode takes precedence when it uses the same trigger.
-`sweets.unbind` inside a mode removes an inherited binding there; unbinding
-it in a later default-set layer removes it everywhere. The active set in
-`sweets msg binds` and the bindings overlay includes shared bindings.
-A mode body cannot declare `all_modes`, even as `false`. A shared binding
-with a `mode` action can only return to `default`, since modes do not nest.
-If a shared key conflicts with a sequence in one mode, configuration loading
-reports that mode.
-
-## Every mode must have a way out
-
-A mode declaring no binding back to `default` is rejected, and so is a `mode`
-action naming a mode you never declared. Both keep your previous configuration.
+A mode can override or `sweets.unbind` that key for itself.
 
 ## Getting unstuck
 
-Three things always return you to the global bindings, whatever the mode binds:
+These always work inside a mode:
 
-| Escape hatch | How |
+| Keys or command | Result |
 | --- | --- |
-| Reload | `MOD+Shift+R`, which every mode inherits |
-| Locking the screen | The lock screen always uses the global bindings |
-| From a terminal | `sweets msg reset-binding-mode` |
+| `MOD+Shift+R` | Reload the config and leave the mode |
+| `MOD+Shift+slash` | Show the mode's bindings |
+| `MOD+Shift+Q` | Quit Sweets |
+| `sweets msg reset-binding-mode` | Leave the mode from a terminal |
 
-Every mode also inherits the [built-in bindings](/docs/configuration/key-bindings#default-bindings),
-so `MOD+Shift+R` and `MOD+Shift+Q` work from inside one. If you forget how to
-leave a mode, `MOD+Shift+slash` lists that mode's bindings.
+Locking the screen also leaves the mode.
 
-## What a mode does not change
+## Mode indicator
 
-Only bindings change. Windows, focus, layouts, and the pointer behave exactly
-as they do normally. Pointer and scroll bindings work inside a mode too:
-
-```lua
-sweets.mode("resize", function()
-  sweets.bind("Escape", "mode", "default")
-  sweets.bind_scroll("ScrollUp", "resize_grow")
-  sweets.bind_scroll("ScrollDown", "resize_shrink")
-end)
-```
-
-A key held across a mode change still releases cleanly, and a half-typed
-[key sequence](/docs/configuration/key-bindings#multi-step-sequences) is
-cancelled when the mode changes.
-
-## The indicator
-
-`sweets.mode_indicator` styles the pill naming the active mode. It is shown on
-every monitor and is separate from the [error bar](/docs/configuration/notify).
+A small label shows the active mode on every monitor. Style it with
+`sweets.mode_indicator`:
 
 ```lua
 sweets.mode_indicator({
@@ -101,40 +68,21 @@ sweets.mode_indicator({
 })
 ```
 
-| Field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `enabled` | boolean | `true` | Whether an active mode is announced on screen |
-| `position` | see below | `top_center` | Which edge the pill sits against |
-| `margin` | `0`–`512` | `12` | Logical pixels between the pill and that edge |
-| `background` | `#RRGGBB[AA]` | `#1C1F26E6` | Pill background |
-| `text` | `#RRGGBB[AA]` | `#FFFFFF` | Mode name colour |
-| `accent` | `#RRGGBB[AA]` | `#7AA2F7` | Stripe down the left edge |
-| `font` | Pango font string | `Monospace 10` | Mode name font |
-
-`position` is `top_left`, `top_center`, `top_right`, `bottom_left`,
-`bottom_center`, or `bottom_right`. A top position sits below the error bar
-when one is showing.
-
-The pill draws above applications and panels, appears in screen captures, is
-hidden by the lock screen, and does not reserve work area. A long mode name is
-shortened rather than allowed to span the screen.
+| Field | Default | Effect |
+| --- | --- | --- |
+| `enabled` | `true` | Show the label |
+| `position` | `top_center` | `top_left`, `top_center`, `top_right`, `bottom_left`, `bottom_center`, or `bottom_right` |
+| `margin` | `12` | Distance from the edge, `0`–`512` |
+| `background` | `#1C1F26E6` | Background color |
+| `text` | `#FFFFFF` | Text color |
+| `accent` | `#7AA2F7` | Left stripe color |
+| `font` | `Monospace 10` | Font |
 
 <Callout type="warn">
-  Setting `enabled = false` leaves you with no on-screen sign that a mode is
-  active. Keep a `mode "default"` binding you remember.
+  With `enabled = false`, nothing shows that a mode is active. Make sure you
+  remember how to leave it.
 </Callout>
 
-## Limits
+## Show the mode in a bar
 
-Up to 16 modes. A name is 1–32 characters, starts with a letter, and holds only
-letters, digits, `_`, and `-`. Each mode may hold up to 256 bindings.
-
-## Reading the active mode
-
-`sweets msg status` reports it, so a status bar can show it:
-
-```bash
-sweets msg status
-```
-
-The `binding_mode` field is absent while the global bindings are active.
+`sweets msg status` includes a `binding_mode` field while a mode is active.
