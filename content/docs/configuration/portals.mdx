@@ -4,61 +4,39 @@ description: Save dialogs, screen sharing, and keyring access through xdg-deskto
 icon: Plug
 ---
 
-Tools like satty open a **Save** dialog through `xdg-desktop-portal`, and
-browsers and OBS use it for screen sharing. Sweets wires this up automatically,
-but only for a real session started through `sweets-session`.
+Portals let apps open file dialogs and share your screen. Sweets sets them up
+for you when you start it with `sweets-session`.
 
-## Save dialogs and screen sharing
+## What to install
 
-What happens on startup:
+| Package | Provides |
+| --- | --- |
+| `xdg-desktop-portal` | The portal service |
+| `xdg-desktop-portal-gtk` | Open and save dialogs |
+| `xdg-desktop-portal-wlr` | Screenshots and screen sharing |
 
-- The session launcher exports `XDG_CURRENT_DESKTOP=sweets` and
-  `SWEETS_SESSION=1`.
-- Sweets asks `dbus-update-activation-environment` to sync `WAYLAND_DISPLAY`,
-  `XDG_CURRENT_DESKTOP`, and `XDG_SESSION_TYPE` into the D-Bus activation
-  environment.
-- On a systemd boot with a live user manager, that sync also updates systemd.
-  Sweets then starts `sweets-session.target` and refreshes existing portal
-  services. If the activation updater is missing, Sweets starts the target but
-  skips the portal refresh rather than restarting portals with stale state.
-- `sweets-portals.conf` routes file dialogs to `xdg-desktop-portal-gtk` and
-  screenshot/screencast to `xdg-desktop-portal-wlr`.
-
-Install these with `dev/install-local` or `meson install`. You need
-`xdg-desktop-portal` plus `xdg-desktop-portal-gtk` and `xdg-desktop-portal-wlr`.
-Nested and dev runs skip all of this so they never disturb the host session.
-
-On runit, OpenRC, dinit, and other non-systemd systems, Sweets never invokes
-`systemctl` or `systemd-run`. Portable D-Bus activation syncing still runs when
-`dbus-update-activation-environment` is installed. Starting portal services is
-left to the user session or service manager. The log reports which integrations
-were requested and which were skipped.
+To pick a window when sharing a single window, `xdg-desktop-portal-wlr` needs a
+chooser such as `slurp` or `rofi`. See its documentation for `chooser_cmd`.
 
 <Callout type="info">
-  If a save dialog fails with `Could not activate ... portal.Desktop` after a
-  session of a different compositor, the activation environment was stale.
-  Relaunching through `sweets-session` resyncs it.
+  On systems without systemd, make sure your session starts the portal
+  services.
 </Callout>
 
-If you share a single window and then switch workspaces, the share can freeze
-on a still image: a window that is on screen nowhere stops drawing. Add
-[`render_unfocused`](/docs/configuration/window-rules#keeping-a-hidden-window-drawing)
-to the rule for the window being shared — the browser or the game, not OBS.
+## Troubleshooting
 
-## Keyring and secrets (optional)
+| Problem | Fix |
+| --- | --- |
+| Save dialog fails with `Could not activate ... portal.Desktop` | Log out and start Sweets again with `sweets-session` |
+| A shared window freezes when you switch workspaces | Add [`render_unfocused`](/docs/configuration/window-rules#keeping-a-hidden-window-drawing) to the shared app's window rule |
 
-Most password storage does not involve the compositor. Native apps talk to a
-keyring daemon over the Secret Service D-Bus API (`org.freedesktop.secrets`)
-directly. Install and start `gnome-keyring` or KeePassXC and it works — Sweets
-is not in that path.
+## Keyring (optional)
 
-The `org.freedesktop.impl.portal.Secret` portal only matters for **sandboxed**
-apps that reach a keyring through the portal instead of raw D-Bus. Sweets
-deliberately does not pin a Secret backend, so `xdg-desktop-portal` auto-selects
-whatever keyring is installed and the default stays portable.
+Password managers and keyrings like `gnome-keyring` or KeePassXC work without
+any Sweets setup.
 
-To force `gnome-keyring`, add the line in your user portal config at
-`~/.config/xdg-desktop-portal/sweets-portals.conf`:
+Flatpak apps reach the keyring through a portal. To pick `gnome-keyring` for
+them, create `~/.config/xdg-desktop-portal/sweets-portals.conf`:
 
 ```ini
 [preferred]
@@ -67,5 +45,3 @@ org.freedesktop.impl.portal.Screenshot=wlr
 org.freedesktop.impl.portal.ScreenCast=wlr
 org.freedesktop.impl.portal.Secret=gnome-keyring
 ```
-
-`gnome-keyring` must be installed, running, and unlocked to serve secrets.
