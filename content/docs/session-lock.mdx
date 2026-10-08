@@ -1,37 +1,35 @@
 ---
 title: Session lock
-description: Lock recovery and the secure screen
+description: Lock your screen and recover from a crashed locker
 icon: Lock
 ---
 
-Sweets supports `ext-session-lock-v1` lockers such as Swaylock, Veila, and Gtklock.
-Bind your locker with direct argv:
+Sweets works with screen lockers like swaylock, Veila, and gtklock. Bind one to
+a key:
 
 ```lua
-sweets.bind("MOD+Shift+L", "spawn", { "swaylock" })
+sweets.bind("MOD+Alt+L", "spawn", { "swaylock" })
 ```
 
-Sweets presents opaque black covers before confirming a lock on every output.
-Desktop windows, panels, notifications, and capture remain unavailable while
-locked. Only the accepted lock instance can unlock the session.
+While locked, nothing on your desktop is visible or captured. Only the locker
+can unlock it.
 
-If the accepted locker stops without unlocking, Sweets keeps the session locked
-and shows a fixed notice on the black screen after one second. A replacement
-locker can connect to the same Wayland display and acquire a new lock
-instance. The notice remains over black covers until its first surface maps;
-uncovered outputs stay black. Its surface never reveals the desktop underneath.
+## If the locker crashes
 
-For a locker that does not supervise itself, Sweets can launch a replacement:
+The screen stays locked and black. After a second, a notice appears.
+
+To restart the locker automatically, set `lock_restart`:
 
 ```lua
 sweets.general({ lock_restart = { "swaylock" } })
 ```
 
-`lock_restart` is off by default. Sweets launches the direct argv command on
-an accepted locker's crash and retries a replacement that exits before locking,
-up to three launches during one locked period. A valid unlock resets the count.
-Leave this unset for a locker that already restarts its own curtain.
+Sweets tries up to three times. Leave it unset if your locker restarts itself.
 
-If the notice remains, start a replacement locker from SSH or another VT with
-the session's `XDG_RUNTIME_DIR` and `WAYLAND_DISPLAY` set. The Sweets log shows
-the Wayland socket name. The session remains protected while recovering.
+To restart it by hand, log in from another TTY or over SSH and run:
+
+```bash
+XDG_RUNTIME_DIR=/run/user/$(id -u) WAYLAND_DISPLAY=wayland-1 swaylock
+```
+
+Find the right `wayland-N` name in `~/.local/state/sweets/sweets.log`.
