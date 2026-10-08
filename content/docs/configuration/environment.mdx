@@ -1,11 +1,11 @@
 ---
 title: Environment
-description: Export environment variables to programs Sweets launches
+description: Set environment variables for programs Sweets launches
 icon: Variable
 ---
 
-`sweets.env(name, value)` sets an environment variable for every program Sweets
-launches.
+`sweets.env` sets an environment variable for every program Sweets starts:
+bindings, `exec_once`, and anything they launch.
 
 ```lua
 sweets.env("MOZ_ENABLE_WAYLAND", "1")
@@ -13,13 +13,7 @@ sweets.env("GTK_IM_MODULE", "fcitx")
 sweets.env("QT_QPA_PLATFORM", "wayland;xcb")
 ```
 
-Both arguments are strings. `name` must be non-empty and cannot contain `=`.
-Setting the same name twice keeps the later value. An empty value exports an
-empty string rather than unsetting the name.
+Both values are strings. Setting the same name twice keeps the last one.
 
-Variables are applied at startup, so they override inherited values and every
-`spawn` action inherits them.
-
-A reload applies all changes together and unsets names the previous
-configuration set but the new one omits. If it fails, the previous environment
-and configuration stay active.
+A reload applies changes to programs started after it. Programs that are
+already running keep their old environment.

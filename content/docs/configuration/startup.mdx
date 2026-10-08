@@ -1,37 +1,32 @@
 ---
 title: Startup Programs
-description: Start programs once when a Sweets session becomes ready
+description: Start programs when you log in
 icon: Play
 ---
 
-`sweets.exec_once(command)` starts a program once per session.
+`sweets.exec_once` starts a program once, when you log in.
 
 ```lua
-sweets.exec_once("waybar")
-sweets.exec_once("veila")
-sweets.exec_once("awww-daemon")
+sweets.exec_once({ "waybar" })
+sweets.exec_once({ "awww-daemon" })
+sweets.exec_once({ "veila" })
 ```
 
-Commands run in order once the Wayland socket and IPC are up. They inherit
-`WAYLAND_DISPLAY`, `SWEETS_SOCKET`, and your
+Like `spawn`, the command is a table: the program, then each argument as its
+own string. There is no shell.
+
+```lua
+sweets.exec_once({ "swayidle", "-w", "timeout", "300", "veila lock" })
+```
+
+Programs start in order and get your
 [`sweets.env`](/docs/configuration/environment) variables.
 
-Reloading changes the commands for the next session. It never launches, stops,
-or restarts anything in the current one.
-
-## Cleanup on logout
-
-On systemd, each program runs in a per-session slice
-(`sweets-session-<WAYLAND_DISPLAY>.slice`) and stops at logout, forked daemons
-included. This needs a real login session started by `sweets-session` from a TTY
-or display manager — a nested Sweets run spawns programs directly.
-
-Without systemd, Sweets supervises the process group, asks it to stop on
-shutdown, and forces termination after a timeout. A command that fully
-daemonizes into a new session escapes this and may need its own logout script.
+- A reload doesn't start, stop, or restart anything. New entries run at your
+  next login.
+- Programs started this way stop when you log out.
 
 <Callout type="warn">
-  A systemd session also runs XDG autostart entries. Configure each program in
-  one place only — its `.desktop` file or `sweets.exec_once` — or it starts
-  twice.
+  On systemd, apps with an XDG autostart entry also start on their own. Start
+  each app in one place only, or it runs twice.
 </Callout>
