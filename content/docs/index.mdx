@@ -4,78 +4,61 @@ description: Keyboard-driven dynamic Wayland compositor written in Rust
 icon: BookOpen
 ---
 
-**Sweets** is a keyboard-driven dynamic Wayland compositor and window manager
-written in **Rust**. It uses
-[Smithay](https://github.com/Smithay/smithay) for Wayland protocol, input, and
-rendering infrastructure, and **Lua** for configuration.
-
-Sweets combines automatic tiling with floating windows, workspaces, and
-first-class multi-output behavior. It is designed for a fast keyboard workflow
-without sacrificing pointer support or native desktop integration.
+**Sweets** is a keyboard-driven Wayland compositor with automatic tiling. It is
+written in Rust, built on [Smithay](https://github.com/Smithay/smithay), and
+configured in Lua.
 
 <Callout type="warn">
-  Sweets is pre-release software. The native session is usable for development
-  and daily testing, but some protocol and administration coverage remains
-  incomplete.
+  Sweets is pre-release software. Expect rough edges.
 </Callout>
 
-## Highlights
+## Features
 
 <Cards>
-  <Card title="Dynamic window management">
-    Choose from tile, monocle, centered, grid, columns, deck, dwindle, and
-    scrolling layouts. Mix tiled and floating windows across configurable workspaces and
-    outputs.
+  <Card title="Tiling and floating">
+    Eight layouts, including tile, monocle, grid, dwindle, and scrolling. Mix
+    tiled and floating windows on any workspace.
   </Card>
-  <Card title="Rust and Smithay foundation">
-    Run Sweets directly on DRM/KMS or as a nested compositor inside an existing
-    Wayland session. Rendering is damage-driven and presentation-aware.
+  <Card title="Multiple monitors">
+    Shared or per-monitor workspaces, mixed scaling, and automatic window
+    migration when you plug in or unplug a screen.
   </Card>
-  <Card title="Validated Lua configuration">
-    Configure bindings, inputs, outputs, layouts, rules, and visual behavior in
-    Lua. Invalid reloads are rejected while the last valid configuration stays
-    active.
+  <Card title="Lua configuration">
+    Edit and save to reload. A mistake shows an error and keeps your last
+    working config.
   </Card>
-  <Card title="Native Wayland and X11">
-    Use native XDG applications, layer-shell desktop components, and managed
-    X11 applications through Sweets' private rootless XWayland server when enabled.
+  <Card title="Looks">
+    Rounded corners, borders, gradients, blur, shadows, and animations.
   </Card>
-  <Card title="Runtime control">
-    Inspect and control a running session through typed, owner-only IPC using
-    the integrated `sweets msg` command.
+  <Card title="Wayland and X11 apps">
+    Native Wayland apps, panels and launchers, and X11 apps through XWayland.
   </Card>
-  <Card title="Desktop integration">
-    Sweets supports session lock, screen sharing, clipboard integration, idle
-    management, output power control, and portable display-manager startup.
+  <Card title="Scriptable">
+    Query and control Sweets with `sweets msg`.
   </Card>
 </Cards>
 
 ## Get started
 
 <Cards>
-  <Card title="Build from source" href="/docs/installation/build-from-source">
-    Build Sweets and install the compositor, session launcher, and default Lua
-    configuration.
+  <Card title="Installation" href="/docs/installation/arch-linux">
+    Install Sweets on your distribution.
+  </Card>
+  <Card title="First Launch" href="/docs/first-launch">
+    Start Sweets and learn the first keys.
   </Card>
   <Card title="Configuration" href="/docs/configuration/basic-configuration">
-    Learn where Sweets loads configuration and how to create a user override.
+    Create your config and change what you like.
   </Card>
-  <Card title="Window management" href="/docs/running/window-management">
-    Learn the tiling, floating, workspace, focus, and movement workflow.
-  </Card>
-  <Card title="IPC" href="/docs/ipc">
-    Query compositor state and run actions with `sweets msg`.
+  <Card title="Key Bindings" href="/docs/configuration/key-bindings">
+    Every action you can bind.
   </Card>
 </Cards>
 
-## Current limitations
+## Not supported yet
 
-- Touchscreen and tablet tool or pad input are not supported.
-- Animations, other visual effects, HDR, and tearing control are
-  not available.
-- Virtual outputs are not available.
-- XWayland uses one global X11 DPI per server generation. Some legacy
-  application DPI and game-input behavior remains application-specific.
+- Touchscreens, drawing tablets, and tablet pads
+- HDR
 
 Sweets is licensed under
 [GPL-3.0-or-later](https://github.com/naurissteins/Sweets/blob/main/LICENSE).
