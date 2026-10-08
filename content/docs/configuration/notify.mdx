@@ -1,11 +1,22 @@
 ---
 title: Error bar
-description: Styling the on-screen configuration-error bar
+description: The bar that shows configuration errors, and how to style it
 icon: TriangleAlert
 ---
 
-`sweets.notify` styles the bar shown across the top of every monitor when your
-configuration fails to load. Every field is optional.
+When your config has an error, a bar appears at the top of every monitor. It
+shows the file, the line, and what went wrong. Sweets keeps running with your
+last working config.
+
+| To | Do |
+| --- | --- |
+| Clear the bar | Fix the error and save, or press `MOD+Shift+R` |
+| Hide it for now | Press `MOD+Shift+E` |
+| See the error again | Run `sweets msg config` |
+
+## `sweets.notify`
+
+Change how the bar looks:
 
 ```lua
 sweets.notify({
@@ -16,29 +27,12 @@ sweets.notify({
 })
 ```
 
-| Field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `background` | `#RRGGBB[AA]` | `#6B1212` | Bar background; alpha below `FF` makes it translucent |
-| `text` | `#RRGGBB[AA]` | `#FFFFFF` | Title and message colour |
-| `accent` | `#RRGGBB[AA]` | `#ED4545` | Stripe down the left edge |
-| `font` | Pango font string | `Monospace 10` | Message font; the title is the same, bolded |
+| Field | Default | Effect |
+| --- | --- | --- |
+| `background` | `"#6B1212"` | Background color |
+| `text` | `"#FFFFFF"` | Text color |
+| `accent` | `"#ED4545"` | Stripe on the left edge |
+| `font` | `"Monospace 10"` | Font, like `"Sans 11"` |
 
-`font` takes a
-[Pango font description](https://docs.gtk.org/Pango/type_func.FontDescription.from_string.html)
-such as `"Sans 11"` or `"JetBrains Mono 10"`. Sizes are clamped to 6–72 pixels.
-
-The bar shows the error category, the failing file and line, the message, and
-the full source path. It draws above applications and panels, appears in screen
-captures, is hidden by the lock screen, and does not reserve work area.
-
-A valid reload clears it. `MOD+Shift+E` dismisses it without clearing the
-recorded error, which you can still read with:
-
-```bash
-sweets msg config
-```
-
-<Callout type="info">
-  The bar uses the last valid configuration, so a broken edit cannot restyle its
-  own warning.
-</Callout>
+A style change shows the next time an error appears, since the bar uses your
+last working config.
