@@ -1,13 +1,37 @@
 ---
 title: First Launch
-description: description here...
+description: Start Sweets and create your configuration.
 icon: Rocket
 ---
+
+## From a login manager
+
+Simply pick **Sweets** from your login manager's session list.
+
+## From a TTY
+
+```bash
+sweets-session
+```
+*you should always run `sweets-session` instead of `sweets`*
+
+
+## First keys
+
+| Keys | Action |
+| --- | --- |
+| `Super+Return` | Open a terminal (`foot`) |
+| `Super+Q` | Close the window |
+| `Super+Shift+/` | Show all shortcuts |
+| `Super+Shift+Q` | Quit Sweets |
+
+## Create configuration
 
 Sweets is configured in Lua. It loads the installed defaults first, then your
 personal file as an override.
 
-## Create configuration
+*This step is not required, but it's a good starting point*
+
 ```bash
 sweets --init-config
 ```
@@ -19,3 +43,47 @@ overwrites an existing file!
 | --- | --- |
 | `sweets --init-config` | Commented examples. Every default stays active. |
 | `sweets --init-config PATH` | Writes to `PATH` instead. |
+
+Put only the values you want to change in your file:
+
+```lua
+sweets.gaps({
+    inner = 12,
+    outer = 12,
+})
+
+sweets.bind("MOD+D", "spawn", { "fuzzel" })
+```
+
+<Callout type="info">
+  Don't edit the installed `.../share/sweets/sweets.lua`. Updates replace it.
+</Callout>
+
+## Reload
+
+Sweets reloads your config when you save it. To reload by hand, press
+`Super+Shift+R`.
+
+If the config has an error, Sweets keeps the last working one and shows the
+error at the top of the screen.
+
+To check your config without reloading:
+
+```bash
+sweets --check-config
+```
+
+## X11 apps
+
+XWayland is off by default. To run X11 apps, add this and restart Sweets:
+
+```lua
+sweets.xwayland({ enabled = true }) -- Restart Sweets session (logout/login) is required!
+```
+
+## Next steps
+
+- [General settings](/docs/configuration/general)
+- [Key bindings](/docs/configuration/key-bindings)
+- [Monitors](/docs/configuration/monitors)
+- [Startup programs](/docs/configuration/startup)
