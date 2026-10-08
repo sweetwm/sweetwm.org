@@ -1,37 +1,17 @@
 ---
 title: Build from Source
-description: Build and install Sweets from a local checkout
+description: Build and install Sweets from source
 icon: Hammer
 ---
 
-Sweets builds with Cargo and stable Rust. The build produces two binaries:
-`sweets`, the compositor, and `sweets-session`, the native login-session
-launcher.
-
 <Callout type="warn">
-  Sweets is Linux-only, Wayland-only, and pre-release. Test the nested backend
-  first, and keep a second login session or SSH access available before you
-  start the native backend.
+  Sweets is pre-release. Try it in a window first, and keep SSH or a second TTY
+  handy the first time you run it as your desktop.
 </Callout>
 
 ## Requirements
 
-Rust 1.87 or newer, Cargo, Git, a C compiler, and `pkg-config`, plus the
-development files for these libraries:
-
-| Library | Used for |
-| --- | --- |
-| DRM, GBM, EGL | Display access and rendering |
-| libinput (1.21 or newer), libudev | Input and device discovery |
-| libseat | Seat acquisition and VT switching |
-| Wayland | Server and nested backend |
-| libxkbcommon | Keyboard keymaps |
-| Pango, Cairo | Config-error bar text |
-
-### NixOS
-
-Use the [NixOS module or development shell](/docs/installation/nixos). Run Cargo commands inside
-`nix develop`, and install the login session through the module.
+Rust 1.87 or newer, plus these development packages:
 
 ### Arch Linux
 
@@ -40,8 +20,6 @@ sudo pacman -S --needed base-devel git rustup pkgconf libdrm mesa libinput \
   seatd systemd-libs wayland libxkbcommon pango cairo
 rustup default stable
 ```
-
-`seatd` supplies libseat. A systemd-logind session does not need the seatd daemon enabled.
 
 ### Fedora
 
@@ -60,79 +38,52 @@ sudo apt install build-essential git pkg-config libdrm-dev libegl1-mesa-dev \
   libxkbcommon-dev libpango1.0-dev libcairo2-dev
 ```
 
-<Callout type="info">
-  Use [rustup](https://www.rust-lang.org/tools/install) if your distribution
-  ships a Rust older than 1.87.
-</Callout>
+If your distribution's Rust is older than 1.87, install it with
+[rustup](https://www.rust-lang.org/tools/install).
 
-## Optional runtime packages
+On NixOS, use the [NixOS module](/docs/installation/nixos) instead.
 
-| Package | Enables |
+### Recommended
+
+| Package | For |
 | --- | --- |
-| systemd-logind or seatd | Native backend (required) |
-| `foot` | The built-in `Super+Return` binding |
-| Xwayland 24.1.0 or newer | X11 applications |
-| `xdg-desktop-portal`, `xdg-desktop-portal-wlr`, `xdg-desktop-portal-gtk`, PipeWire, WirePlumber | Screen sharing |
+| `foot` | The default terminal on `Super+Return` |
+| `xwayland` | X11 apps |
+| `xdg-desktop-portal`, `xdg-desktop-portal-gtk`, `xdg-desktop-portal-wlr` | File dialogs and screen sharing |
 
 ## Build
 
 ```bash
 git clone https://github.com/naurissteins/Sweets.git
 cd Sweets
-cargo build --release --locked --workspace --all-features
+cargo build --release --locked --workspace
 ```
 
-The binaries are `target/release/sweets` and `target/release/sweets-session`.
-Verify the build and the default configuration:
+This builds `target/release/sweets` and `target/release/sweets-session`.
 
-```bash
-./target/release/sweets --version
-./target/release/sweets --check-config config/sweets.lua
-```
+## Try it in a window
 
-That explicit check validates only the repository file. After installing,
-run `sweets --check-config` to validate the installed defaults together with
-your personal override and see every evaluated source in order.
-
-When deploying from NixOS to Arch Linux, copy the source and build on Arch.
-Nix-built executables depend on Nix store paths and cannot run as ordinary Arch binaries.
-Keep the target build directory between updates to reuse Cargo's cache.
-
-## Test the nested backend
-
-Run Sweets in a window inside your current Wayland session:
+Run Sweets inside your current desktop:
 
 ```bash
 install -Dm644 config/sweets.lua target/share/sweets/sweets.lua
 SWEETS_BACKEND=nested ./target/release/sweets
 ```
 
-`Super+Return` opens Foot. `Super+Shift+Q` exits. A user configuration at
-`~/.config/sweets/sweets.lua` is applied over the staged defaults.
+`Super+Return` opens a terminal. `Super+Shift+Q` quits.
 
-For more log output:
-
-```bash
-RUST_LOG=sweets=debug SWEETS_BACKEND=nested ./target/release/sweets
-```
-
-## Install system-wide
+## Install
 
 ```bash
 sudo install -Dm755 target/release/sweets /usr/local/bin/sweets
 sudo install -Dm755 target/release/sweets-session /usr/local/bin/sweets-session
 sudo install -Dm644 config/sweets.lua /usr/local/share/sweets/sweets.lua
-sudo install -Dm644 packaging/sweets.desktop \
-  /usr/share/wayland-sessions/sweets.desktop
+sudo install -Dm644 packaging/sweets.desktop /usr/share/wayland-sessions/sweets.desktop
+sudo install -Dm644 packaging/xdg-desktop-portal/sweets-portals.conf \
+  /usr/local/share/xdg-desktop-portal/sweets-portals.conf
 ```
 
-The default configuration path follows the binary path. A compositor at
-`/usr/local/bin/sweets` reads its defaults from
-`/usr/local/share/sweets/sweets.lua`.
-
-### systemd user target
-
-Install this only on a system with a systemd user manager:
+On systemd, also install the session target:
 
 ```bash
 sudo install -Dm644 packaging/systemd/sweets-session.target \
@@ -140,39 +91,4 @@ sudo install -Dm644 packaging/systemd/sweets-session.target \
 systemctl --user daemon-reload
 ```
 
-### Portal preference
-
-Selects the wlr backend for Screenshot and ScreenCast, and the GTK backend for
-the other portal interfaces:
-
-```bash
-sudo install -Dm644 packaging/xdg-desktop-portal/sweets-portals.conf \
-  /usr/local/share/xdg-desktop-portal/sweets-portals.conf
-```
-
-## Start a native session
-
-Log out and select **Sweets** in your display manager.
-
-<Callout type="warn">
-  Never start the native backend from a terminal inside another graphical
-  session. It takes over the seat and displays.
-</Callout>
-
-## Session logs
-
-```bash
-tail -f "${XDG_STATE_HOME:-$HOME/.local/state}/sweets/sweets.log"
-```
-
-The newest ten session logs are kept in the same directory under `sessions/`.
-Set `SWEETS_SESSION_LOG` to an absolute path to use one custom log instead.
-
-## Next steps
-
-- [Configuration](/docs/configuration/basic-configuration) — create a personal
-  Lua override
-- [Key bindings](/docs/configuration/key-bindings) — review the default
-  keyboard workflow
-- [Desktop portals](/docs/configuration/portals) — configure save dialogs, screen
-  sharing, and keyring access
+Now see [First Launch](/docs/first-launch).
