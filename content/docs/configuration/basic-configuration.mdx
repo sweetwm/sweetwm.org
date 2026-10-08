@@ -1,12 +1,15 @@
 ---
 title: Basic Configuration
-description: Create, validate, and reload your Sweets Lua configuration
+description: Where your config lives, how it loads, and how to reload it
 icon: Cog
 ---
 
+Sweets is configured in Lua. 
 
+Your file is `~/.config/sweets/sweets.lua`.
+Run `sweets --init-config` to create it.
 
-Put only the values you want to change in `~/.config/sweets/sweets.lua`:
+Put only what you want to change:
 
 ```lua
 sweets.general({
@@ -16,176 +19,60 @@ sweets.general({
 sweets.gaps({
     inner = 12,
     outer = 12,
-    smart = true,
 })
 
 sweets.bind("MOD+D", "spawn", { "fuzzel" })
 ```
 
 <Callout type="info">
-  Do not edit the installed `sweets.lua`. Package upgrades and source installs
-  replace it.
+  Don't edit the installed `share/sweets/sweets.lua`. Updates replace it.
 </Callout>
 
-## Load order
+## How your file is applied
 
-| Order | File |
+Sweets loads the installed defaults first, then your file on top.
+
+| You write | Result |
 | --- | --- |
-| 1 | `PREFIX/share/sweets/sweets.lua` — installed defaults |
-| 2 | `~/.config/sweets/sweets.lua` — yours, optional |
+| A section like `sweets.gaps` | Your fields win. Fields you skip keep their default. |
+| A key binding | Replaces the binding on the same keys. |
+| `sweets.unbind("MOD+Q")` | Removes a default binding. |
+| Window rules, layer rules, `exec_once` | Added after the defaults. |
 
-`PREFIX` follows the binary. `/usr/bin/sweets` reads
-`/usr/share/sweets/sweets.lua`, `/usr/local/bin/sweets` reads
-`/usr/local/share/sweets/sweets.lua`. `XDG_CONFIG_HOME` is honored when set.
-
-With neither file present, Sweets starts with built-in defaults and a small set
-of emergency bindings.
-
-## How the layers combine
-
-Your file does not replace the installed one wholesale. Each API merges
-differently:
-
-| Declaration | Merge |
-| --- | --- |
-| Singleton sections | Your fields override; omitted fields stay unchanged |
-| Layout styles | Overlays fields for the same layout only |
-| Key bindings | Replaces the same key; `sweets.unbind` removes it |
-| Environment entries | Replaces the same variable name |
-| Monitor and workspace rules | Replaces the rule for the same connector or number |
-| Window and layer rules | Installed rules run first, yours append |
-| Input selectors | Global block overlays; selector rules append |
-| Startup commands | Both layers run, installed first |
-| Animations | Your fields overlay the installed timing |
-
-A singleton such as `sweets.general`, `sweets.layout`, or `sweets.gaps` may be
-declared once per layer. Declaring one twice in the same layer, includes
-counted, is an error.
-
-## Validate
-
-```bash
-sweets --check-config              # installed and personal together
-sweets --check-config ./test.lua   # one file on its own
-```
-
-A successful check prints the resolved path, then every evaluated source in
-order: installed defaults, their includes, your override, and its includes.
-If no file exists, it reports built-in defaults. An explicit path lists only
-that file and its includes. Syntax errors, unknown fields, wrong types,
-duplicate declarations, and unsafe include paths exit nonzero, list sources
-attempted so far, and name the failing source. Neither form opens a Wayland
-socket.
+Each section, like `sweets.general`, can appear only once in your file.
 
 ## Reload
 
-Sweets watches the installed file, your file, and every
-[included file](/docs/configuration/splitting-config), and reloads on save.
-To reload manually, press `MOD+Shift+R` or run:
+Sweets reloads when you save. To reload by hand, press `Super+Shift+R` or run:
 
 ```bash
 sweets msg reload
 ```
 
-A reload is all or nothing. A rejected candidate leaves the last valid
-configuration active and shows the error on every monitor until you fix it.
+If your config has an error, Sweets keeps the last working one. The error shows
+at the top of every monitor until you fix it.
 
-Inspect the active path, generation, and latest error:
+## Check for errors
 
 ```bash
-sweets msg config
+sweets --check-config
 ```
 
-Individual pages note when a valid reload affects only future actions or future
-windows.
-
-## X11 applications
-
-XWayland is disabled by default. To run X11 applications, add this to your
-personal configuration and restart Sweets:
-
-```lua
-sweets.xwayland({ enabled = true })
-```
-
-X11 menus and tooltips keep their application-requested positions when reopened,
-including on mixed-scale monitors.
-
-## The `sweets` table
-
-The global `sweets` table is the only API available to your configuration.
-
-| Call | Configures |
-| --- | --- |
-| [`sweets.general`](/docs/configuration/general) | Modifier, background, workspace mode, cross-monitor policy |
-| `sweets.xwayland` | Private rootless XWayland startup |
-| [`sweets.layout`](/docs/configuration/layout) | Layout defaults, master position, insertion, cycling |
-| [`sweets.layout_style`](/docs/configuration/layout#sweetslayout_style) | Per-layout appearance overrides |
-| [`sweets.gaps`, `sweets.border`, `sweets.window`, `sweets.special`](/docs/configuration/layout) | Gaps, borders, corners, special-workspace appearance |
-| [`sweets.notify`](/docs/configuration/notify) | Configuration-error bar appearance |
-| [`sweets.keyboard`, `sweets.cursor`](/docs/configuration/input-devices) | XKB, repeat, Num Lock, cursor theme |
-| [`sweets.pointer`](/docs/configuration/pointer) | Automatic pointer-follow behavior |
-| [`sweets.input`](/docs/configuration/input) | Global and per-device libinput settings |
-| [`sweets.gesture`, `sweets.gestures`](/docs/configuration/input#touchpad-swipe-gestures) | Touchpad swipe actions and recognition policy |
-| [`sweets.bind_switch`](/docs/configuration/input-devices#sweetsbind_switch) | Lid and tablet-mode bindings |
-| [`sweets.monitor`](/docs/configuration/monitors) | Mode, scale, transform, position, adaptive sync |
-| [`sweets.workspace`](/docs/configuration/workspaces) | Workspace-to-monitor pins |
-| [`sweets.window_rule`](/docs/configuration/window-rules) | Opening behavior and appearance for matching windows |
-| [`sweets.layer_rule`](/docs/configuration/layer-rules) | Appearance for matching layer-shell surfaces |
-| [`sweets.blur`](/docs/configuration/visuals#backdrop-blur) | Global backdrop-blur policy |
-| [`sweets.shadow`](/docs/configuration/visuals#window-shadows) | Global drop-shadow policy |
-| [`sweets.animations`](/docs/configuration/animations) | Window and workspace transitions |
-| [`sweets.curve`](/docs/configuration/animations#curves) | Names a curve for reuse |
-| [`sweets.env`](/docs/configuration/environment) | Environment for programs Sweets launches |
-| [`sweets.exec_once`](/docs/configuration/startup) | Programs started once per session |
-| [`sweets.bind`, `sweets.unbind`](/docs/configuration/key-bindings) | Key bindings and sequences |
-| [`sweets.include`](/docs/configuration/splitting-config) | Additional Lua files |
-
-Unknown names and fields are rejected.
-
-## Strict globals
-
-Reading an undeclared global rejects the configuration. This catches typos that
-Lua would otherwise turn into a silently absent field:
-
-```lua
-local enabled = true
-sweets.pointer({ follow_focus = enabled })  -- valid
-
-sweets.input({ natural_scroll = falsed })   -- error: unknown global `falsed`
-```
-
-Declare variables before reading them. An explicit `nil` still omits the entry
-as usual.
+This checks your config without touching the running session.
 
 ## Sandbox
 
-Lua functions, loops, tables, and the `string`, `table`, `math`, and `utf8`
-libraries are available. Filesystem, process, and native-module access is not:
-`io`, `os`, `package`, `require`, `debug`, `dofile`, `loadfile`, `load`,
-`pcall`, `xpcall`, `collectgarbage`, and `print` are all removed.
+Your config can use normal Lua: variables, functions, loops, tables, and the
+`string`, `table`, `math`, and `utf8` libraries.
 
-Use [`sweets.include`](/docs/configuration/splitting-config) instead of
-`require`, and [`sweets.exec_once`](/docs/configuration/startup) or a `spawn`
-binding to start programs. Commands are argument arrays and are never passed to
-a shell.
+It can't read files or run commands. Use these instead:
 
-Each load is bounded:
-
-| Limit | Value |
+| Instead of | Use |
 | --- | --- |
-| Instructions | 5 million |
-| Evaluation time | 250 ms |
-| Memory | 16 MiB |
-| Call depth | 128 |
-| Sources / include depth | 32 / 16 |
-| Per file / all files | 256 KiB / 512 KiB |
+| `require` | [`sweets.include`](/docs/configuration/splitting-config) |
+| `os.execute` | [`sweets.exec_once`](/docs/configuration/startup) or a `spawn` binding |
 
-Exceeding a limit rejects the configuration like any other error. Numbers must
-be finite; `math.huge` and `0/0` are rejected.
-
-## Next steps
-
-- [Split the configuration](/docs/configuration/splitting-config) across files
-- [General settings](/docs/configuration/general) for workspaces and focus
-- [Key bindings](/docs/configuration/key-bindings) for actions and commands
+<Callout type="warn">
+  A misspelled name is an error, not `nil`. `natural_scroll = falsed` is rejected
+  instead of silently ignored.
+</Callout>

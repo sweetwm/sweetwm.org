@@ -1,13 +1,13 @@
 ---
 title: Splitting Your Config
-description: Organize sweets.lua with relative, root-confined includes
+description: Split sweets.lua into smaller files
 icon: Files
 ---
 
-`sweets.include(path)` runs another Lua file at that point in the current
-layer. Use it to keep bindings, rules, and outputs in separate files.
+`sweets.include(path)` runs another Lua file in place. Use it to keep bindings,
+rules, and monitors in separate files.
 
-## Suggested structure
+## Example
 
 ```text
 ~/.config/sweets/
@@ -16,15 +16,11 @@ layer. Use it to keep bindings, rules, and outputs in separate files.
 ├── rules.lua
 └── parts/
     ├── general.lua
-    ├── layout.lua
     └── startup.lua
 ```
 
-Keep the root file small and include the parts in execution order:
-
 ```lua title="~/.config/sweets/sweets.lua"
 sweets.include("parts/general.lua")
-sweets.include("parts/layout.lua")
 sweets.include("bindings.lua")
 sweets.include("rules.lua")
 sweets.include("parts/startup.lua")
@@ -33,7 +29,6 @@ sweets.include("parts/startup.lua")
 Each file uses the normal API:
 
 ```lua title="~/.config/sweets/bindings.lua"
-sweets.bind("MOD+Return", "spawn", { "foot" })
 sweets.bind("MOD+D", "spawn", { "fuzzel" })
 
 for number = 1, 9 do
@@ -41,37 +36,21 @@ for number = 1, 9 do
 end
 ```
 
-## Paths
+Files run in include order.
 
-Paths are relative to the file containing the `sweets.include` call, not to the
-working directory. Nested includes need no parent directories:
+## Rules
 
-```lua title="~/.config/sweets/parts/general.lua"
-sweets.include("pointer.lua")  -- ~/.config/sweets/parts/pointer.lua
-```
+- Paths are relative to the file that includes them.
+- Absolute paths, `..`, and `~` don't work. Includes stay inside
+  `~/.config/sweets/`.
+- Each file can be included only once, and files can't include each other in a
+  loop.
+- A section like `sweets.general` can appear only once across all your files.
 
-<Callout type="warn">
-  Absolute paths and `..` are rejected, and includes cannot leave the directory
-  holding their root `sweets.lua`. A leading `~` is not expanded — it looks for
-  a literal `~` directory.
-</Callout>
+## Sharing values
 
-A symlink is accepted only when its target is a regular file that is still
-inside the same root.
-
-Do not include the installed `/usr/share/sweets/sweets.lua` from your own file.
-Sweets already loads it as the first layer.
-
-## Order and scope
-
-Declarations take effect in include order, and bindings, rules, input
-selectors, and startup commands keep their declaration order across files.
-
-A singleton such as `sweets.general` may appear once across a root and all of
-its includes. `sweets.layout_style` may appear once per layout.
-
-Included files share globals but not locals. Assign a global before an include
-reads it:
+Files share globals, not locals. Set the global before the include that uses
+it:
 
 ```lua title="~/.config/sweets/sweets.lua"
 palette = { accent = "#C27AFF" }
@@ -82,55 +61,11 @@ sweets.include("parts/border.lua")
 sweets.border({ focused = palette.accent })
 ```
 
-## Repeats and cycles
+## Reload and errors
 
-A file may appear only once per candidate. Including it twice is an error, even
-through two different symlinks, and so is a cycle:
-
-```lua title="a.lua"
-sweets.include("b.lua")
-```
-
-```lua title="b.lua"
-sweets.include("a.lua")  -- error
-```
-
-Sweets reports the include chain so you can find the repeat or cycle.
-
-## Validation and reload
+Saving any included file reloads the whole config. Errors name the file and the
+line.
 
 ```bash
-sweets --check-config                        # installed and personal layers
-sweets --check-config ./test/sweets.lua      # one root and its includes
+sweets --check-config
 ```
-
-Errors name the included file and Lua line. Sweets watches every included file,
-so saving one reloads the whole tree. A missing include rejects the
-configuration, and Sweets watches for that path to appear.
-
-The check lists roots and includes in their evaluation order. With no path
-argument, it lists the installed layer before your override; an explicit path
-checks only that root and its includes.
-
-Includes count against the
-[configuration limits](/docs/configuration/basic-configuration#sandbox): 32
-sources, 16 levels of nesting, 256 KiB per file, and 512 KiB in total.
-
-## Common errors
-
-| Error | Cause |
-| --- | --- |
-| `include path must be relative` | The path begins at `/` |
-| `include path must not contain ..` | The path tries to leave its root |
-| `cannot resolve configuration source` | The file is missing or unreadable |
-| `include target escapes permitted root` | A symlink resolves outside the root |
-| `source included more than once` | Two includes resolve to the same file |
-| `include cycle` | An included file includes one of its parents |
-| `sweets.SECTION may be declared only once` | A singleton appears twice in a layer |
-
-## Next steps
-
-- [Basic Configuration](/docs/configuration/basic-configuration) for layering,
-  validation, and the sandbox
-- [Window Rules](/docs/configuration/window-rules) for per-window behavior
-- [Key Bindings](/docs/configuration/key-bindings) for bindings and sequences
