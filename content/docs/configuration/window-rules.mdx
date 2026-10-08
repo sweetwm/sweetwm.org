@@ -4,47 +4,39 @@ description: Match windows and set how they open or how they look
 icon: AppWindow
 ---
 
-`sweets.window_rule` matches a window by its initial identity and sets how it
-opens, how it looks, or both.
+`sweets.window_rule` matches windows and sets how they open or look.
 
 ```lua
 sweets.window_rule({ app_id = "org.wezfurlong.wezterm", workspace = 2 })
 sweets.window_rule({ title = "Picture-in-Picture", floating = true, focus = false })
-sweets.window_rule({ backend = "xwayland", app_id = "steam", monitor = "DP-1" })
 sweets.window_rule({ app_id = "foot", opacity = 0.88, blur = true })
 ```
 
-Layer-shell surfaces — panels, launchers, wallpapers — use
-[`sweets.layer_rule`](/docs/configuration/layer-rules) instead.
+For panels, launchers, and wallpapers, use
+[`sweets.layer_rule`](/docs/configuration/layer-rules).
 
-## Matchers
+## Finding a window's app ID
 
-Every rule needs at least one matcher or exclusion, and at least one property.
-All matchers in one rule must match the same window.
-
-| Field | Type | Matches |
-| --- | --- | --- |
-| `backend` | string | `"xdg"` or `"xwayland"` |
-| `app_id` | string or pattern | XDG app ID, or X11 class for XWayland |
-| `title` | string or pattern | Initial window title |
-| `dialog` | boolean | The window is a dialog |
-| `transient` | boolean | The window has a parent |
-| `at_startup` | boolean | The window opened within 60 seconds of compositor start |
-
-A bare string matches exactly and case-sensitively. Titles often change, so
-prefer `app_id`.
-
-`at_startup` is measured from compositor start, so reloading the configuration
-does not reopen the window. Use it for placement you want when restoring a
-session but not for every later launch:
-
-```lua
-sweets.window_rule({ app_id = "org.gnome.Fractal", at_startup = true, workspace = 4 })
+```bash
+sweets msg windows                  # list windows, their IDs and app IDs
+sweets msg window-rule WINDOW_ID    # which rules matched one window
 ```
 
-### Patterns
+## Matching
 
-`app_id` and `title` also accept a table naming one predicate:
+| Field | Matches |
+| --- | --- |
+| `app_id` | App ID, or X11 class for X11 apps |
+| `title` | Window title when it opened |
+| `backend` | `"xdg"` (Wayland) or `"xwayland"` (X11) |
+| `dialog` | `true` for dialogs |
+| `transient` | `true` for windows with a parent |
+| `at_startup` | `true` for windows opened in the first 60 seconds of the session |
+
+All fields in a rule must match. A plain string must match exactly. Titles
+often change, so prefer `app_id`.
+
+### Patterns
 
 ```lua
 sweets.window_rule({ app_id = { prefix = "org.mozilla." }, opacity = 0.95 })
@@ -52,150 +44,110 @@ sweets.window_rule({ title = { contains = "Picture-in-Picture" }, floating = tru
 sweets.window_rule({ app_id = { suffix = ".Devtools", ignore_case = true }, workspace = 3 })
 ```
 
-| Predicate | Matches when |
-| --- | --- |
-| `exact` | The value equals the pattern |
-| `prefix` | The value begins with the pattern |
-| `suffix` | The value ends with the pattern |
-| `contains` | The pattern occurs anywhere in the value |
-
-Name exactly one predicate per table. Optional `ignore_case` defaults to `false`
-and folds ASCII case only. An empty pattern is rejected. There are no globs,
-regular expressions, or callbacks.
-
-<Callout type="warn">
-  Patterns can overlap, and every matching rule applies in declaration order.
-  When two rules set the same property, the later one wins. Run
-  `sweets msg window-rule WINDOW_ID` to see which rules a window matched.
-</Callout>
+Use one of `exact`, `prefix`, `suffix`, or `contains`. Add `ignore_case = true`
+to ignore case.
 
 ### Exclusions
 
-`exclude` takes the same matcher fields and skips the rule for any window it
-accepts:
+`exclude` skips windows that match it:
 
 ```lua
 sweets.window_rule({
-    app_id = { suffix = "term" },
-    exclude = { title = { contains = "mpv" } },
-    blur = true,
+  app_id = { suffix = "term" },
+  exclude = { title = { contains = "mpv" } },
+  blur = true,
 })
-```
 
-Write several exclusions as a list. Each clause is complete in itself, so a
-window is skipped only when it satisfies every field of one of them:
-
-```lua
-sweets.window_rule({
-    app_id = "chromium",
-    exclude = { { dialog = true }, { title = "Save File" } },
-    workspace = 2,
-})
-```
-
-A rule may declare only exclusions, which applies it to everything else:
-
-```lua
+-- Everything except mpv.
 sweets.window_rule({ exclude = { app_id = "mpv" }, blur = true })
+
+-- Several exclusions.
+sweets.window_rule({
+  app_id = "chromium",
+  exclude = { { dialog = true }, { title = "Save File" } },
+  workspace = 2,
+})
 ```
 
-One rule accepts at most 16 exclusions. An empty `exclude` table, or a clause
-naming no field, is rejected.
+## Rule order
 
-<Callout type="info">
-  Reach for `exclude` when a later rule cannot help. A later rule can set a
-  property to a different value, but it can never clear one.
-</Callout>
+Every matching rule applies, top to bottom. If two rules set the same
+property, the later one wins:
 
-<Callout type="info">
-  XWayland `app_id` matches the X11 class, not the instance. Add
-  `backend = "xwayland"` when a native application shares the identifier.
-</Callout>
-
-## Finding a window's identity
-
-```bash
-sweets msg windows                  # list windows and IDs
-sweets msg window-rule WINDOW_ID    # identity and resolved policy for one
+```lua
+sweets.window_rule({ dialog = true, floating = true, focus = false })
+sweets.window_rule({ app_id = "org.example.Editor", dialog = true, focus = true })
 ```
 
-The second command reports the opening identity and policy: initial backend,
-app ID, title, X11 class and instance, dialog, transient and startup facts,
-matched and excluded rules, and conflicts. Add `--json` for machine-readable
-output. A native window can send its app ID after the opening decision but
-before it first appears; that ID can select appearance properties even when
-it is absent from this opening diagnostic.
+An editor dialog floats (first rule) and takes focus (second rule).
+
+A later rule can't remove a property, only change it. Use `exclude` to keep a
+rule off a window.
 
 ## Opening properties
 
-| Field | Type | Effect |
-| --- | --- | --- |
-| `workspace` | integer | Open on workspace `1` to `10` |
-| `monitor` | string or description table | Open on that monitor's visible workspace |
-| `special` | string | Open in a named special workspace |
-| `floating` | boolean | Force floating or force tiling |
-| `group` | boolean | Override joining the focused group for new tiled windows |
-| `pin` | boolean | Keep the window on its monitor across every workspace |
-| `focus` | boolean | `false` suppresses automatic focus |
-| `decorations` | `"client"` or `"server"` | Request client-drawn chrome for a native XDG window |
-| `size` | table | Floating size, `{ width, height }` |
-| `min_size`, `max_size` | table | Size bounds, `{ width, height }` |
-| `keep_aspect_ratio` | boolean | Preserve the starting ratio during floating resize |
-| `close_protection_ms` | integer, `0` to `5000` | Refuse ordinary compositor close requests briefly after first map |
-| `position` | string or table | Floating anchor or `{ x, y }` |
-| `maximized` | boolean | Start maximized |
-| `fullscreen` | boolean | Start fullscreen |
-| `adaptive_sync` | boolean | Allow on-demand VRR while fullscreen |
-| `stacking` | string | `"normal"`, `"above"`, or `"below"` |
-| `corner_radius` | integer or table | Override `sweets.window`, `0` to `1024` per corner |
-| `on_xdg_activate` | string | `"ignore"`, `"set_urgent"`, or `"focus"` |
-| `column_width` | number | Scrolling column width, as `scrolling.column_width` |
-| `animation` | boolean | `false` stops this window animating |
-| `shortcuts_inhibit` | boolean | `false` refuses this window's shortcut inhibiting |
-| `maximize_requests` | boolean | `false` refuses client maximize and unmaximize requests |
-| `minimize_requests` | boolean | `false` refuses client minimize requests |
-| `fullscreen_requests` | boolean | `false` refuses client fullscreen and unfullscreen requests |
+These apply when a window opens. **After changing one, reopen the app.**
 
-Opening properties resolve once, before the window first appears. **A reload
-affects only new windows** — relaunch the application to test a change.
+| Field | Effect |
+| --- | --- |
+| `workspace` | Open on workspace `1`–`10` |
+| `monitor` | Open on a monitor |
+| `special` | Open in a named [special workspace](/docs/configuration/workspaces#special-workspaces), hidden |
+| `floating` | `true` floats, `false` tiles |
+| `size` | Floating size, `{ width, height }` |
+| `position` | Floating position: an anchor, `{ x, y }`, or `"pointer"` |
+| `min_size`, `max_size` | Size limits, `{ width, height }` |
+| `keep_aspect_ratio` | Keep the shape while resizing a floating window |
+| `maximized` | Open maximized |
+| `fullscreen` | Open fullscreen |
+| `pin` | [Show on every workspace](#pinning-a-window) |
+| `focus` | `false` opens without taking focus |
+| `stacking` | `"above"` or `"below"` other windows |
+| `group` | `false` never joins a [tab group](/docs/configuration/tabs), `true` joins the focused one |
+| `column_width` | Column width in the [scrolling layout](/docs/configuration/layout#scrolling) |
+| `corner_radius` | Rounded corners for this window |
+| `decorations` | `"client"` lets a Wayland app draw its own title bar |
+| `scroll_factor` | Scroll speed for this window, `0.01`–`10` |
+| `adaptive_sync` | Allow VRR while fullscreen |
+| `animation` | `false` turns off [animations](#animations) |
+| `on_xdg_activate` | [What happens when the app asks for focus](#focus-requests) |
+| `shortcuts_inhibit` | `false` stops the app [grabbing your shortcuts](#blocking-app-requests) |
+| `maximize_requests`, `minimize_requests`, `fullscreen_requests` | `false` [blocks the app](#blocking-app-requests) from changing these itself |
+| `close_protection_ms` | Ignore close requests for this many milliseconds after opening, up to `5000` |
 
-Sweets requests `"server"` decorations by default and draws a border without a
-title bar. To let one native Wayland app draw its own header bar or frame:
+Sweets floats windows with a fixed size automatically. Set `floating = false` to
+tile them anyway.
+
+### Placement
 
 ```lua
-sweets.window_rule({ backend = "xdg", app_id = "your.app.id", decorations = "client" })
+sweets.window_rule({ app_id = "steam", monitor = "DP-1" })
+sweets.window_rule({ app_id = "spotify", special = "music" })
 ```
 
-Find the app ID with `sweets msg windows`. The app must support
-`xdg-decoration` and decide to draw that chrome. A later
-matching rule with `decorations = "server"` restores Sweets' default for that
-app. This setting does not affect XWayland windows.
+- `monitor` takes a connector name, or `make`, `model`, and `serial` from
+  `sweets msg outputs`.
+- Use only one of `workspace`, `monitor`, or `special` per rule.
+- Dialogs stay with their parent window unless the rule matches `dialog` or
+  `transient`.
 
-`group = false` refuses automatic tab joining. `group = true` enables it when
-[tab opening policy](/docs/configuration/tabs#open-new-windows-as-tabs) defaults to ordinary tiles.
-Placement rules, dialogs, transients and floating openings take precedence.
+### Size and position
 
-`close_protection_ms` defaults to `0` (disabled). A later matching rule can
-set it to `0` to clear an earlier value. The timer starts at the first map
-and does not restart on reload, refocus, workspace/output movement, or remap.
-While protected, `close` and `close-window` report `unavailable` without
-sending a close request or responsiveness ping. `force-close` and closing from
-the application still work. Use this for brief accidental-close protection,
-not as a data-loss safeguard.
+```lua
+sweets.window_rule({ app_id = "mpv", size = { 960, 540 }, position = "bottom-right" })
+sweets.window_rule({ app_id = "pavucontrol", size = { 0.5, 0.6 }, position = "center" })
+```
 
-Without an explicit `floating`, Sweets automatically floats a window with a
-fixed-size axis, or one whose maximum size is smaller than its tile would be.
-Use `floating = false` to keep it tiled anyway.
+- A number up to `1` is a share of the screen. Above `1` it's pixels.
+- `position` anchors: `center`, `top`, `bottom`, `left`, `right`, `top-left`,
+  `top-right`, `bottom-left`, `bottom-right`.
+- Inset from an anchor: `position = { anchor = "bottom-right", x = 32, y = 32 }`.
+- `size` and `position` make the window float.
 
-A numbered workspace can set [`open_as_floating`](/docs/configuration/workspaces#layout-and-appearance)
-as a fallback for new windows opening there. An explicit `floating = true` or
-`floating = false` in a window rule takes precedence. The `window-rule` IPC
-snapshot identifies a workspace fallback separately from rule policy.
+### Pinning a window
 
-### Pinning a window to its monitor
-
-A pinned window stays visible on its monitor whichever workspace you switch to.
-Use it for a Picture-in-Picture video, a notes window, or a chat window.
+A pinned window stays on screen when you switch workspaces. It's useful for
+Picture-in-Picture.
 
 ```lua
 sweets.window_rule({
@@ -204,259 +156,127 @@ sweets.window_rule({
   size = { 480, 270 },
   position = "bottom-right",
 })
-```
 
-`pin` implies `floating`, so you do not need to write both. Only an ordinary
-floating window can be pinned: `pin = true` alongside `floating = false`,
-`maximized` or `fullscreen` in one rule is a configuration error.
-
-Bind [`toggle_pin`](/docs/configuration/key-bindings) to pin a window by hand.
-
-```lua
 sweets.bind("MOD+P", "toggle_pin")
 ```
 
-A pinned window is a full member of the workspace it is on, so `sweets msg
-windows` reports the workspace you are looking at. Its `pinned` field is what
-says it is pinned.
+Only floating windows can be pinned. Maximizing, fullscreening, or tiling the
+window unpins it.
 
-| Action | Result |
+### Focus requests
+
+`on_xdg_activate` decides what happens when an app asks for focus:
+
+| Value | Effect |
 | --- | --- |
-| Switch workspace | The window comes with you |
-| Move it to another monitor | It pins to that monitor instead |
-| Maximize or fullscreen it | The pin is dropped |
-| Tile it | The pin is dropped |
-| Unplug its monitor | It moves to a remaining monitor, still pinned |
+| `"ignore"` | Nothing |
+| `"set_urgent"` | Mark it urgent, don't focus |
+| `"focus"` | Focus it |
 
-<Callout type="info">
-  Pinning is not the [special workspace](/docs/configuration/workspaces). The
-  special workspace is modal — showing it dims the desktop — and holds a set of
-  windows. A pin is one window and changes nothing else.
-</Callout>
+```lua
+sweets.window_rule({ title = "Picture-in-Picture", on_xdg_activate = "set_urgent" })
+```
 
 ## Appearance properties
 
-| Field | Type | Effect |
-| --- | --- | --- |
-| `opacity` | number or table | Content opacity, one value or per state (`focused`, `unfocused`, `dragged`) |
-| `dim_inactive` | number, colour, or `false` | Overlay while another window holds focus; a number is black at that alpha, and `false` clears an earlier rule |
-| `blur` | boolean | Force or suppress blur |
-| `blur_mode` | string | `"optimized"` or `"scene"` |
-| `border` | boolean or table | Override `sweets.border` for this window |
-| `shadow` | boolean | Force or suppress the drop shadow |
-| `dim_around` | string or `false` | Darken the rest of the output behind a floating window |
-| `popups` | table | `opacity`, `blur`, `blur_mode`, `corner_radius` for popups |
-| `idle_inhibit` | string | `"none"`, `"always"`, `"focus"`, or `"fullscreen"` |
-| `render_unfocused` | boolean | Keep the window drawing while it is on screen nowhere |
-| `block_out_from` | string | `"none"`, `"screencast"`, or `"screen_capture"` |
+These update on reload, no reopening needed.
 
-These are live: a valid reload restyles open windows without moving, resizing,
-restacking, or refocusing them. Blur still needs the global
-[`sweets.blur`](/docs/configuration/visuals#backdrop-blur) switch, and `shadow`
-the global [`sweets.shadow`](/docs/configuration/visuals#window-shadows) one.
+| Field | Effect |
+| --- | --- |
+| `opacity` | Opacity, or `{ focused, unfocused, dragged }` |
+| `dim_inactive` | Darken the window when unfocused, or `false` |
+| `blur` | `true` or `false` |
+| `blur_mode` | `"optimized"` or `"scene"` |
+| `shadow` | `true` or `false` |
+| `border` | [Border for this window](#per-window-borders), or `false` |
+| `dim_around` | [Darken the screen behind it](#dimming-behind-a-window) |
+| `popups` | [Style its menus](#popups) |
+| `idle_inhibit` | [Keep the screen awake](#keeping-the-screen-awake) |
+| `render_unfocused` | [Keep drawing while hidden](#keeping-a-hidden-window-drawing) |
+| `block_out_from` | [Hide from screen captures](#hiding-a-window-from-captures) |
 
-```lua
-sweets.window_rule({
-  app_id = "foot",
-  workspace = 2,    -- opening: needs a relaunch
-  opacity = 0.88,   -- live: applies on reload
-  blur = true,
-})
-```
+`blur` and `shadow` also need [`sweets.blur`](/docs/configuration/visuals#backdrop-blur)
+and [`sweets.shadow`](/docs/configuration/visuals#window-shadows) turned on.
 
 ### Per-window borders
 
-`border` overrides [`sweets.border`](/docs/configuration/layout#sweetsborder)
-for the windows a rule matches. `false` removes the border; a table sets any of
-`width`, `focused`, `unfocused`, `urgent`, `unresponsive`, `captured`,
-`pinned`, and `above`.
+`border` takes the same fields as
+[`sweets.border`](/docs/configuration/layout#sweetsborder). Fields you skip keep
+the global value.
 
 ```lua
--- A colour you cannot miss on the window holding your passwords.
+-- Hard to miss on your password manager.
 sweets.window_rule({
   app_id = "org.keepassxc.KeePassXC",
   border = { focused = "#F7768E", unfocused = "#7D0D2D" },
 })
 
--- Nothing around the video.
+-- No border on videos.
 sweets.window_rule({ app_id = "mpv", border = false })
-
--- A thinner border with a gradient on the focused one.
-sweets.window_rule({
-  app_id = "foot",
-  border = { width = 2, focused = { "#C27AFF", "#7AA2F7", angle = 45 } },
-})
 ```
 
-Each field is independent: a rule naming only `focused` leaves the other states
-as the global policy set them. Colours take the same value as `sweets.border` —
-one `#RRGGBB` or `#RRGGBBAA` string, or a list of up to eight stops with an
-optional `angle`.
-
-The paint order is unresponsive, captured, focused, urgent, pinned, above,
-unfocused. Optional paints that are absent fall through. `captured` follows a
-live window capture session, including one selected through a supported portal
-window chooser. Output sharing does not mark every window. This border is only
-a visual cue: a borderless window has no cue, and window capture does not include
-the compositor border. Use `block_out_from` to exclude content from capture.
-
-`width` wins over both `sweets.border.width` and any
-[`layout_style`](/docs/configuration/layouts) width. A later rule replaces an
-earlier one field by field, so `border = true` gives a window back the width an
-earlier `border = false` removed.
-
-Three things still remove the border whatever a rule says: fullscreen, an X11
-window that draws its own decoration, and a sole tiled window under
-`sweets.border({ smart = true })`.
+Fullscreen windows never have a border.
 
 ### Dimming behind a window
 
-`dim_around` darkens the output behind a window with a `#RRGGBB` or
-`#RRGGBBAA` colour. Use it to make a prompt or dialog stand out.
+`dim_around` darkens the screen behind a floating window, so a prompt stands
+out.
 
 ```lua
 sweets.window_rule({ app_id = "gcr-prompter", floating = true, dim_around = "#000000B3" })
-
--- A later rule can turn it off for a narrower match.
-sweets.window_rule({ app_id = "gcr-prompter", title = "Unlock", dim_around = false })
 ```
-
-- It applies only while the window floats and is not fullscreen or maximized.
-- Everything below the window on its monitor is darkened. The window, its
-  popups, and anything above it are not.
-- Several dimmers on one monitor never stack. The monitor is darkened once,
-  with the strongest colour asked for, including the special workspace's dim.
-- It fades in and out with the window's open and close animations.
-- It appears in screenshots and screen shares, but not on the lock screen.
-
-While a dimmer is up, a fullscreen window on that monitor cannot use direct
-scanout.
 
 ### Keeping the screen awake
 
-`idle_inhibit` holds the idle timers off while its mode is satisfied. Use it for
-X11 clients, which cannot inhibit at all, and for players that inhibit
-unreliably.
+`idle_inhibit` stops the screen from blanking while the window is visible.
+Most Wayland video players do this on their own. Use it for apps that don't.
 
 ```lua
-sweets.window_rule({
-  backend = "xwayland",
-  app_id = "vlc",
-  idle_inhibit = "fullscreen",
-})
+sweets.window_rule({ backend = "xwayland", app_id = "vlc", idle_inhibit = "fullscreen" })
 ```
 
-A well-behaved Wayland player already keeps the screen awake by itself and needs
-no rule. Check before adding one: play something, wait, and see whether the
-screen blanks.
-
-| Mode | Holds the timers off |
+| Value | Keeps the screen awake |
 | --- | --- |
-| `"none"` | Never. This is the default, and overrides an earlier rule |
-| `"always"` | While the window is on screen |
-| `"focus"` | While the window is on screen and focused |
-| `"fullscreen"` | While the window is on screen and fullscreen |
-
-Every mode needs the window on screen. A minimized window, one on a hidden
-workspace, and one another window covers all release it.
-
-This adds inhibition; it never removes a client's own. `"none"` does not stop an
-application that already keeps the screen awake by itself. A locked session
-never inhibits.
-
-`sweets msg window WINDOW_ID` reports the current value as `idle_inhibit`.
-
-<Callout type="info">
-  With `pointer.follow_focus` enabled, `"focus"` follows the pointer.
-</Callout>
+| `"none"` | Never (default) |
+| `"always"` | While visible |
+| `"focus"` | While visible and focused |
+| `"fullscreen"` | While visible and fullscreen |
 
 ### Keeping a hidden window drawing
 
-A window that is on screen nowhere gets no frame callbacks, so a client that
-draws only when told a frame is due freezes. Most GPU-backed applications do.
-Switch workspaces while sharing one to a call and the call sees a still image.
-
-`render_unfocused` keeps such a window drawing anyway.
+Some apps stop drawing when they're not on screen. If you share one in a call
+and switch workspaces, the call sees a frozen image. `render_unfocused` keeps
+it drawing.
 
 ```lua
--- The window being captured, not the tool capturing it.
-sweets.window_rule({
-  app_id = "org.mozilla.firefox",
-  render_unfocused = true,
-})
-
-sweets.general({ render_unfocused_fps = 15 })
+sweets.window_rule({ app_id = "org.mozilla.firefox", render_unfocused = true })
 ```
 
-Set it on the window whose pixels are being captured — the browser, the game,
-the terminal in the scene. That is the one that freezes. A rule on OBS keeps
-OBS's own window drawing and does nothing for its sources.
-
-The window is still drawn on no output — only its own rendering continues, at
-`render_unfocused_fps` frames per second. That rate is a cap from `1` to `60`,
-and 15 is enough for a shared window.
-
-Set it on the windows you share, not broadly: each one keeps a client rendering
-that would otherwise be idle. A minimized window is never paced, and pacing
-stops while the session is locked and while the window's monitor is off.
-
-<Callout type="info">
-  On more than one monitor, each shows its own workspace. Switching workspaces
-  on a different monitor leaves the window on screen, so nothing is paced —
-  switch the workspace on the monitor the window is on.
-</Callout>
+Set it on the window you share, not on the recording app. The frame rate is
+[`render_unfocused_fps`](/docs/configuration/general).
 
 ### Hiding a window from captures
 
-`block_out_from` replaces a window with a solid black rectangle in screen
-captures. The screen itself is unchanged. Its popups, border and blur go with
-it, so nothing of the window reaches a blocked capture.
+`block_out_from` shows a window as a black box in screen captures. Your screen
+is unchanged.
 
 ```lua
--- Off screen shares and recordings, still screenshottable.
-sweets.window_rule({
-  app_id = "org.keepassxc.KeePassXC",
-  block_out_from = "screencast",
-})
-
--- Never captured at all.
-sweets.window_rule({
-  app_id = "com.bank.App",
-  block_out_from = "screen_capture",
-})
+sweets.window_rule({ app_id = "org.keepassxc.KeePassXC", block_out_from = "screen_capture" })
 ```
 
-| Value | Blocks |
+| Value | Hidden from |
 | --- | --- |
-| `"none"` | Nothing. Releases an earlier matching rule |
-| `"screencast"` | Screen sharing, video calls, and recorders |
+| `"none"` | Nothing |
+| `"screencast"` | Screen sharing and recording. Some screenshot tools, like `grim`, too |
 | `"screen_capture"` | Every capture, screenshots included |
 
 <Callout type="warn">
-  This reduces accidental exposure. It is not a confidentiality guarantee. It
-  controls only what Sweets hands to a capture request, and cannot protect
-  against a camera pointed at the screen or a compromised client.
-</Callout>
-
-Sweets cannot tell a screen share from a screenshot tool: both ask over the
-same interfaces. What the two modes select is whether a request is part of a
-continuing stream or a single copy. Screenshot tools that ask the newer way —
-`grim` among them — count as a stream, so `"screencast"` blocks them too.
-
-Choose `"screen_capture"` when the answer is "never captured". Reach for
-`"screencast"` only when you want your own screenshots of the window to keep
-working with an older screenshot tool.
-
-<Callout type="info">
-  Match on `app_id`, not on a live `title`. A rule always uses the identity the
-  window had when it opened, so a title that changes later cannot start or stop
-  blocking it.
+  This helps avoid accidents. It is not a security guarantee.
 </Callout>
 
 ### Popups
 
-The nested `popups` table styles every XDG popup owned by the window, nested
-menus and tooltips included.
+`popups` styles the window's menus and tooltips:
 
 ```lua
 sweets.window_rule({
@@ -465,216 +285,32 @@ sweets.window_rule({
 })
 ```
 
-Popup `opacity` is absolute — it does not multiply the window's own opacity —
-and affects client content only, never the backdrop behind it. A popup stays
-interactive even at `0.0`.
+It takes `opacity`, `blur`, `blur_mode`, and `corner_radius`.
 
-`corner_radius` clips the popup's backdrop effect to a shape you specify, since
-Wayland does not expose the real radius. It does not clip client pixels or
-change where clicks land. The default is `0`.
+## Animations
 
-This does not affect X11 override-redirect menus, input-method popups, or menus
-an application draws inside its own window.
-
-## Rule order
-
-Rules apply in declaration order, and a later rule replaces only the properties
-it names:
+`animation = false` turns off opening, closing, and minimizing animations for a
+window. A table changes them instead:
 
 ```lua
-sweets.window_rule({ dialog = true, floating = true, focus = false })
-sweets.window_rule({ app_id = "org.example.Editor", dialog = true, focus = true, size = { 900, 700 } })
-```
-
-An editor dialog gets `floating` from the first rule, then `focus` and `size`
-from the second. Installed rules run first, then yours, in include order.
-
-<Callout type="warn">
-  A later rule cannot clear an earlier property. Keep placement rules disjoint —
-  adding `monitor` does not remove an inherited `workspace`, and that
-  combination is invalid. Use `exclude` to keep the first rule off the window
-  instead.
-</Callout>
-
-## Placement
-
-`workspace` picks a numbered workspace, which may be hidden. `monitor` picks
-whatever workspace that monitor currently shows. Give a connector name or a
-table such as `{ make = "DEL", serial = "123" }`, using the identity fields
-from `sweets msg outputs`. Every named field must match. If identical panels
-match, the first connector in name order wins; add `serial` to select one.
-One rule cannot use both `workspace` and `monitor`.
-
-If the monitor is not connected, the window opens normally and
-`sweets msg window-rule` reports `monitor_unavailable`.
-
-A generic rule does not pull a transient window away from its parent. Add a
-`dialog` or `transient` matcher to place those deliberately:
-
-```lua
-sweets.window_rule({ app_id = "org.example.Editor", transient = true, workspace = 3 })
-```
-
-Use `special` to open a window in a named scratchpad without showing it:
-
-```lua
-sweets.window_rule({ app_id = "spotify", special = "music" })
-```
-
-When `music` is hidden, the window stays hidden and does not take focus. Show it
-with `special_toggle`. The name follows the same rules as other special names.
-Transients stay with their parent. A rule may name only one of `workspace`,
-`monitor`, or `special`.
-
-## Floating size and position
-
-To keep a floating window's ratio while dragging or using the keyboard resize
-actions, set `keep_aspect_ratio = true` in an opening rule. It is resolved when
-the window opens, so relaunch the application after changing the rule.
-Pointer side drags grow the other axis about its centre; corners follow the
-larger relative movement. Only the driving edge snaps. Client and rule size
-bounds win when they conflict with the ratio. Tiled windows are unaffected.
-
-```lua
-sweets.window_rule({ app_id = "sweets-aspect-demo", floating = true, keep_aspect_ratio = true })
-sweets.window_rule({ app_id = "sweets-aspect-control", floating = true })
-```
-
-To see the difference, reload configuration and launch `foot -a sweets-aspect-demo`
-and `foot -a sweets-aspect-control`. Resize each with `MOD`+right drag, moving
-mostly horizontally. The demo changes height along with width; the control
-keeps its height. Chromium video Picture-in-Picture windows already constrain
-their own aspect ratio, so they are a poor test for this rule.
-
-`size` and `position` apply to floating windows and imply `floating = true`.
-
-Each component is read the same way:
-
-- Above `0` through `1` — a fraction of the work area. Exactly `1` means the full width or
-  height, not one pixel.
-- Above `1` — logical pixels, up to `16384`.
-
-So `{ 0.5, 600 }` is half the work-area width and 600 pixels tall.
-
-`position` takes `{ x, y }` from the work area's top-left corner, or one of
-nine anchors:
-
-```text
-center
-top-left     top     top-right
-left                 right
-bottom-left  bottom  bottom-right
-```
-
-```lua
-sweets.window_rule({ app_id = "mpv", size = { 960, 540 }, position = { 40, 0.1 } })
-```
-
-For an inset from an anchor, use `position = { anchor = "bottom-right", x = 32, y = 32 }`.
-Offsets move inward from each edge; at `center`, positive offsets move right and
-down. Offsets accept zero and the same work-area fractions or logical pixels as
-size. `position = "pointer"` centers the window on the pointer at opening. If
-no input pointer has moved yet, or the pointer is on another output, Sweets
-uses the center of the opening output instead. Pointer placement is clamped
-inside that output's work area. These rules apply when a new window opens;
-editing them does not move an existing window.
-
-Client minimum and maximum hints are respected, and oversized geometry is
-clamped into the work area. Combined with `maximized` or `fullscreen`, `size`
-becomes the geometry the window restores to.
-
-## Size bounds
-
-`min_size` and `max_size` bound the size Sweets asks a window to be. They read
-their components exactly like `size`, and unlike `size` they do not imply
-floating.
-
-```lua
-sweets.window_rule({ app_id = "pavucontrol", floating = true, max_size = { 900, 700 } })
-```
-
-Each one replaces the client's own hint for that axis, so it is also how you
-correct an application that reports a bad minimum or none at all. The bound
-applies from the window's first frame and to every later move or resize, and it
-feeds the automatic floating decision above.
-
-A `min_size` larger than the `max_size` in the same rule is rejected. When two
-separate rules combine into that, the maximum wins.
-
-## Column width
-
-`column_width` opens a tiled window as a scrolling column of that width instead
-of `scrolling.column_width`. It has no effect on other layouts or on floating
-windows.
-
-```lua
-sweets.window_rule({ app_id = "firefox", column_width = 0.75 })
-```
-
-## Scroll speed
-
-`scroll_factor` multiplies physical wheel and touchpad scrolling sent to a
-window. It combines with `input.scroll_factor`. Use a number from `0.01` to
-`10.0` for both axes, or set `horizontal` and `vertical` separately. An
-omitted axis stays at `1.0`.
-
-```lua
-sweets.window_rule({ app_id = "firefox", scroll_factor = 0.75 })
-sweets.window_rule({ app_id = "org.gnome.Nautilus", scroll_factor = { vertical = 1.5 } })
-```
-
-The setting also covers the window's popups. Reloading it affects newly opened
-windows. Virtual pointer and nested input are unscaled.
-
-## Window animation styles and opt-outs
-
-`animation = false` stops one window animating when it opens, closes, or
-minimizes.
-
-```lua
--- A password prompt should just appear.
 sweets.window_rule({ app_id = "gcr-prompter", animation = false })
 
--- Change one window's entrance while leaving the other families global.
 sweets.window_rule({ app_id = "dropdown", animation = {
-    open = { type = "slide", direction = "down", duration = 260 },
-    minimize = false,
+  open = { type = "slide", direction = "down", duration = 260 },
+  minimize = false,
 } })
 ```
 
-`animation` accepts `true`, `false`, or a table with `open`, `close`, and
-`minimize`. Each family accepts `false` or a style table with `type`, `scale`,
-`direction`, `distance`, `duration`, and `curve`. Style fields use the same
-values and limits as the corresponding global animation family. Unspecified
-fields keep the global value. Matching rules overlay style fields in declaration
-order; a later `animation = true` clears earlier overrides. The rule is chosen
-when the window first maps and remains attached to that window.
+`open`, `close`, and `minimize` take the same fields as
+[animations](/docs/configuration/animations).
 
-Moving and resizing are not covered. A relayout moves every affected window on
-one shared clock, so excluding one would leave it jumping while its neighbours
-travel. With `animation = false`, the rule removes only that window's own
-animation; its neighbours still reflow normally around it.
+## Blocking app requests
 
-`shortcuts_inhibit = false` refuses that window's requests to take over the
-keyboard, so your bindings keep working while it has focus.
+Stop an app from grabbing your shortcuts, or from changing its own state:
 
 ```lua
 sweets.window_rule({ app_id = "org.gnome.Boxes", shortcuts_inhibit = false })
-```
 
-This only affects windows that ask. A VM viewer, a remote desktop client, or a
-browser page using the Keyboard Lock API will; most applications never do, and
-the rule does nothing for them. If your bindings already work while the window
-has focus, it was not asking in the first place.
-
-The window is told its request was declined. `toggle_shortcuts_inhibit` cannot
-grant it either, though it still switches an already-granted window off. To
-allow the window again, remove the rule and relaunch it.
-
-The three client-state request fields stop an application changing its own
-state after it opens:
-
-```lua
 sweets.window_rule({
   app_id = "org.example.Game",
   maximize_requests = false,
@@ -683,109 +319,8 @@ sweets.window_rule({
 })
 ```
 
-Each omitted field, and `true`, allows that request. `false` covers both
-directions where the protocol has them: maximize and unmaximize, fullscreen
-and unfullscreen, and X11 minimize and unminimize. XDG has only a minimize
-hint. Your bindings and IPC commands remain authoritative and can still change
-all three states.
+Your own bindings still work on these windows.
 
-These fields do not replace the opening-state fields. Use `maximized = false`
-or `fullscreen = false` to override what the application requested before its
-first map. The request fields govern later client-driven transitions. A
-refused XDG maximize or fullscreen transition is acknowledged with a configure
-carrying the state Sweets kept; minimize is a one-way hint with no state to
-acknowledge. X11 keeps the corresponding EWMH property unchanged.
-
-<Callout type="warning">
-  Refusing fullscreen is a compatibility choice. Video players usually remain
-  usable in a window, but some games assume fullscreen succeeded. Test the
-  application before keeping this rule.
-</Callout>
-
-All five opt-outs in this section are opening properties. A reload affects only
-new windows, so relaunch the application after changing one.
-
-## Focus, state, and stacking
-
-`focus = false` stops a window taking keyboard focus when it opens. `focus =
-true` allows the normal path but cannot override X11 focus intent, session
-lock, an interactive layer surface, or a popup grab.
-
-`maximized` uses the work area and `fullscreen` uses the whole output. A rule
-cannot set both.
-
-`adaptive_sync = true` opts a window into on-demand VRR. It does not make the
-window fullscreen, and it only matters on a monitor set to
-`adaptive_sync = "on_demand"`, where VRR turns on while this window is
-fullscreen and visible.
-
-`stacking` keeps a window `"above"` or `"below"` normal windows, tiled or
-floating.
-
-`on_xdg_activate` decides what an activation request from that window does.
-Without it, a request carrying a seat serial Sweets recognizes focuses the
-window, and a request without one only marks it urgent.
-
-```lua
-sweets.window_rule({
-    title = "Picture-in-Picture",
-    floating = true,
-    on_xdg_activate = "set_urgent",
-})
-```
-
-| Value | Effect |
-| --- | --- |
-| `"ignore"` | Drop the request; focus and urgency stay as they are |
-| `"set_urgent"` | Mark the window urgent, never focus it |
-| `"focus"` | Focus the window, even without a recognized serial |
-
-The rule changes only that choice. A locked session and a stale or foreign
-token still reject the request first, so `"focus"` cannot bypass them. The same
-value applies to XWayland windows. Because it is an opening property, the rule
-that applies is the one that matched when the window opened, not one matching
-its current title.
-
-`corner_radius` overrides every other radius setting. A number covers every corner; a
-table names the corners that are round and leaves the rest square. A later rule
-replaces the whole radius rather than merging corners. Fullscreen windows and windows made edge-to-edge by smart gaps
-stay square until that changes back.
-
-## Invalid combinations
-
-- `workspace` with `monitor`
-- `special` with `workspace`, `monitor`, or `pin = true`
-- `floating = false` with `size` or `position`
-- `maximized = true` with `fullscreen = true`
-- `min_size` larger than `max_size` in the same rule
-
-A conflict inside one rule is rejected at validation. A conflict formed by
-several rules matching one window can only be found when that window opens:
-Sweets falls back to normal opening policy, logs a warning, and reports it in
-`sweets msg window-rule WINDOW_ID`.
-
-One configuration holds up to 128 window rules, 256 bytes per string, and
-32 KiB of matcher and opening text in total.
-
-## Reload
-
-```bash
-sweets --check-config
-sweets msg reload
-```
-
-Opening properties use the identity available when Sweets sends the initial
-configure. Native Wayland appearance properties capture the app ID and title
-through the first buffered map, so clients such as Zed can send them after the
-initial empty handshake. Dialog, transient and startup facts still come from
-the opening decision. XWayland uses its map-request identity for both.
-
-Both identities remain fixed after first map, including across unmap and
-remap. Later title or app-ID changes do not re-run the rules. Appearance
-properties re-resolve against their retained identity on every valid reload;
-opening properties need a relaunch.
-
-<Callout type="info">
-  `sweets.rule` and `sweets.appearance_rule` are the older, split spellings.
-  They still work but warn once. Use `sweets.window_rule`.
+<Callout type="warn">
+  Some games break if fullscreen is refused. Test before keeping that rule.
 </Callout>
