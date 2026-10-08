@@ -1,123 +1,49 @@
 ---
 title: IPC
-description: Inspect and control Sweets through its control socket
+description: Inspect and control Sweets from scripts and panels
 icon: Terminal
 ---
 
-Sweets exposes a versioned control socket for querying state, running actions,
-and subscribing to changes. Use the built-in `sweets msg` client.
-
-## Quick start
+`sweets msg` lets scripts and panels read Sweets' state, run actions, and
+listen for changes.
 
 ```bash
-sweets msg version
-sweets msg outputs
 sweets msg windows
-sweets msg window 42
-sweets msg window-appearance 42
-sweets msg workspace 2 DP-1
-sweets msg status
-sweets msg keyboard
-sweets msg --json inputs
+sweets msg workspaces
+sweets msg outputs
+sweets msg switch-workspace 3
+sweets msg subscribe workspace window
 ```
 
-Plain output is readable indented JSON. `--json` prints the compact envelope
-with its version, request ID, and typed outcome. Errors go to stderr with a
-non-zero exit status.
-
-`sweets msg --help` lists the commands the installed binary accepts, and
-`sweets msg version` reports the running compositor's capabilities.
-
-## Socket and trust
-
-For `WAYLAND_DISPLAY=wayland-2` the socket is:
-
-```text
-$XDG_RUNTIME_DIR/sweets-wayland-2.sock
-```
-
-Sweets exports the absolute path as `SWEETS_SOCKET` to programs it launches.
-The client uses that first, then falls back to deriving the path.
+Output is JSON. Add `--json` for compact output with the full response.
+`sweets msg --help` lists every command.
 
 <Callout type="warn">
-  IPC is an owner-only administration interface, not a sandbox boundary. Any
-  local process running as your user can read window metadata and run every
-  action.
+  Any program running as your user can use IPC. It can read window titles and
+  run every action.
 </Callout>
-
-The socket is mode `0600`, the runtime directory must be owned by you and
-closed to everyone else, and peer credentials must match the compositor's UID.
-If IPC cannot be established, Sweets still starts.
 
 ## Queries
 
 | Command | Returns |
 | --- | --- |
-| `version` | Compositor and IPC versions, capabilities, limits |
-| `outputs` / `output ID` | Connectors, modes, geometry, power, scale, transform, VRR |
-| `workspaces` / `workspace NUMBER [OUTPUT_ID]` | Workspaces with output, display name, active and urgent states, layout, master position, mapped window IDs |
-| `keyboard` | Compiled keyboard layout names, active index, and tracking mode |
-| `pointer` | Global logical coordinates and containing output, if any |
-| `special-workspace` | Every special workspace: name, visibility, host output, and window IDs |
-| `windows` / `window ID` | Window identity, workspace, output, focus, state, icon, tab group |
-| `window-appearance ID` | Effective opacity, dim, blur, border and shadow policy for one window |
-| `window-rule ID` | The resolved opening rule, the rules that matched or were excluded, and diagnostics for one window |
-| `window-icon ID [SIZE [SCALE]]` | One icon buffer's pixels, base64-encoded |
-| `layers` | Layer-shell identity, geometry, keyboard policy, opacity and blur |
-| `inputs` / `input ID` | libinput devices, capabilities, settings, switches |
-| `frames` / `frame OUTPUT_ID` | Per-output frame clock and presentation counters |
-| `config` | Path, generation, reload state, last error |
-| `status` | Lock, backend, rendering, gaming mode, binding mode, shortcut inhibition, and explicit-sync health |
-| `xwayland` | XWayland lifecycle, display, and window counts |
-| `binds [MODE]` | Every binding in the active set, or in `MODE` |
-| `batch SELECTOR ...` | Several singular snapshots at one event boundary |
-| `replay-events SEQUENCE FILTER ...` | Retained events newer than a sequence |
-
-### Runtime status
-
-`sweets msg status` reports `gaming_mode`, optional `binding_mode`, and
-`shortcuts_inhibited`, alongside backend, lock, and explicit-sync diagnostics.
-`binding_mode` is omitted while the default binding set is active.
-
-`shortcuts_inhibited` is true when the focused surface has an active keyboard-shortcut inhibitor.
-It is false during secure lock, without an inhibitor, or when that inhibitor is refused or disabled.
-Bindings allowed during inhibition can still run.
-
-```bash
-sweets msg status
-sweets msg --json subscribe status
-```
-
-Subscribe before fetching the initial state, then refetch `status` after each event.
-The event covers changes to gaming mode, binding mode, and effective shortcut inhibition.
-Rendering activity and explicit-sync counters do not trigger it; lock state has its own `lock` event.
-
-### Keyboard layout
-
-`sweets msg keyboard` reports the seat's compiled XKB layouts and active group:
-
-```json
-{"layouts":["English (US)","Latvian"],"active_layout":1,"track_layout":"window"}
-```
-
-`active_layout` is a zero-based index into `layouts`. `track_layout` is `global`
-or `window`, matching `sweets.keyboard.track_layout`.
-The names come from the compiled keymap, including inherited XKB defaults.
-
-```bash
-sweets msg --json keyboard
-sweets msg --json subscribe keyboard
-```
-
-Subscribe first, then query for the initial state. Refetch after each `keyboard`
-event and resubscribe/refetch after a disconnect.
-Changes include XKB shortcuts, per-window restoration, and accepted keymap or tracking-mode reloads.
-
-This query reports the compositor seat. A virtual keyboard's separate keymap
-delivered directly to an application is outside this snapshot.
-Names are limited to 512 bytes; more than 32 layouts returns `limit_exceeded`.
-
-Workspace state is ready for a bar or script:
+| `windows`, `window ID` | Windows: app ID, title, workspace, monitor, state, tab group |
+| `workspaces`, `workspace NUMBER [OUTPUT]` | Workspaces: monitor, active, urgent, layout, windows |
+| `outputs`, `output ID` | Monitors: modes, position, scale, power, VRR |
+| `inputs`, `input ID` | Input devices and their settings |
+| `layers` | Panels, launchers, and other layer surfaces |
+| `special-workspace` | Special workspaces and their windows |
+| `keyboard` | Keyboard layouts and the active one |
+| `pointer` | Pointer position |
+| `status` | Lock, gaming mode, binding mode, shortcut inhibition |
+| `config` | Config path and the last error |
+| `binds [MODE]` | All bindings |
+| `window-rule ID` | Which [window rules](/docs/configuration/window-rules) matched a window |
+| `window-appearance ID` | A window's resolved opacity, blur, border, and shadow |
+| `window-icon ID [SIZE]` | A window's icon pixels, base64 |
+| `xwayland` | XWayland status |
+| `frames`, `frame OUTPUT` | Frame timing per monitor |
+| `version` | Compositor and IPC version |
 
 ```json
 {
@@ -130,210 +56,65 @@ Workspace state is ready for a bar or script:
 }
 ```
 
-Output and input IDs are exact and case-sensitive. Window IDs are stable while
-the window is mapped. Unknown, removed, or stale targets return `not_found`.
+In `per_monitor` mode, name the monitor: `sweets msg workspace 2 DP-1`.
 
-In `per_monitor` workspace mode the same number appears once per monitor, so
-name the output: `sweets msg workspace 2 DP-1`. An unqualified duplicate
-returns `ambiguous`. Special workspaces are deliberately separate from the
-numbered ones.
+### Window icons
 
-`binds` prints one line per binding. The trigger is spelled the way
-`sweets.bind` accepts it, with `MOD` shown as the real modifier:
+A window's `icon` has a theme `name`, pixel `buffers`, or both. Fetch the
+pixels as RGBA:
 
-```text
-set: default (active)
-SUPER+Return             spawn foot
-SUPER+SHIFT+slash        show_bindings
-SUPER+CTRL+x             spawn foot -e htop  System monitor
+```bash
+sweets msg window-icon 42 | base64 -d > icon.rgba
 ```
-
-A `resize_window` argument shows its selected mode or corner and any
-`keep_aspect` flag.
-
-Release bindings show `(release)` after the trigger. With `--json`, each
-binding also reports `on` (`press` or `release`), `allow_when_locked`,
-`allow_inhibiting`, `allow_extra_modifiers`, `all_modes`, `repeating`, and `cooldown_ms`. Name a mode to list it while another
-set is active, or `default` for the default set.
-
-<Callout type="info">
-  Titles and application IDs can be sensitive. Treat window metadata carefully
-  when forwarding IPC output somewhere else.
-</Callout>
 
 ### Tab groups
 
-Each window has `"group": null` or a group object:
+A window in a [tab group](/docs/configuration/tabs) has a `group` field:
 
 ```json
 "group": { "id": 7, "index": 0, "shown": true }
 ```
 
-Group IDs last for the session. Sort members by the zero-based `index`, which
-includes minimized tabs. Minimized tabs have `shown: false`.
+`index` is the tab position. `shown` marks the visible tab.
 
-`shown` marks the group's selected tab, even on a hidden workspace.
-An entirely minimized group has no shown tab. During an animation, the panel
-can show the new selection before the compositor's tab bar changes.
+### Several at once
 
-Subscribe to `window` for membership, order, and selection changes.
-Use `window_metadata` for titles. The
-[Waybar module](/docs/configuration/tabs#waybar-module) displays the focused group.
-
-### Window appearance
-
-Use `sweets msg windows` to find an ID, then inspect it:
+`batch` fetches several items in one call:
 
 ```bash
-sweets msg window-appearance 42
+sweets msg batch --window 42 --output DP-1 --workspace 2
 ```
-
-This explains the current appearance policy for one mapped window:
-
-- `generation` and `identity` show the accepted appearance rules and the sealed
-  identity used to match them. A late XDG app ID can differ from the opening
-  identity reported by `window-rule`. Later metadata changes leave it intact.
-- `visually_focused`, `dragged` and `gaming_mode` explain runtime selection.
-  `dragged` requires an actual move, not merely a held button.
-  `opacity` shows focused, unfocused and optional dragged values, the current
-  target, a per-window forced-opacity override, and target dim alpha.
-- `blur.rule` is `null` to inherit client requests, `true` to force blur, or
-  `false` to veto it. The snapshot also gives the resolved mode, global
-  enablement, and whether policy forces blur or permits client-requested blur.
-- `border` gives effective logical width, optional rule width, RGBA-byte color
-  stops, gradient angle in degrees, and effective corner radii. `shadow` gives the optional
-  rule override, global enablement, and effective eligibility.
-
-These are policy targets before animation fades and client transparency. Blur
-permission and shadow eligibility do not guarantee an effect was drawn. Corner
-radii and shadow eligibility are `null` without a current layout target;
-minimized windows remain queryable. A rejected reload retains the accepted
-generation and policy. Unknown or closed window IDs return `not_found`.
-
-### Window icons
-
-Each window reports the icon its client set, or `null`:
-
-```json
-{
-  "name": "org.gnome.Nautilus",
-  "buffers": [{ "size": 32, "scale": 1, "retained": true }]
-}
-```
-
-Resolve `name` through your XDG icon theme. `buffers` describes the pixel
-images the client supplied — a window with `"name": null` and a non-empty
-`buffers` has a pixel-only icon.
-
-Fetch those pixels with `window-icon`:
-
-```bash
-sweets msg window-icon 42 | base64 -d > icon.rgba
-sweets msg window-icon 42 64 1 | base64 -d > icon-64.rgba
-```
-
-Without `SIZE` you get the largest buffer Sweets can deliver. The payload is
-`size × size × 4` bytes, row-major, R, G, B, premultiplied A. Plain output
-prints the base64 alone so it pipes into `base64 -d`; `--json` adds the size,
-scale, and format.
-
-Sweets copies icon pixels when the client commits them. A buffer it cannot
-keep — one wider than 128 pixels, past the 256 KiB per-window budget, or in a
-format it does not convert — reports `"retained": false`, and asking for it
-returns `limit_exceeded` or `unavailable`.
-
-A size the window never declared returns `not_found`; one that exists at
-several scales returns `ambiguous` until you name the scale.
-
-X11 icons come from `_NET_WM_ICON`, which carries pixels only, so they always
-report `"name": null`.
-
-Icon, title, and application-ID changes raise the
-[`window_metadata` event](#events), not `window`.
-
-### Layer surfaces
-
-`sweets msg layers` is the layer-rule troubleshooting view. It lists live root
-surfaces in stable-ID order with their namespace and current layer, the
-requested against the resolved output, arranged geometry, keyboard
-interactivity, and the resolved opacity and blur policy.
-
-Blur demand describes compositor policy, not whether the renderer later
-succeeded. Independent popups are not roots and are omitted.
-
-### Batches
-
-One batch fetches several unrelated snapshots together:
-
-```bash
-sweets msg batch --window 42 --output DP-1 --input event7 --workspace 2
-```
-
-Selectors are `--window`, `--output`, `--input`, `--frame`, `--workspace`, and
-`--workspace-at NUMBER OUTPUT_ID`. Results keep the requested order, echo the
-selector, and carry their own success or error, so one stale target does not
-discard the rest. Duplicates are preserved. Every `--frame` item shares one
-time sample.
-
-The result carries the global event `sequence` taken just before the items
-were resolved. For a race-free refresh, subscribe first, then batch on a second
-connection and install the result at that sequence. Buffered events up to it
-are covered only for state the batch actually refreshed; retry if you already
-applied a newer event.
-
-A batch holds at most 32 items within a 32-unit budget: workspace and frame
-selectors cost 1, window and output 4, and input 16. Empty, oversized, and
-over-budget batches fail before any lookup.
 
 ## Actions
 
 ```bash
-sweets msg close
-sweets msg force-close
 sweets msg focus left
-sweets msg focus-output right
 sweets msg move down
-sweets msg move-to-output left
-sweets msg move-to-output-keep-number right
 sweets msg switch-workspace 3
-sweets msg workspace-previous
 sweets msg move-to-workspace 4
-sweets msg special-toggle [NAME]
-sweets msg special-move [NAME]
+sweets msg workspace-previous
+sweets msg focus-output right
+sweets msg move-to-output left
 sweets msg toggle-floating
-sweets msg raise-floating
-sweets msg lower-floating
 sweets msg toggle-fullscreen
-sweets msg toggle-windowed-fullscreen
 sweets msg toggle-maximize
 sweets msg minimize
 sweets msg restore-minimized
+sweets msg special-toggle [NAME]
+sweets msg close
+sweets msg force-close
 ```
 
 Directions are `left`, `right`, `up`, and `down`.
 
-`close` and `close-window` return `unavailable` while an opening rule protects
-the window; no close request or responsiveness ping is sent. Without a focused
-window, `close` remains a successful no-op with `changed: false`.
+### By window ID
 
-`force-close` ends the focused window's application. It fails with
-`unavailable` for an XWayland window; see
-[Force close](/docs/configuration/key-bindings#force-close).
-
-`workspace-previous` returns the monitor you are on to the workspace it showed
-before. It works whether or not `workspace_back_and_forth` is enabled, and does
-nothing on a monitor you have not switched away from yet.
-
-### Targeting a window by ID
-
-IDs from `sweets msg windows` work without focusing the window first:
+These act on a window without focusing it first:
 
 ```bash
 sweets msg focus-window 42
 sweets msg close-window 42
-sweets msg force-close-window 42
 sweets msg move-window-to-workspace 42 3
-sweets msg move-window-to-output 42 right
 sweets msg move-window-to-output-id 42 DP-2
 sweets msg set-window-floating 42 on
 sweets msg set-window-minimized 42 off
@@ -341,273 +122,102 @@ sweets msg set-window-maximized 42 on
 sweets msg set-window-fullscreen 42 on
 ```
 
-`focus-window` behaves like taskbar activation: it restores a minimized window
-and reveals its workspace. The others do not change the selected workspace and
-leave existing focus on the destination alone.
-
-The `set-window-*` actions take `on` or `off` and are idempotent, which suits
-declarative scripts. Un-minimizing does not focus — use `focus-window` when you
-want both. `move-window-to-output-id` needs the exact `id` from
-`sweets msg outputs`; moving a window to the output it is already on succeeds
-and changes nothing.
+`focus-window` works like clicking a taskbar entry: it restores the window and
+switches to its workspace.
 
 ### Layout
 
 ```bash
 sweets msg layout grid
 sweets msg cycle-layout
-sweets msg cycle-layout previous
-sweets msg reset-layout
 sweets msg reset-layout all
-sweets msg cycle-master-position previous
+sweets msg cycle-master-position
 sweets msg resize horizontal grow
-sweets msg resize vertical shrink
 ```
 
-Layouts are `tile`, `monocle`, `centered`, `grid`, `columns`, `deck`,
-`dwindle`, and `scrolling`. A cycle direction defaults to `next` and a reset scope to `current`.
-These use the same paths as key bindings, so layout resize rules and an active
-pointer resize still apply.
-
-### Administration
+### Session
 
 ```bash
 sweets msg reload
-sweets msg gaming-mode on
-sweets msg gaming-mode off
 sweets msg gaming-mode toggle
-sweets msg reset-binding-mode
 sweets msg output-power DP-1 off
-sweets msg output-power DP-1 on
+sweets msg reset-binding-mode
 sweets msg quit
 ```
 
-`reset-binding-mode` returns to the global bindings from a
-[binding mode](/docs/configuration/binding-modes). It cannot select a mode, so
-it is only ever a way out. `sweets msg quit` exits immediately; the three-second
-confirmation applies to bindings only.
-
-Everything else about outputs and input stays configuration-owned; IPC exposes
-no arbitrary mutation or command execution.
-
-Every action returns `changed` and `message`. A valid no-op succeeds with
-`changed: false`. While the session is locked, every action except `quit` is
-rejected with `locked`.
+`quit` exits right away, with no confirmation. While the screen is locked, only
+`quit` works.
 
 ## Events
 
+`subscribe` prints one line per change:
+
 ```bash
-sweets msg subscribe focus window workspace
-sweets msg --json subscribe all
+sweets msg subscribe workspace window
+sweets msg subscribe all
 ```
 
-| Filter | Reports |
+| Event | When |
 | --- | --- |
 | `focus` | Focus changes |
-| `window` | Windows opening, closing, moving, or changing group membership, order, or shown tab |
-| `window_metadata` | Title, application ID, X11 class or instance, and icon changes |
-| `workspace` | Selection, assignment, layout, and master position |
-| `output` | Monitor changes |
-| `input` | Input device changes |
-| `keyboard` | Keyboard layout names, active group, or tracking mode changed |
-| `status` | Gaming mode, binding mode, or effective shortcut inhibition changed |
-| `config` | Reload results |
-| `lock` | Session lock and unlock |
-| `shutdown` | The compositor stopping |
+| `window` | A window opens, closes, or moves |
+| `window_metadata` | A title or icon changes |
+| `workspace` | Workspaces change |
+| `output` | Monitors change |
+| `input` | Input devices change |
+| `keyboard` | The keyboard layout changes |
+| `status` | Gaming mode, binding mode, or shortcut inhibition changes |
+| `config` | The config reloads |
+| `lock` | The screen locks or unlocks |
+| `shutdown` | Sweets is exiting |
 
-Events are small routing signals — queries stay authoritative, so use an event
-to decide what to re-query. An event fires only when the matching query would
-actually return something different.
+An event says what changed, not the new value. Query again to get it. For a
+panel:
 
-Subscribe to `window_metadata` instead of polling if you display titles or
-icons. Windows appearing and disappearing come through `window`.
-
-Normal mode prints an acknowledgment then one compact event per line; JSON mode
-prints full envelopes. Sequence numbers increase globally and may skip values
-when you subscribe to only some filters.
-
-Subscribers have bounded queues, and a client that falls behind is disconnected
-rather than allowed to grow compositor memory. Idle subscribers cause no
-repaints or polling.
+1. Subscribe.
+2. Query the current state.
+3. On each event, query again.
 
 ### Reconnecting
 
-When a panel reconnects or sees a sequence gap, resume from the last sequence
-it applied:
+Each event has a `sequence` number. After a disconnect, resume from the last
+one you handled:
 
 ```bash
 sweets msg resume-events 37 workspace window
-sweets msg --json resume-events 37 all
 ```
 
-One acknowledgment subscribes you live at the returned `sequence`, with no
-event lost in between. Status `replayed` carries the matching retained events
-newer than your cursor — apply them in order, then process live frames from the
-same socket. Status `too_old` carries no events but the socket is already
-subscribed: keep it open, run an authoritative batch on a second connection,
-install that at its sequence, and continue from there.
-
-A malformed filter or a sequence ahead of the server returns an ordinary error
-and creates no subscriber.
-
-`replay-events` is the one-shot equivalent for diagnostics and overlapping
-handoffs:
-
-```bash
-sweets msg replay-events 37 workspace window
-```
-
-Sweets retains at most 64 events and 128 KiB, and only while a subscriber is
-active. An expired cursor returns `too_old`; refresh with ordinary queries
-instead. When observation stops, Sweets reserves a sequence gap so unobserved
-time can never look continuous.
-
-## Stability
-
-The protocol is feature-frozen for panels and automation. Correctness fixes,
-hardening, and better diagnostics continue; a new request, action, or event
-category needs a deliberate version change.
-
-Version 53 adds `window-appearance ID` for appearance-rule troubleshooting.
-A v52 frame receives `unsupported_version`; install matching compositor and client builds.
-
-Version 52 adds the `status` event and the `shortcuts_inhibited` status field.
-A v51 frame receives `unsupported_version`; install matching compositor and client builds.
-
-Version 51 adds the `keyboard` query and event. A v50 frame receives
-`unsupported_version`; use a matching `sweets msg` binary.
-
-Version 49 adds tab opening diagnostics to `window-rule`. `policy.group` is the
-optional rule override, and `group_enabled` reports the retained preference.
-`group_after` names the original target window, or is `null` when none was selected.
-These describe opening decisions, so they remain unchanged after later group edits.
-Older clients receive `unsupported_version`.
-
-Version 48 adds `policy.decorations` to `window-rule`: `null` if unset, or
-`"client"` or `"server"` when a rule chooses one.
-
-Version 47 adds `gaming-mode on|off|toggle` and the `gaming_mode` status
-field. The mode survives a valid reload, which updates the configuration it
-will restore when switched off. Older clients receive `unsupported_version`.
-
-Version 46 adds `move_to_output_keep_number` for focused windows in
-`per_monitor` mode. It selects and reveals the destination output's workspace
-with the source number. A v45 frame receives `unsupported_version`.
-
-Version 45 adds `allow_extra_modifiers` to each `binds` binding snapshot. It
-reports the configured matching policy; a v44 frame receives
-`unsupported_version`.
-
-Version 44 adds `raise_floating` and `lower_floating` actions for the focused
-floating window. They reorder it only among peers of its current stacking
-class. A repeat at the edge reports `changed: false`; tiled, covering, and
-transient-order refusals return `unavailable`. A v43 frame receives
-`unsupported_version`.
-
-Version 43 adds `workspace_floating_default` to the `window-rule` snapshot when
-a numbered workspace opening preference made a window float.
-
-Version 42 adds `close_protection_ms` to the `window-rule` opening-policy
-snapshot. A protected `close` or `close-window` returns `unavailable` and sends
-no close request or responsiveness ping. Older IPC clients receive
-`unsupported_version`.
-
-Version 41 adds workspace names and urgency, and reports `allow_inhibiting`
-and `all_modes` in `binds`. The `window-rule` monitor policy now uses a tagged
-selector such as `{"kind":"connector","connector":"DP-1"}`; a description
-variant is reserved for monitor identity rules. Name and urgency changes use
-the existing workspace event. A v40 frame receives `unsupported_version`.
-Version 40 adds `pointer` and `anchored_offset` positions to the typed
-`window-rule` policy snapshot. Older IPC clients receive `unsupported_version`.
-Version 39 adds a mapped-window ID list to each numbered workspace and the
-`pointer` query. The list includes minimized windows and a pinned window on
-the one workspace its output shows. `output: null` on a pointer result means
-no active output contains its stored coordinates. Workspace membership changes
-signal through the existing workspace event; pointer motion sends no event.
-An oversized plural response returns `limit_exceeded` without truncating members.
-The workspace batch cost is now four units.
-Version 38 adds the `on` field to each binding in the `binds` reply.
-Version 37 changed two input fields: `enabled` now reports the libinput
-send-events mode (`enabled`, `disabled` or `disabled_on_external_mouse`) and
-`scroll_factor` is now a `{ horizontal, vertical }` object.
-Version 36 added the `binds` query.
-Version 30 added named special workspaces. `special-workspace` now returns a
-list with a `name` per entry, a window's `workspace` reads
-`{"special":"NAME"}` instead of `"special"`, and `special-toggle` and
-`special-move` take an optional name.
-Version 29 added the status `binding_mode` field and the `reset-binding-mode`
-action.
-Version 28 added the window `pinned` field.
-Version 27 added the `workspace-previous` action.
-Version 26 added the `window_metadata` event and the `window-icon` query.
-Version 25 added the window `icon` field. Version 24 renamed `view` to `window`
-everywhere — the old spellings are not aliases.
-
-Move actions for the focused window carry its complete group. A move targeting
-a window ID moves that window alone and takes it out of its group.
+If Sweets returns `too_old`, query the full state again.
 
 ## Wire protocol
 
-Each frame is one UTF-8 JSON value terminated by a newline. Every frame carries
-the protocol version, and Sweets refuses any other with `unsupported_version`.
-Run `sweets msg version` to read the version your compositor speaks.
+To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
+one JSON object per line:
 
 ```json
-{"version": 53,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version": 53,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version": 53,"id":9,"request":{"batch":{"items":[{"type":"window","target":42},{"type":"frame","target":"DP-2"}]}}}
-{"version": 53,"id":10,"request":{"resume_events":{"after":37,"filters":["workspace","window"]}}}
-{"version": 53,"id":11,"request":"pointer"}
+{"version":53,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":53,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":53,"id":9,"request":"pointer"}
 ```
 
-Responses echo your request ID:
+Responses use the same `id`:
 
 ```json
-{"version": 53,"id":10,"outcome":{"status":"success","value":{"type":"resumed","data":{"after":37,"sequence":41,"filters":["workspace","window"],"status":"too_old","events":[]}}}}
-{"version": 53,"id":11,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":53,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
-Error codes are `invalid_frame`, `invalid_request`, `unsupported_version`,
-`limit_exceeded`, `locked`, `not_found`, `ambiguous`, `too_old`, `unavailable`,
-and `internal`.
+`version` must match the running compositor exactly. Check it with
+`sweets msg version`.
 
-Unknown fields and variants, invalid JSON, trailing frames, wrong versions, and
-oversized collections are all rejected. The protocol deliberately excludes
-arbitrary command execution, force-kill, clipboard contents, raw input, and
-security tokens.
-
-### Limits
-
-| Resource | Limit |
-| --- | ---: |
-| Concurrent clients | 32 |
-| Request frame | 64 KiB |
-| Response frame | 256 KiB |
-| Event frame | 64 KiB |
-| Subscriber queue | 64 KiB |
-| Partial request lifetime | 10 s |
-| String field | 512 bytes |
-| Compiled keyboard layouts | 32 |
-| Batch items | 32 |
-| Batch response cost | 32 units |
-| Retained events | 64 |
-| Retained event bytes | 128 KiB |
-| Outputs | 32 |
-| Modes per output | 64 |
-| Workspaces | 576 |
-| Windows | 256 |
-| Layer-shell roots | 64 |
-| Input devices | 64 |
-| Bindings in one `binds` reply | 256 |
-
-Slow, malformed, or disconnected clients are removed without blocking the
-compositor.
+Errors are `invalid_frame`, `invalid_request`, `unsupported_version`,
+`limit_exceeded`, `locked`, `not_found`, `ambiguous`, `too_old`,
+`unavailable`, and `internal`.
 
 ## Exit codes
 
 | Code | Meaning |
 | ---: | --- |
-| `0` | Success, including a reported no-op |
-| `2` | Command usage error |
-| `3` | Socket discovery or connection error |
-| `4` | Transport, protocol, or server error |
+| `0` | Success, including when nothing changed |
+| `2` | Wrong command usage |
+| `3` | Can't find or connect to the socket |
+| `4` | Server or protocol error |
