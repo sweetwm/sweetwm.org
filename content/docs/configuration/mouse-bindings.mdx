@@ -4,8 +4,10 @@ description: Bind mouse buttons and scroll directions to Sweets actions
 icon: MousePointerClick
 ---
 
-`sweets.bind_mouse(spec, action [, argument])` maps a mouse button to any
-action a key can reach. `sweets.bind_scroll` does the same for wheel travel.
+`sweets.bind_mouse` binds a mouse button. `sweets.bind_scroll` binds a wheel
+direction. Both take the same actions as
+[key bindings](/docs/configuration/key-bindings), plus `cooldown`,
+`description`, `allow_when_locked`, and `all_modes`.
 
 ```lua
 sweets.bind_mouse("MOD+BTN_LEFT", "move_window")
@@ -15,214 +17,114 @@ sweets.bind_scroll("MOD+ScrollDown", "focus_next", { cooldown = 150 })
 sweets.bind_scroll("MOD+ScrollUp", "focus_prev", { cooldown = 150 })
 ```
 
-Modifiers, actions, arguments, `allow_when_locked`, and `sweets.unbind` all
-work exactly as they do for
-[key bindings](/docs/configuration/key-bindings). A mouse or scroll binding is
-always one combination — there are no pointer sequences. Both entry points
-also accept the bounded action list shown under
-[key bindings](/docs/configuration/key-bindings). One press or wheel detent
-queues every member in order; interactive move and resize grabs cannot be list
-members. `allow_inhibiting` is keyboard-only and is rejected here; shortcut
-inhibition does not affect pointer bindings.
+A bound button acts on the window under the pointer. The app never sees the
+click.
 
-## Button and scroll names
+## Names
 
 | Kind | Names |
 | --- | --- |
 | Buttons | `BTN_LEFT`, `BTN_RIGHT`, `BTN_MIDDLE`, `BTN_SIDE`, `BTN_EXTRA`, `BTN_FORWARD`, `BTN_BACK`, `BTN_TASK` |
 | Scroll | `ScrollUp`, `ScrollDown`, `ScrollLeft`, `ScrollRight` |
 
-Names are case-insensitive. Use `sweets.bind_mouse` for a button and
-`sweets.bind_scroll` for a direction; `sweets.bind` rejects both and tells you
-which one to use.
+Mouse bindings are single combinations. Sequences like `MOD+B f` don't work
+here.
 
-## Interactive move and resize
+## Move and resize
 
-`move_window` and `resize_window` start a drag. They hold the button that
-started them, so they work only on a mouse binding.
+These work by default, even without a config:
 
-| Action | Result |
+| Binding | Action |
 | --- | --- |
-| `move_window` | Move the window under the pointer |
-| `resize_window` | Resize it from the pointer's quadrant, a selected corner, or a floating resize mode |
+| `MOD+BTN_LEFT` | `move_window`: drag the window |
+| `MOD+BTN_RIGHT` | `resize_window`: resize the window |
 
-Pass `"keep_aspect"` as the third argument to preserve the window's starting
-ratio for that drag, even without a matching window rule:
-
-```lua
-sweets.bind_mouse("MOD+Shift+BTN_RIGHT", "resize_window", "keep_aspect")
-```
-
-Pass a corner name as the third argument to always resize that corner of a
-floating window: `"top_left"`, `"top_right"`, `"bottom_left"`, or
-`"bottom_right"`. `"automatic"` keeps the pointer-quadrant behavior. To combine
-a fixed corner with the starting aspect ratio, use a table:
-
-```lua
-sweets.bind_mouse("MOD+BTN_SIDE", "resize_window", "bottom_right")
-sweets.bind_mouse("MOD+Shift+BTN_SIDE", "resize_window",
-    { corner = "bottom_right", keep_aspect = true })
-```
-
-For floating windows, `mode` accepts `automatic` (default), `horizontal`,
-`vertical`, or `directional`. The three new mode names also work as string
-arguments. A `corner` field requires omitted or `automatic` mode.
-
-```lua
-sweets.bind_mouse("MOD+BTN_RIGHT", "resize_window", { mode = "directional" })
-sweets.bind_mouse("MOD+Shift+BTN_RIGHT", "resize_window", { mode = "horizontal" })
-sweets.bind_mouse("MOD+Ctrl+BTN_RIGHT", "resize_window", { mode = "vertical" })
-```
-
-| Mode | Result |
-| --- | --- |
-| `automatic` | Resize a corner chosen by the pointer quadrant, or the specified `corner` |
-| `horizontal` | Resize left or right, chosen by the pointer's starting half; ignore vertical pointer movement |
-| `vertical` | Resize top or bottom, chosen by the pointer's starting half; ignore horizontal pointer movement |
-| `directional` | Use thirds of the window: side regions resize one axis, corner regions resize both; the center uses pointer quadrants |
-
-The edges are chosen at button press and stay fixed until release, including
-across reloads. Client size constraints still apply. With `keep_aspect` or a
-`keep_aspect_ratio` rule, both dimensions can change to preserve the ratio.
-
-Tiled windows use the pointer quadrant to choose an adjustable layout boundary.
-Border grabs and client resize requests keep their requested edges.
-
-The `MOD+BTN_LEFT` and `MOD+BTN_RIGHT` bindings in the opening example are
-Sweets' defaults, so an unconfigured session already drags and resizes.
-Rebind them to swap the buttons, or remove a gesture entirely:
+Rebind them to swap buttons, or remove one:
 
 ```lua
 sweets.unbind("MOD+BTN_LEFT")
 ```
 
 <Callout type="warn">
-  Binding `MOD+BTN_LEFT` to anything else removes the drag gesture.
+  Binding `MOD+BTN_LEFT` to another action removes window dragging.
 </Callout>
 
-Hold the modifier over a window, then press the button. Sweets focuses the
-window and swallows that button so the application does not also react. A grab
-does not start while the session is locked or another grab is active, and a
-maximized or fullscreen window must leave that state first.
+Maximized and fullscreen windows can't be dragged until you restore them.
 
-## What a bound button does
+### Resize options
 
-A bound button never reaches the application — neither its press nor its
-release. It first focuses whatever it was pressed over, so `close` and other
-window actions act on the window under the pointer, not the previously focused
-one.
+By default, `resize_window` resizes from the corner nearest the pointer. Pass a
+third argument to change that:
 
-Buttons you have not bound behave normally: they focus the window and pass
-through.
+```lua
+sweets.bind_mouse("MOD+Shift+BTN_RIGHT", "resize_window", "keep_aspect")
+sweets.bind_mouse("MOD+BTN_SIDE", "resize_window", "bottom_right")
+sweets.bind_mouse("MOD+Ctrl+BTN_RIGHT", "resize_window", { mode = "horizontal" })
+sweets.bind_mouse("MOD+Alt+BTN_RIGHT", "resize_window",
+    { corner = "bottom_right", keep_aspect = true })
+```
+
+| Argument | Effect |
+| --- | --- |
+| `"keep_aspect"` | Keep the window's shape |
+| `"top_left"`, `"top_right"`, `"bottom_left"`, `"bottom_right"` | Always resize that corner |
+| `"horizontal"` | Width only |
+| `"vertical"` | Height only |
+| `"directional"` | Edges resize one side, corners resize both |
+
+Corners and modes apply to floating windows. Tiled windows always resize from
+the nearest layout edge.
+
+To resize by grabbing a window's border without a modifier, turn on
+[`resize_on_border`](/docs/configuration/general#resize_on_border).
+
+## Dragging windows
+
+**Tiled windows** stay tiled. The others make room as you drag, and the window
+drops into the slot under the pointer. Dropping on another monitor moves it
+there.
+
+- [`drag_center_cursor`](/docs/configuration/general#drag_center_cursor)
+  centers the window under the pointer.
+- [`reorder_ratio`](/docs/configuration/layout#reorder_ratio) sets how far you
+  drag into another tile before they swap.
+
+**Floating windows** move freely and stay partly on screen. Turn on
+[`snap`](/docs/configuration/general#snap) to snap them to screen edges and
+other windows.
+
+## Resizing tiled windows
+
+Tiled windows resize along the edges their layout allows:
+
+| Layout | Resizable edges |
+| --- | --- |
+| Tile | Master/stack split, and between stack windows |
+| Centered | Master width, or inside one side stack |
+| Grid | Rows and columns |
+| Columns | Between columns or rows |
+| Deck | Master/stack split only |
+| Dwindle | The nearest split |
+| Monocle | None |
 
 ## Scroll bindings
 
-Only a wheel fires a scroll binding. Touchpad scrolling is continuous rather
-than stepped, and Sweets does not turn it into detents. A high-resolution wheel
-fires once per physical notch.
-
-`cooldown` is the smallest gap in milliseconds between two runs of that
-binding, `0` to `5000`, default `0`. Use it to slow down a fast wheel:
+Scroll bindings work with a mouse wheel, not a touchpad. Each notch runs the
+binding once. Use `cooldown` to slow down a fast wheel:
 
 ```lua
-sweets.bind_scroll("MOD+ScrollDown", "workspace", 2, { cooldown = 200 })
+sweets.bind_scroll("MOD+ScrollDown", "workspace_relative_next", { cooldown = 200 })
 ```
-
-Mouse bindings accept `cooldown` too. A click during the cooldown does
-nothing and does not reach the application. `move_window` and `resize_window`
-do not accept it. Mouse and scroll bindings cannot use `repeating`.
 
 <Callout type="warn">
-  While a modifier that has any scroll binding is held, **no** scrolling under
-  it reaches the application — not even directions you did not bind. This stops
-  one gesture from both switching workspace and scrolling the page. Binding a
-  direction with no modifier takes all plain scrolling away from every
-  application.
+  While you hold a modifier that has a scroll binding, apps get no scrolling
+  at all with that modifier, even in directions you didn't bind. A scroll binding
+  with no modifier takes plain scrolling away from every app.
 </Callout>
 
-Sweets ships no scroll bindings.
-
-## Moving tiled windows
-
-A tiled window stays tiled. It follows the pointer while the other windows
-reflow into the slot it left. Cancelling the grab restores the original order.
-
-[`drag_center_cursor`](/docs/configuration/general#drag_center_cursor) decides
-where the window sits under the pointer:
-
-```lua
-sweets.general({ drag_center_cursor = true })
-```
-
-`true` centers the window under the pointer; `false` keeps the exact point you
-grabbed. With animations on, the window slides to the centered position over
-`window_move` without ever delaying the drag.
-
-## Dropping and reordering
-
-A drop reorders only after the dragged window crosses far enough into another
-tile. That depth is [`reorder_ratio`](/docs/configuration/layout):
-
-```lua
-sweets.layout({ reorder_ratio = 0.3 })
-```
-
-The default requires 30%. The drag's dominant direction decides whether the
-window lands before or after the tile. Dropping into its own slot, into a gap,
-or outside a candidate keeps the order unchanged.
-
-Monocle has no visible order to reorder. Deck can swap the master with the
-visible stack window, but hidden stack members are not drop targets.
-
-Dropping on another monitor moves the window to that monitor's visible
-workspace. It lands in the slot the release point falls in, measured against
-the layout that monitor will have once it gains the window — so dropping on the
-right of a single full-width tile makes it the right-hand window, not the
-master. A release in a gap uses the nearest slot, and an empty workspace takes
-the whole area. That monitor becomes selected.
-
-## Moving floating windows
-
-A floating move always keeps the exact grab point, whatever
-`drag_center_cursor` says. Sweets keeps part of the window inside the work
-area. Releasing over another monitor transfers it there without moving it.
-
-Turn on [`snap`](/docs/configuration/general#snap) to have a dragged or resized
-floating window pull onto the work area and onto the other floating windows
-beside it.
-
-## Resizing
-
-By default, `resize_window` picks its edges from where the pointer sits in the
-window, so a corner drag changes both axes. A fixed corner changes both axes
-of a floating window even when the pointer starts in another quadrant.
-
-Floating windows resize freely within the client's own minimum and maximum
-sizes. Tiled windows stay tiled and adjust only the boundaries their layout
-supports:
-
-| Layout | Adjustable boundaries |
-| --- | --- |
-| Tile | Master/stack, and between stack windows |
-| Centered | Master width symmetrically, or inside one side stack |
-| Grid | Rows and columns; a corner adjusts both |
-| Columns | Between adjacent columns or rows |
-| Deck | Master/stack only |
-| Dwindle | The nearest split; a corner adjusts both axes |
-| Monocle | None |
-
-Grabbing an edge with no adjustable boundary does nothing — the window does not
-become floating.
-
-## Client-requested moves
-
-Applications can request a move or resize themselves, usually from a
-client-side titlebar. Sweets accepts these from the focused window during an
-active button press and rejects stale or cross-client requests. They always
-keep the exact grab point.
+Sweets has no default scroll bindings.
 
 ## See also
 
-- [Key Bindings](/docs/configuration/key-bindings) — the full action list
-- [Pointer](/docs/configuration/pointer) — automatic cursor movement
-- [Input](/docs/configuration/input) — scrolling and acceleration
+- [Key Bindings](/docs/configuration/key-bindings) for the full action list
+- [Input](/docs/configuration/input) for scroll speed and acceleration
