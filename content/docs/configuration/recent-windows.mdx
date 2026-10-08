@@ -1,119 +1,65 @@
 ---
 title: Recent Windows
-description: A held-modifier switcher over the windows you actually used
+description: An Alt+Tab switcher over your most recently used windows
 icon: History
 ---
 
-Hold a modifier and step through your windows, most recently used first. Letting
-the modifier go focuses the selection.
+Hold a modifier and press a key to step through your windows, most recent
+first. Let go to switch.
+
+```lua
+sweets.bind("Alt+Tab", "recent_next")
+sweets.bind("Alt+Shift+Tab", "recent_previous")
+```
+
+- A quick `Alt+Tab` swaps between your last two windows.
+- Keep holding `Alt` and press `Tab` again to go further back.
+- `Escape` cancels. `Return` switches right away.
+
+## Which windows
+
+Pass a scope to limit the list:
 
 ```lua
 sweets.bind("Alt+Tab", "recent_next", "workspace")
 sweets.bind("Alt+Shift+Tab", "recent_previous", "workspace")
 ```
 
-`recent_next` selects the runner-up first, so a quick tap swaps the two windows
-you were using. Each further press moves the selection, and the walk wraps.
-`recent_previous` walks the other way.
+| Scope | Windows |
+| --- | --- |
+| `"all"` | Every window (default) |
+| `"monitor"` | Windows on the current monitor |
+| `"workspace"` | Windows on the current workspace |
 
-To walk only windows of the focused application:
+To switch only between windows of the current app:
 
 ```lua
 sweets.bind("Alt+grave", "recent_next", { scope = "all", filter = "app_id" })
 sweets.bind("Alt+Shift+grave", "recent_previous", { scope = "all", filter = "app_id" })
 ```
 
-The filter compares the full application ID (X11 class for X11 windows) when
-the walk opens. It refuses if the focused window has no application ID or if
-fewer than two windows match. The filtered list stays fixed until the walk
-closes. An options-only table after the action retains its binding-options
-meaning.
-
-While the switcher is open, physical Escape cancels without changing focus.
-Physical Return or keypad Enter commits the selected window immediately.
-These presses and their releases are consumed before bindings or clients see
-them, including an Alt+Escape or Alt+Return binding. Virtual-keyboard keys do
-not use this physical-key path.
-
-## Scope
-
-Each action accepts an optional scope:
-
-| Scope | Windows offered |
-| --- | --- |
-| `workspace` | The selected workspace, including a pinned window carried onto it |
-| `monitor` | Every numbered workspace owned by the selected monitor |
-| `all` | Every workspace and monitor, including hidden special workspaces |
-
-`all` is the default, so existing bindings without an argument keep their
-behavior. A hidden populated workspace remains part of its monitor scope in
-both shared and per-monitor workspace modes. A special workspace belongs to a
-monitor only while it is shown there.
-
-The scope is resolved when the switcher opens. Changing focus or pressing a
-binding with another scope while the walk is open does not rebuild its frozen
-list.
-
-The switcher stays open while any modifier from the chord is still held.
-Releasing the `Shift` of `Alt+Shift+Tab` does not end an `Alt` walk.
-
-<Callout>
-  A binding with no modifier has nothing to hold, so it selects and commits in
-  one press. That makes it a one-shot cycle rather than a switcher.
-</Callout>
-
-## Options
+## `sweets.recent_windows`
 
 ```lua
 sweets.recent_windows({
-  debounce = 750,
-  open_delay = 150,
   max_windows = 12,
+  open_delay = 150,
+  font = "Sans 11",
 })
 ```
 
-| Field | Type | Default | Effect |
-| --- | --- | --- | --- |
-| `enabled` | boolean | `true` | Whether the two actions do anything |
-| `debounce` | ms | `750` | How long a window must be focused to count as recently used |
-| `open_delay` | ms | `150` | How long the panel is held back after the switcher opens |
-| `max_windows` | 1–64 | `12` | How many windows the list offers |
-| `icon_size` | 0–128 | `32` | Icon edge in logical pixels; `0` draws no icons |
-| `background` | color | `#1C1F26F2` | Panel background |
-| `text` | color | `#E6E9F0` | Window titles |
-| `secondary` | color | `#989FB0` | Application identity beneath each title |
-| `selection` | color | `#4C7DFF` | Row highlight |
-| `font` | string | `Sans 11` | Pango font description |
+| Field | Default | Effect |
+| --- | --- | --- |
+| `enabled` | `true` | `false` turns the switcher off |
+| `max_windows` | `12` | Windows in the list, `1`–`64` |
+| `open_delay` | `150` | Milliseconds before the panel appears. A quick tap never shows it |
+| `debounce` | `750` | Milliseconds a window must stay focused to count as recent. Typing or clicking counts at once |
+| `icon_size` | `32` | Icon size, `0` hides icons |
+| `font` | `"Sans 11"` | Font |
+| `background` | `"#1C1F26F2"` | Panel color |
+| `text` | `"#E6E9F0"` | Title color |
+| `secondary` | `"#989FB0"` | App name color |
+| `selection` | `"#4C7DFF"` | Highlight color |
 
-## The two delays
-
-`debounce` decides what is in the list. A window focused for less than it, and
-never typed or clicked in, keeps the place it already had — so windows you
-passed through on the way somewhere else do not push the one you want down the
-list. Typing or clicking in a window counts immediately. Set `0` to record
-every focus.
-
-`open_delay` decides whether the panel is drawn at all. A tap shorter than it
-commits without the overlay appearing, which is what you want when you are just
-swapping between two windows.
-
-## The panel
-
-The panel is drawn by the compositor, centered on the selected monitor. It
-takes no input, reserves no space, and appears in screenshots and screen
-sharing.
-
-Each row shows the window's title and its application identity. Icons come from
-the icon the window itself published, so a window that publishes none draws
-none.
-
-## When it refuses
-
-The switcher will not open while the session is locked, while a pointer grab is
-active, while a keyboard grab is active, or while a workspace is sliding on the selected monitor. It closes
-without changing focus if the session locks, a client grabs your shortcuts, a
-binding mode changes, the session pauses, or you reload with a changed
-`sweets.recent_windows`.
-
-Reloading otherwise affects the next switcher only. It never retargets one you
-are holding open.
+Windows that you only pass through briefly don't move up the list, thanks to
+`debounce`. Set it to `0` to count every focus.
