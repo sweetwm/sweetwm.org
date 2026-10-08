@@ -4,119 +4,70 @@ description: Modifier key, background, workspaces, and cross-monitor behavior
 icon: SlidersHorizontal
 ---
 
-`sweets.general` sets global compositor behavior.
+`sweets.general` sets global behavior. Set only the fields you want to change.
 
 ```lua
 sweets.general({
-  background = "#12121c",
   mod_key = "SUPER",
-  -- mod_key_nested = "ALT",
-  workspace_mode = "shared",
-  workspace_shown_elsewhere = "select",
+  background = "#12121c",
   workspace_count = 10,
-  workspace_move_follow = false,
-  workspace_back_and_forth = false,
-  workspace_wrap = false,
-  workspace_skip_empty = false,
-  primary_selection = true,
-  focus_cross_monitor = true,
-  move_cross_monitor = true,
-  drag_center_cursor = true,
-  resize_on_border = false,
+  workspace_move_follow = true,
 })
 ```
 
 ## Options
 
-| Field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `background` | string | `"#06080A"` | Clear color behind windows, `#RRGGBB` or `#RRGGBBAA` |
-| `mod_key` | string | `"SUPER"` | What `MOD` means in bindings: `"SUPER"` or `"ALT"` |
-| `mod_key_nested` | string | unset | Optional `MOD` override on the nested backend: `"SUPER"` or `"ALT"` |
-| `workspace_mode` | string | `"shared"` | One workspace set globally, or one per monitor |
-| `workspace_shown_elsewhere` | string | `"select"` | Select the monitor showing a requested workspace, or `"swap"` to bring it to this monitor |
-| `workspace_count` | integer | `10` | Usable workspaces, `1` to `10` |
-| `workspace_move_follow` | boolean | `false` | Follow a window after moving it to another workspace |
-| `workspace_back_and_forth` | boolean | `false` | Re-selecting the workspace you are on returns to the previous one |
-| `workspace_wrap` | boolean | `false` | Relative workspace actions wrap between the first and last number |
-| `workspace_skip_empty` | boolean | `false` | Relative workspace actions pass over empty workspaces |
-| `primary_selection` | boolean | `true` | Carry primary selection between Wayland applications and XWayland |
-| `focus_cross_monitor` | boolean | `true` | Directional focus may continue onto the next monitor |
-| `move_cross_monitor` | boolean | `true` | Directional moves may continue onto the next monitor |
-| `drag_center_cursor` | boolean | `true` | Center a tiled window under the pointer when a `MOD`+drag starts |
-| `snap` | table | disabled | Snap a dragged or resized floating window to nearby edges |
-| `resize_on_border` | boolean | `false` | Resize a window by dragging its border, with no modifier held |
-| `resize_border_grab` | integer | `8` | Extra pixels outside the border you can still grab, `0` to `64` |
-| `insert_hint` | colour, gradient, or `false` | `"#C27AFF80"` | Show where a dragged tiled window will land |
-| `render_unfocused_fps` | integer | `15` | Frame rate for windows kept drawing by [`render_unfocused`](/docs/configuration/window-rules#keeping-a-hidden-window-drawing), `1` to `60` |
-| `spawn_origin_placement` | boolean | `true` | Open a launched app on the workspace you launched it from |
-| `spawn_origin_timeout` | integer | `30` | Seconds a launched app has to open its window, `1` to `600` |
-| `lid_switch` | string | `"disable_panel"` | What closing a laptop lid does to the built-in screen |
-| `power_key` | string | `"system"` | Who acts on the power key |
-| `lock_restart` | direct argv table | unset | Restart a crashed screen locker, at most three launches per locked period; leave unset if the locker supervises itself |
+| Field | Default | Effect |
+| --- | --- | --- |
+| `mod_key` | `"SUPER"` | What `MOD` means in bindings: `"SUPER"` or `"ALT"` |
+| `mod_key_nested` | unset | `MOD` when Sweets runs inside another desktop |
+| `background` | `"#06080A"` | Color behind windows |
+| `workspace_mode` | `"shared"` | `"shared"` or `"per_monitor"` workspaces |
+| `workspace_count` | `10` | Number of workspaces, `1`–`10` |
+| `workspace_shown_elsewhere` | `"select"` | `"swap"` brings a workspace from another monitor to this one |
+| `workspace_move_follow` | `false` | Follow a window you move to another workspace |
+| `workspace_back_and_forth` | `false` | Pressing the current workspace's key goes back to the previous one |
+| `workspace_wrap` | `false` | Next/previous workspace wraps around |
+| `workspace_skip_empty` | `false` | Next/previous workspace skips empty ones |
+| `focus_cross_monitor` | `true` | Directional focus continues onto the next monitor |
+| `move_cross_monitor` | `true` | Directional moves continue onto the next monitor |
+| `drag_center_cursor` | `true` | [Center a dragged tiled window](#drag_center_cursor) under the pointer |
+| `snap` | off | [Snap floating windows](#snap) to edges |
+| `resize_on_border` | `false` | [Resize by dragging a border](#resize_on_border) |
+| `resize_border_grab` | `8` | Extra grab area outside the border, `0`–`64` pixels |
+| `insert_hint` | `"#C27AFF80"` | [Show where a dragged window lands](#insert_hint), or `false` |
+| `spawn_origin_placement` | `true` | [Open apps where you launched them](#spawn_origin_placement) |
+| `spawn_origin_timeout` | `30` | Seconds an app has to open for that, `1`–`600` |
+| `primary_selection` | `true` | Middle-click paste between apps |
+| `render_unfocused_fps` | `15` | Frame rate for [`render_unfocused`](/docs/configuration/window-rules#keeping-a-hidden-window-drawing) windows, `1`–`60` |
+| `lid_switch` | `"disable_panel"` | [What closing the laptop lid does](#lid_switch) |
+| `power_key` | `"system"` | [Who handles the power key](#power_key) |
+| `lock_restart` | unset | Command to restart a crashed screen locker |
 
-Omitted fields keep their installed value. The installed configuration sets
-`background = "#12121c"` and `insert_hint = false`, and leaves the rest at the
-defaults above.
-
-## Primary selection
-
-Set `primary_selection = false` to stop Sweets from carrying selected text
-between applications for middle-click paste. The setting applies to Wayland
-clients that connect after startup or a reload; clients already connected keep
-the protocol they received. The XWayland `PRIMARY` bridge changes on reload,
-though two X11 applications can still paste between each other. Clipboard
-managers with data-control access and application-local paste features are
-unaffected.
+The installed config sets `background = "#12121c"` and `insert_hint = false`.
 
 ## `mod_key`
 
 ```lua
 sweets.general({ mod_key = "ALT" })
-
-sweets.bind("MOD+Return", "spawn", "foot")  -- Alt+Return
+sweets.bind("MOD+Return", "spawn", { "foot" })  -- Alt+Return
 ```
 
-Explicit `Ctrl`, `Shift`, `Alt`, and `Super` in a binding are unaffected. See
-[Key bindings](/docs/configuration/key-bindings).
+Bindings that name `Super` or `Alt` directly don't change.
 
-Set `mod_key_nested = "ALT"` to use Alt for `MOD` only while running with
-`SWEETS_BACKEND=nested`. Native and headless sessions continue to use `mod_key`.
-The override applies to keyboard, mouse, scroll, gesture, and emergency
-bindings. Omit it to use `mod_key` everywhere. `sweets --check-config` resolves
-bindings for the backend selected by `SWEETS_BACKEND` (nested by default), so
-check once with each backend you plan to run; backend-specific collisions are
-reported for the selected backend. A reload replaces the resolved bindings.
-This does not make a host compositor forward shortcuts it intercepts.
+Running Sweets in a window inside another desktop? Set
+`mod_key_nested = "ALT"` so your host desktop keeps the Super key.
 
 ## `workspace_mode`
 
-**`shared`** keeps one workspace per number for the whole session. A workspace
-is visible on at most one monitor at a time.
+| Value | Behavior |
+| --- | --- |
+| `"shared"` | One set of workspaces for all monitors. Picking a workspace shown on another monitor focuses that monitor. |
+| `"per_monitor"` | Each monitor has its own workspaces 1–10. |
 
-- Selecting a visible workspace focuses its monitor.
-- A hidden workspace with windows returns to its remembered or pinned monitor.
-- An empty workspace opens on the selected monitor.
+To pin a workspace to a monitor, see [Workspaces](/docs/configuration/workspaces).
 
-**`per_monitor`** gives every monitor its own set, so two monitors can each
-have a workspace `1`. Number actions apply to the selected monitor.
-
-A pin made with [`sweets.workspace`](/docs/configuration/workspaces) wins over
-the selected monitor in both modes.
-
-Changing the mode on reload keeps your windows. `per_monitor` creates the
-missing workspaces; `shared` merges equal numbers.
-
-With `workspace_shown_elsewhere = "swap"`, a numbered workspace action exchanges
-the requested visible workspace with the one on the selected monitor. A pinned
-target still selects its owner, and a swap that would move a pinned workspace
-is refused. This policy refuses in `per_monitor` mode. The exchange waits for
-both monitors' windows to resize and has no workspace slide.
-
-## `workspace_count`
-
-Requests above the count are ignored, and disabled workspaces disappear from
-panels. Bindings are independent of the count, so keep your loop in range:
+If you lower `workspace_count`, keep your workspace bindings in range:
 
 ```lua
 sweets.general({ workspace_count = 5 })
@@ -127,47 +78,16 @@ for i = 1, 5 do
 end
 ```
 
-Lowering the count first moves windows off the disabled workspaces onto the
-last enabled one.
-
-`workspace_wrap` and `workspace_skip_empty` control the relative workspace
-bindings and workspace touchpad swipes. A minimized window keeps its workspace
-non-empty. A pinned window does not, because it is carried onto every workspace
-that its monitor shows. Reloading either option affects the next input and does
-not move anything immediately.
-
-## Cross-monitor focus and movement
-
-Sweets always looks for a target on the current monitor first. These settings
-only decide what happens when there is none in that direction.
-
-`focus_cross_monitor` lets `focus_left`, `focus_right`, `focus_up`, and
-`focus_down` reach the next monitor.
-
-`move_cross_monitor` lets `move_left`, `move_right`, `move_up`, and `move_down`
-carry the focused tiled window there. Floating, maximized, and fullscreen
-windows never use this fallback, and the explicit `move_output_*` actions work
-either way.
-
-Both take effect on the next action; a reload never moves anything by itself.
-
 ## `drag_center_cursor`
 
-When enabled, a `MOD`+left-button drag on a tiled window centers that window
-under the pointer for the rest of the drag. When disabled, the window keeps the
-exact point you grabbed.
-
-With [animations](/docs/configuration/animations) on, the window slides to the
-centered position over `window_move`. The slide never delays the drag — keep
-moving, reorder, cross monitors, or drop while it runs.
-
-Floating windows and client-requested moves always keep their grab point. A
-reload affects later drags only.
+When you `MOD`+drag a tiled window, it centers under the pointer. Set `false`
+to keep the spot you grabbed. Floating windows always keep the spot you
+grabbed.
 
 ## `snap`
 
-Snapping pulls a floating window's edges onto the work area and onto the other
-floating windows on its monitor while you drag or resize it with the pointer.
+Floating windows snap to screen edges and other floating windows while you
+drag or resize them.
 
 ```lua
 sweets.general({
@@ -175,31 +95,18 @@ sweets.general({
 })
 ```
 
-| Field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `enabled` | boolean | `false` | Turn snapping on |
-| `monitor_gap` | integer | `10` | How close an edge must come to the work area to snap, in pixels. `0` turns this off |
-| `window_gap` | integer | `10` | How close an edge must come to another floating window to snap. `0` turns this off |
-| `respect_gaps` | boolean | `false` | Leave your configured [gaps](/docs/configuration/layout#sweetsgaps) instead of snapping flush |
+| Field | Default | Effect |
+| --- | --- | --- |
+| `enabled` | `false` | Turn snapping on |
+| `monitor_gap` | `10` | Snap distance to screen edges in pixels, `0` turns it off |
+| `window_gap` | `10` | Snap distance to other windows, `0` turns it off |
+| `respect_gaps` | `false` | Leave your [gaps](/docs/configuration/layout#sweetsgaps) instead of snapping flush |
 
-An edge snaps to the work area, to another floating window's matching edge, or
-against another floating window it lies beside. A snapped edge stays put until
-you drag twice the capture distance away, so it does not flicker at the
-boundary.
-
-<Callout>
-Snapping applies to floating windows only. A tiled `MOD`+drag is a reorder, so
-there is nothing for its edges to land on.
-</Callout>
-
-The work area excludes panels and struts, so a snapped window never lands under
-a bar. Size limits set by the application still win. A reload affects later
-drags only.
+Windows snap to the usable area, so they never land under a panel.
 
 ## `resize_on_border`
 
-Drag a window's border, or the gap just outside it, to resize it. No modifier
-key. `MOD`+right-drag keeps working either way.
+Drag a window's border to resize it, no modifier needed.
 
 ```lua
 sweets.general({
@@ -208,121 +115,45 @@ sweets.general({
 })
 ```
 
-A thin border is hard to hit, so `resize_border_grab` extends the grab area
-outward by that many pixels. The cursor changes shape when you are on it.
-
-The area never takes a click from a window. Your press goes to whatever is drawn
-under the pointer first: the application, a menu, a panel. Only when nothing
-claims the pixel does the nearest window's border area get it, which is why the
-extra pixels work over the wallpaper and in the gap between two windows.
-
-<Callout>
-Fullscreen and maximized windows have no border to grab. With `border.width = 0`
-and `resize_border_grab = 0` there is nothing to grab at all.
-</Callout>
-
-A tiled window resizes the layout boundary that edge belongs to, exactly as
-`MOD`+right-drag does, so nothing happens on an edge its layout cannot move -
-monocle, or a single tile filling the workspace. Floating windows follow
-[`snap`](#snap). A reload affects later presses only.
+`resize_border_grab` makes the grab area wider than the border itself. It never
+steals clicks from apps or panels.
 
 ## `insert_hint`
 
-While you `MOD`+drag a tiled window, Sweets shades the spot it will land in if
-you let go now.
+While you drag a tiled window, a colored box shows where it will land.
 
 ```lua
 sweets.general({ insert_hint = "#C27AFF80" })
 sweets.general({ insert_hint = { "#C27AFF80", "#7AA2F780", angle = 90 } })
-sweets.general({ insert_hint = false })  -- no hint
+sweets.general({ insert_hint = false })
 ```
 
-It takes the same colours as a [border](/docs/configuration/layout#sweetsborder). What it
-shows:
-
-| Drop target | Hint |
-| --- | --- |
-| A tiled layout | The slot the window will take |
-| An empty workspace | The whole work area |
-| The middle of a scrolling column | That column, which the window joins |
-| Near a scrolling column's edge | A bar where the new column opens |
-
-The hint appears once the window moves and disappears when you let go. Moving
-a floating window shows no hint.
+It takes the same colors as a [border](/docs/configuration/layout#sweetsborder).
 
 ## `spawn_origin_placement`
 
-An app started by a `spawn` binding opens on the workspace you pressed the key
-on, even if you switched away while it was starting.
+An app opens on the workspace where you launched it, even if you switched away
+while it was starting.
 
-```lua
-sweets.general({
-    spawn_origin_placement = true,
-    spawn_origin_timeout = 30,
-})
-```
-
-It only works for apps that read the `XDG_ACTIVATION_TOKEN` variable before they
-show their first window. GTK 4 apps and foot do. Other apps open where you are
-when their window appears, as before.
-
-| Situation | Where the window opens |
-| --- | --- |
-| A [window rule](/docs/configuration/window-rules) sets `workspace`, `monitor` or `pin` | Where the rule says |
-| A dialog with a parent window | With its parent |
-| The app took longer than `spawn_origin_timeout` | Where you are now |
-| The launch workspace no longer exists | Where you are now |
-
-The window does not take focus away from the workspace you moved to. Apps
-started by `exec_once` are not affected.
-
-## `render_unfocused_fps`
-
-The rate windows named by the
-[`render_unfocused`](/docs/configuration/window-rules#keeping-a-hidden-window-drawing)
-window rule keep drawing at while they are on screen nowhere.
-
-```lua
-sweets.general({ render_unfocused_fps = 15 })
-```
-
-It is a cap from `1` to `60`, and it applies to every such window. 15 is enough
-for a shared window; higher values spend power without being seen, since a
-paced window is drawn on no monitor. With no window using the rule, nothing is
-paced and the setting does nothing.
+It works with apps that support `XDG_ACTIVATION_TOKEN`, such as GTK 4 apps and
+foot. Other apps open where you are. A window rule's `workspace` or `monitor`
+still wins.
 
 ## `lid_switch`
 
-Closing a laptop lid turns the built-in screen off and moves its windows to
-your other monitors. Opening it brings both back.
-
-```lua
-sweets.general({ lid_switch = "disable_panel" })
-```
-
 | Value | Effect |
 | --- | --- |
-| `"disable_panel"` | The built-in screen is disabled while the lid is shut |
-| `"none"` | The lid never changes your outputs |
+| `"disable_panel"` | Closing the lid turns off the laptop screen and moves its windows to other monitors |
+| `"none"` | The lid doesn't change your screens |
 
-Built-in means the connector type, so eDP, LVDS, DSI and DPI screens are
-covered and nothing else is. A [monitor rule](/docs/configuration/monitors)
-that disables a screen still wins; the lid can only turn one off.
+With no other monitor attached, the laptop screen stays on.
 
-<Callout>
-With no other monitor attached, the built-in screen stays on: a desktop with no
-screen at all would leave your windows nowhere to go. On most laptops the
-system suspends a moment later anyway.
-</Callout>
-
-A lid [switch binding](/docs/configuration/input-devices#sweetsbind_switch)
-still runs whichever value you choose. A laptop booted or resumed with the lid
-already shut starts with its screen off.
+To run a command on lid close, use a
+[switch binding](/docs/configuration/input-devices#sweetsbind_switch).
 
 ## `power_key`
 
-Press the power key and the system powers off. `"compositor"` asks logind to
-leave the key alone, so your own binding runs instead.
+By default, the power key turns the computer off. To bind it yourself:
 
 ```lua
 sweets.general({ power_key = "compositor" })
@@ -331,16 +162,12 @@ sweets.bind("XF86PowerOff", "spawn", { "veila", "lock" })
 
 | Value | Effect |
 | --- | --- |
-| `"system"` | logind keeps the key and powers the machine off |
-| `"compositor"` | Sweets takes the key, so only your binding runs |
+| `"system"` | The system handles the key and powers off |
+| `"compositor"` | Only your binding runs |
 
-<Callout>
-Bind `XF86PowerOff` or `code:124` before setting `"compositor"`, or the key does nothing.
-Sweets warns in its log when it is set with nothing bound.
+<Callout type="warn">
+  With `"compositor"` and no `XF86PowerOff` binding, the power key does
+  nothing.
 </Callout>
 
-With `"system"` a binding on `XF86PowerOff` still runs, and the machine powers
-off as well, so the two are rarely useful together.
-
-This needs logind and `systemd-inhibit`. Without them the key stays with the
-system and Sweets says so once in its log.
+This needs systemd-logind.
