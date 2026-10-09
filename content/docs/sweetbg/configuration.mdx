@@ -1,5 +1,75 @@
 ---
 title: Configuration
-description: ....
+description: The Sweetbg config file
 icon: Cog
 ---
+
+Sweetbg reads one TOML file:
+
+```text
+$XDG_CONFIG_HOME/sweetbg/config.toml
+~/.config/sweetbg/config.toml
+```
+
+Every key is optional. A missing file uses the defaults.
+
+```toml
+image = "/home/me/Pictures/wallpaper.jpg"
+color = "#1e1e2e"
+fit = "cover"
+
+[output.DP-1]
+image = "/home/me/Pictures/left.jpg"
+fit = "contain"
+```
+
+There is no hot reload. Run `sweetbg reload` after editing.
+
+## Keys
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `image` | none | Absolute path to a JPEG, PNG, or WebP file |
+| `color` | `"#1e1e2e"` | Background as `"#rrggbb"`, or `"auto"` |
+| `fit` | `"cover"` | How the image fills the output |
+
+`color` shows before an image is set and around `contain` and `center` images.
+`"auto"` picks the image's dominant color, so the margins match the wallpaper.
+
+`image` must be a file. For a random image from a folder, run
+`sweetbg img ~/Pictures/Wallpapers/ --persist` instead.
+
+## Fit modes
+
+| Mode | Behavior |
+| --- | --- |
+| `cover` | Fill the output, crop the overflow |
+| `contain` | Fit the whole image, fill the margins with `color` |
+| `center` | Native size, centered. Cropped or padded as needed |
+| `tile` | Repeat at native size |
+| `span` | Stretch one image across all outputs |
+
+`span` needs xdg-output support from the compositor. Without it, it falls back
+to `cover`.
+
+## Per-output settings
+
+An `[output.NAME]` section overrides `image` or `fit` for one output.
+`sweetbg query` lists the output names.
+
+```toml
+[output.HDMI-A-1]
+image = "/home/me/Pictures/tv.png"
+
+# Background color only on this output
+[output.eDP-1]
+image = ""
+```
+
+- Only `image` and `fit` work here. `color` is global.
+- `span` can't be set per output.
+
+<Callout type="warn">
+  Unknown or malformed keys are errors. The message includes the file and line
+  number.
+</Callout>
