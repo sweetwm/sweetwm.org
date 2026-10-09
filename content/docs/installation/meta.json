@@ -1,7 +1,7 @@
 {
   "title": "Installation",
   "icon": "Package",
-  "defaultOpen": true,
+  "defaultOpen": false,
   "pages": [
     "arch-linux",
     "nixos",
