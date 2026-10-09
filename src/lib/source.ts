@@ -3,6 +3,7 @@ import { docs } from "collections/server";
 import { loader } from "fumadocs-core/source";
 import { icons } from "lucide-react";
 import type { IconType } from "react-icons";
+import { MdOutlinePhotoSizeSelectActual } from "react-icons/md";
 import {
   SiArchlinux,
   SiDebian,
@@ -28,6 +29,7 @@ const reactIcons: Record<string, IconType> = {
   SiNixos: SiNixos,
   SiUbuntu: SiUbuntu,
   SiVoidlinux: SiVoidlinux,
+  MdOutlinePhotoSizeSelectActual,
 };
 
 function resolveIcon(icon?: string) {

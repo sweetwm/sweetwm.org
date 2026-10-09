@@ -179,11 +179,6 @@ export function TilingPreview() {
     return () => mq.removeEventListener("change", apply);
   }, []);
 
-  // Restart the lifecycle whenever the user switches layout.
-  useEffect(() => {
-    setStep(0);
-  }, [active]);
-
   // Advance through the open/close sequence on a loop.
   useEffect(() => {
     if (!animate) return;
@@ -214,7 +209,10 @@ export function TilingPreview() {
               key={tab.key}
               role="tab"
               aria-selected={isActive}
-              onClick={() => setActive(tab.key)}
+              onClick={() => {
+                setActive(tab.key);
+                setStep(0);
+              }}
               className={cn(
                 "cursor-pointer whitespace-nowrap rounded-lg px-3.5 py-1.5  text-[16.5px] font-medium transition-colors",
                 isActive

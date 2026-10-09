@@ -205,15 +205,15 @@ To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
 one JSON object per line:
 
 ```json
-{"version":54,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":54,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":54,"id":9,"request":"pointer"}
+{"version":55,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":55,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":55,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":54,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":55,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
@@ -231,3 +231,7 @@ Errors are `invalid_frame`, `invalid_request`, `unsupported_version`,
 | `2` | Wrong command usage |
 | `3` | Can't find or connect to the socket |
 | `4` | Server or protocol error |
+
+Output snapshots include `hdr_supported` (advertised HDR10 prerequisites) and
+`hdr` (admitted HDR signalling). Active HDR disables gamma support. These fields
+do not verify the physical display. Wire protocol 55 requires both fields.
