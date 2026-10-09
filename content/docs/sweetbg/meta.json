@@ -2,5 +2,5 @@
   "title": "sweetbg",
   "icon": "MdOutlinePhotoSizeSelectActual",
   "defaultOpen": false,
-  "pages": ["installation", "configuration"]
+  "pages": ["installation", "configuration", "commands"]
 }

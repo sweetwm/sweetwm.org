@@ -1,0 +1,105 @@
+---
+title: Commands
+description: Control Sweetbg from the terminal and scripts
+icon: Terminal
+---
+
+`sweetbg` sends one command to the daemon and exits.
+
+```bash
+sweetbg img ~/Pictures/wall.jpg
+sweetbg set fit contain
+sweetbg query
+```
+
+Changes are temporary. Add `--persist` (`-p`) to save them to the config.
+
+## Wallpapers
+
+```bash
+# Every output
+sweetbg img ~/Pictures/wall.jpg
+
+# Random image from a folder
+sweetbg img ~/Pictures/Wallpapers/
+
+# One image per output
+sweetbg img DP-1=~/left.jpg HDMI-A-1=~/right.jpg
+
+# One output only
+sweetbg img ~/Pictures/side.jpg --output DP-1
+```
+
+Setting an image for every output clears the per-output images.
+
+## Fit and color
+
+```bash
+sweetbg set fit cover
+sweetbg set fit contain --output DP-1
+sweetbg set color "#1e1e2e"
+sweetbg set color auto
+```
+
+See [fit modes](/docs/sweetbg/configuration#fit-modes) for what each mode
+does.
+
+## Clear
+
+```bash
+# Drop all images, show the background color
+sweetbg clear
+
+# Reset fit back to cover
+sweetbg clear --fit
+
+# Keep one output blank, even with a default image set
+sweetbg clear --output eDP-1 --blank
+```
+
+`--image` and `--fit` can be combined. With `--persist`, the saved settings
+are removed too.
+
+## Reference
+
+| Command | Does |
+| --- | --- |
+| `img <path>` | Set the wallpaper. A folder picks a random image |
+| `img <name>=<path> ...` | Set wallpapers per output |
+| `set fit <mode>` | Set the fit mode |
+| `set color <#rrggbb\|auto>` | Set the background color |
+| `clear` | Clear images, fit, or both |
+| `query` | Show the wallpaper, fit mode, and outputs |
+| `query --json` | Same as JSON, plus dominant colors |
+| `doctor` | Check the session, config, socket, and daemon |
+| `reload` | Reread the config and repaint |
+| `stop` | Stop the daemon |
+
+| Option | Does |
+| --- | --- |
+| `-o`, `--output <name>` | Limit the command to one output |
+| `-p`, `--persist` | Save an `img`, `set`, or `clear` change |
+| `-h`, `--help` | Show usage |
+| `-V`, `--version` | Show the version |
+
+Exit codes: `0` success, `1` daemon or command error, `2` invalid usage.
+
+## Theming from the wallpaper
+
+`query --json` includes each output's dominant colors:
+
+```bash
+sweetbg query --json | jq -r '.outputs[0].colors[0]'
+```
+
+Use it to drive a color scheme from the current wallpaper.
+
+## Files
+
+| Path | Purpose |
+| --- | --- |
+| `$XDG_CONFIG_HOME/sweetbg/config.toml` | Config file |
+| `$XDG_RUNTIME_DIR/sweetbg.sock` | Control socket |
+
+The full reference is in the man pages: `sweetbg(1)`, `sweetbgd(1)`, and
+`sweetbg(5)`.

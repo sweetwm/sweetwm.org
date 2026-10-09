@@ -108,3 +108,16 @@ sweets.layer_rule({ namespace = "mako", animation_distance = 60 })
 ```
 
 Direction and distance only matter for slide animations.
+
+## Wallpapers
+
+[sweetbg](/docs/sweetbg/installation) uses the `sweetbg` namespace on the
+`background` layer.
+
+```lua
+-- Dim the wallpaper
+sweets.layer_rule({ namespace = "sweetbg", opacity = 0.8 })
+
+-- Hide it from screen sharing and recording
+sweets.layer_rule({ namespace = "sweetbg", block_out_from = "screencast" })
+```
