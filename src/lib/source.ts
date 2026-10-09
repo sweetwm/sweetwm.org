@@ -52,6 +52,23 @@ export const source = loader({
   baseUrl: docsRoute,
   source: docs.toFumadocsSource(),
   icon: resolveIcon,
+  plugins: [
+    {
+      transformPageTree: {
+        file(node, filePath) {
+          const file = filePath ? this.storage.read(filePath) : undefined;
+          if (
+            file?.format === "page" &&
+            "sidebarTitle" in file.data &&
+            typeof file.data.sidebarTitle === "string"
+          ) {
+            node.name = file.data.sidebarTitle;
+          }
+          return node;
+        },
+      },
+    },
+  ],
 });
 
 export function getPageImage(page: (typeof source)["$inferPage"]) {
