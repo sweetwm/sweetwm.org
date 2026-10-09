@@ -3,9 +3,10 @@ export const docsRoute = "/docs";
 export const docsImageRoute = "/og/docs";
 export const docsContentRoute = "/llms.mdx/docs";
 
-// fill this with your actual GitHub info, for example:
+// `repo` is the compositor; `docsRepo` holds this site's content/docs.
 export const gitConfig = {
   user: "naurissteins",
   repo: "Sweets",
+  docsRepo: "sweets-docs",
   branch: "main",
 };
