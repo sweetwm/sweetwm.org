@@ -57,6 +57,8 @@ The fallback can't set `position`, `enabled`, or `focus_at_startup`.
 | `enabled` | `true` | `false` turns the monitor off |
 | `adaptive_sync` | `false` | [VRR](#adaptive-sync-vrr): `true`, `false`, or `"on_demand"` |
 | `rgb_range` | `"auto"` | [Color range](#rgb-range): `"auto"`, `"full"`, or `"limited"` |
+| `hdr` | `false` | [HDR](#hdr-experimental): `true` turns on the monitor's HDR mode |
+| `sdr_brightness` | `203` | How bright white is with `hdr` on, `50` to `1000` |
 | `background` | `general.background` | Background color for this monitor |
 | `focus_at_startup` | `false` | Start the session on this monitor |
 | `gaps`, `border`, `window`, `struts` | global values | [Per-monitor look](#gaps-borders-and-struts) |
@@ -154,6 +156,22 @@ sweets.monitor("DP-1", { rgb_range = "full" })
 
 Check the monitor's own "Black level" setting first. This option needs driver
 support, such as Intel's.
+
+## HDR (experimental)
+
+```lua
+sweets.monitor("DP-1", { hdr = true })
+```
+
+The monitor switches to HDR. The desktop looks the same and HDR apps like mpv
+and games show HDR. Restart apps that were open before you turned it on
+
+- The monitor must support HDR10. Look for `hdr_supported: true` in
+  `sweets msg outputs`
+- Desktop too dim or too bright? Change `sdr_brightness`
+- Night-light tools like `gammastep` don't tint an HDR monitor
+- If colors look cooler or bluer, that comes from the monitor, not Sweets
+- Screenshots and screen sharing clip the brightest parts of HDR video to white
 
 ## Changing monitors on the fly
 
