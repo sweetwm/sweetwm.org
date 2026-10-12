@@ -1,0 +1,44 @@
+---
+version: v0.10.0-beta.1
+date: 2026-10-01
+title: v0.10.0-beta.1
+---
+
+## Features
+
+- Added window groups and tabs across all eight layouts, with configurable tab bars, titles, icons
+- Added bindings for creating, joining, leaving, cycling and reordering tab groups
+- Added pointer-driven tab selection, closing, cycling, tear-off and drag-and-drop between groups
+- Added whole-group movement between workspaces and monitors
+- Added tabbed columns to the scrolling layout, including grouped consume, expel and column movement
+- Added rules and default placement options for opening new windows in the focused tab group
+- Added window-group state to IPC and an optional Waybar custom module
+- Added keyboard layout and active XKB group information to IPC
+- Added IPC events for gaming mode, binding mode and shortcut-inhibition changes
+- Added IPC diagnostics for effective window appearance, configuration sources and reload-watch health
+- Added HDR10 output with per-monitor configuration, SDR brightness control and hardware cursor support
+- Added `wp_color_management_v1` support for HDR applications, SDR output conversion and correctly colored captures
+- Added persistent floating-window geometry with per-application and per-monitor restoration across sessions
+- Added custom GLSL opening and closing animations, with bundled reveal and dissolve shaders
+- Added a `sweets(1)` manual covering startup, IPC commands, emergency bindings, environment variables and exit codes
+- Added a Nix flake, NixOS module, package definition and development shell
+
+## Fixes
+
+- Fixed cross-monitor relayout animations and retained window images during drags and output handoffs
+- Fixed X11 metadata changes interrupting workspace slides and tiled drops
+- Fixed pointer entry on outgoing workspace content changing focus during slide animations
+- Fixed resize animations being cropped when tab bars appeared
+- Fixed window configures getting ahead of queued presentation rounds
+- Fixed late Wayland app IDs missing window appearance rules
+- Fixed physical key releases being lost while using input methods such as Fcitx5
+- Fixed explicit-sync imports failing after VT pause and resume
+- Fixed configuration reloads missing included files behind symlinked configuration directories
+- Fixed inactive sessions applying monitor rules while another session controlled the display
+- Fixed changed outputs being restored and then rebuilt when switching back to a session
+- Fixed shadows appearing outside the visible portion of shader animations
+
+## Other
+
+- Updated Smithay and its related Wayland dependencies
+- Updated the IPC protocol to version 56
