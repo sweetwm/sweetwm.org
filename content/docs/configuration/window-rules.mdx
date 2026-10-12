@@ -98,6 +98,7 @@ These apply when a window opens. **After changing one, reopen the app.**
 | `position` | Floating position: an anchor, `{ x, y }`, or `"pointer"` |
 | `min_size`, `max_size` | Size limits, `{ width, height }` |
 | `keep_aspect_ratio` | Keep the shape while resizing a floating window |
+| `remember_geometry` | [Reopen where you left it](#remembering-where-a-window-was) |
 | `maximized` | Open maximized |
 | `fullscreen` | Open fullscreen |
 | `pin` | [Show on every workspace](#pinning-a-window) |
@@ -143,6 +144,19 @@ sweets.window_rule({ app_id = "pavucontrol", size = { 0.5, 0.6 }, position = "ce
   `top-right`, `bottom-left`, `bottom-right`.
 - Inset from an anchor: `position = { anchor = "bottom-right", x = 32, y = 32 }`.
 - `size` and `position` make the window float.
+
+### Remembering where a window was
+
+```lua
+sweets.window_rule({ app_id = "org.gnome.Nautilus", floating = true, remember_geometry = true })
+```
+
+- The window reopens where it was last closed, at the same size. Logging out
+  with it open counts as closing it.
+- Each monitor keeps its own spot.
+- A second window of the same app opens normally.
+- Close it while it's tiled to forget the spot.
+- `size` or `position` in a rule always win.
 
 ### Pinning a window
 
