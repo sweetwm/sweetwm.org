@@ -164,6 +164,7 @@ ignore it, and X11 apps aren't supported.
 | `focus_output` | monitor | Focus a [named monitor](#focus-a-named-monitor) |
 | `move_output_left/right/up/down` | — | Move the window to another monitor |
 | `move_output_next`, `move_output_prev` | — | Move the window to the next monitor |
+| `move_output` | monitor | Move the window to a [named monitor](#focus-a-named-monitor) |
 | `move_output_keep_number_left/right/up/down`, `_next`, `_prev` | — | `per_monitor` mode: move to the same workspace number on another monitor |
 | `workspace_swap_output_left/right/up/down`, `_next`, `_prev` | — | Swap workspaces with another monitor |
 | `workspace` | `1`–`10` | Switch workspace |
@@ -188,6 +189,12 @@ Use a connector name, or the `make`, `model`, and `serial` shown by
 ```lua
 sweets.bind("MOD+F8", "focus_output", "DP-1")
 sweets.bind("MOD+F9", "focus_output", { make = "DEL", serial = "ABC123" })
+```
+
+`move_output` takes the same argument and sends the focused window there:
+
+```lua
+sweets.bind("MOD+Shift+F9", "move_output", { make = "DEL", serial = "ABC123" })
 ```
 
 ### Layout and resizing
