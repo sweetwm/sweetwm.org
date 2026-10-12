@@ -1,5 +1,6 @@
-import { defineConfig, defineDocs } from 'fumadocs-mdx/config';
+import { defineCollections, defineConfig, defineDocs } from 'fumadocs-mdx/config';
 import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
+import { z } from 'zod';
 
 // You can customize Zod schemas for frontmatter and `meta.json` here
 // see https://fumadocs.dev/docs/mdx/collections
@@ -16,6 +17,16 @@ export const docs = defineDocs({
   meta: {
     schema: metaSchema,
   },
+});
+
+export const releases = defineCollections({
+  type: 'doc',
+  dir: 'content/releases',
+  schema: z.object({
+    version: z.string(),
+    date: z.coerce.date(),
+    title: z.string().optional(),
+  }),
 });
 
 export default defineConfig({

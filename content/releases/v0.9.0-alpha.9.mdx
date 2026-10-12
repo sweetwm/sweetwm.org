@@ -1,0 +1,44 @@
+---
+version: v0.9.0-alpha.9
+date: 2026-10-01
+title: v0.9.0-alpha.9
+---
+
+## Features
+
+- Added a recovery notice and optional automatic restart when the screen locker crashes
+- Added configurable modal-parent dimming and keyboard focus redirection to dialogs
+- Added window rules for opening applications in named special workspaces
+- Added optional backdrop blur behind special workspaces
+- Added ordered action lists for bindings, hot corners and discrete gestures
+- Added shared-workspace swapping between monitors
+- Added cross-monitor window moves that preserve the workspace number in per-monitor mode
+- Added monitor focus bindings using connector names or monitor identities
+- Added consume-only keyboard bindings and optional matching while extra modifiers are held
+- Added a separate configurable MOD key for nested sessions
+- Added fixed-corner, horizontal, vertical and directional floating mouse resize modes
+- Added window rules for briefly protecting newly opened windows from accidental closes
+- Added a configurable pointer movement threshold before focus follows the mouse
+- Added workspace defaults for opening new windows as floating
+- Added bindings and IPC actions for raising or lowering floating windows without changing focus
+- Added an option to keep the centered master in place with only one stack window
+- Added native rendering options for using software cursors and disabling direct scanout
+- Added configuration source reporting to `--check-config`, including evaluated includes
+- Added gaming mode that disables blur, shadows, animations, dimming and compositor opacity
+- Added per-window rules for requesting client-side decorations
+- Added animations for keyboard-driven floating window movement
+
+## Fixes
+
+- Fixed opening and resize readiness for windows with client-side title bars, preventing animation jumps and transaction timeouts
+- Fixed missing shadows around maximized windows
+- Fixed monitor rules without an explicit scale resetting automatic scaling to 1.0
+- Fixed directional window moves using focus history instead of tiled order to choose between equally positioned targets
+- Fixed X11 menus appearing on the wrong monitor after mapping or remapping
+
+## Other
+
+- XWayland is now disabled by default; enable it with `sweets.xwayland({ enabled = true })`
+- Removed `--init-config --full`; `--init-config` now uses only the overrides starter template
+- Simplified the installed configuration and moved commented examples into the overrides template
+- Updated the IPC protocol to version 48

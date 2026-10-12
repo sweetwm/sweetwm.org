@@ -1,0 +1,38 @@
+---
+version: v0.6.0-alpha.6
+date: 2026-09-16
+title: v0.6.0-alpha.6
+---
+
+## Features
+
+- Added configurable drop shadows for windows, including gradients, active and inactive colors and more...
+- Added opt-in shadows and per-corner radius settings for layer surfaces
+- Added binding modes, configurable on-screen indicator and an IPC reset command
+- Added named special workspaces so multiple scratchpads can be addressed through bindings and IPC
+- Added recent-windows switcher with icons, configurable timing and navigation across workspaces and monitors
+- Added scrolling layout with configurable column widths, strip directions, focus behavior and more...
+- Added per-monitor RGB range controls for automatic, full and limited output
+- Added `sweets --init-config` for creating a starter configuration with `--full` and custom path options
+
+## Fixes
+
+- Fixed partial corner-radius tables requiring all four corners, with omitted corners now remaining square
+- Fixed changes made only inside a binding mode not taking effect after configuration reload
+- Fixed frames when layer-shell work areas, output geometry or workspace-to-output assignments changed
+- Fixed transient `EBUSY` page-flip errors after monitor reconfiguration terminating the session
+- Fixed cursor positions landing between physical pixels on fractionally scaled outputs
+- Fixed window captures clearing display blur and animation caches
+- Fixed excluded layer surfaces causing optimized blur to rebuild around every screen capture
+- Fixed retained alpha masks hiding blur or reusing textures from an old renderer context
+- Fixed workspace switch animations being cancelled when the pointer entered another monitor
+- Fixed dragged-window opacity and client-requested blur recovering only after the landing animation finished
+- Fixed repeated close requests being accepted twice for the same layer surface
+- Fixed missing indentation in `sweets --help` and `sweets msg --help`
+
+## Other
+
+- Improved layer-surface visibility, hit-testing and screen-capture performance by avoiding unnecessary scene and blur-cache work
+- Improved renderer diagnostics for failed buffer uploads and silently dropped blur elements
+- Hardened Wayland request handling and DRM device cleanup during failed initialization
+- Updated the IPC protocol to version 31

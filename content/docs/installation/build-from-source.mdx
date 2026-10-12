@@ -78,6 +78,9 @@ SWEETS_BACKEND=nested ./target/release/sweets
 sudo install -Dm755 target/release/sweets /usr/local/bin/sweets
 sudo install -Dm755 target/release/sweets-session /usr/local/bin/sweets-session
 sudo install -Dm644 config/sweets.lua /usr/local/share/sweets/sweets.lua
+sudo install -Dm644 config/shaders/*.glsl -t /usr/local/share/sweets/shaders
+sudo install -Dm644 packaging/man/sweets.1 packaging/man/sweets-session.1 \
+  -t /usr/local/share/man/man1
 sudo install -Dm644 packaging/sweets.desktop /usr/share/wayland-sessions/sweets.desktop
 sudo install -Dm644 packaging/xdg-desktop-portal/sweets-portals.conf \
   /usr/local/share/xdg-desktop-portal/sweets-portals.conf
