@@ -1,0 +1,23 @@
+---
+version: v0.2.0-alpha.2
+date: 2026-08-12
+title: v0.2.0-alpha.2
+---
+
+## Features
+- Added configurable opacity and backdrop blur for windows, panels, launchers and popups
+- Added per-layout border widths, gaps and corner radii
+- Added flexible rules for styling windows, desktop layers and their popups
+- Small dialogs and other size-constrained windows now float automatically
+- Expanded IPC to include panels and other desktop layers
+
+## Fixes
+- Floating windows now keep their size and position when moved between monitors
+- Improved dialog focus and display behavior, including fixes for flickering and invisible first frames
+- Improved reliability during shutdown, display reconnects, screen capture, drag-and-drop and virtual keyboard use
+- Fixed closing behavior for fullscreen and maximized windows
+
+## Other
+- Unified window configuration under `window_rule`.
+- Renamed IPC `views` to `windows`
+- Updated Smithay

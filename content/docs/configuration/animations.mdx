@@ -61,6 +61,7 @@ sweets.animations({
 | `scale` | `0.8` | Starting size for `zoom`, `0.1`–`1.0` |
 | `direction` | `"auto"` | Slide direction: `"auto"`, `"left"`, `"right"`, `"up"`, or `"down"` |
 | `distance` | `"auto"` | Slide distance: `"auto"` or pixels |
+| `shader` | none | GLSL file for `type = "shader"`, relative to the config file |
 
 | `type` | Result |
 | --- | --- |
@@ -68,12 +69,69 @@ sweets.animations({
 | `"zoom"` | Grows from `scale` while fading |
 | `"slide"` | Slides in from off screen |
 | `"slide_fade"` | Slides and fades |
+| `"shader"` | Your own GLSL, `window_open` and `window_close` only. See [Custom shaders](#custom-shaders) |
 
 `layer_open` and `layer_close` don't support `zoom`.
 
 With `direction = "auto"`, each window slides in from the screen edge nearest
 its spot in the layout. `distance = "auto"` moves it just far enough to start
 off screen.
+
+## Custom shaders
+
+Write a small GLSL function to draw a window while it opens or closes. Sweets
+still controls when it runs, how long it takes, and the curve.
+
+```lua
+sweets.animations({
+  enabled = true,
+  window_open = { type = "shader", shader = "shaders/reveal.glsl", duration = 240 },
+  window_close = { type = "shader", shader = "shaders/reveal.glsl", duration = 240 },
+})
+```
+
+Put the file next to your `sweets.lua`, here `~/.config/sweets/shaders/reveal.glsl`.
+Sweets ships `reveal.glsl` and `dissolve.glsl` in `share/sweets/shaders`; copy
+one to start:
+
+```glsl
+// wipe in from the left, and back out
+vec4 sweets_window(vec2 coords) {
+    float edge = mix(-0.05, 1.05, sweets_visibility);
+    float mask = 1.0 - smoothstep(edge - 0.05, edge, coords.x);
+    return sweets_sample(coords) * mask;
+}
+```
+
+`coords` is `(0, 0)` at the window's top-left corner and `(1, 1)` at its
+bottom-right. The shadow lies just outside that square, so your effect covers it
+too. You can draw a quarter of the window's size past each edge. Return a
+premultiplied color.
+
+| Name | Value |
+| --- | --- |
+| `sweets_sample(coords)` | The window and its shadow as they look with no animation. Clear outside them |
+| `sweets_visibility` | `0` hidden to `1` shown, following the curve |
+| `sweets_direction` | `1.0` while opening, `-1.0` while closing |
+| `sweets_size` | Window size in pixels |
+| `sweets_scale` | Monitor scale |
+| `sweets_seed` | A random number from `0` to `1`, new for each window |
+
+The file can be up to 64 KiB. Don't add `#version`; Sweets adds it. Saving the
+file reloads it. If it doesn't compile, Sweets keeps the last working one and
+shows the error bar. The full GL error is in the session log.
+
+Use the same file for opening and closing. A window closed while it is still
+opening then turns around smoothly, because both run on `sweets_visibility`.
+
+To keep one app on a normal effect, set its type in a
+[window rule](/docs/configuration/window-rules#animations).
+
+<Callout type="warn">
+  A shader that loops too long can freeze the screen. Fix it from a TTY or SSH
+  by setting `type = "fade"`. Sweets still starts normally, because the shader
+  only runs when a window opens or closes.
+</Callout>
 
 ## Layer surfaces
 

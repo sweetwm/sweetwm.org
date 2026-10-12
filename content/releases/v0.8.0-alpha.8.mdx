@@ -1,0 +1,27 @@
+---
+version: v0.8.0-alpha.8
+date: 2026-09-25
+title: v0.8.0-alpha.8
+---
+
+## Features
+
+- Added per-window scroll factors, animation and keyboard layout tracking
+- Added workspace display names, urgency state and member window IDs for panels and IPC
+- Added monitor identity matching for workspace pins and window placement
+- Added actions for finding or moving to empty workspaces
+- Added key-release bindings, physical XKB keycode bindings and Level 3, Level 5 modifier support
+- Added bindings that remain available during shortcut inhibition
+- Added tiled window placement after the focused window and floating placement
+- Added colored inactive-window dimming and border colors for pinned, above and actively captured windows
+- Added recent-window switcher scopes for the current workspace, monitor or entire desktop
+- Added workspace navigation, empty workspace skipping, window moving and directional focus fallbacks
+
+
+## Fixes
+
+- Fixed temporary Wayland registry cleanup for clients using `wl_fixes`
+
+## Other
+
+- Updated the IPC protocol to version 41

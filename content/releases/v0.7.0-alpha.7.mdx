@@ -1,0 +1,51 @@
+---
+version: v0.7.0-alpha.7
+date: 2026-09-21
+title: v0.7.0-alpha.7
+---
+
+## Features
+
+- Added a configurable click-to-focus mode through `pointer.focus_follows_mouse`
+- Added bindings for rotating tiled windows, focusing master and cycling focus or windows between monitors
+- Added window and layer rule `at_startup` matching for windows opened shortly after compositor startup
+- Added input controls for enabling devices, disabling touchpads while a mouse is connected and much more..
+- Added binding options for key repetition, cooldowns and descriptions
+- Added saturation, brightness and contrast for backdrop blur
+- Added monitor matching by make, model and serial, preferred, highest-resolution and highest refresh mode
+- Added automatic monitor scaling, per-monitor backgrounds and startup monitor selection
+- Added per-window rules for disabling open, close and minimize animations
+- Added per-window border overrides for width, focused and unfocused colors and gradients
+- Added windowed fullscreen for hiding client decorations without leaving the tiled layout
+- Added `dim_around` rules for emphasizing floating windows and layer surfaces
+- Added resizing by dragging compositor borders and the surrounding grab area without holding a modifier
+- Added configurable insertion hints while dragging tiled windows
+- Added detection and highlighting for unresponsive windows, with `force_close` actions
+- Added spawn-origin placement so apps launched from bindings can open on workspace where they started
+- Added multiple master windows for the tile, centered and deck layouts. Changing master count
+- Added per-monitor and per-workspace layout, gap, strut, border and corner-radius overrides
+- Added an on-screen bindings overlay and the `sweets msg binds` query
+- Added automatic laptop-panel disabling when the lid closes
+- Added `keyboard_layout` bindings for selecting or cycling XKB layouts
+- Added touchpad swipe gestures for workspace switching, scrolling-layout and other binding actions
+
+## Fixes
+
+- Fixed translucent borders and shadows being blended too brightly
+- Fixed the pointer starting on a different monitor from the one selected at startup
+- Fixed input-device overrides remaining active after a configuration reload
+- Fixed keys being sent to clients after their new modifier state, which could produce unwanted characters
+- Fixed returning from a text VT terminating sessions on legacy KMS drivers
+- Fixed lid and tablet switch changes being lost when their devices disappeared during suspend
+- Fixed windows moved from a disabled or disconnected output
+- Fixed connector changes during suspend remaining stale after resume
+- Fixed native input devices and lid state not being discovered until the first physical input event
+- Fixed windows crossing into a scrolling workspace disappearing early or losing blur on the source monitor
+- Fixed tiled windows forgetting their original position after moving through more than two outputs
+- Fixed destroyed windows remaining in an active relayout batch
+
+## Other
+
+- Improved coordinated window animations by sharing one clock across every participant in a relayout
+- Completed native multi-monitor acceptance for scrolling layouts, cross-output animations, hotplug and mixed-scale output movement
+- Updated the IPC protocol to version 37
