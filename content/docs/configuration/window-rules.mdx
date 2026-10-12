@@ -114,6 +114,7 @@ These apply when a window opens. **After changing one, reopen the app.**
 | `on_xdg_activate` | [What happens when the app asks for focus](#focus-requests) |
 | `shortcuts_inhibit` | `false` stops the app [grabbing your shortcuts](#blocking-app-requests) |
 | `maximize_requests`, `minimize_requests`, `fullscreen_requests` | `false` [blocks the app](#blocking-app-requests) from changing these itself |
+| `stacking_requests` | `false` stops an X11 app [keeping itself on top](#blocking-app-requests) |
 | `close_protection_ms` | Ignore close requests for this many milliseconds after opening, up to `5000` |
 
 Sweets floats windows with a fixed size automatically. Set `floating = false` to
@@ -334,6 +335,20 @@ sweets.window_rule({
 ```
 
 Your own bindings still work on these windows.
+
+Some X11 apps, often Wine games, keep themselves above every other window.
+`stacking_requests = false` stops that. Add `stacking = "normal"` to also drop
+it when the window opens:
+
+```lua
+sweets.window_rule({
+  app_id = { suffix = ".exe" },
+  stacking = "normal",
+  stacking_requests = false,
+})
+```
+
+`toggle_above` and `toggle_below` still work on these windows.
 
 <Callout type="warn">
   Some games break if fullscreen is refused. Test before keeping that rule.
