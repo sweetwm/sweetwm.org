@@ -1,0 +1,30 @@
+---
+version: v0.3.0-alpha.3
+date: 2026-08-30
+title: v0.3.0-alpha.3
+---
+
+## Features
+
+- Added configurable animations, enabled with `sweets.animations({ enabled = true })`
+- Added open, close, minimize and restore animations for windows
+- Added animations for moving, resizing and moving windows between monitors
+- Added sliding animations when switching workspaces
+- Added animations for layout switches, maximized windows and private workspace overlays
+- Added per-animation settings for duration, easing curve and style, with support for `fade`, `zoom` and `slide`
+- Added the option to disable each animation individually
+
+## Fixes
+
+- Fixed dragged windows always taking the master slot when dropped on another monitor
+- Fixed keyboard-driven window moves choosing the wrong slot on another monitor, while preserving the original position when moved back
+- Fixed windows entering a workspace taking the master slot without crossing the master edge
+- Fixed full-width master windows being unable to move to the next monitor
+- Fixed resizing for XWayland windows, including floating windows
+- Fixed compatibility with more monitors by supporting a broader range of output formats
+- Fixed cursor locking breaking when focus changed
+
+## Other
+
+- Updated Smithay
+- Replaced the yanked `chacha20` 0.10.1 release with 0.10.2

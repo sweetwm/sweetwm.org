@@ -1,0 +1,35 @@
+---
+version: v0.4.0-alpha.4
+date: 2026-09-03
+title: v0.4.0-alpha.4
+---
+
+## Features
+
+- Added open and close animations for layer surfaces such as launchers, notifications and OSDs
+- Added `fade`, `slide` and `slide_fade` animation styles with automatic slide directions and distances
+- Added layer rules for disabling animations or overriding their slide direction and distance
+- Added named easing curves through `sweets.curve`, along with a collection of built-in curves
+- Added `animations.defaults` for setting the duration and curve of every animation at once
+- Added border color crossfades when window focus or urgency changes
+- Added opacity crossfades between focused and unfocused windows
+- Added configurable window opacity with either one shared value or separate focused and unfocused values, including per-window rule overrides
+- Added gradient border colors with up to eight stops at any angle
+- Added window icons through `xdg-toplevel-icon-v1` and `_NET_WM_ICON`
+- Added the `window-icon` IPC query and `window_metadata` event
+
+## Fixes
+
+- Fixed animations for the deck and monocle layouts
+- Fixed floating windows moving below tiled windows during relayout animations
+- Fixed workspace switch animations appearing on the wrong monitor
+- Fixed windows stalling when revealed on a hidden workspace
+- Fixed weak backdrop blur behind translucent windows
+- Fixed layer surfaces restarting their animation when dismissed before their opening animation finished
+- Fixed layer backdrop blur on secondary monitors and during close animations
+- Fixed unfloated windows returning to the wrong tiled position
+
+## Other
+
+- Removed `animations.window_resize`; `window_move` now controls the pacing of resize animations too
+- Updated the IPC protocol to version 26
