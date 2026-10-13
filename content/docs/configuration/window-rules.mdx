@@ -28,6 +28,8 @@ sweets msg window-rule WINDOW_ID    # which rules matched one window
 | --- | --- |
 | `app_id` | App ID, or X11 class for X11 apps |
 | `title` | Window title when it opened |
+| `sandbox_engine` | Sandbox launcher, such as `"org.flatpak"` |
+| `sandbox_app_id` | App ID supplied by the sandbox launcher |
 | `backend` | `"xdg"` (Wayland) or `"xwayland"` (X11) |
 | `dialog` | `true` for dialogs |
 | `transient` | `true` for windows with a parent |
@@ -46,6 +48,20 @@ sweets.window_rule({ app_id = { suffix = ".Devtools", ignore_case = true }, work
 
 Use one of `exact`, `prefix`, `suffix`, or `contains`. Add `ignore_case = true`
 to ignore case.
+
+### Sandboxed apps
+
+```lua
+sweets.window_rule({
+  sandbox_engine = "org.flatpak",
+  sandbox_app_id = "org.mozilla.firefox",
+  workspace = 2,
+})
+```
+
+Sandbox fields come from the launcher and stay fixed for the connection.
+They support the same patterns and exclusions. Direct Wayland and X11 clients
+have no sandbox identity and cannot match these fields.
 
 ### Exclusions
 
