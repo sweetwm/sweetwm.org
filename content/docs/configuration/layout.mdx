@@ -152,6 +152,17 @@ sweets.bind("MOD+Ctrl+minus", "resize_floating_shrink")
 
 Each press moves or resizes by `floating_step` pixels.
 
+Add `"edge"` to move to the next window or screen edge.
+`grow_floating_*` grows one side instead.
+
+```lua
+sweets.bind("MOD+Ctrl+Alt+H", "move_floating_left", "edge")
+sweets.bind("MOD+Ctrl+Alt+Shift+H", "grow_floating_left", "edge")
+```
+
+These actions stay on the current screen and honor `snap.respect_gaps`
+Size limits still apply. Pointer snapping can stay off
+
 ## Struts
 
 Struts keep a margin on a screen edge free of windows, for example around a
