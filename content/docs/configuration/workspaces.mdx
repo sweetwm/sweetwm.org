@@ -66,6 +66,17 @@ sweets.workspace(2, { monitor = { make = "DEL", model = "S2719DGF" } })
 `sweets msg outputs`. A pinned workspace always opens on that monitor. If the
 monitor is unplugged, the workspace moves back when it returns.
 
+List monitors in order of preference for different docks:
+
+```lua
+sweets.workspace(1, { monitor = {
+    { make = "DEL", serial = "HOME1" }, "DP-1", "eDP-1"
+} })
+```
+
+The first connected, enabled monitor wins. The workspace returns when a preferred monitor reconnects.
+Use one to eight choices, without duplicates.
+
 `name` is the label panels show. Bindings still use the number.
 
 ## Layout and appearance
