@@ -85,7 +85,7 @@ sweets.bind("Super_L", "spawn", { "fuzzel" }, { on = "release" })
 | `allow_when_locked` | `false` | Work on the [lock screen](#running-a-binding-while-locked) |
 | `allow_inhibiting` | `true` | `false` keeps the key when a game grabs [shortcuts](#shortcut-inhibition) |
 | `all_modes` | `false` | Stay active in [binding modes](/docs/configuration/binding-modes) |
-| `spawn` | none | Program to launch on an empty `workspace` or `special_toggle` target |
+| `spawn` | none | Launch on an empty `workspace` or `special_toggle`, or when `focus_window` finds no match |
 
 <Callout type="info">
   Write `repeating`, not `repeat`. `repeat` is a Lua keyword, so
@@ -148,6 +148,22 @@ They run in order. `quit` and `mode` must come last. `move_window` and
 tile. It's handy for sharing a presentation next to your notes. Some apps
 ignore it, and X11 apps aren't supported.
 
+### Focus or launch an app
+
+```lua
+sweets.bind("MOD+Alt+B", "focus_window", { app_id = "firefox" }, {
+    spawn = { "firefox" }, cooldown = 1000,
+})
+```
+
+Focus an open match on any workspace or monitor, restoring minimized windows.
+Press again to cycle through matches, starting with the most recently used.
+If none matches, `spawn` launches the app. Omit it to focus existing windows only.
+
+Use `app_id`, `title`, `backend`, `sandbox_engine`, `sandbox_app_id`, and `exclude`
+with [window-rule matchers](/docs/configuration/window-rules#matching).
+Titles and app IDs match their current values. Use `cooldown` to limit launches while an app starts.
+
 ### Focus and workspaces
 
 | Action | Argument | Result |
@@ -156,6 +172,7 @@ ignore it, and X11 apps aren't supported.
 | `focus_next`, `focus_prev` | — | Cycle focus in layout order |
 | `focus_last` | — | Go back to the previous window; press again to return |
 | `focus_urgent` | — | Focus the window asking for attention |
+| `focus_window` | matcher table | [Focus an app, or launch it](#focus-or-launch-an-app) |
 | `focus_or_workspace_left/right/up/down` | — | Focus in a direction, or switch workspace at the edge |
 | `recent_next`, `recent_previous` | scope (optional) | [Alt+Tab switcher](/docs/configuration/recent-windows) |
 | `move_left/right/up/down` | — | Move the window in a direction |
