@@ -12,6 +12,7 @@ sweets.layout({
   master = 50,
   master_position = "left",
   new_window = "master",
+  floating_placement = "center",
 })
 ```
 
@@ -24,6 +25,7 @@ sweets.layout({
 | `new_window` | `"master"` | Where new windows go: `"master"`, `"stack"`, or `"after_focused"` |
 | `center_when_single_stack` | `false` | `centered`: keep the master centered with only one other window |
 | `reorder_ratio` | `0.3` | [How far to drag before windows swap](#reorder_ratio) |
+| `floating_placement` | `"center"` | `"center"` or `"cascade"` for newly opened floating windows |
 | `floating_step` | `50` | Pixels per keyboard move or resize of a floating window |
 | `gaps_step` | `5` | Pixels per `gaps_grow` or `gaps_shrink` |
 | `cycle` | all layouts | Order for `cycle_layout` |
@@ -98,6 +100,15 @@ sweets.bind("MOD+bracketleft", "remove_master")
 | `"master"` | As the master |
 | `"stack"` | At the end of the stack |
 | `"after_focused"` | Right after the focused window |
+
+### Floating placement
+
+Floating windows open centered by default. Set `floating_placement = "cascade"`
+to offset new windows 32 logical pixels down and right. Placement returns to
+center when the next step would leave the work area.
+
+Explicit positions, remembered geometry, dialogs and transients keep their
+placement. Reload affects only new windows.
 
 ### `reorder_ratio`
 
