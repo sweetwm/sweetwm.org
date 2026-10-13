@@ -138,7 +138,8 @@ They run in order. `quit` and `mode` must come last. `move_window` and
 | `minimize` | — | Hide the window |
 | `restore_minimized` | — | Bring back the last hidden window |
 | `center_window` | — | Center a floating window |
-| `move_floating_left/right/up/down` | — | Nudge a floating window |
+| `move_floating_left/right/up/down` | `"edge"` (optional) | Nudge a floating window, or move to the next edge |
+| `grow_floating_left/right/up/down` | `"edge"` | Grow one side to the next edge |
 | `resize_floating_grow`, `resize_floating_shrink` | — | Resize a floating window horizontally |
 | `resize_floating_grow_vertical`, `resize_floating_shrink_vertical` | — | Resize a floating window vertically |
 | `special_toggle` | name (optional) | Show or hide a special workspace |
