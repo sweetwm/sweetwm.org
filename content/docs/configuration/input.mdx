@@ -39,7 +39,9 @@ Find device names with `sweets msg inputs`.
 | Field | Effect |
 | --- | --- |
 | `accel_speed` | Pointer speed, `-1.0`–`1.0` |
-| `accel_profile` | `"adaptive"` or `"flat"` (no acceleration) |
+| `accel_profile` | `"adaptive"`, `"flat"` (constant speed), or `"custom"` |
+| `accel_curve` | Custom motion curve: `{ step, points }` |
+| `scroll_curve` | Custom continuous-scroll curve: `{ step, points }` |
 | `natural_scroll` | Reverse scrolling |
 | `scroll_factor` | [Scroll speed](#scroll-speed), `0.01`–`10.0` |
 | `left_handed` | Swap left and right buttons |
@@ -58,6 +60,28 @@ Find device names with `sweets msg inputs`.
 
 Anything you don't set keeps the device's default. Options a device doesn't
 support are skipped. A `mouse` block can't use touchpad-only options like `tap`.
+
+## Custom acceleration
+
+Set `accel_profile = "custom"` in the same block as the curves:
+
+```lua
+sweets.input("mouse", {
+  accel_profile = "custom",
+  accel_curve = { step = 1.0, points = { 0, 1, 2.5, 4.5, 7 } },
+  scroll_curve = { step = 0.1, points = { 0, 0.015, 0.04, 0.075, 0.12 } },
+})
+```
+
+| Field | Value |
+| --- | --- |
+| `step` | Positive, finite sample spacing in device units/ms |
+| `points` | 2–64 finite, non-negative speed samples |
+
+`accel_speed` is ignored. `scroll_curve` affects continuous scrolling, not
+wheel detents. Remove a curve to restore its default.
+
+Inspect applied settings with `sweets msg input ID`.
 
 ## Scroll speed
 

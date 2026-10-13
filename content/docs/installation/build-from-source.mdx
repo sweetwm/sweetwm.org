@@ -43,6 +43,9 @@ If your distribution's Rust is older than 1.87, install it with
 
 On NixOS, use the [NixOS module](/docs/installation/nixos) instead.
 
+Sweets requires libinput 1.23 or newer, including its `libinput` pkg-config
+module. Check it with `pkg-config --atleast-version=1.23 libinput`.
+
 ### Recommended
 
 | Package | For |
