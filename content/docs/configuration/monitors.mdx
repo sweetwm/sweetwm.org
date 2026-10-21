@@ -55,6 +55,7 @@ The fallback can't set `position`, `enabled`, or `focus_at_startup`.
 | `position` | automatic | [Position](#position), `{ x, y }` |
 | `transform` | `"normal"` | Rotation: `"90"`, `"180"`, `"270"`, or `"flipped"`, `"flipped-90"`, … |
 | `enabled` | `true` | `false` turns the monitor off |
+| `max_render_time` | off | Native render budget in integer milliseconds; see [Render deadline](#render-deadline) |
 | `adaptive_sync` | `false` | [VRR](#adaptive-sync-vrr): `true`, `false`, or `"on_demand"` |
 | `rgb_range` | `"auto"` | [Color range](#rgb-range): `"auto"`, `"full"`, or `"limited"` |
 | `hdr` | `false` | [HDR](#hdr-experimental): `true` turns on the monitor's HDR mode |
@@ -67,6 +68,20 @@ The fallback can't set `position`, `enabled`, or `focus_at_startup`.
   Your rule for a monitor replaces the installed rule for it completely. Copy
   any installed fields you want to keep.
 </Callout>
+
+
+## Render deadline
+
+```lua
+sweets.monitor("DP-1", { max_render_time = 6 })
+```
+
+Delays rendering to include later input. Start with 6 ms and check
+`sweets msg frame DP-1`. If `render_deadline_misses` rises, increase the budget
+or remove it for immediate rendering.
+
+Accepts 1–1000 ms within the refresh interval. Ignored in nested and
+headless sessions, or while adaptive sync is active.
 
 ## Scale
 

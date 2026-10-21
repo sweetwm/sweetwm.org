@@ -14,6 +14,7 @@ sweets.animations({
   window_close = { type = "fade", duration = 160 },
   window_move = { duration = 220 },
   workspace_switch = { duration = 220 },
+  overview = { duration = 220 },
   layer_open = { type = "slide", duration = 160 },
 })
 ```
@@ -29,6 +30,7 @@ sweets.animations({
 | `window_opacity` | 160 ms | [Opacity and dim changes](#window-opacity) |
 | `border` | 160 ms | Border color changes |
 | `workspace_switch` | 220 ms | Switching workspaces |
+| `overview` | 220 ms | Zooming into and out of [Overview](/docs/configuration/overview) |
 | `special_workspace` | fade, 220 ms | Showing and hiding a special workspace |
 | `layer_open` | fade, 160 ms | A launcher or notification appearing |
 | `layer_close` | fade, 160 ms | A launcher or notification closing |
@@ -49,6 +51,10 @@ sweets.animations({
   defaults = { duration = 200, curve = "ease_out" },
 })
 ```
+
+`overview` always uses a camera zoom. It takes only `enabled`, `duration` and
+`curve`; it has no effect type or starting scale. Disabling it, or setting its
+duration to `0`, makes Overview open and close immediately.
 
 ## Effects
 
@@ -137,6 +143,9 @@ To keep one app on a normal effect, set its type in a
 
 `layer_open` and `layer_close` animate launchers, notifications, and on-screen
 displays. Panels that reserve space, like a bar, and wallpapers don't animate.
+Open menus follow their parent through its close animation.
+If a surface closes mid-opening, its current opacity, blur, shadow, and dimming
+continue into the close.
 
 With `direction = "auto"`, a surface slides in from the edge it is anchored to.
 Change it for one app with a [layer rule](/docs/configuration/layer-rules#animations):
@@ -193,7 +202,8 @@ Built-in names: `default`, `linear`, `ease`, `ease_in`, `ease_out`, and
 
 ## Btw,
 
-- Fullscreen is never animated, so videos switch cleanly.
+- Fullscreen changes never animate window geometry, including rapid reversals.
+  Maximized windows and other windows resizing alongside them keep their animations.
 - Dragging a window with the mouse follows the pointer exactly. The other
   windows still animate around it.
 - To turn off animations for one app, use `animation = false` in a
