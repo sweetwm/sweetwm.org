@@ -1,0 +1,93 @@
+---
+title: Overview
+description: See and select your live numbered workspaces
+icon: Grid2X2
+---
+
+Press `MOD+O` to see your workspaces in a live grid on each monitor.
+
+```lua
+sweets.bind("MOD+O", "toggle_overview")
+```
+
+| Control | Action |
+| --- | --- |
+| Click a window or tile | Select it and return to the desktop |
+| Arrows or directional focus bindings | Select a window or empty tile |
+| `Return` | Return to the desktop with your selection |
+| `Escape` or click outside the tiles | Close without selecting |
+| Drag a window | Reorder it or move it to another workspace |
+| Middle-click a window | Close it, respecting close protection |
+
+Leave fullscreen or maximized mode before dragging. Drop outside the tiles to cancel.
+Your bindings override the arrow keys, `Escape` and `Return`.
+Panels and launchers keep accepting input.
+
+You can also bind `toggle_overview` to a
+[mouse button](/docs/configuration/mouse-bindings) or [hot corner](/docs/configuration/pointer#hot-corners).
+
+## Touchpad gesture
+
+```lua
+sweets.gesture({ fingers = 3, direction = "vertical", action = "overview" })
+```
+
+Swipe up to open and down to close. `gestures.natural = false` reverses this.
+The zoom follows your fingers, even with animations off. Short, slow swipes cancel.
+
+See [gesture settings](/docs/configuration/input#touchpad-swipe-gestures) for fingers, modifiers and sensitivity.
+Close any special workspace before swiping.
+
+## Zoom animation
+
+Add `overview` to your [animations](/docs/configuration/animations) table:
+
+```lua
+sweets.animations({
+    enabled = true,
+    overview = { enabled = true, duration = 220, curve = "default" },
+})
+```
+
+Set `overview.enabled = false` or `duration = 0` for an instant grid.
+
+## Appearance
+
+Set only the fields you want to change:
+
+```lua
+sweets.overview({
+    tile = "wallpaper",
+    numbers = true,
+    shadow = true,
+})
+```
+
+| Field | Default | Effect |
+| --- | --- | --- |
+| `columns` | `0` | Automatic, or `1..10` columns |
+| `gap` | `32` | Tile spacing, `0..256` logical pixels |
+| `max_scale` | `0.5` | Maximum tile scale, `0.1..0.9`; shrinks to fit |
+| `empty` | `"show"` | `"show"` or `"hide"` empty workspaces; keeps the selected one |
+| `backdrop` | `"#000000A6"` | Background dim color |
+| `tile` | `"#12121C"` | Tile color or `"wallpaper"` |
+| `numbers` | `false` | Show workspace numbers |
+| `shadow` | `false` | Tile shadows using your `sweets.shadow` style |
+| `corner_radius` | `8` | Tile rounding, `0..64` logical pixels |
+| `selected` | `"#C27AFF"` | Selection and hover ring color |
+| `selected_width` | `4` | Ring width, `0..16` logical pixels; `0` hides rings |
+
+Colors accept `#RRGGBB` and `#RRGGBBAA`. Changes apply on reload, even with the grid open.
+
+## What the tiles show
+
+Tiles show live windows in their workspace layout. Monocle and tab groups show
+only the selected window. Special workspaces are excluded; opening Overview
+hides them until you reopen them.
+
+With `tile = "wallpaper"`, each monitor uses its own wallpaper. Panels stay above
+the grid. Tiles omit blur and most window animations.
+
+**Output screenshots and screen sharing include every workspace in that monitor's grid.**
+[Capture-blocking rules](/docs/configuration/window-rules#hiding-a-window-from-captures) still apply.
+Sharing a single window keeps its normal size.

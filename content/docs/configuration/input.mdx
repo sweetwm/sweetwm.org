@@ -127,6 +127,7 @@ sweets.bind("XF86TouchpadToggle", "toggle_input", "touchpad")
 
 ```lua
 sweets.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+sweets.gesture({ fingers = 3, direction = "vertical", action = "overview" })
 sweets.gesture({ fingers = 4, direction = "up", action = "special_toggle" })
 sweets.gesture({ fingers = 4, direction = "down", action = "spawn", command = { "fuzzel" } })
 ```
@@ -135,13 +136,16 @@ sweets.gesture({ fingers = 4, direction = "down", action = "spawn", command = { 
 | --- | --- |
 | `fingers` | Number of fingers |
 | `direction` | `left`, `right`, `up`, `down`, `horizontal`, or `vertical` |
-| `action` | Any [key binding action](/docs/configuration/key-bindings#actions) |
+| `action` | A continuous action below, or a discrete [key binding action](/docs/configuration/key-bindings#actions) |
 | `argument` | The action's argument |
 | `command` | Command for `spawn` |
 | `mods` | Keys to hold, like `"MOD+Shift"` |
 
-`workspace` and `scroll_strip` follow your fingers. Other actions run once.
+`workspace`, `scroll_strip`, and `overview` follow your fingers. Other actions run once.
 `scroll_strip` scrolls the [scrolling layout](/docs/configuration/layout#scrolling).
+`overview` drives the [Overview zoom](/docs/configuration/overview#touchpad-gesture)
+with `vertical`, `up`, or `down`. With `natural = true`, up opens and down closes;
+`false` reverses those directions. Direct movement works with animations off too.
 
 Tune swipes with `sweets.gestures`:
 

@@ -22,6 +22,7 @@ sweets.general({
 | `mod_key` | `"SUPER"` | What `MOD` means in bindings: `"SUPER"` or `"ALT"` |
 | `mod_key_nested` | unset | `MOD` when Sweets runs inside another desktop |
 | `background` | `"#06080A"` | Color behind windows |
+| `icon_theme` | `"hicolor"` | Theme for switcher and tab icons; `false` disables fallback |
 | `workspace_mode` | `"shared"` | `"shared"` or `"per_monitor"` workspaces |
 | `workspace_count` | `10` | Number of workspaces, `1`–`10` |
 | `workspace_shown_elsewhere` | `"select"` | `"swap"` brings a workspace from another monitor to this one |
@@ -171,3 +172,10 @@ sweets.bind("XF86PowerOff", "spawn", { "veila", "lock" })
 </Callout>
 
 This needs systemd-logind.
+
+## Application icons
+
+Set `icon_theme` to an installed theme name, such as `"Papirus"`.
+Sweets checks inherited themes, then `hicolor`.
+Published icon pixels take priority. Missing pixels use the icon name or desktop entry.
+PNG and SVG icons are supported.
