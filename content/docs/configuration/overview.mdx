@@ -68,7 +68,7 @@ sweets.overview({
 | `columns` | `0` | Automatic, or `1..10` columns |
 | `gap` | `32` | Tile spacing, `0..256` logical pixels |
 | `max_scale` | `0.5` | Maximum tile scale, `0.1..0.9`; shrinks to fit |
-| `empty` | `"show"` | `"show"` or `"hide"` empty workspaces; keeps the selected one |
+| `empty` | `"show"` | `"show"` all, `"hide"` unselected empty tiles, or `"one"` empty tile per monitor |
 | `backdrop` | `"#000000A6"` | Background dim color |
 | `tile` | `"#12121C"` | Tile color or `"wallpaper"` |
 | `numbers` | `false` | Show workspace numbers |
@@ -78,6 +78,17 @@ sweets.overview({
 | `selected_width` | `4` | Ring width, `0..16` logical pixels; `0` hides rings |
 
 Colors accept `#RRGGBB` and `#RRGGBBAA`. Changes apply on reload, even with the grid open.
+
+## Empty workspaces
+
+Keep one empty destination for dragging without showing every unused workspace:
+
+```lua
+sweets.overview({ empty = "one" })
+```
+
+Overview shows populated workspaces and one available empty workspace per monitor.
+If your selected workspace is empty, it is that tile.
 
 ## What the tiles show
 
