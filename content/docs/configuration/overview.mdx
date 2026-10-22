@@ -19,12 +19,31 @@ sweets.bind("MOD+O", "toggle_overview")
 | Drag a window | Reorder it or move it to another workspace |
 | Middle-click a window | Close it, respecting close protection |
 
+While dragging, the window floats above workspace tiles in either style and
+follows the pointer.
+
 Leave fullscreen or maximized mode before dragging. Drop outside the tiles to cancel.
 Your bindings override the arrow keys, `Escape` and `Return`.
 Panels and launchers keep accepting input.
 
 You can also bind `toggle_overview` to a
 [mouse button](/docs/configuration/mouse-bindings) or [hot corner](/docs/configuration/pointer#hot-corners).
+
+## Scrolling view
+
+```lua
+sweets.overview({ style = "scrolling", empty = "one" })
+```
+
+Show a vertical workspace strip on each monitor. Previews keep their size as you
+add workspaces.
+
+Scroll with the wheel or touchpad. Touchpad scrolling snaps to the nearest workspace.
+Browsing keeps your selection, arrow keys change it. Drag near the top or bottom
+edge to scroll while moving a window.
+
+`animations.overview` controls scroll animations. Set `style = "grid"` to restore
+the default view. `columns` applies only to the grid.
 
 ## Touchpad gesture
 
@@ -65,7 +84,8 @@ sweets.overview({
 
 | Field | Default | Effect |
 | --- | --- | --- |
-| `columns` | `0` | Automatic, or `1..10` columns |
+| `style` | `"grid"` | `"grid"` or a vertical `"scrolling"` strip |
+| `columns` | `0` | Automatic, or `1..10` columns; grid only |
 | `gap` | `32` | Tile spacing, `0..256` logical pixels |
 | `max_scale` | `0.5` | Maximum tile scale, `0.1..0.9`; shrinks to fit |
 | `empty` | `"show"` | `"show"` all, `"hide"` unselected empty tiles, or `"one"` empty tile per monitor |
@@ -97,8 +117,11 @@ only the selected window. Special workspaces are excluded; opening Overview
 hides them until you reopen them.
 
 With `tile = "wallpaper"`, each monitor uses its own wallpaper. Panels stay above
-the grid. Tiles omit blur and most window animations.
+the grid. Tiles omit blur and most window animations. Window movement and resizing
+animate together using `animations.window_move`, including drops into occupied
+workspaces. These layout animations run while the Overview view is settled.
 
-**Output screenshots and screen sharing include every workspace in that monitor's grid.**
+Output screenshots and screen sharing include the visible Overview tiles on that
+monitor. In grid mode, this includes every workspace shown in the grid.
 [Capture-blocking rules](/docs/configuration/window-rules#hiding-a-window-from-captures) still apply.
 Sharing a single window keeps its normal size.
