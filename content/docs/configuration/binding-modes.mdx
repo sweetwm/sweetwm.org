@@ -26,6 +26,29 @@ Press `MOD+R`, then the arrow keys resize the window. `Escape` takes you back.
 - Modes can't open other modes.
 - Names use letters, digits, `_`, and `-`. You can have up to 16 modes.
 
+## Unbound keys
+
+Unbound keys normally reach the app. To leave a launcher mode on a typo,
+add a trailing options table:
+
+```lua
+sweets.mode("launch", function()
+  sweets.bind("T", { { "spawn", { "foot" } }, { "mode", "default" } })
+  sweets.bind("Escape", "mode", "default")
+end, { unmatched = "exit" })
+
+sweets.bind("MOD+Alt+R", "mode", "launch")
+```
+
+| `unmatched` value | Unbound key | Mode |
+| --- | --- | --- |
+| `"forward"` (default) | Sent to the app | Stays active |
+| `"consume"` | Swallowed | Stays active |
+| `"exit"` | Swallowed | Returns to normal bindings |
+
+Modifier keys don't trigger this setting. It pauses while an app grabs your
+shortcuts. Known bindings still run, and every mode still needs an exit binding.
+
 ## Keys that work in every mode
 
 Add `all_modes = true` to a normal binding to keep it active inside modes. The
