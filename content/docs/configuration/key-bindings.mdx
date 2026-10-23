@@ -163,9 +163,10 @@ Focus an open match on any workspace or monitor, restoring minimized windows.
 Press again to cycle through matches, starting with the most recently used.
 If none matches, `spawn` launches the app. Omit it to focus existing windows only.
 
-Use `app_id`, `title`, `backend`, `sandbox_engine`, `sandbox_app_id`, and `exclude`
+Use `app_id`, `instance`, `title`, `backend`, `sandbox_engine`, `sandbox_app_id`, and `exclude`
 with [window-rule matchers](/docs/configuration/window-rules#matching).
-Titles and app IDs match their current values. Use `cooldown` to limit launches while an app starts.
+Titles, app IDs and X11 instances match their current values. Use `cooldown` to
+limit launches while an app starts.
 
 ### Focus and workspaces
 

@@ -27,6 +27,7 @@ sweets msg window-rule WINDOW_ID    # which rules matched one window
 | Field | Matches |
 | --- | --- |
 | `app_id` | App ID, or X11 class for X11 apps |
+| `instance` | X11 instance, independently of its class |
 | `title` | Window title when it opened |
 | `sandbox_engine` | Sandbox launcher, such as `"org.flatpak"` |
 | `sandbox_app_id` | App ID supplied by the sandbox launcher |
@@ -48,6 +49,21 @@ sweets.window_rule({ app_id = { suffix = ".Devtools", ignore_case = true }, work
 
 Use one of `exact`, `prefix`, `suffix`, or `contains`. Add `ignore_case = true`
 to ignore case.
+
+### X11 instances
+
+`xterm -class XTerm -name scratch` matches this rule while a normal XTerm does
+not:
+
+```lua
+sweets.window_rule({ app_id = "XTerm", instance = "scratch", floating = true })
+sweets.bind("MOD+Alt+S", "focus_window", { instance = "scratch" })
+```
+
+`instance` supports the same patterns and exclusions. Native Wayland windows
+and X11 windows without an instance never match it. Rules keep the instance
+from when the window opened, even if the app changes it later. Unmapping and
+remapping an X11 window creates a new view and samples its metadata again.
 
 ### Sandboxed apps
 
