@@ -1,6 +1,6 @@
 ---
 title: Environment
-description: Set environment variables for programs Sweets launches
+description: Set or remove environment variables for programs Sweets launches
 icon: Variable
 ---
 
@@ -11,9 +11,25 @@ bindings, `exec_once`, and anything they launch.
 sweets.env("MOZ_ENABLE_WAYLAND", "1")
 sweets.env("GTK_IM_MODULE", "fcitx")
 sweets.env("QT_QPA_PLATFORM", "wayland;xcb")
+sweets.unset_env("QT_QPA_PLATFORMTHEME")
 ```
 
-Both values are strings. Setting the same name twice keeps the last one.
+Names and values are strings. `unset_env` removes an inherited variable;
+`sweets.env("NAME", "")` keeps it present with an empty value.
+
+Declare each name once in your config. Your file can replace an installed
+assignment or removal.
 
 A reload applies changes to programs started after it. Programs that are
 already running keep their old environment.
+
+Removing a declaration that Sweets already managed keeps that variable absent
+for future launches in the same session.
+
+Sweets owns display and session variables such as `DISPLAY` and
+`WAYLAND_DISPLAY`. Cursor settings take priority over cursor environment entries.
+
+Sweets also clears imported values from an available systemd user manager.
+Values supplied by `environment.d` or manager configuration must be removed
+at their source for systemd-launched services. D-Bus-only services can retain
+old values until their bus restarts.
