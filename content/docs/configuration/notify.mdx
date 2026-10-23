@@ -4,7 +4,7 @@ description: The bar that shows configuration errors, and how to style it
 icon: TriangleAlert
 ---
 
-When your config has an error, a bar appears at the top of every monitor. It
+When your config has an error, a bar appears on every monitor. It
 shows the file, the line, and what went wrong. Sweets keeps running with your
 last working config.
 
@@ -24,11 +24,13 @@ sweets.notify({
   text = "#FFFFFF",
   accent = "#ED4545",
   font = "Monospace 10",
+  position = "top", -- "top" or "bottom"
 })
 ```
 
 | Field | Default | Effect |
 | --- | --- | --- |
+| `position` | `"top"` | Show the bar at the `"top"` or `"bottom"` |
 | `background` | `"#6B1212"` | Background color |
 | `text` | `"#FFFFFF"` | Text color |
 | `accent` | `"#ED4545"` | Stripe on the left edge |
