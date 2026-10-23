@@ -81,6 +81,7 @@ sweets.bind("Super_L", "spawn", { "fuzzel" }, { on = "release" })
 | `on` | `"press"` | `"release"` runs it when you tap and release the key alone |
 | `cooldown` | `0` | Minimum milliseconds between runs, up to `5000` |
 | `description` | none | Label in the [bindings list](#listing-your-bindings) |
+| `show_in_overlay` | `true` | `false` hides the row while keeping the binding active |
 | `allow_extra_modifiers` | `false` | Still match when other modifiers are held |
 | `allow_when_locked` | `false` | Work on the [lock screen](#running-a-binding-while-locked) |
 | `allow_inhibiting` | `true` | `false` keeps the key when a game grabs [shortcuts](#shortcut-inhibition) |
@@ -384,8 +385,17 @@ first. Otherwise the system powers off on its own.
 
 ## Listing your bindings
 
-`MOD+Shift+slash` shows every active binding. Any key, click, or scroll closes
+`MOD+Shift+slash` shows your active bindings. Any key, click, or scroll closes
 it. Bindings with a `description` are listed first.
+
+Hide a row without disabling its shortcut:
+
+```lua
+sweets.bind("MOD+Ctrl+F12", "layout", "tile", { show_in_overlay = false })
+```
+
+This option also works for mouse and scroll bindings, including bindings in
+named modes. `sweets msg binds` still lists hidden bindings.
 
 Change its look with `sweets.bindings_overlay`:
 
