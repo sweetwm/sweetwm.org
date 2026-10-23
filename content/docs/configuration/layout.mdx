@@ -164,6 +164,35 @@ sweets.bind("MOD+Ctrl+Alt+Shift+H", "grow_floating_left", "edge")
 These actions stay on the current screen and honor `snap.respect_gaps`
 Size limits still apply. Pointer snapping can stay off
 
+### Set floating size and position
+
+```lua
+sweets.bind("MOD+Ctrl+Alt+P", "set_floating_geometry", {
+    width = 0.7,
+    height = 480,
+    position = "top-right",
+})
+```
+
+This sets the focused floating window's content width to 70% of its current
+work area and its height to 480 logical pixels, then places it at the top right.
+Panels and struts reduce that area. Borders are added separately.
+
+Supply at least one field:
+
+| Field | Default | Effect |
+| --- | --- | --- |
+| `width` | Current width | Content width in logical pixels; values up to 1 are work-area proportions |
+| `height` | Current height | Content height, using the same units |
+| `position` | Current top-left | An anchor, coordinate pair, anchored offset, or `"pointer"`, as in window rules |
+
+Sizes must be positive. Size limits still apply before placement.
+With `keep_aspect_ratio`, one dimension adjusts the other; both fit the current ratio inside the requested box.
+
+The window stays on the same screen with its pin state preserved.
+Tiled, fullscreen, maximized, and actively grabbed windows ignore the action.
+Mouse/scroll bindings and action lists accept the same preset.
+
 ## Struts
 
 Struts keep a margin on a screen edge free of windows, for example around a
