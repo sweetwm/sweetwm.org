@@ -39,6 +39,22 @@ end
 
 Files run in include order.
 
+## Optional files
+
+For machine-specific settings that may not exist:
+
+```lua
+sweets.include("machine.lua", { optional = true })
+```
+
+Sweets still watches the path, including missing parent directories. Creating,
+editing or removing the file reloads the whole config. Existing files must be
+readable and valid; errors keep the last valid config active. Symlinks must
+stay inside the configuration root, even when their targets are missing.
+
+Omit the options table, or use `optional = false`, to require the file. The
+32-source limit includes absent optional paths.
+
 ## Rules
 
 - Paths are relative to the file that includes them.
