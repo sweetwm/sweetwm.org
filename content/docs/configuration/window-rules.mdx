@@ -135,6 +135,7 @@ These apply when a window opens. **After changing one, reopen the app.**
 | `fullscreen` | Open fullscreen |
 | `pin` | [Show on every workspace](#pinning-a-window) |
 | `focus` | `false` opens without taking focus |
+| `focus_on_hover` | `false` keeps keyboard focus elsewhere when the pointer enters; defaults to `true` |
 | `stacking` | `"above"` or `"below"` other windows |
 | `group` | `false` never joins a [tab group](/docs/configuration/tabs), `true` joins the focused one |
 | `column_width` | Column width in the [scrolling layout](/docs/configuration/layout#scrolling) |
@@ -151,6 +152,17 @@ These apply when a window opens. **After changing one, reopen the app.**
 
 Sweets floats windows with a fixed size automatically. Set `floating = false` to
 tile them anyway.
+
+### Hover focus
+
+Keep typing while the pointer passes over a picture-in-picture window:
+
+```lua
+sweets.window_rule({ title = "Picture-in-Picture", floating = true, focus_on_hover = false })
+```
+
+Clicks and keyboard selection still focus it. Its menus follow the same setting.
+Reopen the window after changing the rule.
 
 ### Placement
 
