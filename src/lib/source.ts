@@ -34,12 +34,18 @@ const reactIcons: Record<string, IconType> = {
   RiCake3Fill,
 };
 
+// Section dropdown icons (only used by the root folders' meta.json).
+const iconClassNames: Record<string, string> = {
+  RiCake3Fill: "text-violet-600 dark:text-brand-purple",
+  MdOutlinePhotoSizeSelectActual: "text-sky-500 dark:text-sky-300",
+};
+
 function resolveIcon(icon?: string) {
   if (!icon) return;
 
   const ReactIcon = reactIcons[icon];
   if (ReactIcon) {
-    return createElement(ReactIcon);
+    return createElement(ReactIcon, { className: iconClassNames[icon] });
   }
 
   const LucideIcon = icons[icon as keyof typeof icons];

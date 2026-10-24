@@ -1,6 +1,6 @@
 {
   "title": "sweetbg",
-  "description": "The wallpaper daemon",
+  "description": "wallpaper daemon",
   "icon": "MdOutlinePhotoSizeSelectActual",
   "root": true,
   "pages": ["index", "installation", "configuration", "commands"]
