@@ -218,6 +218,7 @@ sweets.layout({ default = "scrolling" })
 sweets.scrolling({
   column_width = 0.5,
   column_widths = { 0.333, 0.5, 0.667, 1.0 },
+  member_sizes = { 0.3333, 0.5, 0.6667, 1.0 },
   focus = "fit",
   direction = "right",
 })
@@ -227,6 +228,7 @@ sweets.scrolling({
 | --- | --- | --- |
 | `column_width` | `0.5` | New column width as a share of the screen, or pixels above `1` |
 | `column_widths` | `{ 0.333, 0.5, 0.667, 1.0 }` | Widths for `cycle_column_width` |
+| `member_sizes` | `{ 0.3333, 0.5, 0.6667, 1.0 }` | Window sizes for `cycle_member_size` |
 | `resize_step` | `0.1` | Width change per `resize_grow` or `resize_shrink` |
 | `focus` | `"fit"` | `"fit"` scrolls as little as needed, `"center"` centers the column, `"center_on_overflow"` centers only when it can't fit |
 | `follow_min_visible` | `0.0` | Scroll to a window the pointer enters once this share of it is visible. `0` never scrolls |
@@ -253,6 +255,8 @@ A column can hold several windows stacked top to bottom.
 | `focus_column_first`, `focus_column_last` | Jump to the first or last column |
 | `resize_grow`, `resize_shrink` | Change the column width |
 | `cycle_column_width`, `cycle_column_width_reverse` | Step through `column_widths` |
+| `cycle_member_size`, `cycle_member_size_reverse` | Cycle the focused window through `member_sizes` |
+| `reset_member_size` | Reset the focused window’s size |
 | `toggle_full_width` | Make the column full width, or undo |
 | `expand_column` | Fill the free space on screen |
 
@@ -264,6 +268,17 @@ sweets.bind("MOD+End", "focus_column_last")
 sweets.bind("MOD+Ctrl+R", "cycle_column_width")
 sweets.bind("MOD+Ctrl+F", "toggle_full_width")
 ```
+
+`member_sizes` accepts 1–8 distinct values: `0.05`–`1` for a share of the
+available space, or whole logical pixels from `2` to `16384`, including borders.
+It sets height in horizontal strips and width in vertical strips.
+
+Cycling follows list order from the nearest preset. Sizes respect window
+minimums and leave room for neighbours. Reset restores the focused window’s
+default share. It keeps manual adjustments to neighbours. Reloading keeps sizes.
+
+These actions do nothing for single-window columns, tabs, floating windows,
+or maximized/fullscreen windows.
 
 To turn a column into tabs, see [Tabs](/docs/configuration/tabs). The
 [`column_width` window rule](/docs/configuration/window-rules) opens an app at
