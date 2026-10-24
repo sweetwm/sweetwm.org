@@ -1,6 +1,6 @@
 {
   "title": "Sweets",
-  "description": "The tiling Wayland compositor",
+  "description": "wayland compositor",
   "icon": "RiCake3Fill",
   "root": true,
   "pages": [
