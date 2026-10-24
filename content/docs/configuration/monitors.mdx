@@ -45,6 +45,24 @@ apart, add `serial`.
 
 The fallback can't set `position`, `enabled`, or `focus_at_startup`.
 
+## XWayland primary output
+
+Choose the primary monitor for X11 apps:
+
+```lua
+sweets.xwayland({
+  enabled = true,
+  primary_output = "DP-2",
+})
+```
+
+Use a connector or [monitor description](#naming-a-monitor).
+Add `serial` to distinguish identical monitors.
+
+`primary_output` reloads live. Set `false` to clear the preference.
+Missing or disabled monitors fall back to the selected output until they return.
+Some X11 apps ignore this setting. Changing `enabled` requires restarting Sweets.
+
 ## Options
 
 | Field | Default | Effect |
