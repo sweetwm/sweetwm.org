@@ -28,7 +28,10 @@
 
 /* Inside tables the row surface is already dark, so keep the lighter muted
    fill to separate the chips from the cell. */
-.dark .prose table code:not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+.dark
+    .prose
+    table
+    code:not(:where([class~="not-prose"], [class~="not-prose"] *)) {
     background: var(--color-fd-muted);
 }
 
@@ -53,10 +56,22 @@
     }
 }
 
-/* Sidebar blends into the page background instead of being a darker panel. */
 #nd-sidebar[data-collapsed="false"] {
     border: none;
     @apply bg-fd-background;
+}
+
+#nd-home-layout #nd-nav {
+    @apply top-4 mt-4 px-4;
+
+    > div {
+        @apply mx-auto max-w-6xl rounded-2xl border border-fd-foreground/30
+            lg:rounded-full dark:border-fd-foreground/10;
+    }
+
+    nav {
+        @apply lg:px-6;
+    }
 }
 
 /* pink → purple brand gradient, shared by the hero accent + tiling preview */
