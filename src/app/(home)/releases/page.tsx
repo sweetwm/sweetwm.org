@@ -43,39 +43,37 @@ export default function ReleasesPage() {
             <li
               key={release.version}
               id={release.version}
-              className="grid scroll-mt-24 gap-4 md:grid-cols-[11rem_1fr] md:gap-10"
+              className="scroll-mt-24 border-l border-fd-foreground/30 dark:border-fd-foreground/15 pb-14 pl-6 md:pl-12"
             >
-              <div className="md:sticky md:top-24 md:self-start">
-                <a
-                  href={`#${release.version}`}
-                  className={cn(
-                    "inline-flex items-center gap-2 rounded-full border px-3 py-1",
-                    "font-mono text-xs transition-colors hover:text-fd-foreground",
-                    latest
-                      ? "border-brand-purple/40 text-fd-foreground"
-                      : "border-fd-border text-fd-muted-foreground",
-                  )}
-                >
-                  {latest && (
-                    <span className="size-1.5 rounded-full bg-brand-purple shadow-[0_0_8px_var(--color-brand-purple)]" />
-                  )}
-                  {release.version}
-                </a>
-                <time
-                  dateTime={release.date.toISOString().slice(0, 10)}
-                  className="mt-2 block pl-3 font-mono text-xs text-fd-muted-foreground"
-                >
-                  {dateFormat.format(release.date)}
-                </time>
-              </div>
+              <a
+                href={`#${release.version}`}
+                className={cn(
+                  "inline-flex items-center gap-2.5 rounded-full border px-4 py-1.5",
+                  "font-mono text-sm transition-colors hover:text-fd-foreground md:text-base",
+                  latest
+                    ? "border-brand-purple/40 text-fd-foreground"
+                    : "border-fd-foreground/30 dark:border-fd-foreground/15 text-fd-muted-foreground",
+                )}
+              >
+                {latest && (
+                  <span className="size-2 rounded-full bg-brand-purple shadow-[0_0_8px_var(--color-brand-purple)]" />
+                )}
+                {release.version}
+              </a>
+              <time
+                dateTime={release.date.toISOString().slice(0, 10)}
+                className="mt-2 block pl-1 font-mono text-sm text-fd-muted-foreground"
+              >
+                {dateFormat.format(release.date)}
+              </time>
 
-              <article className="border-fd-border pb-14 md:border-l md:pl-10">
-                {release.title && (
+              <article className="mt-6">
+                {release.title && release.title !== release.version && (
                   <h2 className="font-display text-2xl font-semibold tracking-tight">
                     {release.title}
                   </h2>
                 )}
-                <div className="prose mt-4 max-w-none [&_h2]:text-lg [&_li]:my-1">
+                <div className="prose max-w-none [&_h2]:text-lg [&_li]:my-1">
                   <MDX components={getMDXComponents()} />
                 </div>
               </article>
