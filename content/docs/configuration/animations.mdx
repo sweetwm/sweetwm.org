@@ -167,8 +167,8 @@ sweets.layer_rule({ namespace = "swaync", animation = false })
 
 ## Window opacity
 
-`window_opacity` fades between a window's focused, unfocused, and
-[dragged](/docs/configuration/visuals#dragged-windows) opacity, and its
+`window_opacity` fades between a window's focused, unfocused,
+[dragged](/docs/configuration/visuals#dragged-windows), and fullscreen opacity, and its
 [dim](/docs/configuration/visuals#dimming-inactive-windows).
 
 ```lua
@@ -183,7 +183,7 @@ sweets.animations({
 })
 ```
 
-Nothing fades unless the focused and unfocused values differ.
+No fade runs when the old and new values are equal.
 
 ## Curves
 
