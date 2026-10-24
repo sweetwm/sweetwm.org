@@ -1,0 +1,14 @@
+{
+  "title": "Sweets",
+  "description": "The tiling Wayland compositor",
+  "icon": "RiCake3Fill",
+  "root": true,
+  "pages": [
+    "index",
+    "installation",
+    "first-launch",
+    "configuration",
+    "session-lock",
+    "ipc"
+  ]
+}
