@@ -23,10 +23,22 @@ sweets.window_rule({ app_id = "mpv", opacity = 1.0 })
 | `opacity = 0.88` | Same for every state |
 | `opacity = { focused = 0.95, unfocused = 0.8 }` | Per state |
 | `opacity = { dragged = 0.7 }` | [While you drag the window](#dragged-windows) |
+| `opacity = { fullscreen = 1.0 }` | While fullscreen covers the monitor |
 
 Values go from `0.0` to `1.0`. Borders and menus aren't affected. To fade
 between values, use
 [`animations.window_opacity`](/docs/configuration/animations#window-opacity).
+
+A `fullscreen` value overrides the other states while fullscreen covers the monitor.
+Without it, the usual focus or drag value applies. Maximized and windowed
+fullscreen windows keep their usual opacity.
+
+```lua
+sweets.window({ opacity = { focused = 0.9, unfocused = 0.8, fullscreen = 1.0 } })
+```
+
+A number sets every state. Each table field changes only that state.
+An app's own transparency remains, even at `1.0`.
 
 ### Dragged windows
 
