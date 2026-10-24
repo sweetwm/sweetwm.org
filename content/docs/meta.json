@@ -1,12 +1,3 @@
 {
-  "pages": [
-    "index",
-    "installation",
-    "first-launch",
-    "configuration",
-    "session-lock",
-    "ipc",
-    "---",
-    "sweetbg"
-  ]
+  "pages": ["(sweets)", "sweetbg"]
 }

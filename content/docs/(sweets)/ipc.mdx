@@ -82,10 +82,14 @@ sweets msg window-icon 42 | base64 -d > icon.rgba
 A window in a [tab group](/docs/configuration/tabs) has a `group` field:
 
 ```json
-"group": { "id": 7, "index": 0, "shown": true }
+"group": { "id": 7, "index": 0, "shown": true, "locked": false }
 ```
 
-`index` is the tab position. `shown` marks the visible tab.
+`index` is the raw tab position, including minimized members. `shown` marks the
+selected eligible tab; it does not promise visibility on the current desktop.
+`locked` says whether the group refuses incoming members. Changes to the lock
+use the existing `window` event. Protocol 61 adds this field; update panel
+consumers together with the compositor.
 
 ### Several at once
 
@@ -205,15 +209,15 @@ To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
 one JSON object per line:
 
 ```json
-{"version":60,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":60,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":60,"id":9,"request":"pointer"}
+{"version":61,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":61,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":61,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":60,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":61,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with

@@ -4,6 +4,7 @@ import { loader } from "fumadocs-core/source";
 import { icons } from "lucide-react";
 import type { IconType } from "react-icons";
 import { MdOutlinePhotoSizeSelectActual } from "react-icons/md";
+import { RiCake3Fill } from "react-icons/ri";
 import {
   SiArchlinux,
   SiDebian,
@@ -30,6 +31,7 @@ const reactIcons: Record<string, IconType> = {
   SiUbuntu: SiUbuntu,
   SiVoidlinux: SiVoidlinux,
   MdOutlinePhotoSizeSelectActual,
+  RiCake3Fill,
 };
 
 function resolveIcon(icon?: string) {

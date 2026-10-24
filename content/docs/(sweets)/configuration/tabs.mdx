@@ -14,6 +14,7 @@ There are no default bindings. These are suggestions:
 
 ```lua
 sweets.bind("MOD+G", "group_toggle")
+sweets.bind("MOD+Ctrl+G", "group_lock_toggle")
 sweets.bind("MOD+Tab", "tab", "next")
 sweets.bind("MOD+Shift+Tab", "tab", "prev")
 sweets.bind("MOD+Alt+Left", "group_join_left")
@@ -27,6 +28,7 @@ sweets.bind("MOD+Alt+Shift+Tab", "tab_move", "prev")
 
 | Action | Result |
 | --- | --- |
+| `group_lock_toggle` | Lock or unlock the focused group against new members |
 | `group_toggle` | Turn the window into a group, or ungroup it |
 | `group_join_left/right/up/down` | Join the window next to it |
 | `group_leave` | Take the window out of its group |
@@ -54,6 +56,22 @@ New windows join the focused group. To keep one app out:
 ```lua
 sweets.window_rule({ app_id = "mpv", group = false })
 ```
+
+## Lock incoming tabs
+
+Focus a group and use `group_lock_toggle` to keep new windows out. The shown tab
+and Waybar module display `[locked]`. Use the same action to unlock it.
+
+The lock refuses automatic grouping, directional joins, bar drops, scrolling
+consume and remembered returns from floating or another workspace. A window
+still waiting to map also checks the lock before joining. Window rules cannot
+override it.
+
+Existing tabs can still be selected, reordered, detached, minimized, closed or
+moved. `group_toggle` can dissolve the group. Moving the whole group and
+reloading configuration preserve its lock; a new group starts unlocked. If a
+raw run splits, both groups retain the lock. A hidden singleton bar stays
+hidden, and the bar keeps its usual size.
 
 ## `sweets.tabs`
 
