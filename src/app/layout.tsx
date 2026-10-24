@@ -1,6 +1,6 @@
-import { RootProvider } from 'fumadocs-ui/provider/next';
 import type { Metadata } from 'next';
 import './global.css';
+import { Provider } from '@/components/provider';
 import { Inter, Space_Grotesk, JetBrains_Mono } from 'next/font/google';
 
 const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
@@ -35,7 +35,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
       suppressHydrationWarning
     >
       <body className="flex flex-col min-h-screen">
-        <RootProvider search={{ options: { type: 'static' } }}>{children}</RootProvider>
+        <Provider>{children}</Provider>
       </body>
     </html>
   );
