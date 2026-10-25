@@ -1,9 +1,38 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { gitConfig } from "@/lib/shared";
+import { appName, gitConfig, siteDescription, siteUrl } from "@/lib/shared";
 import { DemoVideo } from "./demo-video";
 
 const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
+const title = `${appName}: Dynamic Tiling Wayland Compositor`;
+const previewImage = {
+  url: "/thumb.jpg",
+  width: 1280,
+  height: 720,
+  alt: "Sweets tiling windows on a Wayland desktop",
+};
+
+export const metadata: Metadata = {
+  title: { absolute: title },
+  alternates: { canonical: "/" },
+  openGraph: { title, url: "/", images: [previewImage] },
+  twitter: { title, images: [previewImage] },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: appName,
+  description: siteDescription,
+  url: siteUrl,
+  image: `${siteUrl}${previewImage.url}`,
+  applicationCategory: "DesktopEnhancementApplication",
+  operatingSystem: "Linux",
+  license: "https://www.gnu.org/licenses/gpl-3.0.html",
+  sameAs: githubUrl,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
 
 function GitHubIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -16,6 +45,14 @@ function GitHubIcon(props: React.SVGProps<SVGSVGElement>) {
 export default function HomePage() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-5 px-6 py-12 text-center">
+      <script
+        type="application/ld+json"
+        // JSON.stringify output is static; escape "<" so it can't close the tag.
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+
       {/* version badge */}
       <Link
         href="/docs"
@@ -39,8 +76,7 @@ export default function HomePage() {
 
       {/* tagline */}
       <p className="-mt-2 max-w-[56ch] text-[clamp(16px,1.6vw,19px)] leading-relaxed text-fd-muted-foreground ">
-        Sweets is a dynamic tiling Wayland compositor written in Rust, inspired
-        by XMonad and DWM
+        {siteDescription}
       </p>
 
       {/* call to action */}
