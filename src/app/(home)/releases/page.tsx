@@ -3,15 +3,48 @@ import type { Metadata } from "next";
 import { Download } from "lucide-react";
 import { getMDXComponents } from "@/components/mdx";
 import { cn } from "@/lib/cn";
-import { countChanges, getReleases, type ChangeKind } from "@/lib/releases";
-import { gitConfig } from "@/lib/shared";
+import {
+  countChanges,
+  getReleases,
+  releasesDescription as description,
+  type ChangeKind,
+} from "@/lib/releases";
+import { JsonLd } from "@/components/json-ld";
+import { appName, baseOpenGraph, gitConfig, siteUrl } from "@/lib/shared";
 import { resolveIcon } from "@/lib/source";
 import { ReleaseTimeline } from "./release-timeline";
 import type { Filter, TimelineRelease } from "./release-filter";
 
+const title = "Releases";
+const image = {
+  url: "/og/releases.png",
+  width: 1200,
+  height: 630,
+  alt: "Sweets releases",
+};
+
 export const metadata: Metadata = {
-  title: "Releases",
-  description: "Release notes for the Sweets Wayland compositor.",
+  title,
+  description,
+  alternates: { canonical: "/releases" },
+  openGraph: {
+    ...baseOpenGraph,
+    type: "website",
+    title,
+    description,
+    url: "/releases",
+    images: [image],
+  },
+  twitter: { card: "summary_large_image", title, description, images: [image] },
+};
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: appName, item: `${siteUrl}/` },
+    { "@type": "ListItem", position: 2, name: title, item: `${siteUrl}/releases` },
+  ],
 };
 
 const tile =
@@ -92,6 +125,7 @@ export default async function ReleasesPage(): Promise<ReactNode> {
 
   return (
     <main className="mx-auto w-full max-w-6xl px-6 pb-36 pt-16 md:pt-20">
+      <JsonLd data={breadcrumbJsonLd} />
       <div className="flex flex-wrap items-end justify-between gap-10">
         <div className="min-w-0 flex-1 basis-md">
           <div className="flex items-center gap-2.5 font-mono text-xs tracking-widest text-brand-pink">
