@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { gitConfig } from "@/lib/shared";
-import { TilingPreview } from "./tiling-preview";
 
 const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 
@@ -39,7 +38,8 @@ export default function HomePage() {
 
       {/* tagline */}
       <p className="-mt-2 max-w-[56ch] text-[clamp(16px,1.6vw,19px)] leading-relaxed text-fd-muted-foreground ">
-        Dynamic tiling Wayland compositor inspired by XMonad and DWM
+        Sweets is a dynamic tiling Wayland compositor written in Rust, inspired
+        by XMonad and DWM
       </p>
 
       {/* call to action */}
@@ -61,7 +61,15 @@ export default function HomePage() {
         </a>
       </div>
 
-      <TilingPreview />
+      <video
+        src="/demo.mp4"
+        autoPlay
+        muted
+        loop
+        playsInline
+        aria-label="Sweets demo"
+        className="mt-10 aspect-video w-full max-w-4xl rounded-3xl border border-fd-border object-cover shadow-md"
+      />
     </main>
   );
 }
