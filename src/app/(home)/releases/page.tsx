@@ -7,7 +7,7 @@ import { countChanges, getReleases, type ChangeKind } from "@/lib/releases";
 import { gitConfig } from "@/lib/shared";
 import { resolveIcon } from "@/lib/source";
 import { ReleaseTimeline } from "./release-timeline";
-import type { Filter, TimelineRelease } from "./release-card";
+import type { Filter, TimelineRelease } from "./release-filter";
 
 export const metadata: Metadata = {
   title: "Releases",

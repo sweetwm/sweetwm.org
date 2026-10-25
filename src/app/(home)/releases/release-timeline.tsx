@@ -4,13 +4,13 @@ import { useState, type ReactNode } from "react";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { ChangeKind } from "@/lib/releases";
+import { ReleaseCard } from "./release-card";
 import {
   kindStyles,
-  ReleaseCard,
   visibleSections,
   type Filter,
   type TimelineRelease,
-} from "./release-card";
+} from "./release-filter";
 
 const kinds = Object.keys(kindStyles) as ChangeKind[];
 
