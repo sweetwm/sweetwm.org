@@ -1,5 +1,8 @@
 import { releases } from "collections/server";
 
+export const releasesDescription =
+  "Release notes for Sweets, the dynamic tiling Wayland compositor: new features, fixes and changes in every version.";
+
 export type ChangeKind = "features" | "fixes" | "other";
 
 export const changeKinds: ChangeKind[] = ["features", "fixes", "other"];
