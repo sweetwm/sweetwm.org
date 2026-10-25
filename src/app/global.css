@@ -12,6 +12,15 @@
         var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
 }
 
+/* Tailwind v4 dropped the pointer cursor on buttons; restore it for anything
+   clickable. In the base layer so a utility like cursor-default still wins. */
+@layer base {
+    button:not(:disabled),
+    [role="button"]:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
 .dark {
     --color-fd-article: hsl(240, 22%, 11%);
     --color-fd-background: hsl(240deg, 23%, 9%);
