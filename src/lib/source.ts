@@ -40,7 +40,7 @@ const iconClassNames: Record<string, string> = {
   MdOutlinePhotoSizeSelectActual: "text-sky-500 dark:text-sky-300",
 };
 
-function resolveIcon(icon?: string) {
+export function resolveIcon(icon?: string) {
   if (!icon) return;
 
   const ReactIcon = reactIcons[icon];
