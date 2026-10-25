@@ -83,7 +83,7 @@
     }
 }
 
-/* pink → purple brand gradient, shared by the hero accent + tiling preview */
+/* pink → purple brand gradient, used by the hero accent and CTA */
 .accent-grad {
     background-image: linear-gradient(
         120deg,
