@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { appName, gitConfig, siteDescription, siteUrl } from "@/lib/shared";
+import { JsonLd } from "@/components/json-ld";
+import {
+  appName,
+  baseOpenGraph,
+  gitConfig,
+  siteDescription,
+  siteUrl,
+} from "@/lib/shared";
 import { DemoVideo } from "./demo-video";
 
 const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
@@ -16,8 +23,14 @@ const previewImage = {
 export const metadata: Metadata = {
   title: { absolute: title },
   alternates: { canonical: "/" },
-  openGraph: { title, url: "/", images: [previewImage] },
-  twitter: { title, images: [previewImage] },
+  openGraph: {
+    ...baseOpenGraph,
+    type: "website",
+    title,
+    url: "/",
+    images: [previewImage],
+  },
+  twitter: { card: "summary_large_image", title, images: [previewImage] },
 };
 
 const jsonLd = {
@@ -45,13 +58,7 @@ function GitHubIcon(props: React.SVGProps<SVGSVGElement>) {
 export default function HomePage() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-5 px-6 py-12 text-center">
-      <script
-        type="application/ld+json"
-        // JSON.stringify output is static; escape "<" so it can't close the tag.
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
+      <JsonLd data={jsonLd} />
 
       {/* version badge */}
       <Link
