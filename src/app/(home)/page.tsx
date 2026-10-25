@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { gitConfig } from "@/lib/shared";
+import { DemoVideo } from "./demo-video";
 
 const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 
@@ -61,15 +62,7 @@ export default function HomePage() {
         </a>
       </div>
 
-      <video
-        src="/demo.mp4"
-        autoPlay
-        muted
-        loop
-        playsInline
-        aria-label="Sweets demo"
-        className="mt-10 aspect-video w-full max-w-4xl rounded-3xl border border-fd-border object-cover shadow-md"
-      />
+      <DemoVideo />
     </main>
   );
 }
