@@ -2,13 +2,24 @@ import type { Metadata } from 'next';
 import './global.css';
 import { Provider } from '@/components/provider';
 import { Inter, Space_Grotesk, JetBrains_Mono } from 'next/font/google';
-
-const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+import { appName, siteDescription, siteUrl } from '@/lib/shared';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    productionHost ? `https://${productionHost}` : 'http://localhost:3000',
-  ),
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: appName,
+    template: `%s | ${appName}`,
+  },
+  description: siteDescription,
+  applicationName: appName,
+  openGraph: {
+    siteName: appName,
+    type: 'website',
+    locale: 'en_US',
+  },
+  twitter: {
+    card: 'summary_large_image',
+  },
 };
 
 const inter = Inter({

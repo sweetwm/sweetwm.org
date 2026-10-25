@@ -10,3 +10,11 @@ export const gitConfig = {
   docsRepo: "sweets-docs",
   branch: "main",
 };
+
+const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+export const siteUrl = productionHost
+  ? `https://${productionHost}`
+  : "http://localhost:3000";
+
+export const siteDescription =
+  "Sweets is a dynamic tiling Wayland compositor written in Rust, inspired by XMonad and DWM, and configured in Lua.";
