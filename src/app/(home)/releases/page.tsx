@@ -95,7 +95,10 @@ export default async function ReleasesPage(): Promise<ReactNode> {
       <div className="flex flex-wrap items-end justify-between gap-10">
         <div className="min-w-0 flex-1 basis-md">
           <div className="flex items-center gap-2.5 font-mono text-xs tracking-widest text-brand-pink">
-            <span className="size-2 rounded-full bg-brand-pink ring-4 ring-brand-pink/20" />
+            <span className="relative flex size-2">
+              <span className="absolute inset-0 rounded-full bg-brand-pink opacity-75 motion-safe:animate-ping" />
+              <span className="relative size-2 rounded-full bg-brand-pink ring-4 ring-brand-pink/20" />
+            </span>
             CHANGELOG
           </div>
           <h1 className="mb-2.5 mt-3.5 font-display text-5xl font-bold leading-none tracking-tight md:text-6xl">

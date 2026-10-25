@@ -58,7 +58,7 @@ export function ReleaseTimeline({
                   "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm transition-colors",
                   active
                     ? "border-fd-foreground/30 bg-fd-secondary font-medium text-fd-foreground"
-                    : "border-fd-foreground/15 text-fd-foreground/85 hover:border-fd-foreground/30",
+                    : "border-fd-foreground/15 text-fd-foreground/85 font-medium hover:border-fd-foreground/30",
                 )}
               >
                 <span className={cn("size-2 rounded-sm", pill.dot)} />
@@ -134,7 +134,9 @@ export function ReleaseTimeline({
                 release={release}
                 sections={sections}
                 latest={latest}
-                showHighlights={(filter === "all" || filter === "features") && !q}
+                showHighlights={
+                  (filter === "all" || filter === "features") && !q
+                }
                 searching={q.length > 0}
                 open={open}
                 onToggle={() =>
