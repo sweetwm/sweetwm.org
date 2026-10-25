@@ -134,7 +134,7 @@ export function ReleaseTimeline({
                 release={release}
                 sections={sections}
                 latest={latest}
-                showHighlights={latest && (filter === "all" || filter === "features") && !q}
+                showHighlights={(filter === "all" || filter === "features") && !q}
                 searching={q.length > 0}
                 open={open}
                 onToggle={() =>
