@@ -18,3 +18,10 @@ export const siteUrl = productionHost
 
 export const siteDescription =
   "Sweets is a dynamic tiling Wayland compositor written in Rust, inspired by XMonad and DWM, and configured in Lua.";
+
+// Next.js replaces nested metadata objects instead of merging them, so every
+// page that sets `openGraph` has to spread these back in.
+export const baseOpenGraph = {
+  siteName: appName,
+  locale: "en_US",
+};
