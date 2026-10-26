@@ -15,7 +15,8 @@ sweets msg switch-workspace 3
 sweets msg subscribe workspace window
 ```
 
-Output is JSON. Add `--json` for compact output with the full response.
+Most commands print JSON. `identify-input` prints device IDs and names.
+Add `--json` for compact output with the full response.
 `sweets msg --help` lists every command.
 
 <Callout type="warn">
@@ -31,6 +32,7 @@ Output is JSON. Add `--json` for compact output with the full response.
 | `workspaces`, `workspace NUMBER [OUTPUT]` | Workspaces: monitor, active, urgent, layout, windows |
 | `outputs`, `output ID` | Monitors: modes, position, scale, power, VRR |
 | `inputs`, `input ID` | Input devices and their settings |
+| `input-activity` | Last published physical device in an active identification session |
 | `layers` | Panels, launchers, and other layer surfaces |
 | `special-workspace` | Special workspaces and their windows |
 | `keyboard` | Keyboard layouts and the active one |
@@ -67,6 +69,19 @@ sweets msg config
 ```
 
 If a reload fails, Sweets keeps the last working config.
+
+### Identify an input device
+
+Run this command. Then move the mouse or press a key:
+
+```bash
+sweets msg identify-input
+```
+
+Sweets prints the device ID and name. Use the name with an
+[input selector](/docs/configuration/input). Press Ctrl+C to stop.
+
+Requires a native Sweets session. Unplugging a device prints nothing.
 
 ### Window icons
 
@@ -179,6 +194,7 @@ sweets msg subscribe all
 | `workspace` | Workspaces change |
 | `output` | Monitors change |
 | `input` | Input devices change |
+| `input_activity` | The physical device being used changes |
 | `keyboard` | The keyboard layout changes |
 | `status` | Gaming mode, binding mode, or shortcut inhibition changes |
 | `config` | The config reloads |
@@ -209,15 +225,15 @@ To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
 one JSON object per line:
 
 ```json
-{"version":61,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":61,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":61,"id":9,"request":"pointer"}
+{"version":62,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":62,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":62,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":61,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":62,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
