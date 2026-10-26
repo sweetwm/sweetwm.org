@@ -79,6 +79,7 @@ sweets.bind("Super_L", "spawn", { "fuzzel" }, { on = "release" })
 | --- | --- | --- |
 | `repeating` | `false` | Repeat while the key is held |
 | `on` | `"press"` | `"release"` runs it when you tap and release the key alone |
+| `hold` | none | Choose a different action after holding the key; see below |
 | `cooldown` | `0` | Minimum milliseconds between runs, up to `5000` |
 | `description` | none | Label in the [bindings list](#listing-your-bindings) |
 | `show_in_overlay` | `true` | `false` hides the row while keeping the binding active |
@@ -92,6 +93,29 @@ sweets.bind("Super_L", "spawn", { "fuzzel" }, { on = "release" })
   Write `repeating`, not `repeat`. `repeat` is a Lua keyword, so
   `{ repeat = true }` is a syntax error.
 </Callout>
+
+## Short press and hold
+
+Run one action on a short release and another when you hold the key:
+
+```lua
+sweets.bind("F10", "spawn", { "playerctl", "play-pause" }, {
+    hold = { after = 500, action = "spawn", argument = { "playerctl", "next" } },
+})
+```
+
+Tap F10 for play/pause. Hold it for half a second to skip once.
+Releasing after a hold does nothing more. The application receives neither key edge.
+
+| Field | Default | Effect |
+| --- | --- | --- |
+| `after` | required | Hold time in milliseconds, from `1` to `5000` |
+| `action` | required | Action name, or a [list of actions](#several-actions-at-once) |
+| `argument` | none | Argument for the hold action; omit with an action list |
+
+Use one key with optional modifiers. Hold bindings can't use a sequence,
+`repeating`, `on = "release"`, `allow_when_locked`, or a mouse action.
+A cooldown applies to both actions.
 
 ## Several actions at once
 
