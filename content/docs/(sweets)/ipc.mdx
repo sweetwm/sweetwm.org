@@ -100,11 +100,9 @@ A window in a [tab group](/docs/configuration/tabs) has a `group` field:
 "group": { "id": 7, "index": 0, "shown": true, "locked": false }
 ```
 
-`index` is the raw tab position, including minimized members. `shown` marks the
-selected eligible tab; it does not promise visibility on the current desktop.
-`locked` says whether the group refuses incoming members. Changes to the lock
-use the existing `window` event. Protocol 61 adds this field; update panel
-consumers together with the compositor.
+`index` is the tab position, counting minimized tabs. `shown` marks the selected
+tab, even when it is not on screen. `locked` is `true` when the group refuses
+new tabs. Lock changes arrive as `window` events.
 
 ### Several at once
 

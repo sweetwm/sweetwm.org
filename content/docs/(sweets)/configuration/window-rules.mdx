@@ -61,9 +61,8 @@ sweets.bind("MOD+Alt+S", "focus_window", { instance = "scratch" })
 ```
 
 `instance` supports the same patterns and exclusions. Native Wayland windows
-and X11 windows without an instance never match it. Rules keep the instance
-from when the window opened, even if the app changes it later. Unmapping and
-remapping an X11 window creates a new view and samples its metadata again.
+and X11 windows without an instance never match it. Rules use the instance
+the window had when it opened.
 
 ### Sandboxed apps
 
@@ -345,9 +344,6 @@ sweets.window_rule({
 ```
 
 It takes `opacity`, `blur`, `blur_mode`, and `corner_radius`.
-
-Menus remain visible and clickable when an app leaves their geometry implicit,
-including menus opened from another menu.
 
 ## Animations
 

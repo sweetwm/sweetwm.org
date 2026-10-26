@@ -31,8 +31,7 @@ sweets.layout({
 | `cycle` | all layouts | Order for `cycle_layout` |
 | `struts` | `0` | [Screen margin no window can use](#struts) |
 
-Each workspace keeps its own layout. Selecting the current layout does not cancel a
-window move between monitors.
+Each workspace keeps its own layout.
 
 ## Layouts
 
@@ -174,9 +173,9 @@ sweets.bind("MOD+Ctrl+Alt+P", "set_floating_geometry", {
 })
 ```
 
-This sets the focused floating window's content width to 70% of its current
-work area and its height to 480 logical pixels, then places it at the top right.
-Panels and struts reduce that area. Borders are added separately.
+This makes the focused floating window 70% of the work area wide and 480 pixels
+tall, in the top-right corner. Panels and struts shrink the work area. Borders
+are extra.
 
 Supply at least one field:
 
@@ -269,13 +268,13 @@ sweets.bind("MOD+Ctrl+R", "cycle_column_width")
 sweets.bind("MOD+Ctrl+F", "toggle_full_width")
 ```
 
-`member_sizes` accepts 1–8 distinct values: `0.05`–`1` for a share of the
-available space, or whole logical pixels from `2` to `16384`, including borders.
+`member_sizes` takes 1–8 different sizes. Use `0.05`–`1` for a share of the
+space, or `2`–`16384` for pixels, borders included.
 It sets height in horizontal strips and width in vertical strips.
 
-Cycling follows list order from the nearest preset. Sizes respect window
+Cycling starts from the size closest to the current one. Sizes respect window
 minimums and leave room for neighbours. Reset restores the focused window’s
-default share. It keeps manual adjustments to neighbours. Reloading keeps sizes.
+default share.
 
 These actions do nothing for single-window columns, tabs, floating windows,
 or maximized/fullscreen windows.

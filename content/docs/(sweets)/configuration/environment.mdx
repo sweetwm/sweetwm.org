@@ -23,13 +23,11 @@ assignment or removal.
 A reload applies changes to programs started after it. Programs that are
 already running keep their old environment.
 
-Removing a declaration that Sweets already managed keeps that variable absent
-for future launches in the same session.
+Removing a `sweets.env` line unsets that variable for programs started later.
 
 Sweets owns display and session variables such as `DISPLAY` and
 `WAYLAND_DISPLAY`. Cursor settings take priority over cursor environment entries.
 
-Sweets also clears imported values from an available systemd user manager.
-Values supplied by `environment.d` or manager configuration must be removed
-at their source for systemd-launched services. D-Bus-only services can retain
-old values until their bus restarts.
+With systemd, Sweets updates the user manager too. Variables set in
+`environment.d` must be removed there. D-Bus services keep old values until
+the bus restarts.

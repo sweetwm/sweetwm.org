@@ -52,11 +52,9 @@ sweets.animations({
 })
 ```
 
-`overview` always uses a camera zoom. It takes only `enabled`, `duration` and
-`curve`; it has no effect type or starting scale. Disabling it, or setting its
-duration to `0`, makes Overview open and close immediately. The same timing
-controls wheel travel and snapping in the scrolling view; direct finger travel
-always follows your input.
+`overview` is always a zoom and takes only `enabled`, `duration`, and `curve`.
+Turn it off, or set `duration = 0`, to open and close Overview instantly. The
+same timing drives wheel scrolling in the scrolling Overview.
 
 ## Effects
 
@@ -145,9 +143,6 @@ To keep one app on a normal effect, set its type in a
 
 `layer_open` and `layer_close` animate launchers, notifications, and on-screen
 displays. Panels that reserve space, like a bar, and wallpapers don't animate.
-Open menus follow their parent through its close animation.
-If a surface closes mid-opening, its current opacity, blur, shadow, and dimming
-continue into the close.
 
 With `direction = "auto"`, a surface slides in from the edge it is anchored to.
 Change it for one app with a [layer rule](/docs/configuration/layer-rules#animations):
