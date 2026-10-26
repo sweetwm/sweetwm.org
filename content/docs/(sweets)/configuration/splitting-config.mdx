@@ -47,8 +47,8 @@ For machine-specific settings that may not exist:
 sweets.include("machine.lua", { optional = true })
 ```
 
-Sweets still watches the path, including missing parent directories. Creating,
-editing or removing the file reloads the whole config. Existing files must be
+Sweets still watches the path, so creating, editing, or removing the file
+reloads the config. Existing files must be
 readable and valid; errors keep the last valid config active. Symlinks must
 stay inside the configuration root, even when their targets are missing.
 

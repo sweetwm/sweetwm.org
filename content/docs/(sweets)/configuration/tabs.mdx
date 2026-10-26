@@ -44,16 +44,13 @@ sweets.bind("MOD+Alt+Shift+Tab", "tab_move", "prev")
 - Drag a tab off the bar to take it out of the group.
 - Drop a window on a tab bar to add it to that group.
 
-Dragging a tab out creates a standalone window with no tab bar. The remaining
-group keeps its other tabs. Bring the window back over the bar and release
-to rejoin during the same drag. The tab bar stays with the group
-while the returning window moves into place.
+A dragged-out tab becomes a normal window. Move it back over the bar in the
+same drag to undo.
 
 The left and right halves of a tab insert before and after it. An insertion
 marker shows the position unless `general.insert_hint` is `false`.
 
 Moving a group, by keyboard or by dragging the window, moves all its tabs.
-A floating window returning to its remembered group also leaves the bar in place.
 
 ## Open new windows as tabs
 
@@ -72,16 +69,10 @@ sweets.window_rule({ app_id = "mpv", group = false })
 Focus a group and use `group_lock_toggle` to keep new windows out. The shown tab
 and Waybar module display `[locked]`. Use the same action to unlock it.
 
-The lock refuses automatic grouping, directional joins, bar drops, scrolling
-consume and remembered returns from floating or another workspace. A window
-still waiting to map also checks the lock before joining. Window rules cannot
-override it.
-
-Existing tabs can still be selected, reordered, detached, minimized, closed or
-moved. `group_toggle` can dissolve the group. Moving the whole group and
-reloading configuration preserve its lock; a new group starts unlocked. If a
-raw run splits, both groups retain the lock. A hidden singleton bar stays
-hidden, and the bar keeps its usual size.
+The lock blocks every way a window can join, including window rules. You can
+still select, reorder, detach, minimize, close, or move existing tabs, and
+`group_toggle` still dissolves the group. The lock stays through moves and
+reloads.
 
 ## `sweets.tabs`
 

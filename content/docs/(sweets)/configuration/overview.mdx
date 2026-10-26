@@ -113,17 +113,13 @@ If your selected workspace is empty, it is that tile.
 ## What the tiles show
 
 Tiles show live windows in their workspace layout. Monocle and tab groups show
-only the selected window throughout opening and closing too. Hidden tabs do not
-add content or blur behind the selected tab, so a translucent group fades into
-Overview like one window. Special workspaces are excluded; opening Overview
+only the selected window. Special workspaces are left out, and opening Overview
 hides them until you reopen them.
 
 With `tile = "wallpaper"`, each monitor uses its own wallpaper. Panels stay above
-the grid. Tiles omit blur and most window animations. Window movement and resizing
-animate together using `animations.window_move`, including drops into occupied
-workspaces. These layout animations run while the Overview view is settled.
+the grid. Tiles skip blur and most window animations. Moves and resizes animate
+with `animations.window_move`.
 
-Output screenshots and screen sharing include the visible Overview tiles on that
-monitor. In grid mode, this includes every workspace shown in the grid.
+Screenshots and screen sharing of a monitor include its Overview tiles.
 [Capture-blocking rules](/docs/configuration/window-rules#hiding-a-window-from-captures) still apply.
 Sharing a single window keeps its normal size.
