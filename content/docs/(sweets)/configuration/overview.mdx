@@ -29,6 +29,23 @@ Panels and launchers keep accepting input.
 You can also bind `toggle_overview` to a
 [mouse button](/docs/configuration/mouse-bindings) or [hot corner](/docs/configuration/pointer#hot-corners).
 
+## Window hints
+
+Choose a window directly by typing its label:
+
+```lua
+sweets.bind("MOD+J", "toggle_overview_hints")
+```
+
+Open Overview, then press `MOD+J` to show labels on visible windows.
+Type a label to select its window and return to the desktop.
+
+Choose letters that suit your keyboard:
+
+```lua
+sweets.overview({ hint_keys = "asdfghjkl" })
+```
+
 ## Scrolling view
 
 ```lua
@@ -92,6 +109,7 @@ sweets.overview({
 | `backdrop` | `"#000000A6"` | Background dim color |
 | `tile` | `"#12121C"` | Tile color or `"wallpaper"` |
 | `numbers` | `false` | Show workspace numbers |
+| `hint_keys` | `"asdfghjklqwertyuiopzxcvbnm"` | 2–26 different lowercase Latin letters for window hints |
 | `shadow` | `false` | Tile shadows using your `sweets.shadow` style |
 | `corner_radius` | `8` | Tile rounding, `0..64` logical pixels |
 | `selected` | `"#C27AFF"` | Selection and hover ring color |
