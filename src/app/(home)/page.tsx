@@ -69,7 +69,7 @@ export default function HomePage() {
           className="size-[7px] rounded-full bg-brand-purple"
           style={{ boxShadow: "0 0 8px var(--color-brand-purple)" }}
         />
-        v0.10.0-beta.1
+        v0.11.0-beta.2
         <ArrowRight className="size-3.5 opacity-55" />
       </Link>
 
