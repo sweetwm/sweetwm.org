@@ -413,6 +413,7 @@ Special workspaces are hidden scratchpads shown on top of your desktop.
 sweets.special({
   dim = "#000000A6",
   blur = false,
+  hide_on_workspace_change = false,
 })
 
 sweets.bind("MOD+S", "special_toggle")
@@ -424,7 +425,11 @@ sweets.bind("MOD+Ctrl+M", "special_toggle", "music")
 | --- | --- | --- |
 | `dim` | `"#000000A6"` | Color that darkens the desktop behind it |
 | `blur` | `false` | Blur the desktop behind it. Needs [`sweets.blur`](/docs/configuration/visuals#backdrop-blur) |
+| `hide_on_workspace_change` | `false` | Hide the scratchpad when you change workspaces on its monitor |
 
 `special_toggle` shows or hides it. `special_move` sends the focused window
 there. Give a name to keep several. See
 [Workspaces](/docs/configuration/workspaces#special-workspaces).
+
+Turn on `hide_on_workspace_change` to leave the scratchpad behind when switching tasks.
+Its windows stay there for the next `special_toggle`. Switching monitors alone keeps it shown.
