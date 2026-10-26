@@ -33,6 +33,7 @@ sweets.general({
 | `focus_cross_monitor` | `true` | Directional focus continues onto the next monitor |
 | `move_cross_monitor` | `true` | Directional moves continue onto the next monitor |
 | `drag_center_cursor` | `true` | [Center a dragged tiled window](#drag_center_cursor) under the pointer |
+| `drag_toggle_floating` | `false` | [Right-click during a move](#drag_toggle_floating) to choose tiled or floating placement |
 | `snap` | off | [Snap floating windows](#snap) to edges |
 | `resize_on_border` | `false` | [Resize by dragging a border](#resize_on_border) |
 | `resize_border_grab` | `8` | Extra grab area outside the border, `0`–`64` pixels |
@@ -84,6 +85,15 @@ end
 When you `MOD`+drag a tiled window, it centers under the pointer. Set `false`
 to keep the spot you grabbed. Floating windows always keep the spot you
 grabbed.
+
+## `drag_toggle_floating`
+
+```lua
+sweets.general({ drag_toggle_floating = true })
+```
+
+While holding `MOD`+left-drag, right-click to switch between tiled and floating.
+Release the left button to place the window. Off by default.
 
 ## `snap`
 

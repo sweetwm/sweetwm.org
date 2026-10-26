@@ -80,10 +80,12 @@ To resize by grabbing a window's border without a modifier, turn on
 
 ## Dragging windows
 
-**Tiled windows** stay tiled. The others make room as you drag, and the window
+**Tiled windows** stay tiled by default. The others make room as you drag, and the window
 drops into the slot under the pointer. Dropping on another monitor moves it
 there.
 
+- [`drag_toggle_floating`](/docs/configuration/general#drag_toggle_floating)
+  lets a right-click switch between tiled and floating placement during a move.
 - [`drag_center_cursor`](/docs/configuration/general#drag_center_cursor)
   centers the window under the pointer.
 - [`reorder_ratio`](/docs/configuration/layout#reorder_ratio) sets how far you
