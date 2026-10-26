@@ -7,7 +7,7 @@ export const docsContentRoute = "/llms.mdx/docs";
 export const gitConfig = {
   user: "naurissteins",
   repo: "Sweets",
-  docsRepo: "sweets-docs",
+  docsRepo: "sweetwm.org",
   branch: "main",
 };
 
