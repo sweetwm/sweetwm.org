@@ -1,0 +1,57 @@
+---
+version: v0.11.0-beta.2
+date: 2026-10-26
+title: v0.11.0-beta.2
+highlights:
+  - title: Workspace Overview
+    description: A live Overview with grid and scrolling layouts, keyboard navigation and configurable animations.
+    icon: LayoutGrid
+  - title: Floating window controls
+    description: Cascade placement, geometry presets, and moving or growing windows to nearby edges.
+    icon: Move
+  - title: Monitor targeting
+    description: Move windows to monitors by connector or identity, with ordered monitor preferences for workspaces.
+    icon: Monitor
+---
+
+## Features
+
+- Added a live workspace Overview with grid and scrolling layouts, keyboard navigation and more..
+- Added configurable Overview animations, wallpaper tiles, workspace numbers, shadows and more..
+- Added bindings for moving windows to monitors selected by connector or monitor identity
+- Added ordered monitor preferences for workspaces
+- Added configurable custom pointer acceleration and scroll curves
+- Added window-rule matching for sandbox identities and X11 instance names
+- Added `focus_window` bindings for cycling through matching windows or launching the application
+- Added cascade placement for newly opened floating windows
+- Added bindings for moving and growing floating windows to nearby window edges
+- Added runtime floating geometry presets with configurable size and anchored placement
+- Added application icon fallback through installed icon themes
+- Added per-output native render deadlines with timing and missed-deadline diagnostics
+- Added rules for refusing X11 stacking requests while keeping compositor bindings authoritative
+- Added per-window control over pointer hover focus and fullscreen opacity
+- Added configurable XWayland primary-output selection
+- Added optional configuration includes that can appear or disappear while Sweets is running
+- Added `unset_env` for removing environment variables from applications launched by Sweets
+- Added binding-mode policies for forwarding, consuming or exiting on unmatched keys
+- Added options for hiding selected bindings from the bindings overlay
+- Added configurable member sizes for windows inside scrolling-layout columns
+- Added admission locks for tab groups, preventing new windows or drops from joining them
+- Added spacing and optional inset borders between tab buttons
+- Added physical input-device identification through IPC and `sweets msg identify-input`
+
+## Fixes
+
+- Fixed closing windows during fullscreen or maximized transitions leaving uncovered regions
+- Fixed layer-shell popup geometry, output membership and close-animation continuity
+- Fixed layer surfaces losing blur, appearance or stacking while closing
+- Fixed live window geometry extending beyond committed client content
+- Fixed queued fullscreen transitions losing their retained cover state
+- Fixed hidden tabs appearing during Overview camera transitions
+- Fixed tab bars moving or disappearing while members opened, returned, reordered or were torn off
+- Fixed floating-window previews being omitted while dragging in the grid Overview
+
+## Other
+
+- Added minimum libinput version to 1.23
+- Updated the IPC protocol to version 62
