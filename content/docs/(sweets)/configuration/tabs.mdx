@@ -40,10 +40,20 @@ sweets.bind("MOD+Alt+Shift+Tab", "tab_move", "prev")
 - Click a tab to show it.
 - Middle-click a tab to close it.
 - Scroll over the bar to switch tabs.
+- Drag along the bar to reorder tabs when you release.
 - Drag a tab off the bar to take it out of the group.
 - Drop a window on a tab bar to add it to that group.
 
+Dragging a tab out creates a standalone window with no tab bar. The remaining
+group keeps its other tabs. Bring the window back over the bar and release
+to rejoin during the same drag. The tab bar stays with the group
+while the returning window moves into place.
+
+The left and right halves of a tab insert before and after it. An insertion
+marker shows the position unless `general.insert_hint` is `false`.
+
 Moving a group, by keyboard or by dragging the window, moves all its tabs.
+A floating window returning to its remembered group also leaves the bar in place.
 
 ## Open new windows as tabs
 
@@ -78,6 +88,9 @@ hidden, and the bar keeps its usual size.
 ```lua
 sweets.tabs({
   height = 24,
+  gap = 4,
+  spacing = 0,
+  border = { width = 0, color = "#333338" },
   font = "Sans 10",
   hide_when_single = false,
   colors = {
@@ -94,7 +107,10 @@ sweets.tabs({
 | `new_window` | `"tile"` | `"group"` opens new windows as tabs |
 | `height` | `24` | Bar height, `1`–`128` |
 | `gap` | `4` | Space between the bar and the window, `0`–`64` |
+| `spacing` | `0` | Space between neighboring tabs, `0`–`64` |
 | `corner_radius` | `4` | Tab corner radius, `0`–`64` |
+| `border.width` | `0` | Outline inside each tab, `0`–`64`; `0` turns it off |
+| `border.color` | `"#333338"` | Outline color for all tabs; gradients allowed |
 | `hide_when_single` | `false` | Hide the bar when a group has one tab |
 | `font` | `"Sans 10"` | Tab font |
 | `align` | `"left"` | `"left"` or `"center"` titles |
@@ -104,6 +120,14 @@ sweets.tabs({
 | `colors.inactive` | `"#282828"` | Hidden tabs |
 | `colors.urgent` | `"#f7768e"` | Tab asking for attention |
 | `text.focused`, `text.active`, `text.inactive`, `text.urgent` | `"#ffffff"` | Title colors |
+
+Set `spacing = 6` in your tabs table for six pixels between tabs.
+`gap` controls the space below the bar. Clicking the spaces does nothing;
+dropping a window there still joins the group.
+
+Set `border.width` to `1` for a one-pixel outline.
+The outline follows `corner_radius` and fits inside the existing tab height.
+Titles and icons stay inside it. Tab spacing and click areas stay the same.
 
 Icons use published pixels first, then the theme or desktop entry.
 Choose the shared theme with `general.icon_theme`.
