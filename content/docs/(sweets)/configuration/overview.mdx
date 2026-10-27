@@ -29,6 +29,22 @@ Panels and launchers keep accepting input.
 You can also bind `toggle_overview` to a
 [mouse button](/docs/configuration/mouse-bindings) or [hot corner](/docs/configuration/pointer#hot-corners).
 
+## Drag files between workspaces
+
+Choose a corner to open Overview while dragging a file:
+
+```lua
+sweets.hot_corner("top-left", "toggle_overview")
+```
+
+Start dragging, then move into that corner. Hold over a workspace for three
+quarters of a second to enter it. Keep holding the button, move onto the
+destination window, then drop.
+
+In the scrolling view, hold near the top or bottom edge to browse workspaces.
+Wait until Overview closes before dropping. This works with native Wayland
+applications.
+
 ## Window hints
 
 Choose a window directly by typing its label:
