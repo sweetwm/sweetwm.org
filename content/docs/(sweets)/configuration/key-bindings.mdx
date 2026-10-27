@@ -289,6 +289,44 @@ sweets.bind("Print", "spawn", { "sh", "-c", "grim - | wl-copy" })
 
 Program errors go to the session log.
 
+### Open one window differently
+
+Use a named command to launch one floating window without a permanent window rule:
+
+```lua
+sweets.bind("MOD+Alt+Return", "spawn", {
+    command = { "foot" },
+    floating = true,
+    size = { 900, 600 },
+    position = "center",
+})
+```
+
+| Field | Default | Effect |
+| --- | --- | --- |
+| `command` | required | Program and arguments, as separate strings |
+| `floating` | window rules | Choose floating or tiled for this launch |
+| `size` | window rules | Content width and height; fractions use the available screen area |
+| `position` | window rules | A [window-rule position](/docs/configuration/window-rules#size-and-position) |
+
+Size or position makes the window floating. To request tiling, remove both
+fields and keep only the command and `floating = false`:
+
+```lua
+sweets.bind("MOD+Alt+Return", "spawn", {
+    command = { "foot" },
+    floating = false,
+})
+```
+
+Window size limits, destination rules, pinning and fullscreen still apply.
+
+This works with Wayland apps that return the launch token before opening,
+such as foot and GTK 4 apps. Apps that ignore it keep their usual behavior.
+An existing window is never changed. XWayland apps are not supported here.
+
+The override also works with `spawn_origin_placement = false`.
+
 ## Replacing and removing bindings
 
 Bind the same keys again to replace a default:

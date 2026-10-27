@@ -39,7 +39,7 @@ sweets.general({
 | `resize_border_grab` | `8` | Extra grab area outside the border, `0`–`64` pixels |
 | `insert_hint` | `"#C27AFF80"` | [Show where a dragged window lands](#insert_hint), or `false` |
 | `spawn_origin_placement` | `true` | [Open apps where you launched them](#spawn_origin_placement) |
-| `spawn_origin_timeout` | `30` | Seconds an app has to open for that, `1`–`600` |
+| `spawn_origin_timeout` | `30` | Seconds an app has to claim its launch settings, `1`–`600` |
 | `primary_selection` | `true` | Middle-click paste between apps |
 | `render_unfocused_fps` | `15` | Frame rate for [`render_unfocused`](/docs/configuration/window-rules#keeping-a-hidden-window-drawing) windows, `1`–`60` |
 | `lid_switch` | `"disable_panel"` | [What closing the laptop lid does](#lid_switch) |
@@ -151,6 +151,8 @@ while it was starting.
 It works with apps that support `XDG_ACTIVATION_TOKEN`, such as GTK 4 apps and
 foot. Other apps open where you are. A window rule's `workspace` or `monitor`
 still wins.
+
+Turning this off keeps explicit [launch settings](/docs/configuration/key-bindings#open-one-window-differently) active.
 
 ## `lid_switch`
 
