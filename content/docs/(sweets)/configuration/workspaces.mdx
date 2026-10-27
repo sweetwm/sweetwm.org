@@ -35,6 +35,15 @@ sweets.bind("MOD+Shift+N", "workspace_move_empty")
 | `workspace_move_empty` | Move the window to the first empty workspace |
 | `workspace_previous` | Go back to the last workspace |
 
+### Move a scrolling column
+
+```lua
+sweets.bind("MOD+Alt+Shift+2", "workspace_move_column", 2)
+```
+
+This moves every window in the focused scrolling column, including minimized
+windows and hidden tabs
+
 ### Launch an app on an empty workspace
 
 ```lua
