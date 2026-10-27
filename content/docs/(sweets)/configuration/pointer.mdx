@@ -66,3 +66,6 @@ action takes no argument, pass `nil` before the options.
 | `fullscreen` | `false` | Also trigger over fullscreen windows |
 
 A corner triggers once each time the pointer enters it.
+During a native Wayland file drag, a corner set directly to `toggle_overview`
+can open [Overview](/docs/configuration/overview#drag-files-between-workspaces).
+Other corner actions wait until the drag ends and you enter the corner again.
