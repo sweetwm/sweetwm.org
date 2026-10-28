@@ -46,6 +46,7 @@ sweets.bind("Alt+Shift+grave", "recent_previous", { scope = "all", filter = "app
 ```lua
 sweets.recent_windows({
   max_windows = 12,
+  previews = false,
   open_delay = 150,
   font = "Sans 11",
 })
@@ -54,6 +55,7 @@ sweets.recent_windows({
 | Field | Default | Effect |
 | --- | --- | --- |
 | `enabled` | `true` | `false` turns the switcher off |
+| `previews` | `false` | Show the selected window's content beside the list |
 | `max_windows` | `12` | Windows in the list, `1`–`64` |
 | `open_delay` | `150` | Milliseconds before the panel appears. A quick tap never shows it |
 | `debounce` | `750` | Milliseconds a window must stay focused to count as recent. Typing or clicking counts at once |
