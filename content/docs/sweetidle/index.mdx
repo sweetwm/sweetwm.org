@@ -1,0 +1,27 @@
+---
+title: Introduction
+description: A small Wayland idle daemon
+icon: BookOpen
+---
+
+**sweetidle** is a small Wayland idle daemon. It works on any compositor with
+`ext-idle-notify-v1`
+
+- Multiple idle listeners, each with its own timeout and resume command
+- Lock before suspend and run hooks after resume
+- Handle `loginctl lock-session` and unlock requests
+- Respect compositor, D-Bus, and systemd idle inhibitors
+- Hot reload. A bad config keeps the old one running
+- Control commands: `status`, `pause`, `resume`, and `reload`
+
+<Cards>
+  <Card title="Installation" href="/docs/sweetidle/installation">
+    Install sweetidle and start the service.
+  </Card>
+  <Card title="Configuration" href="/docs/sweetidle/configuration">
+    The TOML config file and its keys.
+  </Card>
+  <Card title="Commands" href="/docs/sweetidle/commands">
+    Check, pause, and reload the daemon.
+  </Card>
+</Cards>

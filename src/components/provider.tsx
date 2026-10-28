@@ -3,16 +3,16 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { RootProvider } from "fumadocs-ui/provider/next";
-import { docsRoute } from "@/lib/shared";
+import { docsRoute, docsSearchTag } from "@/lib/shared";
 
 const disabledHotKey = [{ key: () => false, display: null }];
 
 export function Provider({ children }: { children: ReactNode }): ReactNode {
   const pathname = usePathname();
   const onDocs = pathname.startsWith(docsRoute);
-  const searchTag = pathname.startsWith(`${docsRoute}/sweetbg`)
-    ? "sweetbg"
-    : "sweets";
+  const searchTag = docsSearchTag(
+    pathname.slice(docsRoute.length + 1).split("/")[0],
+  );
 
   return (
     <RootProvider

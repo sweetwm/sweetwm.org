@@ -1,0 +1,89 @@
+---
+title: Commands
+description: Control sweetidle from the terminal and scripts
+icon: Terminal
+---
+
+`sweetidle` with a command talks to the running daemon and exits.
+
+```bash
+sweetidle status    # show daemon state
+sweetidle pause     # stop idle timers
+sweetidle resume    # start timers again
+sweetidle reload    # reload the config
+```
+
+## Status
+
+```bash
+sweetidle status
+sweetidle status --json
+```
+
+Shows whether the daemon is paused, each listener, the idle hint, and active
+inhibitors. `--json` prints one object for scripts and bars:
+
+```bash
+sweetidle status --json | jq -r .paused
+```
+
+## Pause and resume
+
+`pause` stops all idle timers and clears the idle hint. Use it to keep the
+screen on for a while.
+
+`resume` restarts the timers from zero.
+
+Pause does not stop running commands. Sleep and lock hooks still run.
+
+## Reload
+
+```bash
+sweetidle reload
+# or
+systemctl --user reload sweetidle.service
+```
+
+`reload` queues the reload. Check the logs for the result.
+
+- An invalid config keeps the old one active.
+- Running commands keep running.
+- Changing a listener that already timed out rejects the reload. Retry after
+  you are active again.
+- D-Bus or logind changes need a restart.
+
+## Reference
+
+| Command | Does |
+| --- | --- |
+| `status` | Show daemon, listener, idle hint, and inhibitor state |
+| `status --json` | Same as JSON |
+| `pause` | Stop idle timers and clear the idle hint |
+| `resume` | Restart idle timers from zero |
+| `reload` | Queue a config reload |
+
+| Option | Does |
+| --- | --- |
+| `-c`, `--config <path>` | Use another config file |
+| `--check-config` | Validate the config and exit |
+| `-v`, `--verbose` | Debug logging |
+| `-h`, `--help` | Show usage |
+| `-V`, `--version` | Show the version |
+
+Exit codes: `0` success, `2` any error.
+
+## Signals
+
+| Signal | Does |
+| --- | --- |
+| `SIGINT`, `SIGTERM` | Stop the daemon. Running commands keep running |
+| `SIGHUP` | Same as `reload` |
+
+## Files
+
+| Path | Purpose |
+| --- | --- |
+| `~/.config/sweetidle/config.toml` | Config file |
+| `$XDG_RUNTIME_DIR/sweetidle.sock` | Control socket |
+
+The full reference is in the man page: `sweetidle(1)`.

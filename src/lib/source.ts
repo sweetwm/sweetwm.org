@@ -3,7 +3,10 @@ import { docs } from "collections/server";
 import { loader } from "fumadocs-core/source";
 import { icons } from "lucide-react";
 import type { IconType } from "react-icons";
-import { MdOutlinePhotoSizeSelectActual } from "react-icons/md";
+import {
+  MdOutlineBedtime,
+  MdOutlinePhotoSizeSelectActual,
+} from "react-icons/md";
 import { RiCake3Fill } from "react-icons/ri";
 import {
   SiArchlinux,
@@ -30,6 +33,7 @@ const reactIcons: Record<string, IconType> = {
   SiNixos: SiNixos,
   SiUbuntu: SiUbuntu,
   SiVoidlinux: SiVoidlinux,
+  MdOutlineBedtime,
   MdOutlinePhotoSizeSelectActual,
   RiCake3Fill,
 };
@@ -38,6 +42,7 @@ const reactIcons: Record<string, IconType> = {
 const iconClassNames: Record<string, string> = {
   RiCake3Fill: "text-violet-600 dark:text-brand-purple",
   MdOutlinePhotoSizeSelectActual: "text-sky-500 dark:text-sky-300",
+  MdOutlineBedtime: "text-amber-500 dark:text-amber-300",
 };
 
 export function resolveIcon(icon?: string) {
