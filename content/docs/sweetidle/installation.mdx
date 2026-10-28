@@ -1,0 +1,155 @@
+---
+title: Installation
+description: Install and start the sweetidle idle daemon
+icon: Download
+---
+
+sweetidle is one binary, `sweetidle`. With no command it runs the daemon. With
+a command like `status` it talks to the running daemon.
+
+It needs a compositor with `ext-idle-notify-v1`, which Sweets has.
+
+## Arch Linux
+
+```bash
+yay -S sweetidle-bin
+```
+
+Use `sweetidle-git` for the development branch.
+
+## NixOS
+
+Add the flake to your inputs and import the module:
+
+```nix
+{
+  inputs = {
+    nixpkgs.url = "nixpkgs/nixos-26.05";
+    sweetidle = {
+      url = "github:naurissteins/sweetidle";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs = { nixpkgs, sweetidle, ... }: {
+    nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        ./configuration.nix
+        sweetidle.nixosModules.default
+      ];
+    };
+  };
+}
+```
+
+Then enable the service:
+
+```nix
+services.sweetidle = {
+  enable = true;
+  settings = {
+    general.before_sleep_command = "veila lock --wait-ready";
+    listener = [
+      { timeout = 300; on_timeout = "veila lock --wait-ready"; }
+      {
+        timeout = 600;
+        on_timeout = "sweets msg output-power '*' off";
+        on_resume = "sweets msg output-power '*' on";
+      }
+    ];
+  };
+};
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `enable` | `false` | Install sweetidle and start it with `graphical-session.target` |
+| `package` | from the flake | The sweetidle package |
+| `settings` | `{}` | Config written as TOML to `/etc/sweetidle/config.toml` |
+
+`settings` uses the same keys as the [config file](/docs/sweetidle/configuration).
+It is checked at build time, so a bad config fails the rebuild.
+
+When `settings` is set, `~/.config/sweetidle/config.toml` is ignored. Leave it
+empty to manage that file yourself.
+
+After a rebuild, apply new settings with
+`systemctl --user reload sweetidle.service`. A new version needs a `restart`.
+
+## Build from source
+
+Needs a stable Rust toolchain. No Wayland or systemd development libraries are
+needed.
+
+```bash
+git clone https://github.com/naurissteins/sweetidle.git
+cd sweetidle
+cargo build --release
+sudo install -Dm755 target/release/sweetidle /usr/local/bin/sweetidle
+sudo install -Dm644 systemd/sweetidle.service /usr/local/lib/systemd/user/sweetidle.service
+sudo install -Dm644 man/sweetidle.1 /usr/local/share/man/man1/sweetidle.1
+systemctl --user daemon-reload
+```
+
+## Add a config
+
+The config file is required. Without it, sweetidle exits. Start from the
+example:
+
+```bash
+mkdir -p ~/.config/sweetidle
+curl -o ~/.config/sweetidle/config.toml \
+  https://raw.githubusercontent.com/naurissteins/sweetidle/main/config/example.toml
+sweetidle --check-config
+```
+
+The example locks with Veila and turns displays
+off with `sweets msg`. Edit the commands to match your setup.
+
+## Start the daemon
+
+Use the systemd user service:
+
+```bash
+systemctl --user enable --now sweetidle.service
+```
+
+It starts with `graphical-session.target`, which Sweets activates.
+
+<Callout type="warn">
+  Don't also start sweetidle from your Sweets config. Only one daemon can run
+  at a time. A second one exits with `another sweetidle instance is listening`.
+</Callout>
+
+Read the logs:
+
+```bash
+journalctl --user -u sweetidle.service -f
+```
+
+If the compositor crashes, sweetidle exits with an error. systemd restarts it
+once the next compositor is up.
+
+## Other compositors
+
+sweetidle also runs on Sway, Hyprland, niri, labwc, mangowc, and river.
+
+niri starts `graphical-session.target`, so the service works there. On the
+others, start sweetidle from the compositor config instead:
+
+| Compositor | Autostart |
+| --- | --- |
+| Sway | `exec sweetidle` |
+| Hyprland | `exec-once = sweetidle` |
+| mangowc | `exec_once=sweetidle` |
+| labwc | `sweetidle &` in `~/.config/labwc/autostart` |
+
+Use your compositor's command to turn displays off and on:
+
+| Compositor | Off | On |
+| --- | --- | --- |
+| Sway | `swaymsg "output * power off"` | `swaymsg "output * power on"` |
+| Hyprland | `hyprctl dispatch dpms off` | `hyprctl dispatch dpms on` |
+| niri | `niri msg action power-off-monitors` | `niri msg action power-on-monitors` |
+| labwc, mangowc, river | `wlopm --off '*'` | `wlopm --on '*'` |

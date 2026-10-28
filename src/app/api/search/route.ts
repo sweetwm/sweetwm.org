@@ -1,4 +1,5 @@
 import { source } from '@/lib/source';
+import { docsSearchTag } from '@/lib/shared';
 import { createFromSource } from 'fumadocs-core/search/server';
 
 export const revalidate = false;
@@ -14,7 +15,7 @@ const search = createFromSource(source, {
     description: page.data.description,
     structuredData: page.data.structuredData,
     // Matches the section dropdown so search stays scoped to it.
-    tag: page.slugs[0] === 'sweetbg' ? 'sweetbg' : 'sweets',
+    tag: docsSearchTag(page.slugs[0]),
   }),
 });
 

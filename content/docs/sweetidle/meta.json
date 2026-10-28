@@ -1,0 +1,7 @@
+{
+  "title": "sweetidle",
+  "description": "idle daemon",
+  "icon": "MdOutlineBedtime",
+  "root": true,
+  "pages": ["index", "installation", "configuration", "commands"]
+}

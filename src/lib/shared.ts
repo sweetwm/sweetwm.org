@@ -3,6 +3,13 @@ export const docsRoute = "/docs";
 export const docsImageRoute = "/og/docs";
 export const docsContentRoute = "/llms.mdx/docs";
 
+// Docs sections other than Sweets; also used to scope search.
+const docsSubprojects = ["sweetbg", "sweetidle"];
+
+export function docsSearchTag(firstSlug: string | undefined): string {
+  return firstSlug && docsSubprojects.includes(firstSlug) ? firstSlug : "sweets";
+}
+
 // `repo` is the compositor; `docsRepo` holds this site's content/docs.
 export const gitConfig = {
   user: "naurissteins",
