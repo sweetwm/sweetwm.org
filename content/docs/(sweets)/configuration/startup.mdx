@@ -12,14 +12,18 @@ sweets.exec_once({ "sweetbgd" })
 sweets.exec_once({ "veila" })
 ```
 
-For wallpapers, see [sweetbg](/docs/sweetbg/installation).
+For wallpapers, see [sweetbg](/docs/sweetbg/installation). For a lock screen,
+see [Veila](https://github.com/naurissteins/Veila).
 
 Like `spawn`, the command is a table: the program, then each argument as its
 own string. There is no shell.
 
 ```lua
-sweets.exec_once({ "swayidle", "-w", "timeout", "300", "veila lock" })
+sweets.exec_once({ "sweetidle", "--verbose" })
 ```
+
+For idle, locking, and suspend hooks, see [sweetidle](/docs/sweetidle/installation).
+It also ships a systemd user service. Use the service or `exec_once`, not both.
 
 Programs start in order and get your
 [`sweets.env`](/docs/configuration/environment) variables.
