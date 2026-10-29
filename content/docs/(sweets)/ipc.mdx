@@ -155,6 +155,24 @@ For Waybar's `ext/workspaces` module:
 "on-scroll-down": "sweets msg cycle-workspace previous"
 ```
 
+### Keyboard layout
+
+Choose a layout from `sweets msg keyboard` or cycle through them:
+
+```bash
+sweets msg keyboard-layout 0
+sweets msg keyboard-layout next
+sweets msg keyboard-layout previous
+```
+
+Indices start at zero, matching `keyboard.active_layout`.
+Lua's `keyboard_layout` binding uses one-based indices.
+Choosing the active layout returns `changed: false`.
+
+For a panel language indicator, subscribe to `keyboard` and query again after each event.
+With `track_layout = "window"`, each window remembers its own choice.
+IPC layout changes are refused while the screen is locked.
+
 ### By monitor ID
 
 A monitor picker can select the exact ID returned by `sweets msg outputs`:
@@ -256,15 +274,15 @@ To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
 one JSON object per line:
 
 ```json
-{"version":65,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":65,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":65,"id":9,"request":"pointer"}
+{"version":66,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":66,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":66,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":65,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":66,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
