@@ -39,7 +39,7 @@ sweets.bind("MOD+Alt+Shift+Tab", "tab_move", "prev")
 
 - Click a tab to show it.
 - Middle-click a tab to close it, unless `middle_click_close` is `false`.
-- Scroll over the bar to switch tabs.
+- Scroll over the bar to switch tabs, unless `scroll_to_switch` is `false`.
 - Drag along the bar to reorder tabs when you release.
 - Drag a tab off the bar to take it out of the group.
 - Drop a window on a tab bar to add it to that group.
@@ -79,6 +79,7 @@ reloads.
 ```lua
 sweets.tabs({
   middle_click_close = true,
+  scroll_to_switch = true,
   height = 24,
   gap = 4,
   spacing = 0,
@@ -98,6 +99,7 @@ sweets.tabs({
 | --- | --- | --- |
 | `new_window` | `"tile"` | `"group"` opens new windows as tabs |
 | `middle_click_close` | `true` | Middle-click a tab to close it; `false` ignores the click |
+| `scroll_to_switch` | `true` | Wheel over a tab to switch tabs; `false` ignores scrolling |
 | `height` | `24` | Bar height, `1`–`128` |
 | `gap` | `4` | Space between the bar and the window, `0`–`64` |
 | `spacing` | `0` | Space between neighboring tabs, `0`–`64` |
