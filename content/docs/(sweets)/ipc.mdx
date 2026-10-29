@@ -134,6 +134,7 @@ sweets msg cycle-workspace previous
 sweets msg move-to-workspace 4
 sweets msg workspace-previous
 sweets msg focus-output right
+sweets msg focus-output-id DP-2
 sweets msg move-to-output left
 sweets msg toggle-floating
 sweets msg toggle-fullscreen
@@ -153,6 +154,18 @@ For Waybar's `ext/workspaces` module:
 "on-scroll-up": "sweets msg cycle-workspace next",
 "on-scroll-down": "sweets msg cycle-workspace previous"
 ```
+
+### By monitor ID
+
+A monitor picker can select the exact ID returned by `sweets msg outputs`:
+
+```bash
+sweets msg focus-output-id DP-2
+```
+
+IDs are case-sensitive. A missing, disabled or powered-off monitor returns an error.
+Selecting the current monitor returns `changed: false`.
+Pointer movement follows your [pointer settings](/docs/configuration/pointer).
 
 ### By window ID
 
@@ -243,15 +256,15 @@ To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
 one JSON object per line:
 
 ```json
-{"version":64,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":64,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":64,"id":9,"request":"pointer"}
+{"version":65,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":65,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":65,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":64,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":65,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
