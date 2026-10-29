@@ -26,6 +26,15 @@ Press `MOD+R`, then the arrow keys resize the window. `Escape` takes you back.
 - Modes can't open other modes.
 - Names use letters, digits, `_`, and `-`. You can have up to 16 modes.
 
+## Enter from a terminal
+
+```bash
+sweets msg set-binding-mode resize
+sweets msg set-binding-mode default
+```
+
+The name must match a mode in your config exactly. Selecting the active mode does nothing.
+
 ## Unbound keys
 
 Unbound keys normally reach the app. To leave a launcher mode on a typo,
