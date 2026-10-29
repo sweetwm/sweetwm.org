@@ -28,7 +28,7 @@ Add `--json` for compact output with the full response.
 
 | Command | Returns |
 | --- | --- |
-| `windows`, `window ID` | Windows: app ID, title, workspace, monitor, state, tab group |
+| `windows`, `window ID` | Windows: app ID, title, workspace, monitor, target geometry, state, tab group |
 | `workspaces`, `workspace NUMBER [OUTPUT]` | Workspaces: monitor, active, urgent, layout, windows |
 | `outputs`, `output ID` | Monitors: modes, position, scale, power, VRR |
 | `inputs`, `input ID` | Input devices and their settings |
@@ -102,6 +102,21 @@ pixels as RGBA:
 ```bash
 sweets msg window-icon 42 | base64 -d > icon.rgba
 ```
+
+### Window geometry
+
+`window ID` and `windows` include the intended position and size:
+
+```json
+"target_geometry": { "position": [-790, 10], "size": [780, 580] }
+```
+
+Values use logical pixels across all monitors. Position can be negative.
+Size includes borders and excludes tab bars, gaps, and shadows.
+
+During a resize or animation, the visible window may still be elsewhere.
+The field is `null` when the window has no target, including while minimized.
+Hidden tabs can share a target. Query again when a `window` event arrives.
 
 ### Tab groups
 
@@ -279,15 +294,15 @@ To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
 one JSON object per line:
 
 ```json
-{"version":67,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":67,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":67,"id":9,"request":"pointer"}
+{"version":68,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":68,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":68,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":67,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":68,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
