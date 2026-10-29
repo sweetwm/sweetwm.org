@@ -84,6 +84,17 @@ gsettings set org.gnome.desktop.interface cursor-size 24
 
 Apps started before a change may keep the old cursor until restarted.
 
+### Hiding the cursor
+
+Hide the cursor once, without changing the automatic settings:
+
+```lua
+sweets.bind("MOD+Ctrl+F6", "hide_cursor")
+sweets.bind("MOD+Ctrl+F7", "show_cursor")
+```
+
+Moving the mouse, clicking, or scrolling shows it again.
+
 ## `sweets.bind_switch`
 
 Run a command when the laptop lid or tablet mode changes:
