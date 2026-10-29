@@ -219,9 +219,14 @@ sweets msg resize horizontal grow
 sweets msg reload
 sweets msg gaming-mode toggle
 sweets msg output-power DP-1 off
+sweets msg set-binding-mode resize
 sweets msg reset-binding-mode
 sweets msg quit
 ```
+
+`set-binding-mode` enters a mode from your config. Names match exactly.
+Use `default` or `reset-binding-mode` to return to normal bindings.
+Mode changes are refused while the screen is locked.
 
 `quit` exits right away, with no confirmation. While the screen is locked, only
 `quit` works.
@@ -274,15 +279,15 @@ To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
 one JSON object per line:
 
 ```json
-{"version":66,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":66,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":66,"id":9,"request":"pointer"}
+{"version":67,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":67,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":67,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":66,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":67,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
