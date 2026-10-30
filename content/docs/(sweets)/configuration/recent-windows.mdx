@@ -19,6 +19,18 @@ sweets.bind("Alt+Shift+Tab", "recent_previous")
   fullscreen or maximize. A taskbar click and `sweets msg focus-window` do the
   same. An app asking for focus by itself never does.
 
+## Close the highlighted window
+
+```lua
+sweets.bind("Alt+Delete", "close_recent_selection")
+```
+
+While holding `Alt`, press `Delete` to ask the highlighted window to close.
+Keep walking the list, or release `Alt` to switch. Apps can show a save dialog
+or refuse to close. Your normal `close` shortcut still closes the focused window.
+
+This binding does nothing when the switcher is closed.
+
 ## Which windows
 
 Pass a scope to limit the list:
