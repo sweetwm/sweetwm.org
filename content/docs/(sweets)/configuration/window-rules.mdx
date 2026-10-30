@@ -141,6 +141,7 @@ These apply when a window opens. **After changing one, reopen the app.**
 | `corner_radius` | Rounded corners for this window |
 | `decorations` | `"client"` lets a Wayland app draw its own title bar |
 | `scroll_factor` | Scroll speed for this window, `0.01`–`10` |
+| `pinch_factor` | Touchpad pinch-zoom speed, `0.01`–`10`; default `1.0` |
 | `adaptive_sync` | Allow VRR while fullscreen |
 | `animation` | `false` turns off [animations](#animations) |
 | `on_xdg_activate` | [What happens when the app asks for focus](#focus-requests) |
@@ -151,6 +152,16 @@ These apply when a window opens. **After changing one, reopen the app.**
 
 Sweets floats windows with a fixed size automatically. Set `floating = false` to
 tile them anyway.
+
+### Pinch zoom
+
+```lua
+sweets.window_rule({ app_id = "firefox", pinch_factor = 0.75 })
+```
+
+Values below `1.0` slow pinch zoom; values above it speed it up.
+The app must support native Wayland pinch gestures. Scrolling is unchanged.
+Reopen the window after changing the rule.
 
 ### Hover focus
 
