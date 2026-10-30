@@ -271,6 +271,7 @@ sweets msg subscribe all
 | `focus` | Focus changes |
 | `window` | A window opens, closes, or moves |
 | `window_metadata` | A title or icon changes |
+| `layer` | A panel or launcher appears, disappears, or changes |
 | `workspace` | Workspaces change |
 | `output` | Monitors change |
 | `input` | Input devices change |
@@ -287,6 +288,20 @@ panel:
 1. Subscribe.
 2. Query the current state.
 3. On each event, query again.
+
+### Watching panels and launchers
+
+```bash
+sweets msg subscribe layer
+sweets msg layers
+```
+
+Each `layer` event contains `layers`, a list of changed IDs. Query `layers`
+again to get their current state. Removed IDs may already be absent.
+
+Events cover geometry, monitor, layer, appearance, and keyboard-interactivity
+changes. Keyboard interactivity describes what a panel can request, not whether
+it has focus. Repainting or animating alone sends no event.
 
 ### Reconnecting
 
@@ -305,15 +320,15 @@ To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
 one JSON object per line:
 
 ```json
-{"version":71,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":71,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":71,"id":9,"request":"pointer"}
+{"version":72,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":72,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":72,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":71,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":72,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
