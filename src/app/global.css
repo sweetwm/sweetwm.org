@@ -70,6 +70,12 @@
     @apply bg-fd-background;
 }
 
+/* meta.json `---Group---` separators: small caps labels, dimmer than the
+   page links under them. */
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] p {
+    @apply text-xs font-semibold tracking-wider uppercase text-fd-muted-foreground/50;
+}
+
 #nd-home-layout #nd-nav {
     @apply top-4 mt-4 px-4;
 
