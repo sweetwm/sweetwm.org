@@ -39,7 +39,7 @@ Add `--json` for compact output with the full response.
 | `pointer` | Pointer position |
 | `status` | Selected monitor, lock, gaming mode, binding mode, shortcut inhibition |
 | `config` | Config sources, reload state, watch coverage, and the last error |
-| `binds [MODE]` | All bindings |
+| `binds [MODE]` | All bindings, with desktop bindings labeled |
 | `window-rule ID` | Which [window rules](/docs/configuration/window-rules) matched a window |
 | `window-appearance ID` | A window's resolved opacity, blur, border, and shadow |
 | `window-icon ID [SIZE]` | A window's icon pixels, base64 |
@@ -298,15 +298,15 @@ To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
 one JSON object per line:
 
 ```json
-{"version":69,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":69,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":69,"id":9,"request":"pointer"}
+{"version":70,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":70,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":70,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":69,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":70,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
