@@ -7,7 +7,7 @@ icon: MousePointerClick
 `sweets.bind_mouse` binds a mouse button. `sweets.bind_scroll` binds a wheel
 direction. Both take the same actions as
 [key bindings](/docs/configuration/key-bindings), plus `cooldown`,
-`description`, `allow_when_locked`, and `all_modes`.
+`description`, `allow_when_locked`, `all_modes`, and `context`.
 
 ```lua
 sweets.bind_mouse("MOD+BTN_LEFT", "move_window")
@@ -29,6 +29,29 @@ click.
 
 Mouse bindings are single combinations. Sequences like `MOD+B f` don't work
 here.
+
+## Desktop bindings
+
+Use `context = "desktop"` to keep app clicks and scrolling available:
+
+```lua
+sweets.bind_mouse("BTN_RIGHT", "spawn", { "fuzzel" }, { context = "desktop" })
+sweets.bind_scroll("ScrollDown", "workspace_relative_next", { context = "desktop" })
+```
+
+| Field | Default | Effect |
+| --- | --- | --- |
+| `context` | `"all"` | `"desktop"` runs only over exposed desktop space |
+
+Wallpaper that accepts no input counts as desktop. Windows, panels, popups,
+borders, tabs and Overview do not.
+
+A desktop binding wins over an otherwise identical `all` binding on the desktop.
+To remove only the desktop binding:
+
+```lua
+sweets.unbind("BTN_RIGHT", { context = "desktop" })
+```
 
 ## Move and resize
 
@@ -121,7 +144,8 @@ sweets.bind_scroll("MOD+ScrollDown", "workspace_relative_next", { cooldown = 200
 <Callout type="warn">
   Holding a modifier with a scroll binding stops app scrolling with that
   modifier, even in directions you didn't bind. A scroll binding
-  with no modifier takes plain scrolling away from every app.
+  with no modifier takes plain scrolling away from every app. Use
+  `context = "desktop"` to limit this to desktop space.
 </Callout>
 
 Sweets has no default scroll bindings.
