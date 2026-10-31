@@ -208,5 +208,15 @@ and games show HDR. Restart apps that were open before you turned it on
 
 ## Changing monitors on the fly
 
-Tools like `wlr-randr` and `kanshi` work with Sweets. Their changes are
-temporary: a config reload puts your rules back.
+Rotate a monitor temporarily through [IPC](/docs/ipc#output-rotation):
+
+```bash
+sweets msg output-transform DP-2 rotate90
+```
+
+Find its ID and original transform with `sweets msg outputs`.
+Use the original transform to restore it afterward.
+A config reload puts your monitor rules back.
+
+Tools like `wlr-randr` and `kanshi` also work with Sweets.
+Their changes are temporary too.
