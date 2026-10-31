@@ -6,7 +6,7 @@ export default function Layout({ children }: LayoutProps<'/docs'>) {
   return (
     <DocsLayout
       tree={source.getPageTree()}
-      {...baseOptions()}
+      {...baseOptions({ showName: false })}
       links={[]}
       // fumadocs renders search before the section dropdown; push search below it.
       sidebar={{ className: '[&_[data-search-full]]:order-1' }}
