@@ -43,6 +43,19 @@ MOD+code:51
 - Modifiers must match exactly. Caps Lock and Num Lock are ignored.
 - Letter bindings keep working when you switch keyboard layouts.
 
+## Bind a symbol in the active layout
+
+Use `layout_dependent = true` when a shortcut should follow your active
+keyboard language:
+
+```lua
+sweets.bind("MOD+Cyrillic_ef", "spawn", { "foot" }, { layout_dependent = true })
+```
+
+This shortcut works with the Cyrillic `ф` key (English A position) in a Russian layout. Without
+this option, Sweets uses a Latin symbol from another configured layout when
+needed, so your usual shortcuts remain available.
+
 ## Multi-step sequences
 
 Vim-style binding:
@@ -83,6 +96,7 @@ sweets.bind("Super_L", "spawn", { "fuzzel" }, { on = "release" })
 | `cooldown` | `0` | Minimum milliseconds between runs, up to `5000` |
 | `description` | none | Label in the [bindings list](#listing-your-bindings) |
 | `show_in_overlay` | `true` | `false` hides the row while keeping the binding active |
+| `layout_dependent` | `false` | Match the base symbol in the active keyboard layout |
 | `allow_extra_modifiers` | `false` | Still match when other modifiers are held |
 | `allow_when_locked` | `false` | Work on the [lock screen](#running-a-binding-while-locked) |
 | `allow_inhibiting` | `true` | `false` keeps the key when a game grabs [shortcuts](#shortcut-inhibition) |
