@@ -29,6 +29,16 @@ Panels and launchers keep accepting input.
 You can also bind `toggle_overview` to a
 [mouse button](/docs/configuration/mouse-bindings) or [hot corner](/docs/configuration/pointer#hot-corners).
 
+## Open or close from a script
+
+```bash
+sweets msg overview open
+sweets msg overview close
+```
+
+Repeating either command keeps the same requested state.
+See [Overview IPC](/docs/ipc#overview) for state queries and notifications.
+
 ## Drag files between workspaces
 
 Choose a corner to open Overview while dragging a file:
