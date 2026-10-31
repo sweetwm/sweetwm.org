@@ -219,6 +219,7 @@ These act on a window without focusing it first:
 sweets msg focus-window 42
 sweets msg close-window 42
 sweets msg move-window-to-workspace 42 3
+sweets msg move-window-to-workspace 42 3 DP-2
 sweets msg move-window-to-output-id 42 DP-2
 sweets msg set-window-floating 42 on
 sweets msg set-window-pinned 42 on
@@ -347,15 +348,16 @@ To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
 one JSON object per line:
 
 ```json
-{"version":75,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":75,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":75,"id":9,"request":"pointer"}
+{"version":76,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":76,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":76,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
+{"version":76,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":75,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":76,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
