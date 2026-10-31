@@ -211,6 +211,26 @@ IDs are case-sensitive. A missing, disabled or powered-off monitor returns an er
 Selecting the current monitor returns `changed: false`.
 Pointer movement follows your [pointer settings](/docs/configuration/pointer).
 
+### Place a floating window
+
+Resize or place a visible floating window without changing focus:
+
+```bash
+sweets msg set-window-floating-geometry 42 width=0.5 height=300 anchor=bottom-right x=12 y=12
+sweets msg set-window-floating-geometry 42 height=400
+```
+
+| Field | Default | Effect |
+| --- | --- | --- |
+| `width`, `height` | Current size | Content size. Values through 1 are work-area fractions; larger values are logical pixels, up to 16384. |
+| `anchor` | Current position | `center`, `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom`, or `bottom-right`. |
+| `x`, `y` | `0` | Inward offsets from the anchor, in the same units. Requires `anchor`. |
+
+Use an ID from `sweets msg windows`. Provide at least one size or anchor.
+Placement uses that window's monitor. Window size limits still apply.
+Hidden, minimized, tiled, maximized, or fullscreen windows cannot use this command.
+Changes are refused during a pointer grab or screen lock.
+
 ### By window ID
 
 These act on a window without focusing it first:
@@ -348,16 +368,16 @@ To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
 one JSON object per line:
 
 ```json
-{"version":76,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":76,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":76,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
-{"version":76,"id":9,"request":"pointer"}
+{"version":77,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":77,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":77,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
+{"version":77,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":76,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":77,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
