@@ -1,7 +1,7 @@
 {
   "title": "Sweets",
   "description": "wayland compositor",
-  "icon": "RiCake3Fill",
+  "icon": "LuLayoutGrid",
   "root": true,
   "pages": [
     "index",
