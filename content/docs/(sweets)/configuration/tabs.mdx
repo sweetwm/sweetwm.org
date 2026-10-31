@@ -29,6 +29,10 @@ sweets.bind("MOD+Alt+Shift+Tab", "tab_move", "prev")
 | Action | Result |
 | --- | --- |
 | `group_lock_toggle` | Lock or unlock the focused group against new members |
+| `tab_bar_show` | Show the focused group's bar, even with one tab |
+| `tab_bar_hide` | Hide the focused group's bar and use its space for the window |
+| `tab_bar_toggle` | Show or hide the focused group's bar |
+| `tab_bar_reset` | Return the focused group's bar to your tab settings |
 | `group_toggle` | Turn the window into a group, or ungroup it |
 | `group_join_left/right/up/down` | Join the window next to it |
 | `group_leave` | Take the window out of its group |
@@ -73,6 +77,19 @@ The lock blocks every way a window can join, including window rules. You can
 still select, reorder, detach, minimize, close, or move existing tabs, and
 `group_toggle` still dissolves the group. The lock stays through moves and
 reloads.
+
+## Hide one group's bar
+
+```lua
+sweets.bind("MOD+Ctrl+Alt+T", "tab_bar_toggle")
+sweets.bind("MOD+Ctrl+Shift+T", "tab_bar_reset")
+```
+
+Hiding the bar gives its space to the window. Keyboard tab switching still works.
+Other groups keep their own bars.
+
+The choice stays through moves and configuration reloads. Use `tab_bar_reset`
+to follow `hide_when_single` again. `tab_bar_show` also shows a single tab.
 
 ## `sweets.tabs`
 
