@@ -37,7 +37,7 @@ Add `--json` for compact output with the full response.
 | `special-workspace` | Special workspaces and their windows |
 | `keyboard` | Keyboard layouts and the active one |
 | `pointer` | Pointer position |
-| `status` | Selected monitor, lock, gaming mode, binding mode, shortcut inhibition |
+| `status` | Selected monitor, Overview, lock, gaming mode, binding mode, shortcut inhibition |
 | `config` | Config sources, reload state, watch coverage, and the last error |
 | `binds [MODE]` | All bindings, with desktop and active-layout shortcuts labeled |
 | `window-rule ID` | Which [window rules](/docs/configuration/window-rules) matched a window |
@@ -70,6 +70,17 @@ It is `null` when no monitor is selected.
 
 Subscribe to `status` before querying it, then query again on each invalidation.
 Selection changes between empty monitors also send this event.
+
+### Overview
+
+```bash
+sweets msg overview open
+sweets msg overview close
+sweets msg status
+```
+
+Repeating `open` or `close` leaves the requested state unchanged.
+Changes are refused during a swipe, a window drag, or screen lock.
 
 ### Config and reload health
 
@@ -336,15 +347,15 @@ To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
 one JSON object per line:
 
 ```json
-{"version":74,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":74,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":74,"id":9,"request":"pointer"}
+{"version":75,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":75,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":75,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":74,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":75,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
