@@ -7,7 +7,7 @@ import {
   MdOutlineBedtime,
   MdOutlinePhotoSizeSelectActual,
 } from "react-icons/md";
-import { RiCake3Fill } from "react-icons/ri";
+import { LuLayoutGrid } from "react-icons/lu";
 import {
   SiArchlinux,
   SiDebian,
@@ -35,12 +35,12 @@ const reactIcons: Record<string, IconType> = {
   SiVoidlinux: SiVoidlinux,
   MdOutlineBedtime,
   MdOutlinePhotoSizeSelectActual,
-  RiCake3Fill,
+  LuLayoutGrid,
 };
 
 // Section dropdown icons (only used by the root folders' meta.json).
 const iconClassNames: Record<string, string> = {
-  RiCake3Fill: "text-violet-600 dark:text-brand-purple",
+  LuLayoutGrid: "text-violet-600 dark:text-brand-purple",
   MdOutlinePhotoSizeSelectActual: "text-sky-500 dark:text-sky-300",
   MdOutlineBedtime: "text-amber-500 dark:text-amber-300",
 };
