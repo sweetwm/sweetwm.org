@@ -18,6 +18,7 @@ sweets.pointer({
 | --- | --- | --- |
 | `focus_follows_mouse` | `true` | Moving the pointer into a window focuses it |
 | `focus_follows_mouse_threshold` | `0` | Pixels to move inside a window before it gets focus, `0`–`100` |
+| `swallow_focus_click` | `false` | The first click only focuses an unfocused window |
 | `follow_focus` | `true` | The pointer jumps to a window you focus with the keyboard |
 | `follow_focus_restore` | `true` | Return to where the pointer was in that window. `false` centers it |
 | `follow_workspace` | `true` | The pointer moves to the window you were using after a workspace switch |
@@ -34,6 +35,17 @@ sweets.pointer({ focus_follows_mouse = false })
 ```
 
 Now only a click focuses a window.
+
+To focus without also clicking the window’s content:
+
+```lua
+sweets.pointer({
+  focus_follows_mouse = false,
+  swallow_focus_click = true,
+})
+```
+
+The next click reaches the window normally. Mouse bindings and tab buttons keep their usual behavior.
 
 To keep focus follows mouse but ignore brushing past a window, set a small
 threshold:
