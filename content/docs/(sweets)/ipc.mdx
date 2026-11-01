@@ -28,6 +28,7 @@ Add `--json` for compact output with the full response.
 
 | Command | Returns |
 | --- | --- |
+| `pick-window` | Click a window to get its ID |
 | `windows`, `window ID` | Windows: app ID, title, workspace, monitor, target geometry, state, tab group |
 | `workspaces`, `workspace NUMBER [OUTPUT]` | Workspaces: monitor, active, urgent, layout, windows |
 | `outputs`, `output ID` | Monitors: modes, position, scale, power, VRR |
@@ -59,6 +60,22 @@ Add `--json` for compact output with the full response.
 ```
 
 In `per_monitor` mode, name the monitor: `sweets msg workspace 2 DP-1`.
+
+### Pick a window
+
+```bash
+sweets msg pick-window
+```
+
+Left-click a window to print its ID. This keeps keyboard focus and your selected monitor unchanged.
+You can pass the ID to commands such as `sweets msg window ID`.
+
+Escape, right-click, or a background click prints `cancelled`.
+After 30 seconds, it prints `timed out`.
+Only one picker can run at a time. Close Overview or another active grab before starting one.
+Wait for opening windows and gestures to finish.
+
+With `--json`, the result is `selected` with a `window` ID, `cancelled`, or `timed_out`.
 
 ### Selected monitor
 
@@ -369,16 +386,16 @@ To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
 one JSON object per line:
 
 ```json
-{"version":77,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":77,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":77,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
-{"version":77,"id":9,"request":"pointer"}
+{"version":78,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":78,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":78,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
+{"version":78,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":77,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":78,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
