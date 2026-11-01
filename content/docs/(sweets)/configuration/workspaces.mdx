@@ -125,10 +125,25 @@ sweets.bind("MOD+Ctrl+Shift+M", "special_move", "music")
 | --- | --- |
 | `special_toggle` | Show or hide the scratchpad |
 | `special_move` | Send the focused window there |
+| `special_next`, `special_prev` | Show the next or previous window family |
+| `special_all` | Show every window in the scratchpad |
 
 - Give a name to keep several separate ones, up to 16.
 - Only one shows at a time.
 - New windows open in it while it's shown.
+
+### Cycle windows in a scratchpad
+
+Keep several utilities together and show one at a time:
+
+```lua
+sweets.bind("MOD+Ctrl+F9", "special_next", "tools")
+sweets.bind("MOD+Ctrl+F10", "special_prev", "tools")
+sweets.bind("MOD+Ctrl+F11", "special_all", "tools")
+```
+
+New independent windows join without replacing the selected family.
+If its root closes, moves away or is minimized, Sweets selects the next eligible family.
 
 ### Launch an app in a scratchpad
 
