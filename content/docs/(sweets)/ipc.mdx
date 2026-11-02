@@ -122,6 +122,17 @@ Sweets prints the device ID and name. Use the name with an
 
 Requires a native Sweets session. Unplugging a device prints nothing.
 
+### Window capture identifiers
+
+`window ID` and `windows` include `toplevel_identifier` for screenshot tools.
+Use it to match the exact window in the Wayland window list.
+For the focused window, choose the `windows` entry with `active: true`.
+The numeric `id` remains the value used by IPC commands.
+
+The identifier can be `null` when unavailable. It expires when the window
+unmaps or Sweets restarts. If the window disappears, stop the capture.
+Capture permissions and screen-lock restrictions still apply.
+
 ### Window icons
 
 A window's `icon` has a theme `name`, pixel `buffers`, or both. Fetch the
@@ -386,16 +397,16 @@ To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
 one JSON object per line:
 
 ```json
-{"version":78,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":78,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":78,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
-{"version":78,"id":9,"request":"pointer"}
+{"version":79,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":79,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":79,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
+{"version":79,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":78,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":79,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
