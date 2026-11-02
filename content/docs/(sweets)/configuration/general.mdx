@@ -21,7 +21,7 @@ sweets.general({
 | --- | --- | --- |
 | `mod_key` | `"SUPER"` | What `MOD` means in bindings: `"SUPER"` or `"ALT"` |
 | `mod_key_nested` | unset | `MOD` when Sweets runs inside another desktop |
-| `background` | `"#06080A"` | Color behind windows |
+| `background` | `"#06080A"` | [Solid, gradient, radial or layered background](#backgrounds) |
 | `icon_theme` | `"hicolor"` | Theme for switcher and tab icons; `false` disables fallback |
 | `workspace_mode` | `"shared"` | `"shared"` or `"per_monitor"` workspaces |
 | `workspace_count` | `10` | Number of workspaces, `1`–`10` |
@@ -48,6 +48,84 @@ sweets.general({
 | `lock_restart` | unset | Command to restart a crashed screen locker |
 
 The installed config sets `background = "#12121c"` and `insert_hint = false`.
+
+## Backgrounds
+
+Choose a solid colour, gradient, radial or layered background. Changes apply on
+save. Wallpaper apps cover these backgrounds.
+
+Solid:
+
+```lua
+sweets.general({ background = "#12121c" })
+```
+
+Gradient blends four corners:
+
+```lua
+sweets.general({
+    background = {
+        mode = "gradient",
+        top_left = "#A85BFF",
+        top_right = "#39B8FF",
+        bottom_left = "#6FE2FF",
+        bottom_right = "#6F4CFF",
+    },
+})
+```
+
+Radial blends from centre to edge:
+
+```lua
+sweets.general({
+    background = {
+        mode = "radial",
+        center = "#373057",
+        edge = "#1F1B2E",
+        center_x = 50,
+        center_y = 50,
+        radius = 100,
+    },
+})
+```
+
+Layered adds soft colour blobs over a base:
+
+```lua
+sweets.general({
+    background = {
+        mode = "layered",
+        base = "#12121c",
+        blobs = {
+            { color = "#FFFFFF", opacity = 16, x = 18, y = 12, radius = 90 },
+            { color = "#7C4DFF", opacity = 35, x = 82, y = 78, radius = 120 },
+        },
+    },
+})
+```
+
+The base can be a colour or a `solid`, `gradient` or `radial` table.
+Use up to eight blobs. Later blobs appear on top.
+
+All values below are integer percentages:
+
+| Field | Default | Range |
+| --- | --- | --- |
+| `center_x`, `center_y` | `50` | `0`–`100`, from the left and top |
+| Blob `x`, `y` | `50` | `0`–`100`, from the left and top |
+| `radius` | `100` | `1`–`400`, relative to half the monitor's shorter edge |
+| Blob `opacity` | `100` | `0`–`100` |
+
+Gradient, radial and layered bases must be opaque. Solid and blob colours also
+accept alpha (`#RRGGBBAA`). Blob opacity multiplies colour alpha.
+
+A monitor's `background` overrides `general.background`:
+
+```lua
+sweets.monitor("DP-1", {
+    background = { mode = "radial", center = "#373057", edge = "#1F1B2E" },
+})
+```
 
 ## `mod_key`
 
