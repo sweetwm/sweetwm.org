@@ -26,6 +26,9 @@ sweets.permission({ program = "/usr/bin/wl-paste", protocol = "data_control", mo
 
 **Restart Sweets after changing permissions.** A reload doesn't change them.
 
+On FreeBSD, executable-based rules cannot grant access yet. See the
+[FreeBSD limits](/docs/installation/freebsd#current-limits).
+
 ## `sweets.permissions`
 
 | Field | Default | Effect |

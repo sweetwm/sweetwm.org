@@ -394,7 +394,9 @@ If Sweets returns `too_old`, query the full state again.
 ## Wire protocol
 
 To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
-one JSON object per line:
+one newline-terminated JSON request per connection, then read its response.
+Keep the write side open while waiting, the newline completes the request.
+Subscriptions keep the same connection open for events.
 
 ```json
 {"version":79,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
