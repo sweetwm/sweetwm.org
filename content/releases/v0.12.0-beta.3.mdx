@@ -1,0 +1,55 @@
+---
+version: v0.12.0-beta.3
+date: 2026-11-04
+title: v0.12.0-beta.3
+highlights:
+  - title: Tap and hold bindings
+    description: Key bindings with separate short-press and hold actions, following the active keyboard layout.
+    icon: Keyboard
+  - title: Desktop backgrounds
+    description: Configurable gradient, radial and layered backgrounds for the desktop.
+    icon: Palette
+  - title: Expanded IPC
+    description: Interactive window selection, keyboard-layout and Overview controls, window pinning and more.
+    icon: Terminal
+---
+
+## Features
+
+- Added short-press and hold actions for key bindings
+- Added keyboard window hints and file drag-and-drop support to Overview
+- Added automatic edge scrolling while dragging through scrolling workspaces
+- Added optional hiding of special workspaces when changing workspaces
+- Added toggling between tiled and floating placement during interactive window moves
+- Added bindings for moving entire scrolling-layout columns between workspaces
+- Added one-shot floating geometry and placement overrides for launched applications
+- Added previews and selected-window closing to the recent-window switcher
+- Added configurable gradient, radial and layered desktop backgrounds
+- Added overlap-only directional focus for more predictable spatial navigation
+- Added focus-only pointer clicks and desktop-only mouse and scroll bindings
+- Added configurable middle-click closing and scroll-wheel switching for tabs
+- Added per-group controls for showing, hiding and resetting tab bars
+- Added cycling between related window families in special workspaces
+- Added per-window touchpad pinch sensitivity
+- Added bindings that follow the active keyboard layout instead of its Latin fallback
+- Added automatic selection of an installed terminal for the default terminal shortcut
+- Added interactive IPC window selection, layer-surface notifications and capture identifiers
+- Expanded IPC with workspace cycling, exact output focus and selected-output status
+- Expanded IPC with keyboard-layout, binding-mode, Overview and output-transform controls
+- Expanded IPC with window pinning, temporary keep-awake, target geometry, workspace moves and floating geometry
+
+## Fixes
+
+- Fixed floating windows remaining outside the visible scrolling area when returned to tiling
+- Fixed panel reservations being lost across workspace switches
+- Fixed panels reserving space inside special workspaces
+- Fixed panel popups appearing below ordinary windows
+- Fixed workspace clicks from panels losing focus when the pointer button was released
+- Fixed scrolling-layout windows disappearing during Overview drags
+- Fixed window resize images losing content across child-surface commits
+
+## Other
+
+- Added experimental FreeBSD support
+- Reduced capture overhead by preventing readbacks from blocking desktop redraws
+- Updated the IPC protocol to version 79
