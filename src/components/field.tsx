@@ -18,6 +18,7 @@ interface FieldProps {
 export function Field({ name, children }: FieldProps): ReactNode {
   const [open, setOpen] = useState(false);
   const hoverOpened = useRef(false);
+  const followedLink = useRef(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   function cancelClose(): void {
@@ -65,6 +66,17 @@ export function Field({ name, children }: FieldProps): ReactNode {
           [&_a]:font-medium [&_a]:underline [&_a]:decoration-fd-primary
           [&_a]:underline-offset-4"
         onOpenAutoFocus={(event) => event.preventDefault()}
+        onCloseAutoFocus={(event) => {
+          // Refocusing the trigger would scroll back up from the link target.
+          if (followedLink.current) event.preventDefault();
+          followedLink.current = false;
+        }}
+        onClick={(event) => {
+          if (event.target instanceof Element && event.target.closest('a')) {
+            followedLink.current = true;
+            onOpenChange(false);
+          }
+        }}
         onPointerEnter={onEnter}
         onPointerLeave={onLeave}
       >
