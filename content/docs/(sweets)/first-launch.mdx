@@ -20,10 +20,19 @@ sweets-session
 
 | Keys | Action |
 | --- | --- |
-| `Super+Return` | Open a terminal (`foot`) |
+| `Super+Return` | Open an installed terminal |
 | `Super+Q` | Close the window |
 | `Super+Shift+/` | Show all shortcuts |
 | `Super+Shift+Q` | Quit Sweets |
+
+Sweets picks an installed terminal automatically. If none is found, it shows an
+error. Install a terminal, then try again.
+
+To choose your favorite, add this to your personal configuration:
+
+```lua
+sweets.bind("MOD+Return", "spawn", { "kitty" })
+```
 
 ## Create configuration
 

@@ -8,7 +8,7 @@ icon: Keyboard
 keys. `argument` and `options` are optional.
 
 ```lua
-sweets.bind("MOD+Return", "spawn", { "foot" })
+sweets.bind("MOD+Return", "launch_terminal")
 sweets.bind("MOD+Q", "close")
 sweets.bind("MOD+2", "workspace", 2)
 sweets.bind("MOD+B f", "spawn", { "firefox" })
@@ -151,6 +151,7 @@ They run in order. `quit` and `mode` must come last. `move_window` and
 
 | Action | Argument | Result |
 | --- | --- | --- |
+| `launch_terminal` | — | Open an installed terminal automatically |
 | `spawn` | command table | Launch a program |
 | `close` | — | Close the focused window |
 | `force_close` | — | [Kill the focused app](#force-close) |
@@ -192,6 +193,23 @@ They run in order. `quit` and `mode` must come last. `move_window` and
 `toggle_windowed_fullscreen` tells the app it is fullscreen but keeps it in its
 tile. It's handy for sharing a presentation next to your notes. Some apps
 ignore it, and X11 apps aren't supported.
+
+### Choose a terminal
+
+The default `MOD+Return` runs `launch_terminal`. It uses `xdg-terminal-exec`
+preferences when available, then checks installed terminals in this order:
+
+`foot`, `kitty`, `alacritty`, `ghostty`, `wezterm`, `rio`, `konsole`, `kgx`,
+`gnome-terminal`, `xfce4-terminal`, `tilix`.
+
+With XWayland running, `xterm`, `uxterm`, `urxvt`, and `st` are also checked.
+If no terminal is found, Sweets shows an error bar.
+
+Add favorite terminal in your personal configuration (recommend):
+
+```lua
+sweets.bind("MOD+Return", "spawn", { "kitty" })
+```
 
 ### Focus or launch an app
 
@@ -412,7 +430,7 @@ These always work, even without a config:
 
 | Keys | Action |
 | --- | --- |
-| `MOD+Return` | Open `foot` |
+| `MOD+Return` | Open an installed terminal |
 | `MOD+Q` | Close the window |
 | `MOD+Shift+Q` | Quit (press twice) |
 | `MOD+Shift+R` | Reload the config |
