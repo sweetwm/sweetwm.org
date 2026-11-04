@@ -20,7 +20,7 @@ sweets.general({
 | Field | Default | Effect |
 | --- | --- | --- |
 | <Field name="mod_key">Sweets shortcuts are written with `MOD`, like `MOD+Return`. This picks the real key `MOD` stands for. `"SUPER"` is the key with the Windows or logo symbol; use `"ALT"` if you prefer Alt. [More](#mod_key)</Field> | `"SUPER"` | What `MOD` means in bindings: `"SUPER"` or `"ALT"` |
-| `mod_key_nested` | unset | `MOD` when Sweets runs inside another desktop |
+| <Field name="mod_key_nested">You can run Sweets as a window inside another desktop. That desktop may catch Super shortcuts before Sweets sees them. Set this to `"ALT"` to use Alt for `MOD` only in that window. When unset, `mod_key` is used everywhere. [More](#mod_key)</Field> | unset | `MOD` when Sweets runs inside another desktop |
 | `background` | `"#06080A"` | [Solid, gradient, radial or layered background](#backgrounds) |
 | `icon_theme` | `"hicolor"` | Theme for switcher and tab icons; `false` disables fallback |
 | `workspace_mode` | `"shared"` | `"shared"` or `"per_monitor"` workspaces |
