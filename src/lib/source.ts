@@ -6,6 +6,7 @@ import type { IconType } from "react-icons";
 import {
   MdOutlineBedtime,
   MdOutlinePhotoSizeSelectActual,
+  MdOutlineScreenshotMonitor,
 } from "react-icons/md";
 import { LuLayoutGrid } from "react-icons/lu";
 import {
@@ -35,6 +36,7 @@ const reactIcons: Record<string, IconType> = {
   SiVoidlinux: SiVoidlinux,
   MdOutlineBedtime,
   MdOutlinePhotoSizeSelectActual,
+  MdOutlineScreenshotMonitor,
   LuLayoutGrid,
 };
 
@@ -43,6 +45,7 @@ const iconClassNames: Record<string, string> = {
   LuLayoutGrid: "text-violet-600 dark:text-brand-purple",
   MdOutlinePhotoSizeSelectActual: "text-sky-500 dark:text-sky-300",
   MdOutlineBedtime: "text-amber-500 dark:text-amber-300",
+  MdOutlineScreenshotMonitor: "text-emerald-500 dark:text-emerald-300",
 };
 
 export function resolveIcon(icon?: string) {
