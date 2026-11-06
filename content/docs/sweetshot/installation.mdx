@@ -1,0 +1,114 @@
+---
+title: Installation
+description: Install sweetshot and bind it to keys
+icon: Download
+---
+
+sweetshot is one binary, `sweetshot`. It runs once per shot and exits. There
+is no daemon and no config file.
+
+## Arch Linux
+
+```bash
+yay -S sweetshot-bin
+```
+
+Use `sweetshot-git` for the development branch.
+
+## NixOS
+
+Add the flake to your inputs and its overlay to nixpkgs:
+
+```nix
+{
+  inputs = {
+    nixpkgs.url = "nixpkgs/nixos-26.05";
+    sweetshot = {
+      url = "github:SweetWM/sweetshot";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs = { nixpkgs, sweetshot, ... }: {
+    nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        ./configuration.nix
+        { nixpkgs.overlays = [ sweetshot.overlays.default ]; }
+      ];
+    };
+  };
+}
+```
+
+Then add `pkgs.sweetshot` to your packages.
+
+## FreeBSD
+
+Install the build tools, then [build from source](#build-from-source). zlib
+and the compiler are in base.
+
+```bash
+pkg install meson ninja pkgconf wayland wayland-protocols
+```
+
+## Build from source
+
+Requirements:
+
+- Meson, Ninja, and a C11 compiler
+- `wayland-client`, `wayland-protocols`, `wayland-scanner`
+- zlib
+
+```bash
+git clone https://github.com/SweetWM/sweetshot.git
+cd sweetshot
+meson setup build --buildtype=release
+meson compile -C build
+sudo meson install -C build
+```
+
+## Bind keys
+
+Add bindings to your Sweets config:
+
+```lua
+sweets.bind("Print", "spawn", { "sweetshot", "region" })
+sweets.bind("Ctrl+Print", "spawn", { "sweetshot", "output" })
+sweets.bind("Alt+Print", "spawn", { "sweetshot", "window" })
+
+-- No open animation for the selector and editor
+sweets.layer_rule({ namespace = "sweetshot", animation = false })
+```
+
+`output` and `window` find the focused window with `sweets msg`, so `sweets`
+must be on `PATH`.
+
+### Notifications
+
+sweetshot prints the saved path. Wrap the binding to show a notification. A
+cancelled shot shows nothing.
+
+```lua
+sweets.bind("Print", "spawn", { "sh", "-c",
+    'f=$(sweetshot region) && notify-send -a sweetshot -i "$f" "Screenshot saved" "$f"'
+    .. ' || [ $? -eq 3 ] || notify-send -a sweetshot -u critical "Screenshot failed"' })
+```
+
+## Permissions
+
+With [`sweets.permissions({ enforce = true })`](/docs/configuration/permissions),
+allow sweetshot to capture the screen and set the clipboard:
+
+```lua
+sweets.permission({
+    program = { suffix = "/bin/sweetshot" },
+    protocol = { "screencopy", "data_control" },
+    mode = "allow",
+})
+```
+
+<Callout type="warn">
+  On FreeBSD, Sweets refuses `program` rules, so sweetshot cannot capture with
+  `enforce = true` there.
+</Callout>

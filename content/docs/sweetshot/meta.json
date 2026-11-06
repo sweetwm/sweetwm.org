@@ -1,0 +1,7 @@
+{
+  "title": "sweetshot",
+  "description": "screenshot tool",
+  "icon": "MdOutlineScreenshotMonitor",
+  "root": true,
+  "pages": ["index", "installation", "usage"]
+}
