@@ -47,9 +47,9 @@ Each call adds one rule.
 
 | Protocol | Covers | Used by |
 | --- | --- | --- |
-| `screencopy` | Screenshots and screen sharing | `grim`, `xdg-desktop-portal-wlr`, `wf-recorder` |
+| `screencopy` | Screenshots and screen sharing | `grim`, `sweetshot`, `xdg-desktop-portal-wlr`, `wf-recorder` |
 | `virtual_input` | Fake keyboard and mouse input | `wtype`, `wlrctl` |
-| `data_control` | Clipboard access | `wl-copy`, `wl-paste`, clipboard managers |
+| `data_control` | Clipboard access | `wl-copy`, `wl-paste`, `sweetshot`, clipboard managers |
 | `gamma_control` | Screen color temperature | `gammastep` |
 | `output_management` | Monitor settings | `wlr-randr`, `kanshi` |
 
@@ -60,6 +60,20 @@ If several rules match, the last one wins:
 sweets.permission({ program = { prefix = "/usr/bin/" }, protocol = "virtual_input", mode = "allow" })
 sweets.permission({ program = "/usr/bin/wtype", protocol = "virtual_input", mode = "deny" })
 ```
+
+A program that needs several protocols takes a list. A `suffix` pattern
+matches it wherever it is installed:
+
+```lua
+-- sweetshot captures the screen and copies the shot to the clipboard.
+sweets.permission({
+  program = { suffix = "/bin/sweetshot" },
+  protocol = { "screencopy", "data_control" },
+  mode = "allow",
+})
+```
+
+See [sweetshot](/docs/sweetshot/installation#permissions).
 
 A blocked program usually reports that the compositor doesn't support the
 feature.
