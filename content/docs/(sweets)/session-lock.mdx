@@ -32,4 +32,10 @@ To restart it by hand, log in from another TTY or over SSH and run:
 XDG_RUNTIME_DIR=/run/user/$(id -u) WAYLAND_DISPLAY=wayland-1 swaylock
 ```
 
-Find the right `wayland-N` name in `~/.local/state/sweets/sweets.log`.
+Find the right `wayland-N` name in the session log:
+
+```bash
+grep "Wayland socket ready" ~/.local/state/sweets/sweets.log
+```
+
+For more about the log, see [Troubleshooting](/docs/troubleshooting).
