@@ -9,7 +9,7 @@ Add Sweets to your system flake and import its module:
 ```nix
 {
   inputs.sweets = {
-    url = "github:naurissteins/Sweets";
+    url = "github:naurissteins/Sweets/main";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -30,11 +30,15 @@ Add Sweets to your system flake and import its module:
 
 Replace `yourHost` with your host name and set `system` for your platform.
 
+`main` is the stable branch. To follow development instead, use
+`github:naurissteins/Sweets/unstable`. It gets changes first and can break.
+
 The module installs Sweets, login-session entries, the session target and portal
 preferences. It enables graphics, XWayland and polkit unless already configured.
 
 Rebuild your system, then log out and select **Sweets** in your display manager.
-Choose **Sweets (Debug Log)** for detailed session logs.
+Choose **Sweets (Debug Log)** for detailed session logs. See
+[Troubleshooting](/docs/troubleshooting) for where to find them.
 
 ## Local checkout
 
