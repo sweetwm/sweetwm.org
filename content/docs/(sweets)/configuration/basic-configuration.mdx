@@ -5,10 +5,20 @@ description: Where your config lives, how it loads, and how to reload it
 icon: Cog
 ---
 
-Sweets is configured in Lua. 
+Sweets is configured in Lua.
 
-Your file is `~/.config/sweets/sweets.lua`.
-Run `sweets --init-config` to create it.
+Your file is `~/.config/sweets/sweets.lua`. Create it with:
+
+```bash
+sweets --init-config
+```
+
+| Command | Result |
+| --- | --- |
+| `sweets --init-config` | Commented examples. Every default stays active. |
+| `sweets --init-config PATH` | Writes to `PATH` instead. |
+
+It never overwrites an existing file.
 
 Put only what you want to change:
 
@@ -26,7 +36,7 @@ sweets.bind("MOD+D", "spawn", { "fuzzel" })
 ```
 
 <Callout type="info">
-  Don't edit the installed `share/sweets/sweets.lua`. Updates replace it.
+  Don't edit the installed `.../share/sweets/sweets.lua`. Updates replace it.
 </Callout>
 
 ## How your file is applied
