@@ -30,18 +30,21 @@
 }
 
 /* Inline code shares the code block surface in dark mode; the default
-   --color-fd-muted reads too light next to it. */
+   --color-fd-muted reads too light next to it, and brand pink text keeps it
+   legible on the darker fill (matches the releases page). */
 .dark .prose code:not(:where([class~="not-prose"], [class~="not-prose"] *)) {
     background: var(--color-fd-card);
+    color: var(--color-brand-pink);
 }
 
 /* Inside tables the row surface is already dark, so keep the lighter muted
-   fill to separate the chips from the cell. */
+   fill and default text to separate the chips from the cell. */
 .dark
     .prose
     table
     code:not(:where([class~="not-prose"], [class~="not-prose"] *)) {
     background: var(--color-fd-muted);
+    color: var(--tw-prose-code);
 }
 
 /* Floating content card + flat sidebar, mirroring the solar theme's layout
