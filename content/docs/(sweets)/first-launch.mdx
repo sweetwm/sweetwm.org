@@ -34,53 +34,17 @@ To choose your favorite, add this to your personal configuration:
 sweets.bind("MOD+Return", "spawn", { "kitty" })
 ```
 
-## Create configuration
+## Create your config
 
-Sweets is configured in Lua. It loads the installed defaults first, then your
-personal file as an override.
-
-*This step is not required, but it's a good starting point*
+This is optional. It creates `~/.config/sweets/sweets.lua` and never
+overwrites an existing file.
 
 ```bash
 sweets --init-config
 ```
 
-This creates `~/.config/sweets/sweets.lua` with commented examples. It never
-overwrites an existing file!
-
-| Command | Result |
-| --- | --- |
-| `sweets --init-config` | Commented examples. Every default stays active. |
-| `sweets --init-config PATH` | Writes to `PATH` instead. |
-
-Put only the values you want to change in your file:
-
-```lua
-sweets.gaps({
-    inner = 12,
-    outer = 12,
-})
-
-sweets.bind("MOD+D", "spawn", { "fuzzel" })
-```
-
-<Callout type="info">
-  Don't edit the installed `.../share/sweets/sweets.lua`. Updates replace it.
-</Callout>
-
-## Reload
-
-Sweets reloads your config when you save it. To reload by hand, press
-`Super+Shift+R`.
-
-If the config has an error, Sweets keeps the last working one and shows the
-error at the top of the screen.
-
-To check your config without reloading:
-
-```bash
-sweets --check-config
-```
+See [Basic Configuration](/docs/configuration/basic-configuration) for how it
+works.
 
 ## X11 apps
 
