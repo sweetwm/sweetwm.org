@@ -331,8 +331,9 @@ sweets msg quit
 Use `default` or `reset-binding-mode` to return to normal bindings.
 Mode changes are refused while the screen is locked.
 
-`quit` exits right away, with no confirmation. While the screen is locked, only
-`quit` works.
+`quit` starts shutdown immediately, with no confirmation.
+Sweets releases window and graphics resources before ending the session.
+While the screen is locked, only `quit` works.
 
 ## Events
 
