@@ -64,7 +64,9 @@ export function Field({ name, children }: FieldProps): ReactNode {
         align="start"
         className="max-w-80 bg-fd-popover p-3 leading-relaxed
           [&_a]:font-medium [&_a]:underline [&_a]:decoration-fd-primary
-          [&_a]:underline-offset-4"
+          [&_a]:underline-offset-4 dark:[&_code]:rounded-md
+          dark:[&_code]:bg-fd-secondary dark:[&_code]:px-1
+          dark:[&_code]:text-brand-pink"
         onOpenAutoFocus={(event) => event.preventDefault()}
         onCloseAutoFocus={(event) => {
           // Refocusing the trigger would scroll back up from the link target.
