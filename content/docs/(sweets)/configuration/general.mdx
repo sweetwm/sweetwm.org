@@ -42,7 +42,7 @@ sweets.general({
 | `spawn_origin_placement` | `true` | [Open apps where you launched them](#spawn_origin_placement) |
 | `spawn_origin_timeout` | `30` | Seconds an app has to claim its launch settings, `1`–`600` |
 | `primary_selection` | `true` | Middle-click paste between apps |
-| `render_unfocused_fps` | `15` | Frame rate for [`render_unfocused`](/docs/configuration/window-rules#keeping-a-hidden-window-drawing) windows, `1`–`60` |
+| <Field name="render_unfocused_fps">Many apps stop drawing when you can't see them, for example on another workspace. If you're sharing one in a call, the call sees a frozen picture. The `render_unfocused` window rule keeps such an app drawing while hidden, and this sets how many times a second it redraws. Higher looks smoother in the call but uses more power. It does nothing until you add that rule. [Window rule](/docs/configuration/window-rules#keeping-a-hidden-window-drawing)</Field> | `15` | Frame rate for [`render_unfocused`](/docs/configuration/window-rules#keeping-a-hidden-window-drawing) windows, `1`–`60` |
 | `lid_switch` | `"disable_panel"` | [What closing the laptop lid does](#lid_switch) |
 | `power_key` | `"system"` | [Who handles the power key](#power_key) |
 | `lock_restart` | unset | Command to restart a crashed screen locker |
