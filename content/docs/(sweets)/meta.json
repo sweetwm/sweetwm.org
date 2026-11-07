@@ -37,6 +37,7 @@
     "configuration/permissions",
     "configuration/portals",
     "session-lock",
-    "ipc"
+    "ipc",
+    "troubleshooting"
   ]
 }
