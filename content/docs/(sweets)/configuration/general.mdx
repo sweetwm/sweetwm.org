@@ -38,7 +38,7 @@ sweets.general({
 | <Field name="snap">Makes floating windows easy to line up. When you drag or resize one with the mouse, an edge that gets close to the screen edge or to another floating window jumps flush against it. How close is close enough is set in pixels, separately for screen edges and for windows. A panel is never covered, because the screen edge here is where the panel ends. Tiled windows don't snap. Turn it on with `snap = { enabled = true }`. [Settings](#snap)</Field> | off | [Snap floating windows](#snap) to edges |
 | <Field name="resize_on_border">By default you resize a window by holding `MOD` and dragging with the right mouse button. Turn this on to also resize by dragging the window's border with the left button, no key needed. The cursor changes to a resize arrow when you're over a border. Borders are thin, so `resize_border_grab` lets you grab a little way into the gap beside them too. Fullscreen and maximized windows have no border to grab. [More](#resize_on_border)</Field> | `false` | [Resize by dragging a border](#resize_on_border) |
 | <Field name="resize_border_grab">Only matters when `resize_on_border` is on. A border is only a few pixels wide and hard to hit. This adds an invisible strip outside it, so you can start a resize from the gap next to the window. Set `0` to grab only the border itself. Anything on top, like another window, a menu or a panel, still gets the click. [More](#resize_on_border)</Field> | `8` | Extra grab area outside the border, `0`–`64` pixels |
-| `insert_hint` | `"#C27AFF80"` | [Show where a dragged window lands](#insert_hint), or `false` |
+| <Field name="insert_hint">When you `MOD`+drag a tiled window, a see-through box shows the spot it will take if you let go now. Over a tab bar, a thin line shows where the window will join the tabs. This sets the color of both. Use one color, or two or more for a gradient, the same way as a border color. The last two digits of the default set its transparency. Set `false` to hide both. [More](#insert_hint)</Field> | `"#C27AFF80"` | [Show where a dragged window lands](#insert_hint), or `false` |
 | `spawn_origin_placement` | `true` | [Open apps where you launched them](#spawn_origin_placement) |
 | `spawn_origin_timeout` | `30` | Seconds an app has to claim its launch settings, `1`–`600` |
 | `primary_selection` | `true` | Middle-click paste between apps |
@@ -47,7 +47,7 @@ sweets.general({
 | `power_key` | `"system"` | [Who handles the power key](#power_key) |
 | `lock_restart` | unset | Command to restart a crashed screen locker |
 
-The installed config sets `background = "#12121c"` and `insert_hint = false`.
+The installed config sets `background = "#12121c"`.
 
 ## Backgrounds
 
