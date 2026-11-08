@@ -1,3 +1,4 @@
+import { ImageZoom } from 'fumadocs-ui/components/image-zoom';
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { MDXComponents } from 'mdx/types';
@@ -10,10 +11,17 @@ export function MdxLink({ href, ...props }: ComponentProps<'a'>): ReactNode {
   return <defaultMdxComponents.a href={href} {...props} />;
 }
 
+// MDX types img src as string | Blob; ImageZoom (next/image) can't take a Blob.
+export function MdxImage({ src, ...props }: ComponentProps<'img'>): ReactNode {
+  if (src instanceof Blob) return <defaultMdxComponents.img src={src} {...props} />;
+  return <ImageZoom src={src} {...props} />;
+}
+
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
     a: MdxLink,
+    img: MdxImage,
     Field,
     Step,
     Steps,
