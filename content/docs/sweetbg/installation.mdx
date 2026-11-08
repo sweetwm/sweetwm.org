@@ -63,6 +63,18 @@ ninja -C build
 sudo ninja -C build install
 ```
 
+## FreeBSD
+
+Install the build dependencies:
+
+```bash
+sudo pkg install meson ninja pkgconf wayland wayland-protocols png jpeg-turbo webp scdoc
+```
+
+Then build with the commands in [Build from source](#build-from-source). The
+systemd service is skipped when systemd is not available, so start `sweetbgd`
+from your compositor's startup config.
+
 ## Start the daemon
 
 Pick one.
