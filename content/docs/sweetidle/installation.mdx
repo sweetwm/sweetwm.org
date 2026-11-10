@@ -4,22 +4,19 @@ description: Install and start the sweetidle idle daemon
 icon: Download
 ---
 
-sweetidle is one binary, `sweetidle`. With no command it runs the daemon. With
-a command like `status` it talks to the running daemon.
-
-It needs a compositor with `ext-idle-notify-v1`, which Sweets has.
+sweetidle is one binary. With no command it runs the daemon. With a command
+like `status` it talks to the running daemon. On FreeBSD, see
+[FreeBSD](/docs/sweetidle/freebsd).
 
 ## Arch Linux
 
 ```bash
-yay -S sweetidle-bin
+yay -S sweetidle-bin   # or sweetidle-git
 ```
-
-Use `sweetidle-git` for the development branch.
 
 ## NixOS
 
-Add the flake to your inputs and import the module:
+Add the flake and import the module:
 
 ```nix
 {
@@ -43,7 +40,7 @@ Add the flake to your inputs and import the module:
 }
 ```
 
-Then enable the service:
+Enable the service:
 
 ```nix
 services.sweetidle = {
@@ -66,21 +63,15 @@ services.sweetidle = {
 | --- | --- | --- |
 | `enable` | `false` | Install sweetidle and start it with `graphical-session.target` |
 | `package` | from the flake | The sweetidle package |
-| `settings` | `{}` | Config written as TOML to `/etc/sweetidle/config.toml` |
+| `settings` | `{}` | [Config](/docs/sweetidle/configuration) written to `/etc/sweetidle/config.toml`, checked at build time |
 
-`settings` uses the same keys as the [config file](/docs/sweetidle/configuration).
-It is checked at build time, so a bad config fails the rebuild.
-
-When `settings` is set, `~/.config/sweetidle/config.toml` is ignored. Leave it
-empty to manage that file yourself.
-
-After a rebuild, apply new settings with
-`systemctl --user reload sweetidle.service`. A new version needs a `restart`.
+Leave `settings` empty to use `~/.config/sweetidle/config.toml`. After a
+rebuild, run `systemctl --user reload sweetidle.service`. A new version needs a
+`restart`.
 
 ## Build from source
 
-Needs a stable Rust toolchain. No Wayland or systemd development libraries are
-needed.
+Needs a stable Rust toolchain.
 
 ```bash
 git clone https://github.com/naurissteins/sweetidle.git
@@ -94,8 +85,7 @@ systemctl --user daemon-reload
 
 ## Add a config
 
-The config file is required. Without it, sweetidle exits. Start from the
-example:
+The config file is required.
 
 ```bash
 mkdir -p ~/.config/sweetidle
@@ -104,39 +94,26 @@ curl -o ~/.config/sweetidle/config.toml \
 sweetidle --check-config
 ```
 
-The example locks with [Veila](https://github.com/naurissteins/Veila) and turns displays
-off with `sweets msg`. Edit the commands to match your setup.
+The example uses [Veila](https://github.com/naurissteins/Veila) and
+`sweets msg`. Change the commands to match your setup.
 
 ## Start the daemon
 
-Use the systemd user service:
-
 ```bash
 systemctl --user enable --now sweetidle.service
-```
-
-It starts with `graphical-session.target`, which Sweets activates.
-
-<Callout type="warn">
-  Don't also start sweetidle from your Sweets config. Only one daemon can run
-  at a time. A second one exits with `another sweetidle instance is listening`.
-</Callout>
-
-Read the logs:
-
-```bash
 journalctl --user -u sweetidle.service -f
 ```
 
-If the compositor crashes, sweetidle exits with an error. systemd restarts it
-once the next compositor is up.
+The service starts with `graphical-session.target`, which Sweets activates.
+
+<Callout type="warn">
+  Don't also start sweetidle from your Sweets config. Only one daemon can run.
+</Callout>
 
 ## Other compositors
 
-sweetidle also runs on Sway, Hyprland, niri, labwc, mangowc, and river.
-
-niri starts `graphical-session.target`, so the service works there. On the
-others, start sweetidle from the compositor config instead:
+sweetidle also runs on Sway, Hyprland, niri, labwc, mangowc, and river. niri
+starts `graphical-session.target`. On the others, autostart it:
 
 | Compositor | Autostart |
 | --- | --- |
@@ -145,7 +122,7 @@ others, start sweetidle from the compositor config instead:
 | mangowc | `exec_once=sweetidle` |
 | labwc | `sweetidle &` in `~/.config/labwc/autostart` |
 
-Use your compositor's command to turn displays off and on:
+Display power commands:
 
 | Compositor | Off | On |
 | --- | --- | --- |

@@ -4,37 +4,21 @@ description: Control sweetidle from the terminal and scripts
 icon: Terminal
 ---
 
-`sweetidle` with a command talks to the running daemon and exits.
+`sweetidle <command>` talks to the running daemon and exits.
 
-```bash
-sweetidle status    # show daemon state
-sweetidle pause     # stop idle timers
-sweetidle resume    # start timers again
-sweetidle reload    # reload the config
-```
-
-## Status
-
-```bash
-sweetidle status
-sweetidle status --json
-```
-
-Shows whether the daemon is paused, each listener, the idle hint, and active
-inhibitors. `--json` prints one object for scripts and bars:
+| Command | Does |
+| --- | --- |
+| `status` | Show pause state, listeners, idle hint, and inhibitors |
+| `status --json` | Same as one JSON object |
+| `pause` | Stop idle timers and clear the idle hint |
+| `resume` | Restart idle timers from zero |
+| `reload` | Queue a config reload |
 
 ```bash
 sweetidle status --json | jq -r .paused
 ```
 
-## Pause and resume
-
-`pause` stops all idle timers and clears the idle hint. Use it to keep the
-screen on for a while.
-
-`resume` restarts the timers from zero.
-
-Pause does not stop running commands. Sleep and lock hooks still run.
+`pause` doesn't stop running commands or sleep and lock hooks.
 
 ## Reload
 
@@ -44,23 +28,15 @@ sweetidle reload
 systemctl --user reload sweetidle.service
 ```
 
-`reload` queues the reload. Check the logs for the result.
+Check the logs for the result.
 
 - An invalid config keeps the old one active.
-- Running commands keep running.
-- Changing a listener that already timed out rejects the reload. Retry after
-  you are active again.
-- D-Bus or logind changes need a restart.
+- Changing a listener that already timed out rejects the reload. Retry once
+  you're active again.
+- D-Bus or logind changes need a restart. So does adding the first or removing
+  the last sleep hook on FreeBSD.
 
-## Reference
-
-| Command | Does |
-| --- | --- |
-| `status` | Show daemon, listener, idle hint, and inhibitor state |
-| `status --json` | Same as JSON |
-| `pause` | Stop idle timers and clear the idle hint |
-| `resume` | Restart idle timers from zero |
-| `reload` | Queue a config reload |
+## Options
 
 | Option | Does |
 | --- | --- |
@@ -86,4 +62,4 @@ Exit codes: `0` success, `2` any error.
 | `~/.config/sweetidle/config.toml` | Config file |
 | `$XDG_RUNTIME_DIR/sweetidle.sock` | Control socket |
 
-The full reference is in the man page: `sweetidle(1)`.
+Full reference: `man sweetidle`.
