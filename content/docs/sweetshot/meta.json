@@ -3,5 +3,5 @@
   "description": "screenshot tool",
   "icon": "MdOutlineScreenshotMonitor",
   "root": true,
-  "pages": ["index", "installation", "usage"]
+  "pages": ["index", "installation", "freebsd", "usage"]
 }
