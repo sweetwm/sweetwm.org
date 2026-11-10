@@ -12,7 +12,7 @@ Sweetbg is a small Wayland wallpaper daemon. It has two binaries:
 | `sweetbg` | The client. Sends commands to the daemon |
 
 Supports JPEG, PNG, and WebP. Needs a compositor with `zwlr_layer_shell_v1`,
-which Sweets has.
+which Sweets has. On FreeBSD, see [FreeBSD](/docs/sweetbg/freebsd).
 
 ## Arch Linux
 
@@ -62,18 +62,6 @@ meson setup build --buildtype=release
 ninja -C build
 sudo ninja -C build install
 ```
-
-## FreeBSD
-
-Install the build dependencies:
-
-```bash
-sudo pkg install meson ninja pkgconf wayland wayland-protocols png jpeg-turbo webp scdoc
-```
-
-Then build with the commands in [Build from source](#build-from-source). The
-systemd service is skipped when systemd is not available, so start `sweetbgd`
-from your compositor's startup config.
 
 ## Start the daemon
 
