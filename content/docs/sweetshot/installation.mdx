@@ -4,6 +4,8 @@ description: Install sweetshot and bind it to keys
 icon: Download
 ---
 
+On FreeBSD, see [FreeBSD](/docs/sweetshot/freebsd).
+
 ## Arch Linux
 
 ```bash
@@ -39,15 +41,6 @@ Add the flake to your inputs and its overlay to nixpkgs:
 ```
 
 Then add `pkgs.sweetshot` to your packages.
-
-## FreeBSD
-
-Install the build tools, then [build from source](#build-from-source). zlib
-and the compiler are in base.
-
-```bash
-pkg install meson ninja pkgconf wayland wayland-protocols
-```
 
 ## Build from source
 
@@ -104,8 +97,3 @@ sweets.permission({
     mode = "allow",
 })
 ```
-
-<Callout type="warn">
-  On FreeBSD, Sweets refuses `program` rules, so sweetshot cannot capture with
-  `enforce = true` there.
-</Callout>

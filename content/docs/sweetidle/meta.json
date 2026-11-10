@@ -3,5 +3,5 @@
   "description": "idle daemon",
   "icon": "MdOutlineBedtime",
   "root": true,
-  "pages": ["index", "installation", "configuration", "commands"]
+  "pages": ["index", "installation", "freebsd", "configuration", "commands"]
 }

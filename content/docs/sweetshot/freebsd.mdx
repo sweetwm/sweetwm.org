@@ -1,0 +1,28 @@
+---
+title: FreeBSD
+description: Build sweetshot on FreeBSD
+icon: Freebsd
+---
+
+Install the build tools. zlib and the compiler are in base.
+
+```sh
+sudo pkg install meson ninja pkgconf wayland wayland-protocols
+```
+
+Build and install:
+
+```sh
+git clone https://github.com/SweetWM/sweetshot.git
+cd sweetshot
+meson setup build --buildtype=release
+meson compile -C build
+sudo meson install -C build
+```
+
+Then [bind keys](/docs/sweetshot/installation#bind-keys).
+
+<Callout type="warn">
+  Sweets refuses `program` permission rules on FreeBSD, so sweetshot cannot
+  capture with [`enforce = true`](/docs/sweetshot/installation#permissions).
+</Callout>
