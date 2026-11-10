@@ -22,6 +22,7 @@ sweets.general({
 | <Field name="mod_key">Sweets shortcuts are written with `MOD`, like `MOD+Return`. This picks the real key `MOD` stands for. `"SUPER"` is the key with the Windows or logo symbol; use `"ALT"` if you prefer Alt. [More](#mod_key)</Field> | `"SUPER"` | What `MOD` means in bindings: `"SUPER"` or `"ALT"` |
 | <Field name="mod_key_nested">You can run Sweets as a window inside another desktop. That desktop may catch Super shortcuts before Sweets sees them. Set this to `"ALT"` to use Alt for `MOD` only in that window. When unset, `mod_key` is used everywhere. [More](#mod_key)</Field> | unset | `MOD` when Sweets runs inside another desktop |
 | <Field name="background">Sweets paints the desktop behind your windows itself, so you don't need a wallpaper to have a nice background. Pick a solid color, a four-corner gradient, a radial glow, or soft colour blobs over a base. Each monitor can have its own. A wallpaper app, if you run one, covers it. [See examples](#backgrounds)</Field> | `"#06080A"` | [Solid, gradient, radial or layered background](#backgrounds) |
+| `background_artwork` | Sweets logo | [Centered SVG artwork](#background-artwork), or `false` to hide it |
 | <Field name="icon_theme">Sweets shows app icons in the window switcher and on tabs. Some apps send their own icon. For the rest, Sweets looks one up in this icon theme. The default, `"hicolor"`, is the basic theme most apps install icons into. Set an installed theme like `"Papirus"` to change the look, or `false` to show only icons apps send themselves. [More](#application-icons)</Field> | `"hicolor"` | Theme for switcher and tab icons; `false` disables fallback |
 | <Field name="workspace_mode">Workspaces are numbered screens you switch between to keep windows organised. This only matters with more than one monitor. With `"shared"`, all monitors use one set: each workspace is on one monitor at a time, and picking one shown on another monitor moves focus there by default. With `"per_monitor"`, every monitor has its own workspaces 1–10. [More](#workspace_mode)</Field> | `"shared"` | `"shared"` or `"per_monitor"` workspaces |
 | <Field name="workspace_count">How many workspaces you get, up to 10. Shortcuts for workspaces above this number do nothing. If you lower it and save, windows on removed workspaces move to the last one that's left. [More](#workspace_mode)</Field> | `10` | Number of workspaces, `1`–`10` |
@@ -126,6 +127,36 @@ sweets.monitor("DP-1", {
     background = { mode = "radial", center = "#373057", edge = "#1F1B2E" },
 })
 ```
+
+## Background artwork
+
+A small Sweets logo appears in the center of each monitor. Wallpaper apps cover
+it wherever their background is opaque.
+
+Use your own SVG:
+
+```lua
+sweets.general({
+    background_artwork = {
+        source = "~/.config/sweets/mark.svg",
+        width = 220,
+        opacity = 25,
+    },
+})
+```
+
+| Field | Default | Effect |
+| --- | --- | --- |
+| `source` | `"builtin:sweets"` | Built-in logo or a local `.svg` file |
+| `width` | `220` | Width in logical pixels, `8`–`1024`; keeps proportions and shrinks to fit |
+| `opacity` | `25` | Opacity from `0`–`100` percent |
+
+Hide the artwork with `sweets.general({ background_artwork = false })`.
+An empty table restores the default logo, size and opacity.
+
+Relative paths start beside your `sweets.lua`. Saving your SVG updates the
+artwork too. Invalid changes keep your last working configuration.
+SVG text must be converted to paths, embedded images are unsupported.
 
 ## `mod_key`
 
