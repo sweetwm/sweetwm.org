@@ -1,0 +1,29 @@
+---
+title: FreeBSD
+description: Run Sweetbg on FreeBSD
+icon: Freebsd
+---
+
+Install the build dependencies:
+
+```sh
+sudo pkg install meson ninja pkgconf wayland wayland-protocols png jpeg-turbo webp scdoc
+```
+
+Build and install:
+
+```sh
+git clone https://github.com/sweetwm/sweetbg.git
+cd sweetbg
+meson setup build --buildtype=release
+ninja -C build
+sudo ninja -C build install
+```
+
+The systemd service is skipped. Start the daemon from your Sweets config:
+
+```lua
+sweets.exec_once({ "sweetbgd" })
+```
+
+Then [set a wallpaper](/docs/sweetbg/installation#start-the-daemon).
