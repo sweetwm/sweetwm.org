@@ -47,6 +47,7 @@ Add `--json` for compact output with the full response.
 | `xwayland` | XWayland status |
 | `frames`, `frame OUTPUT` | Frame timing per monitor |
 | `version` | Compositor and IPC version |
+| `system-info` | OS, exact build, graphics and display information for bug reports |
 
 ```json
 {
@@ -60,6 +61,25 @@ Add `--json` for compact output with the full response.
 ```
 
 In `per_monitor` mode, name the monitor: `sweets msg workspace 2 DP-1`.
+
+### System information for a bug report
+
+```sh
+sweets msg system-info
+sweets msg --json system-info
+```
+
+The report omits monitor serial numbers, configuration paths and contents, window
+titles, usernames, hostnames, environment dumps, and logs. Hardware make/model and
+software versions are included. Long strings and unusually large collections are
+bounded, collection truncation is indicated in the report.
+
+If Sweets cannot start, collect a local report instead:
+
+```sh
+sweets --system-info
+sweets --system-info --json
+```
 
 ### Pick a window
 
@@ -328,13 +348,26 @@ sweets msg reset-binding-mode
 sweets msg quit
 ```
 
+`output-power` turns one monitor on or off without moving its windows.
+Use `'*'` for all enabled monitors, including those already turned off:
+
+```bash
+sweets msg output-power '*' off
+sweets msg output-power '*' on
+```
+
+Quote `'*'` to keep the shell from expanding it. These commands work while locked.
+Monitors disabled in your config stay disabled.
+If one monitor fails, Sweets still tries the others and reports an error.
+Successful changes remain applied.
+
 `set-binding-mode` enters a mode from your config. Names match exactly.
 Use `default` or `reset-binding-mode` to return to normal bindings.
 Mode changes are refused while the screen is locked.
 
 `quit` starts shutdown immediately, with no confirmation.
 Sweets releases window and graphics resources before ending the session.
-While the screen is locked, only `quit` works.
+While the screen is locked, `output-power` and `quit` remain available.
 
 ## Events
 
@@ -401,16 +434,16 @@ Keep the write side open while waiting, the newline completes the request.
 Subscriptions keep the same connection open for events.
 
 ```json
-{"version":79,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":79,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":79,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
-{"version":79,"id":9,"request":"pointer"}
+{"version":81,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":81,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":81,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
+{"version":81,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":79,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":81,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
