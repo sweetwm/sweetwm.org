@@ -4,14 +4,8 @@ description: The sweetidle config file
 icon: Cog
 ---
 
-sweetidle reads one TOML file:
-
-```text
-~/.config/sweetidle/config.toml
-```
-
-Use another file with `--config <path>`. The file is required, UTF-8, and at
-most 1 MiB.
+sweetidle reads `~/.config/sweetidle/config.toml`, or another file with
+`--config <path>`. The file is required.
 
 ```toml
 [general]
@@ -30,14 +24,13 @@ on_timeout = "sweets msg output-power '*' off"
 on_resume = "sweets msg output-power '*' on"
 ```
 
-Check it before use:
+Check it, then apply it with [`sweetidle reload`](/docs/sweetidle/commands#reload):
 
 ```bash
 sweetidle --check-config
 ```
 
-Run `sweetidle reload` after editing. See [reload](/docs/sweetidle/commands#reload)
-for the details.
+Unknown keys, bad timeouts, and empty commands are errors.
 
 ## Examples
 
@@ -47,10 +40,8 @@ for the details.
 [[listener]]
 timeout = 300
 on_timeout = "veila lock --wait-ready"
-ignore_inhibit = true
+ignore_inhibit = true # lock even while a video plays
 ```
-
-`ignore_inhibit = true` locks even while a video plays.
 
 ### Turn off displays after 10 minutes
 
@@ -61,8 +52,6 @@ on_timeout = "sweets msg output-power '*' off"
 on_resume = "sweets msg output-power '*' on"
 ```
 
-This listener respects inhibitors, so displays stay on during video playback.
-
 ### Lock before suspend
 
 ```toml
@@ -72,22 +61,16 @@ after_resume_command = "sweets msg output-power '*' on"
 wait_before_sleep = true
 ```
 
-`wait_before_sleep` holds suspend until the command exits, up to logind's
-`InhibitDelayMaxSec`. Use a locker that returns only after the screen is
-locked.
+Use a locker that returns only after the screen is locked. On FreeBSD this needs
+the [rc hook](/docs/sweetidle/freebsd#sleep-hooks).
 
 ### Handle `loginctl lock-session`
+
+Linux only.
 
 ```toml
 [general]
 lock_command = "veila lock --wait-ready"
-```
-
-### Report idle to logind
-
-```toml
-[idle_hint]
-timeout = 300
 ```
 
 ## `[general]`
@@ -96,61 +79,48 @@ All keys are optional.
 
 | Key | Default | Description |
 | --- | --- | --- |
-| `lock_command` | unset | Run on a logind lock request |
-| `unlock_command` | unset | Run on a logind unlock request |
+| `lock_command` | unset | Run on a logind lock request. Linux only |
+| `unlock_command` | unset | Run on a logind unlock request. Linux only |
 | `before_sleep_command` | unset | Run before suspend |
 | `after_resume_command` | unset | Run after resume |
-| `wait_before_sleep` | `true` | Wait for the before-sleep command |
+| `wait_before_sleep` | `true` | Hold suspend until the before-sleep command exits (logind max delay on Linux, 4 s on FreeBSD) |
 | `ignore_dbus_inhibit` | `false` | Ignore ScreenSaver D-Bus inhibitors |
-| `ignore_systemd_inhibit` | `false` | Ignore systemd-logind idle inhibitors |
+| `ignore_systemd_inhibit` | `false` | Ignore systemd-logind inhibitors. No effect on FreeBSD |
 
 Only set `unlock_command` if your locker has a safe unlock command.
 
 ## `[[listener]]`
 
-Add one table per timeout. Listeners run independently.
+One table per timeout.
 
 | Key | Default | Description |
 | --- | --- | --- |
-| `timeout` | required | Idle time in seconds, 1 to 4294967 |
+| `timeout` | required | Idle seconds, 1 to 4294967 |
 | `on_timeout` | unset | Run when the timeout expires |
-| `on_resume` | unset | Run when activity returns after this timeout |
-| `ignore_inhibit` | `false` | Run despite all idle inhibitors |
-
-`on_resume` only runs if `on_timeout` fired first.
+| `on_resume` | unset | Run on activity, only if `on_timeout` fired |
+| `ignore_inhibit` | `false` | Run despite all inhibitors. Needs `ext_idle_notifier_v1` v2 |
 
 ## `[idle_hint]`
 
+Linux only.
+
 | Key | Default | Description |
 | --- | --- | --- |
-| `timeout` | required | Seconds before the session is reported idle to logind |
-
-The idle hint always respects inhibitors.
+| `timeout` | required | Idle seconds before the session is reported idle to logind |
 
 ## Commands
 
-- Commands run through `sh -c` in their own process group.
-- Stopping sweetidle leaves running commands alive.
-- stdout is discarded. stderr goes to the journal under the systemd service.
-- Commands use sweetidle's `PATH`.
+Commands run through `sh -c` with sweetidle's `PATH`. stdout is discarded,
+stderr goes to sweetidle's log. Stopping sweetidle leaves running commands
+alive.
 
-## Idle inhibitors
-
-sweetidle respects three kinds of inhibitors by default:
+## Inhibitors
 
 | Source | Example | Opt out |
 | --- | --- | --- |
 | Compositor | A Sweets [`idle_inhibit`](/docs/configuration/window-rules#keeping-the-screen-awake) rule | `ignore_inhibit` per listener |
 | D-Bus | A browser playing video | `ignore_dbus_inhibit = true` |
-| systemd | `systemd-inhibit --what=idle` | `ignore_systemd_inhibit = true` |
-
-`ignore_inhibit = true` makes one listener ignore all three. It needs
-`ext_idle_notifier_v1` version 2 from the compositor.
+| systemd (Linux) | `systemd-inhibit --what=idle` | `ignore_systemd_inhibit = true` |
 
 `sweetidle status` lists D-Bus and systemd inhibitors. Compositor inhibitors
 are not visible to clients.
-
-<Callout type="warn">
-  Unknown keys, bad timeouts, and empty commands are errors. `--check-config`
-  reports them before anything runs.
-</Callout>
