@@ -61,6 +61,8 @@ sweets.recent_windows({
   previews = false,
   open_delay = 150,
   font = "Sans 11",
+  corner_radius = 12,
+  selection_corner_radius = 8,
 })
 ```
 
@@ -77,6 +79,8 @@ sweets.recent_windows({
 | `text` | `"#E6E9F0"` | Title color |
 | `secondary` | `"#989FB0"` | App name color |
 | `selection` | `"#4C7DFF"` | Highlight color |
+| `corner_radius` | `0` | Outer panel radius, `0`–`64` logical pixels; `0` keeps square corners |
+| `selection_corner_radius` | `0` | Highlight radius, `0`–`64` logical pixels; `0` keeps square corners |
 
 Windows that you only pass through briefly don't move up the list, thanks to
 `debounce`. Set it to `0` to count every focus.
