@@ -36,6 +36,7 @@ Add `--json` for compact output with the full response.
 | `input-activity` | Last published physical device in an active identification session |
 | `layers` | Panels, launchers, and other layer surfaces |
 | `special-workspace` | Special workspaces and their windows |
+| `scratchpads`, `scratchpad NAME` | Named tools: active/retired state, startup, family IDs, shown host and visibility intent |
 | `keyboard` | Keyboard layouts and the active one |
 | `pointer` | Pointer position |
 | `status` | Selected monitor, Overview, lock, gaming mode, binding mode, shortcut inhibition |
@@ -61,6 +62,11 @@ Add `--json` for compact output with the full response.
 ```
 
 In `per_monitor` mode, name the monitor: `sweets msg workspace 2 DP-1`.
+
+### Named Scratchpads
+
+Scratchpad queries, actions and events are covered in
+[Scratchpads](/docs/configuration/scratchpads#ipc).
 
 ### System information for a bug report
 
@@ -299,8 +305,9 @@ sweets msg set-window-fullscreen 42 on
 ```
 
 `focus-window` works like clicking a taskbar entry: it restores the window and
-switches to its workspace. If a scratchpad shows one window family, targeting a
-hidden member selects that family.
+switches to its workspace. It also reveals hidden named tools and their dialogs.
+In a special workspace showing one family, selecting a hidden member selects
+that family.
 
 `set-window-pinned 42 on` keeps a floating window on screen across workspace
 switches. Use `off` to unpin it. The window stays on its current workspace.
@@ -383,6 +390,7 @@ sweets msg subscribe all
 | `focus` | Focus changes |
 | `window` | A window opens, closes, or moves |
 | `window_metadata` | A title or icon changes |
+| `scratchpad` | Named tool inspection changes, including pending startup and retired definitions |
 | `layer` | A panel or launcher appears, disappears, or changes |
 | `workspace` | Workspaces change |
 | `output` | Monitors change |
@@ -428,22 +436,25 @@ If Sweets returns `too_old`, query the full state again.
 
 ## Wire protocol
 
+Protocol 83 adds named Scratchpad queries, four actions and invalidation. Frames
+from earlier versions are refused; inspect `sweets msg version` for capabilities.
+
 To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
 one newline-terminated JSON request per connection, then read its response.
 Keep the write side open while waiting, the newline completes the request.
 Subscriptions keep the same connection open for events.
 
 ```json
-{"version":81,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":81,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":81,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
-{"version":81,"id":9,"request":"pointer"}
+{"version":83,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":83,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":83,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
+{"version":83,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":81,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":83,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
@@ -467,3 +478,6 @@ Errors are `invalid_frame`, `invalid_request`, `unsupported_version`,
 `sweets msg frame OUTPUT` shows whether the render deadline is active.
 Compare `render_deadline_misses` before and after normal use to check a budget.
 See [Monitor render deadline](/docs/configuration/monitors#render-deadline) for tuning.
+
+Named scratchpad windows report their workspace as `{ "scratchpad": "terminal" }`.
+Special workspace collections continue to use `{ "special": "name" }`.
