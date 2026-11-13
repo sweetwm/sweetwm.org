@@ -17,7 +17,7 @@ dead keys, and Compose work as usual.
 
 | Input | Action |
 | --- | --- |
-| `Enter` | Unlock. On an empty field, starts fingerprint or security key |
+| `Enter` | Unlock. On an empty field, starts fingerprint or security key, except while `Wrong password` shows |
 | `Backspace` | Delete a character |
 | `Esc`, `Ctrl+U` | Clear the field |
 | `Esc` after 10 s of checking | Cancel the attempt |
@@ -34,13 +34,16 @@ A wrong password shows `Wrong password` for 1.5 s. PAM messages and
 | `--config <path>` | Use another config file |
 | `--no-config` | Ignore the config file |
 | `--set <key>=<value>` | Set any [config key](/docs/sweetlock/configuration#flags) |
-| `--check` | Report config, PAM, and image problems, then exit |
+| `--check` | Report config, PAM, and image problems (and the layout list with `input.layout = "corner"`), then exit |
 | `--preview <file>` | Draw the lock screen to a PNG instead of locking |
-| `--size <W>x<H>` | Output size for `--preview`. Default `1920x1080` |
-| `--scale <s>` | Output scale for `--preview`. Default `1` |
+| `--size <W>x<H>` | Output size for `--preview`, each side up to 8192. Default `1920x1080` |
+| `--scale <s>` | Output scale for `--preview`, above 0 and up to 8. Default `1` |
 | `--preview-state <state>` | Field state for `--preview`, like `typing` or `failed` |
 | `-h`, `--help` | Show usage |
 | `-V`, `--version` | Show the version |
+
+A bad or unknown flag is logged and ignored. It never stops the screen from
+locking.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -95,6 +98,6 @@ Levels: `error`, `warn`, `info` (default), `debug`.
 
 | Path | Purpose |
 | --- | --- |
-| `~/.config/sweetlock/config.toml` | Config file |
-| `~/.cache/sweetlock/` | Background and avatar cache |
+| `$XDG_CONFIG_HOME/sweetlock/config.toml` | Config file (`~/.config` when unset) |
+| `$XDG_CACHE_HOME/sweetlock/` | Background and avatar cache (`~/.cache` when unset) |
 | `/etc/pam.d/sweetlock` | PAM service |
