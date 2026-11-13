@@ -4,8 +4,10 @@ description: The sweetlock config file
 icon: Cog
 ---
 
-sweetlock reads `~/.config/sweetlock/config.toml`, or another file with
-`--config <path>`. The file is optional. Without it, the defaults apply.
+sweetlock reads `$XDG_CONFIG_HOME/sweetlock/config.toml`
+(`~/.config/sweetlock/config.toml` when it is unset), or another file with
+`--config <path>`. `--no-config` skips it. The file is optional. Without it,
+the defaults apply.
 
 ```toml
 [background]
@@ -69,6 +71,13 @@ size = 45
 Up to three blobs. Their alpha is their strength. A blob list in your config
 replaces the default two, and `blob = []` removes them.
 
+| Blob key | Default | Description |
+| --- | --- | --- |
+| `color` | `"#ffffff2e"` | Color. Alpha is the strength |
+| `x` | `50` | Center, 0 to 100 percent of the width |
+| `y` | `50` | Center, 0 to 100 percent of the height |
+| `size` | `36` | Radius, 1 to 100 percent of the output |
+
 ### Clock only
 
 ```toml
@@ -102,8 +111,8 @@ Other outputs show only the background.
 | `gradient.bottom_right` | `"#2b2342"` | Corner color |
 | `radial.center` | `"#373057"` | Center color |
 | `radial.edge` | `"#1f1b2e"` | Edge color |
-| `radial.center_x` | `50` | Center, percent of the width |
-| `radial.center_y` | `50` | Center, percent of the height |
+| `radial.center_x` | `50` | Center, 0 to 100 percent of the width |
+| `radial.center_y` | `50` | Center, 0 to 100 percent of the height |
 | `radial.radius` | `80` | 1 to 200, percent of the distance to the farthest corner |
 | `layered.base` | `"radial"` | `solid`, `gradient`, or `radial` |
 | `layered.blob` | two blobs | Up to three tables with `color`, `x`, `y`, `size` |
@@ -116,7 +125,7 @@ Colors are `#rrggbb` or `#rrggbbaa`. Backgrounds are opaque, so alpha is ignored
 except for blobs.
 
 Anything but `solid` is drawn once per output size and cached in
-`~/.cache/sweetlock`. A missing or broken image keeps `color`.
+`$XDG_CACHE_HOME/sweetlock` (`~/.cache/sweetlock`). A missing or broken image keeps `color`.
 
 ## `[clock]` and `[date]`
 
@@ -143,7 +152,7 @@ Anything but `solid` is drawn once per output size and cached in
 | `placeholder` | `"Password"` | Text in the empty field |
 | `reveal_toggle` | `true` | Show the eye that reveals the typed text |
 | `layout` | `"status"` | `status` shows the keyboard layout under the field, `corner` in a badge at the top right |
-| `hide_after` | `0` | Seconds without input before the avatar, name, and field hide. `0` never |
+| `hide_after` | `0` | Seconds without input before the avatar, name, and field hide, up to 3600. `0` never |
 
 The layout shows only when your keymap has more than one.
 
@@ -172,10 +181,10 @@ they're off.
 | `font` | `"sans-serif"` | Fontconfig family, or a comma-separated list |
 | `clock_font` | `""` | Font for the clock and date. Empty uses `font` |
 | `clock_weight` | `700` | Clock weight, 100 to 1000. The date is 100 lighter |
-| `foreground` | `"#e8e6f0"` | Username, avatar outline, field text |
-| `muted` | `"#a9a4bd"` | Clock, date, eye, `Checking…` |
-| `field` | `"#ffffff1a"` | Password field and avatar circle |
-| `error` | `"#e06c75"` | Wrong password |
+| `foreground` | `"#e8e6f0"` | Username, avatar outline, field text, `Caps Lock is on`, layout badge text |
+| `muted` | `"#a9a4bd"` | Clock, date, eye, `Checking…`, PAM messages, layout name |
+| `field` | `"#ffffff1a"` | Password field, avatar circle, layout badge |
+| `error` | `"#e06c75"` | Wrong password, PAM errors, `config ignored: ...` |
 
 ## Flags
 
