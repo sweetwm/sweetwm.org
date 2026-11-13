@@ -24,6 +24,26 @@ sudo meson install -C build
 Use `--prefix=/usr`. It installs the PAM service to `/etc/pam.d/sweetlock`. The
 default `/usr/local` prefix puts it where PAM never looks.
 
+## NixOS
+
+The repository is a flake. Add it as an input and use its overlay:
+
+```nix
+inputs.sweetlock = {
+  url = "github:naurissteins/sweetlock";
+  inputs.nixpkgs.follows = "nixpkgs";
+};
+```
+
+```nix
+nixpkgs.overlays = [ inputs.sweetlock.overlays.default ];
+environment.systemPackages = [ pkgs.sweetlock ];
+security.pam.services.sweetlock = {};
+```
+
+`nix run github:naurissteins/sweetlock -- --version` tries it without
+installing. The flake has no NixOS module, so the PAM line is yours to add.
+
 ## PAM
 
 sweetlock authenticates with the `sweetlock` PAM service. The installed file
