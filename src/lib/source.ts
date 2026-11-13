@@ -5,6 +5,7 @@ import { icons } from "lucide-react";
 import type { IconType } from "react-icons";
 import {
   MdOutlineBedtime,
+  MdOutlineLock,
   MdOutlinePhotoSizeSelectActual,
   MdOutlineScreenshotMonitor,
 } from "react-icons/md";
@@ -35,6 +36,7 @@ const reactIcons: Record<string, IconType> = {
   SiUbuntu: SiUbuntu,
   SiVoidlinux: SiVoidlinux,
   MdOutlineBedtime,
+  MdOutlineLock,
   MdOutlinePhotoSizeSelectActual,
   MdOutlineScreenshotMonitor,
   LuLayoutGrid,
@@ -45,6 +47,7 @@ const iconClassNames: Record<string, string> = {
   LuLayoutGrid: "text-violet-600 dark:text-brand-purple",
   MdOutlinePhotoSizeSelectActual: "text-sky-500 dark:text-sky-300",
   MdOutlineBedtime: "text-amber-500 dark:text-amber-300",
+  MdOutlineLock: "text-rose-500 dark:text-rose-300",
   MdOutlineScreenshotMonitor: "text-emerald-500 dark:text-emerald-300",
 };
 

@@ -1,0 +1,99 @@
+---
+title: Installation
+description: Build sweetlock, set up PAM, and bind it to a key
+icon: Download
+---
+
+## Build from source
+
+Requirements:
+
+- Meson, Ninja, and a C17 compiler
+- `wayland-client`, `wayland-protocols` 1.32+, `wayland-scanner`
+- `xkbcommon`, `pam`, `cairo` 1.18+, `pango`
+- `libjpeg-turbo`. Plain IJG libjpeg is refused
+
+```bash
+git clone https://github.com/naurissteins/sweetlock.git
+cd sweetlock
+meson setup build -Dbuildtype=release --prefix=/usr
+meson compile -C build
+sudo meson install -C build
+```
+
+Use `--prefix=/usr`. It installs the PAM service to `/etc/pam.d/sweetlock`. The
+default `/usr/local` prefix puts it where PAM never looks.
+
+## PAM
+
+sweetlock authenticates with the `sweetlock` PAM service. The installed file
+includes your system's `login` stack:
+
+```
+auth include login
+```
+
+On NixOS, add the service to your system config instead:
+
+```nix
+security.pam.services.sweetlock = {};
+```
+
+Check it before your first real lock:
+
+```bash
+sweetlock --check
+```
+
+<Callout type="warn">
+  Without the `sweetlock` service, PAM refuses every password. The screen locks
+  and only [`SIGUSR1`](/docs/sweetlock/usage#recovery) unlocks it.
+</Callout>
+
+### Fingerprint and security keys
+
+sweetlock runs whatever your PAM stack has and shows each module's message
+under the field.
+
+- **Fingerprint** (`pam_fprintd`): press `Enter` on the empty field, then touch
+  the reader.
+- **Security key** (`pam_u2f`): press `Enter`, then touch the key.
+- **Lockout** (`pam_faillock`): the lockout message shows under the field.
+
+With `pam_fprintd` ahead of `pam_unix`, a typed password waits until the reader
+gives up (up to 30 s). To skip that, give `/etc/pam.d/sweetlock` a stack without
+`pam_fprintd`.
+
+## Bind keys
+
+Add a binding to your Sweets config:
+
+```lua
+sweets.bind("MOD+Shift+L", "spawn", { "sweetlock" })
+```
+
+Restart the locker if it crashes:
+
+```lua
+sweets.general({ lock_restart = { "sweetlock" } })
+```
+
+See [Session lock](/docs/session-lock#if-the-locker-crashes).
+
+## Lock on idle
+
+Sweets has no idle timer. Use [sweetidle](/docs/sweetidle) to run the locker:
+
+```toml
+[general]
+lock_command = "sweetlock -f"
+before_sleep_command = "sweetlock -f"
+after_resume_command = "sweets msg output-power '*' on"
+
+[[listener]]
+timeout = 300
+on_timeout = "sweetlock -f"
+```
+
+`-f` returns once the screen is locked, so the system sleeps already locked.
+If the session is already locked, a second sweetlock exits and the lock stays.

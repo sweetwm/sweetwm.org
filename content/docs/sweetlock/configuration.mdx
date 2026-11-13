@@ -1,0 +1,200 @@
+---
+title: Configuration
+description: The sweetlock config file
+icon: Cog
+---
+
+sweetlock reads `~/.config/sweetlock/config.toml`, or another file with
+`--config <path>`. The file is optional. Without it, the defaults apply.
+
+```toml
+[background]
+mode = "image"
+
+[background.image]
+path = "~/Pictures/wallpaper.jpg"
+dim = 20
+blur = 12
+
+[clock]
+format = "%H:%M"
+
+[screen_off]
+timeout = 60
+```
+
+The [example config](https://github.com/naurissteins/sweetlock/blob/main/config/sweetlock.toml)
+lists every key at its default.
+
+Check it, and draw the lock screen to a PNG to see how it looks:
+
+```bash
+sweetlock --check
+sweetlock --preview lock.png
+```
+
+A bad config is ignored as a whole. The lock still works with the defaults and
+shows `config ignored: ...` under the field.
+
+## Examples
+
+### Wallpaper
+
+```toml
+[background]
+mode = "image"
+
+[background.image]
+path = "~/Pictures/wallpaper.png"
+fit = "fill"
+blur = 20
+```
+
+### Soft blobs
+
+```toml
+[background]
+mode = "layered"
+
+[background.layered]
+base = "radial"
+
+[[background.layered.blob]]
+color = "#6a5a9e59"
+x = 30
+y = 35
+size = 45
+```
+
+Up to three blobs. Their alpha is their strength. A blob list in your config
+replaces the default two, and `blob = []` removes them.
+
+### Clock only
+
+```toml
+[avatar]
+enabled = false
+
+[username]
+enabled = false
+```
+
+With both off, the clock and date move down above the field.
+
+### UI on one monitor
+
+```toml
+[ui]
+output = "DP-1"
+```
+
+Other outputs show only the background.
+
+## `[background]`
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `mode` | `"solid"` | `solid`, `gradient`, `radial`, `layered`, or `image` |
+| `color` | `"#1f1b2e"` | Solid color, and the first frame in every mode |
+| `gradient.top_left` | `"#2b2342"` | Corner color |
+| `gradient.top_right` | `"#1f1b2e"` | Corner color |
+| `gradient.bottom_left` | `"#1f1b2e"` | Corner color |
+| `gradient.bottom_right` | `"#2b2342"` | Corner color |
+| `radial.center` | `"#373057"` | Center color |
+| `radial.edge` | `"#1f1b2e"` | Edge color |
+| `radial.center_x` | `50` | Center, percent of the width |
+| `radial.center_y` | `50` | Center, percent of the height |
+| `radial.radius` | `80` | 1 to 200, percent of the distance to the farthest corner |
+| `layered.base` | `"radial"` | `solid`, `gradient`, or `radial` |
+| `layered.blob` | two blobs | Up to three tables with `color`, `x`, `y`, `size` |
+| `image.path` | `""` | PNG or JPEG. Absolute or `~/` |
+| `image.fit` | `"fill"` | `fill`, `fit`, `center`, or `stretch` |
+| `image.dim` | `0` | Darken, 0 to 100 percent |
+| `image.blur` | `0` | Blur in logical pixels, 0 to 100 |
+
+Colors are `#rrggbb` or `#rrggbbaa`. Backgrounds are opaque, so alpha is ignored
+except for blobs.
+
+Anything but `solid` is drawn once per output size and cached in
+`~/.cache/sweetlock`. A missing or broken image keeps `color`.
+
+## `[clock]` and `[date]`
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `clock.enabled` | `true` | Show the clock |
+| `clock.format` | `"%H:%M"` | `strftime(3)` format. Seconds make it tick every second |
+| `date.enabled` | `true` | Show the date |
+| `date.format` | `"%A, %B %-d"` | `strftime(3)` format. Names follow `LC_TIME` |
+
+## `[avatar]` and `[username]`
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `avatar.enabled` | `true` | Show the avatar |
+| `avatar.path` | `""` | PNG or JPEG. Empty tries the AccountsService icon, then `~/.face` |
+| `username.enabled` | `true` | Show the name |
+| `username.text` | `""` | Empty uses your full name, then your login name |
+
+## `[input]`
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `placeholder` | `"Password"` | Text in the empty field |
+| `reveal_toggle` | `true` | Show the eye that reveals the typed text |
+| `layout` | `"status"` | `status` shows the keyboard layout under the field, `corner` in a badge at the top right |
+| `hide_after` | `0` | Seconds without input before the avatar, name, and field hide. `0` never |
+
+The layout shows only when your keymap has more than one.
+
+## `[ui]`
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `output` | `""` | The one output that shows the clock and login. Empty means every output |
+
+## `[screen_off]`
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `timeout` | `0` | Seconds without input before every output powers off, up to 3600. `0` never |
+
+A key or click turns them back on and is not typed. Unlocking turns them on too.
+
+Keep sweetidle's `after_resume_command` or `on_resume` with
+`sweets msg output-power '*' on`. It wakes the screens if the locker dies while
+they're off.
+
+## `[theme]`
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `font` | `"sans-serif"` | Fontconfig family, or a comma-separated list |
+| `clock_font` | `""` | Font for the clock and date. Empty uses `font` |
+| `clock_weight` | `700` | Clock weight, 100 to 1000. The date is 100 lighter |
+| `foreground` | `"#e8e6f0"` | Username, avatar outline, field text |
+| `muted` | `"#a9a4bd"` | Clock, date, eye, `Checking…` |
+| `field` | `"#ffffff1a"` | Password field and avatar circle |
+| `error` | `"#e06c75"` | Wrong password |
+
+## Flags
+
+Every key except blobs can be set from the command line. Flags win over the
+file.
+
+```bash
+sweetlock --set background.mode=radial --set clock.format=%H:%M:%S
+sweetlock --image ~/Pictures/wallpaper.jpg --blur 20 --no-avatar
+```
+
+| Flag | Same as |
+| --- | --- |
+| `--color <hex>` | `--set background.color=<hex>` |
+| `--image <path>` | `background.mode=image` and `background.image.path=<path>` |
+| `--fit <mode>` | `--set background.image.fit=<mode>` |
+| `--dim <n>` | `--set background.image.dim=<n>` |
+| `--blur <n>` | `--set background.image.blur=<n>` |
+| `--no-clock` | `--set clock.enabled=false` |
+| `--no-date` | `--set date.enabled=false` |
+| `--no-avatar` | `--set avatar.enabled=false` |
+| `--no-username` | `--set username.enabled=false` |
