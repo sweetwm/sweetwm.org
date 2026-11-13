@@ -4,25 +4,15 @@ description: Build sweetlock, set up PAM, and bind it to a key
 icon: Download
 ---
 
-## Build from source
-
-Requirements:
-
-- Meson, Ninja, and a C17 compiler
-- `wayland-client`, `wayland-protocols` 1.32+, `wayland-scanner`
-- `xkbcommon`, `pam`, `cairo` 1.18+, `pango`
-- `libjpeg-turbo`. Plain IJG libjpeg is refused
+## Arch Linux
 
 ```bash
-git clone https://github.com/naurissteins/sweetlock.git
-cd sweetlock
-meson setup build -Dbuildtype=release --prefix=/usr
-meson compile -C build
-sudo meson install -C build
+yay -S sweetlock-bin
 ```
 
-Use `--prefix=/usr`. It installs the PAM service to `/etc/pam.d/sweetlock`. The
-default `/usr/local` prefix puts it where PAM never looks.
+Use `sweetlock-git` for the development branch.
+
+---
 
 ## NixOS
 
@@ -65,10 +55,34 @@ Check it before your first real lock:
 sweetlock --check
 ```
 
+---
+
+## Build from source
+
+Requirements:
+
+- Meson, Ninja, and a C17 compiler
+- `wayland-client`, `wayland-protocols` 1.32+, `wayland-scanner`
+- `xkbcommon`, `pam`, `cairo` 1.18+, `pango`
+- `libjpeg-turbo`. Plain IJG libjpeg is refused
+
+```bash
+git clone https://github.com/naurissteins/sweetlock.git
+cd sweetlock
+meson setup build -Dbuildtype=release --prefix=/usr
+meson compile -C build
+sudo meson install -C build
+```
+
+Use `--prefix=/usr`. It installs the PAM service to `/etc/pam.d/sweetlock`. The
+default `/usr/local` prefix puts it where PAM never looks.
+
 <Callout type="warn">
   Without the `sweetlock` service, PAM refuses every password. The screen locks
   and only [`SIGUSR1`](/docs/sweetlock/usage#recovery) unlocks it.
 </Callout>
+
+---
 
 ### Fingerprint and security keys
 
@@ -83,6 +97,8 @@ under the field.
 With `pam_fprintd` ahead of `pam_unix`, a typed password waits until the reader
 gives up (up to 30 s). To skip that, give `/etc/pam.d/sweetlock` a stack without
 `pam_fprintd`.
+
+---
 
 ## Bind keys
 
@@ -99,6 +115,8 @@ sweets.general({ lock_restart = { "sweetlock" } })
 ```
 
 See [Session lock](/docs/session-lock#if-the-locker-crashes).
+
+---
 
 ## Lock on idle
 
