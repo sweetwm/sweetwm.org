@@ -1,0 +1,100 @@
+---
+title: Usage
+description: Lock, unlock, and recover
+icon: Terminal
+---
+
+```bash
+sweetlock           # lock until you unlock
+sweetlock -f        # return once the screen is locked
+sweetlock --check   # check the config, PAM, and images
+```
+
+## Lock screen
+
+Keys from every keyboard type into one password field. Your keyboard layout,
+dead keys, and Compose work as usual.
+
+| Input | Action |
+| --- | --- |
+| `Enter` | Unlock. On an empty field, starts fingerprint or security key |
+| `Backspace` | Delete a character |
+| `Esc`, `Ctrl+U` | Clear the field |
+| `Esc` after 10 s of checking | Cancel the attempt |
+| Click the eye | Show or hide the typed text |
+
+A wrong password shows `Wrong password` for 1.5 s. PAM messages and
+`Caps Lock is on` show under the field.
+
+## Reference
+
+| Option | Does |
+| --- | --- |
+| `-f`, `--daemonize` | Return once the screen is locked |
+| `--config <path>` | Use another config file |
+| `--no-config` | Ignore the config file |
+| `--set <key>=<value>` | Set any [config key](/docs/sweetlock/configuration#flags) |
+| `--check` | Report config, PAM, and image problems, then exit |
+| `--preview <file>` | Draw the lock screen to a PNG instead of locking |
+| `--size <W>x<H>` | Output size for `--preview`. Default `1920x1080` |
+| `--scale <s>` | Output scale for `--preview`. Default `1` |
+| `--preview-state <state>` | Field state for `--preview`, like `typing` or `failed` |
+| `-h`, `--help` | Show usage |
+| `-V`, `--version` | Show the version |
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Unlocked |
+| `1` | Anything else. The session may still be locked |
+
+With `-f`, `0` means the screen is locked. `1` means it failed, for example
+because the session is already locked.
+
+## Preview
+
+Screenshots are blocked while locked. Use `--preview` to see your config:
+
+```bash
+sweetlock --preview lock.png --size 2560x1440 --scale 1.5
+sweetlock --preview failed.png --preview-state failed
+```
+
+States: `idle`, `typing`, `revealed`, `checking`, `failed`, `info`, `error`,
+`caps`, `layout`, `cancel`, `quiet`.
+
+## Signals
+
+| Signal | Does |
+| --- | --- |
+| `SIGUSR1` | Unlock |
+| `SIGTERM`, `SIGINT` | Exit. The session stays locked |
+| `SIGHUP` | Ignored, so closing the terminal keeps the lock |
+
+## Recovery
+
+If you can't unlock, log in from another TTY or over SSH and send `SIGUSR1`:
+
+```bash
+pkill -USR1 -xo sweetlock
+```
+
+If sweetlock crashed, Sweets keeps the screen black. Start a new locker or use
+[`lock_restart`](/docs/session-lock#if-the-locker-crashes).
+
+## Logs
+
+sweetlock logs to stderr. Set the level with `SWEETLOCK_LOG`:
+
+```bash
+SWEETLOCK_LOG=debug sweetlock
+```
+
+Levels: `error`, `warn`, `info` (default), `debug`.
+
+## Files
+
+| Path | Purpose |
+| --- | --- |
+| `~/.config/sweetlock/config.toml` | Config file |
+| `~/.cache/sweetlock/` | Background and avatar cache |
+| `/etc/pam.d/sweetlock` | PAM service |

@@ -1,0 +1,7 @@
+{
+  "title": "sweetlock",
+  "description": "screen locker",
+  "icon": "MdOutlineLock",
+  "root": true,
+  "pages": ["index", "installation", "configuration", "usage"]
+}

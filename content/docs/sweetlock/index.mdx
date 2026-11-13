@@ -1,0 +1,30 @@
+---
+title: Introduction
+description: A small, fast screen locker for Wayland
+icon: BookOpen
+---
+
+**sweetlock** is a small screen locker for Wayland, built for Sweets. It is one
+C binary that locks through `ext-session-lock-v1` and checks your password with
+PAM. It runs on Linux.
+
+- Covers every output the moment it starts. Fonts and images come after
+- Clock, date, avatar, username, and a password field
+- Solid, gradient, radial, layered, or image backgrounds with dim and blur
+- Backgrounds are cached, so the next lock is one file read
+- Sharp text at every scale, fractional ones too
+- Fingerprint, security keys, and lockout messages through PAM
+- Turns the screens off while locked
+- Returns once locked with `-f`, for idle and sleep hooks
+
+<Cards>
+  <Card title="Installation" href="/docs/sweetlock/installation">
+    Build sweetlock, set up PAM, and bind it to a key.
+  </Card>
+  <Card title="Configuration" href="/docs/sweetlock/configuration">
+    The TOML config file and its keys.
+  </Card>
+  <Card title="Usage" href="/docs/sweetlock/usage">
+    Options, keys on the lock screen, and recovery.
+  </Card>
+</Cards>
