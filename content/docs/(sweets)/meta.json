@@ -16,6 +16,7 @@
     "---Windows & Workspaces---",
     "configuration/layout",
     "configuration/workspaces",
+    "configuration/scratchpads",
     "configuration/monitors",
     "configuration/tabs",
     "configuration/window-rules",
