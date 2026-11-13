@@ -197,7 +197,25 @@ sweets.animations({
 Built-in names: `default`, `linear`, `ease`, `ease_in`, `ease_out`, and
 `ease_in_out`. Declare your own with `sweets.curve` before using it.
 
-## Btw,
+`workspace_switch`, `window_open`, `window_close`, `window_minimize`, `layer_open`, `layer_close`, and `special_workspace` support curves that overshoot.
+For example, `{ 0.34, 1.56, 0.64, 1 }` moves past the destination, then settles back.
+
+`slide` and `slide_fade` preserve overshoot for windows, layers, and special workspaces.
+Window and special-workspace `zoom` do too. Opacity and special-workspace dimming stay bounded.
+
+Zoom can briefly grow beyond full size or shrink below its configured `scale`.
+
+Minimize and restore use the same curve. Reversing mid-animation starts from the current pose.
+A slide can briefly leave the screen during overshoot without interrupting other windows being minimized.
+
+Reversing a special workspace starts from its current pose, including overshoot.
+
+`window_move` preserves overshoot when windows move without resizing.
+When any window in the moving group resizes, the whole group stays within its starting and final bounds.
+
+Other animations keep their existing limits.
+
+## Note
 
 - Fullscreen changes never animate window geometry, including rapid reversals.
   Maximized windows and other windows resizing alongside them keep their animations.
