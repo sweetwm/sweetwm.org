@@ -17,10 +17,12 @@ Every key is optional. A missing file uses the defaults.
 image = "/home/me/Pictures/wallpaper.jpg"
 color = "#1e1e2e"
 fit = "cover"
+blur = 0
 
 [output.DP-1]
 image = "/home/me/Pictures/left.jpg"
 fit = "contain"
+blur = 24
 ```
 
 There is no hot reload. Run `sweetbg reload` after editing.
@@ -32,12 +34,23 @@ There is no hot reload. Run `sweetbg reload` after editing.
 | `image` | none | Absolute path to a JPEG, PNG, or WebP file |
 | `color` | `"#1e1e2e"` | Background as `"#rrggbb"`, or `"auto"` |
 | `fit` | `"cover"` | How the image fills the output |
+| `blur` | `0` | Blur sigma in logical pixels, integer `0`–`100`. `0` disables it |
 
 `color` shows before an image is set and around `contain` and `center` images.
 `"auto"` picks the image's dominant color, so the margins match the wallpaper.
 
 `image` must be a file. For a random image from a folder, run
 `sweetbg img ~/Pictures/Wallpapers/ --persist` instead.
+
+Strings are double-quoted. `blur` is a bare integer.
+
+## Blur
+
+`blur` is applied once, when the wallpaper is prepared. It covers the fitted
+image and the `color` margins. The displayed wallpaper stays static, but
+preparing it takes extra time and temporary memory.
+
+With `span`, each output's slice is blurred on its own.
 
 ## Fit modes
 
@@ -54,7 +67,7 @@ to `cover`.
 
 ## Per-output settings
 
-An `[output.NAME]` section overrides `image` or `fit` for one output.
+An `[output.NAME]` section overrides `image`, `fit`, or `blur` for one output.
 `sweetbg query` lists the output names.
 
 ```toml
@@ -66,7 +79,7 @@ image = "/home/me/Pictures/tv.png"
 image = ""
 ```
 
-- Only `image` and `fit` work here. `color` is global.
+- Only `image`, `fit`, and `blur` work here. `color` is global.
 - `span` can't be set per output.
 
 <Callout type="warn">

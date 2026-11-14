@@ -44,6 +44,19 @@ sweetbg set color auto
 See [fit modes](/docs/sweetbg/configuration#fit-modes) for what each mode
 does.
 
+## Blur
+
+Blur is off by default. Set its strength from `0` to `100`:
+
+```bash
+sweetbg set blur 24 --persist
+sweetbg set blur 0 --output DP-1
+```
+
+`0` disables it. Setting blur without `--output` also clears runtime
+per-output blur overrides. See [blur](/docs/sweetbg/configuration#blur) for
+how it is applied.
+
 ## Clear
 
 ```bash
@@ -53,12 +66,15 @@ sweetbg clear
 # Reset fit back to cover
 sweetbg clear --fit
 
+# Restore one output's default blur
+sweetbg clear --blur --output DP-1
+
 # Keep one output blank, even with a default image set
 sweetbg clear --output eDP-1 --blank
 ```
 
-`--image` and `--fit` can be combined. With `--persist`, the saved settings
-are removed too.
+`--image` and `--fit` can be combined. `--blur` without `--output` resets all
+blur to `0`. With `--persist`, the saved settings are removed too.
 
 ## Reference
 
@@ -68,8 +84,9 @@ are removed too.
 | `img <name>=<path> ...` | Set wallpapers per output |
 | `set fit <mode>` | Set the fit mode |
 | `set color <#rrggbb\|auto>` | Set the background color |
-| `clear` | Clear images, fit, or both |
-| `query` | Show the wallpaper, fit mode, and outputs |
+| `set blur <0..100>` | Set the blur sigma. `0` disables it |
+| `clear` | Clear images, fit, blur, or a combination |
+| `query` | Show the wallpaper, fit, blur, and outputs |
 | `query --json` | Same as JSON, plus dominant colors |
 | `doctor` | Check the session, config, socket, and daemon |
 | `reload` | Reread the config and repaint |
@@ -99,7 +116,7 @@ Use it to drive a color scheme from the current wallpaper.
 | Path | Purpose |
 | --- | --- |
 | `$XDG_CONFIG_HOME/sweetbg/config.toml` | Config file |
-| `$XDG_RUNTIME_DIR/sweetbg.sock` | Control socket |
+| `$XDG_RUNTIME_DIR/sweetbg.sock` | Control socket, also used for [subscriptions](/docs/sweetbg/subscription) |
 
 The full reference is in the man pages: `sweetbg(1)`, `sweetbgd(1)`, and
 `sweetbg(5)`.
