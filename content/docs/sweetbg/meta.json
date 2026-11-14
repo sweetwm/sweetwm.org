@@ -3,5 +3,5 @@
   "description": "wallpaper daemon",
   "icon": "MdOutlinePhotoSizeSelectActual",
   "root": true,
-  "pages": ["index", "installation", "freebsd", "configuration", "commands"]
+  "pages": ["index", "installation", "freebsd", "configuration", "commands", "subscription"]
 }
