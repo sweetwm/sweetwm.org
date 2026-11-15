@@ -3,5 +3,5 @@
   "description": "screen locker",
   "icon": "MdOutlineLock",
   "root": true,
-  "pages": ["index", "installation", "configuration", "usage"]
+  "pages": ["index", "installation", "freebsd", "configuration", "usage"]
 }
