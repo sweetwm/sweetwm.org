@@ -22,7 +22,7 @@ The repository is a flake. Add it as an input and use its overlay:
 
 ```nix
 inputs.sweetlock = {
-  url = "github:naurissteins/sweetlock";
+  url = "github:sweetwm/sweetlock";
   inputs.nixpkgs.follows = "nixpkgs";
 };
 ```
@@ -33,7 +33,7 @@ environment.systemPackages = [ pkgs.sweetlock ];
 security.pam.services.sweetlock = {};
 ```
 
-`nix run github:naurissteins/sweetlock -- --version` tries it without
+`nix run github:sweetwm/sweetlock -- --version` tries it without
 installing. The flake has no NixOS module, so the PAM line is yours to add.
 
 ---
@@ -69,9 +69,10 @@ Requirements:
 - `wayland-client`, `wayland-protocols` 1.32+, `wayland-scanner`
 - `xkbcommon`, `pam`, `cairo` 1.18+, `pango`
 - `libjpeg-turbo`. Plain IJG libjpeg is refused
+- `scdoc`, optional, for the `sweetlock(1)` and `sweetlock(5)` man pages
 
 ```bash
-git clone https://github.com/naurissteins/sweetlock.git
+git clone https://github.com/sweetwm/sweetlock.git
 cd sweetlock
 meson setup build -Dbuildtype=release --prefix=/usr
 meson compile -C build

@@ -25,7 +25,7 @@ format = "%H:%M"
 timeout = 60
 ```
 
-The [example config](https://github.com/naurissteins/sweetlock/blob/main/config/sweetlock.toml)
+The [example config](https://github.com/sweetwm/sweetlock/blob/main/config/sweetlock.toml)
 lists every key at its default.
 
 Check it, and draw the lock screen to a PNG to see how it looks:
@@ -136,6 +136,9 @@ Anything but `solid` is drawn once per output size and cached in
 | `date.enabled` | `true` | Show the date |
 | `date.format` | `"%A, %B %-d"` | `strftime(3)` format. Names follow `LC_TIME` |
 
+On short screens, the clock and date can move closer to the top edge to
+make room for the centred login stack.
+
 ## `[avatar]` and `[username]`
 
 | Key | Default | Description |
@@ -144,6 +147,10 @@ Anything but `solid` is drawn once per output size and cached in
 | `avatar.path` | `""` | PNG or JPEG. Empty tries the AccountsService icon, then `~/.face` |
 | `username.enabled` | `true` | Show the name |
 | `username.text` | `""` | Empty uses your full name, then your login name |
+
+Sweetlock closes the gaps left by disabled rows and centres the remaining
+login stack. With both the avatar and name disabled, any enabled clock or
+date moves just above the password field.
 
 ## `[input]`
 
