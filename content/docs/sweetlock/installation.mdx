@@ -4,6 +4,8 @@ description: Build sweetlock, set up PAM, and bind it to a key
 icon: Download
 ---
 
+On FreeBSD, see [FreeBSD](/docs/sweetlock/freebsd).
+
 ## Arch Linux
 
 ```bash
@@ -34,10 +36,12 @@ security.pam.services.sweetlock = {};
 `nix run github:naurissteins/sweetlock -- --version` tries it without
 installing. The flake has no NixOS module, so the PAM line is yours to add.
 
+---
+
 ## PAM
 
-sweetlock authenticates with the `sweetlock` PAM service. The installed file
-includes your system's `login` stack:
+sweetlock authenticates with the `sweetlock` PAM service. On Linux the installed
+file includes your system's `login` stack:
 
 ```
 auth include login
@@ -74,8 +78,9 @@ meson compile -C build
 sudo meson install -C build
 ```
 
-Use `--prefix=/usr`. It installs the PAM service to `/etc/pam.d/sweetlock`. The
-default `/usr/local` prefix puts it where PAM never looks.
+On Linux, use `--prefix=/usr`. It installs the PAM service to
+`/etc/pam.d/sweetlock`. The default `/usr/local` prefix puts it where Linux-PAM
+never looks. On FreeBSD, keep the default (see [FreeBSD](/docs/sweetlock/freebsd)).
 
 <Callout type="warn">
   Without the `sweetlock` service, PAM refuses every password. The screen locks
