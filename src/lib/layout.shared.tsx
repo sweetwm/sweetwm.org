@@ -1,24 +1,27 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
 import { appName, gitConfig } from "./shared";
 
-export function baseOptions({ showName = true } = {}): BaseLayoutProps {
+export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
       title: (
-        <span className="inline-flex items-center gap-2 ">
+        <span className="inline-flex items-center justify-center">
           <svg
             viewBox="108 110 804 804"
-            className="size-7 fill-[#70e4d4]"
+            className="size-6 fill-[#70e4d4]"
             aria-hidden="true"
           >
             <path d="M512.711 115.851C589.511 115.851 663.467 125.807 707.556 137.185C564.27 180.493 761.955 212.177 804.267 241.007C849.456 271.798 752.848 319.798 690.489 319.798C633.367 317.186 566.756 313.54 509.867 313.54C450.133 313.54 406.044 323.496 406.044 351.94C406.044 387.496 475.733 403.14 545.422 424.474C718.933 477.096 862.578 522.607 862.578 691.851C862.578 744.474 848.356 789.985 821.333 822.696C805.689 740.207 730.311 683.318 572.444 633.54C448.711 595.14 316.444 589.451 238.222 516.918C184.178 467.14 161.422 418.785 161.422 357.629C161.422 201.185 279.467 115.851 512.711 115.851Z" />
             <path d="M280.924 668.126C299.919 668.126 339.235 680.926 371.946 689.46C445.901 707.949 525.755 730.305 583.857 760.571C626.524 786.171 653.546 808.926 653.546 833.104C653.546 874.349 617.99 904.215 566.79 907.06C468.657 912.749 341.831 895.236 256.746 875.771C207.693 863.187 151.02 813.609 172.835 773.371C198.683 725.692 231 668.126 280.924 668.126Z" />
           </svg>
-          <span className={showName ? undefined : "sr-only"}>{appName}</span>
+          <span className="sr-only">{appName}</span>
         </span>
       ),
     },
-    links: [{ text: "Releases", url: "/releases" }],
+    links: [
+      { text: "Releases", url: "/releases" },
+      { text: "Docs", url: "/docs" },
+    ],
     githubUrl: `https://github.com/${gitConfig.user}/${gitConfig.repo}`,
   };
 }
