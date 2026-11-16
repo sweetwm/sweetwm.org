@@ -18,7 +18,7 @@ interface FieldProps {
 export function Field({ name, children }: FieldProps): ReactNode {
   const [open, setOpen] = useState(false);
   const hoverOpened = useRef(false);
-  const followedLink = useRef(false);
+  const skipRefocus = useRef(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   function cancelClose(): void {
@@ -34,7 +34,10 @@ export function Field({ name, children }: FieldProps): ReactNode {
 
   function onLeave(event: PointerEvent): void {
     if (event.pointerType !== 'mouse' || !hoverOpened.current) return;
-    closeTimer.current = setTimeout(() => setOpen(false), CLOSE_DELAY_MS);
+    closeTimer.current = setTimeout(() => {
+      skipRefocus.current = true;
+      setOpen(false);
+    }, CLOSE_DELAY_MS);
   }
 
   function onOpenChange(next: boolean): void {
@@ -69,13 +72,14 @@ export function Field({ name, children }: FieldProps): ReactNode {
           dark:[&_code]:text-brand-pink"
         onOpenAutoFocus={(event) => event.preventDefault()}
         onCloseAutoFocus={(event) => {
-          // Refocusing the trigger would scroll back up from the link target.
-          if (followedLink.current) event.preventDefault();
-          followedLink.current = false;
+          // Refocusing the trigger would scroll back up from a followed link,
+          // or dismiss the next field's popover the pointer just moved to.
+          if (skipRefocus.current) event.preventDefault();
+          skipRefocus.current = false;
         }}
         onClick={(event) => {
           if (event.target instanceof Element && event.target.closest('a')) {
-            followedLink.current = true;
+            skipRefocus.current = true;
             onOpenChange(false);
           }
         }}
