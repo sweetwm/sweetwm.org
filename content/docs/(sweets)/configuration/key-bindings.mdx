@@ -102,6 +102,7 @@ sweets.bind("Super_L", "spawn", { "fuzzel" }, { on = "release" })
 | `allow_inhibiting` | `true` | `false` keeps the key when a game grabs [shortcuts](#shortcut-inhibition) |
 | `all_modes` | `false` | Stay active in [binding modes](/docs/configuration/binding-modes) |
 | `spawn` | none | Launch on an empty `workspace` or `special_toggle`, or when `focus_window` finds no match |
+| `monitor` | selected monitor | Choose a connector, a monitor description, or `"all"` for [`monitor_power`](/docs/configuration/monitors#turning-a-monitor-off) |
 
 <Callout type="info">
   Write `repeating`, not `repeat`. `repeat` is a Lua keyword, so
@@ -174,7 +175,7 @@ They run in order. `quit` and `mode` must come last. `move_window` and
 | `toggle_overview` | — | Show or hide the [live workspace grid](/docs/configuration/overview) |
 | `toggle_gaming_mode` | — | Turn off shadows, blur, transparency, and animations |
 | `toggle_pin` | — | Show a floating window on every workspace |
-| `monitor_power` | `on`, `off`, or `toggle` | Turn the selected monitor on or off |
+| `monitor_power` | `on`, `off`, or `toggle` | [Turn monitors on or off temporarily](/docs/configuration/monitors#turning-a-monitor-off) |
 | `toggle_fullscreen` | — | Fullscreen |
 | `toggle_windowed_fullscreen` | — | Fullscreen inside the window's own slot |
 | `toggle_maximize` | — | Maximize |
