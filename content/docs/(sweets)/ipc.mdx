@@ -46,7 +46,7 @@ Add `--json` for compact output with the full response.
 | `window-appearance ID` | A window's resolved opacity, blur, border, and shadow |
 | `window-icon ID [SIZE]` | A window's icon pixels, base64 |
 | `xwayland` | XWayland status |
-| `frames`, `frame OUTPUT` | Frame timing per monitor |
+| `frames`, `frame OUTPUT` | Frame timing and direct scanout per monitor |
 | `version` | Compositor and IPC version |
 | `system-info` | OS, exact build, graphics and display information for bug reports |
 
@@ -62,6 +62,22 @@ Add `--json` for compact output with the full response.
 ```
 
 In `per_monitor` mode, name the monitor: `sweets msg workspace 2 DP-1`.
+
+### Check direct scanout
+
+Run `sweets msg frame DP-1` for one monitor or `sweets msg frames` for all
+monitors. Frame queries in a batch return the same fields.
+
+- `primary_plane` is `direct_scanout` or `composited` for the last completed
+  native frame. Native HDR uses a composited primary plane.
+- `cursor_plane` is `hardware` or `software` for that frame, or `null` if the
+  monitor showed no cursor.
+- `direct_scanout_frames` counts completed direct-scanout frames since the
+  monitor was registered.
+
+All three fields are `null` on nested and headless backends and until a native
+monitor presents its first frame. A powered-off monitor keeps its last
+assignments and count while it remains registered.
 
 ### Named Scratchpads
 
@@ -461,7 +477,7 @@ If Sweets returns `too_old`, query the full state again.
 
 ## Wire protocol
 
-Protocol 86 adds window parent IDs.
+Protocol 87 adds plane assignments and a direct-scanout count to frame queries.
 Earlier protocol frames are refused. Check `sweets msg version` for capabilities.
 
 To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
@@ -470,16 +486,16 @@ Keep the write side open while waiting, the newline completes the request.
 Subscriptions keep the same connection open for events.
 
 ```json
-{"version":86,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":86,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":86,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
-{"version":86,"id":9,"request":"pointer"}
+{"version":87,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":87,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":87,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
+{"version":87,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":86,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":87,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
