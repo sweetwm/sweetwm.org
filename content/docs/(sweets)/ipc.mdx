@@ -183,6 +183,17 @@ PIDs show `null`.
 
 The operating system can reuse a PID after the process exits.
 
+### Window parents
+
+`windows`, `window ID`, and batch window results include `parent`.
+
+```bash
+sweets msg window 42 | jq .data.parent
+```
+
+A dialog's `parent` is the ID of its parent window. It is `null` when
+there is no open parent. The `window` event fires when the ID changes.
+
 ### Window geometry
 
 `window ID` and `windows` include the intended position and size:
@@ -450,7 +461,7 @@ If Sweets returns `too_old`, query the full state again.
 
 ## Wire protocol
 
-Protocol 85 adds window process IDs.
+Protocol 86 adds window parent IDs.
 Earlier protocol frames are refused. Check `sweets msg version` for capabilities.
 
 To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
@@ -459,16 +470,16 @@ Keep the write side open while waiting, the newline completes the request.
 Subscriptions keep the same connection open for events.
 
 ```json
-{"version":85,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":85,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":85,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
-{"version":85,"id":9,"request":"pointer"}
+{"version":86,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":86,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":86,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
+{"version":86,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":85,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":86,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
