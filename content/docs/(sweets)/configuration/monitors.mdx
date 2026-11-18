@@ -134,11 +134,17 @@ can fix the numbers.
 `enabled = false` turns it off in your config. Its windows move to other
 monitors.
 
-To turn the screen off for a while, bind `monitor_power`:
+Use `monitor_power` to turn a screen off temporarily. Its windows stay in place.
 
 ```lua
 sweets.bind("MOD+Ctrl+P", "monitor_power", "toggle")
+sweets.bind("MOD+F12", "monitor_power", "toggle", { monitor = "all" })
+sweets.bind("MOD+Shift+F12", "monitor_power", "toggle", { monitor = "DP-2" })
 ```
+
+Omit `monitor` to use the selected monitor. You can also use a connector name,
+a [monitor description](#naming-a-monitor), or `"all"`. With `"all"`, `toggle`
+turns every enabled monitor off if any is on, and turns them all on otherwise.
 
 Or from a terminal:
 
