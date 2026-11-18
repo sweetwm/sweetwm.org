@@ -7,6 +7,9 @@ const config = {
   reactStrictMode: true,
   output: 'export',
   images: { unoptimized: true },
+  experimental: {
+    agentUpgrade: 'security',
+  },
 };
 
 export default withMDX(config);
