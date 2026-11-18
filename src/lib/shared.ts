@@ -7,7 +7,9 @@ export const docsContentRoute = "/llms.mdx/docs";
 const docsSubprojects = ["sweetbg", "sweetidle", "sweetlock", "sweetshot"];
 
 export function docsSearchTag(firstSlug: string | undefined): string {
-  return firstSlug && docsSubprojects.includes(firstSlug) ? firstSlug : "sweets";
+  return firstSlug && docsSubprojects.includes(firstSlug)
+    ? firstSlug
+    : "sweets";
 }
 
 // `repo` is the compositor; `docsRepo` holds this site's content/docs.
@@ -24,7 +26,7 @@ export const siteUrl = productionHost
   : "http://localhost:3000";
 
 export const siteDescription =
-  "Sweets is a dynamic tiling Wayland compositor written in Rust, inspired by XMonad and DWM, and configured in Lua.";
+  "Sweets is a dynamic Wayland compositor, scripted in Lua and smooth to the last frame. We aim to be memory-safe and reliable, thanks to Rust.";
 
 // Next.js replaces nested metadata objects instead of merging them, so every
 // page that sets `openGraph` has to spread these back in.
