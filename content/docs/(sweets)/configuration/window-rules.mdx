@@ -141,6 +141,7 @@ These apply when a window opens. **After changing one, reopen the app.**
 | `corner_radius` | Rounded corners for this window |
 | `decorations` | `"client"` lets a Wayland app draw its own title bar |
 | `scroll_factor` | Scroll speed for this window, `0.01`–`10` |
+| `touchpad_scroll_factor` | [Touchpad scroll speed](#scroll-speed) for this window, `0.01`–`10` |
 | `pinch_factor` | Touchpad pinch-zoom speed, `0.01`–`10`; default `1.0` |
 | `adaptive_sync` | Allow VRR while fullscreen |
 | `animation` | `false` turns off [animations](#animations) |
@@ -152,6 +153,19 @@ These apply when a window opens. **After changing one, reopen the app.**
 
 Sweets floats windows with a fixed size automatically. Set `floating = false` to
 tile them anyway.
+
+### Scroll speed
+
+```lua
+sweets.window_rule({ app_id = "firefox", touchpad_scroll_factor = 0.6 })
+```
+
+`touchpad_scroll_factor` replaces the window's `scroll_factor` during touchpad
+scrolling. A mouse wheel uses `scroll_factor`. Sweets also applies the
+[device setting](/docs/configuration/input#scroll-speed).
+
+Use a number for both axes or a table such as `{ vertical = 0.6 }`. Axes left out
+of a table use `1.0`.
 
 ### Pinch zoom
 
