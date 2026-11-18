@@ -95,6 +95,19 @@ SWEETS_BACKEND=nested sweets
 Messages print in the terminal. If your desktop catches Super shortcuts, set
 [`mod_key_nested`](/docs/configuration/general#mod_key).
 
+### Optional socket name
+
+Sweets normally picks a free `wayland-N` name. Use `--socket` if a test or
+script needs a predictable `WAYLAND_DISPLAY`.
+
+```bash
+SWEETS_BACKEND=nested sweets --socket wayland-demo
+```
+
+For a session started from a TTY, use `sweets-session --socket wayland-demo`.
+Pick an unused name in `$XDG_RUNTIME_DIR`. An existing socket or lock blocks
+startup.
+
 ## Report a bug
 
 Open an issue on [GitHub](https://github.com/naurissteins/Sweets/issues).
