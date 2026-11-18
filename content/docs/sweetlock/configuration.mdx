@@ -176,6 +176,7 @@ The layout shows only when your keymap has more than one.
 | `timeout` | `0` | Seconds without input before every output powers off, up to 3600. `0` never |
 
 A key or click turns them back on and is not typed. Unlocking turns them on too.
+If another tool turns them on, the timeout starts over.
 
 Keep sweetidle's `after_resume_command` or `on_resume` with
 `sweets msg output-power '*' on`. It wakes the screens if the locker dies while
