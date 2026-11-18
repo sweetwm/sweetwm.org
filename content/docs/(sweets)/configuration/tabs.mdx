@@ -59,10 +59,13 @@ Moving a group, by keyboard or by dragging the window, moves all its tabs.
 ## Open new windows as tabs
 
 ```lua
-sweets.tabs({ new_window = "group" })
+sweets.tabs({ new_window = "group", new_tab_position = "end" })
 ```
 
-New windows join the focused group. To keep one app out:
+New windows join the focused group. By default they open after the shown tab.
+Use `"end"` to put them at the end of the group.
+
+Use a window rule to keep one app out.
 
 ```lua
 sweets.window_rule({ app_id = "mpv", group = false })
@@ -114,7 +117,8 @@ sweets.tabs({
 
 | Field | Default | Effect |
 | --- | --- | --- |
-| `new_window` | `"tile"` | `"group"` opens new windows as tabs |
+| `new_window` | `"group"` in the installed config | Open new windows as tabs. Use `"tile"` for separate windows |
+| `new_tab_position` | `"next"` | Insert after the shown tab, or use `"end"` to append |
 | `middle_click_close` | `true` | Middle-click a tab to close it; `false` ignores the click |
 | `scroll_to_switch` | `true` | Wheel over a tab to switch tabs; `false` ignores scrolling |
 | `height` | `24` | Bar height, `1`–`128` |
