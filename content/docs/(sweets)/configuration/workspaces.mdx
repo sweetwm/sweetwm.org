@@ -35,6 +35,20 @@ sweets.bind("MOD+Shift+N", "workspace_move_empty")
 | `workspace_move_empty` | Move the window to the first empty workspace |
 | `workspace_previous` | Go back to the last workspace |
 
+### Follow a moved window
+
+Use `follow = true` to go with the window, or `follow = false` to stay put.
+
+```lua
+sweets.bind("MOD+Ctrl+3", "workspace_move", 3, { follow = true })
+sweets.bind("MOD+Ctrl+Shift+3", "workspace_move", 3, { follow = false })
+```
+
+`follow` also works on individual column, relative, and empty-workspace
+move bindings. A binding without it uses
+[`workspace_move_follow`](/docs/configuration/general#workspace_move_follow).
+For a [tap-and-hold binding](/docs/configuration/key-bindings), it applies to the tap action.
+
 ### Move a scrolling column
 
 ```lua
