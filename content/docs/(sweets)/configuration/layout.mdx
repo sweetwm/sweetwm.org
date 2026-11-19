@@ -21,7 +21,7 @@ sweets.layout({
 | `default` | `"tile"` | Layout for new workspaces |
 | `master` | `50` | Master area size in percent, `10`–`90` |
 | `master_count` | `1` | Windows in the master area, `1`–`16` |
-| `master_position` | `"left"` | `"left"`, `"right"`, `"top"`, or `"bottom"` |
+| `master_position` | `"left"` | `"left"`, `"right"`, `"top"`, `"bottom"`, or `"auto"` |
 | `new_window` | `"master"` | Where new windows go: `"master"`, `"stack"`, or `"after_focused"` |
 | `center_when_single_stack` | `false` | `centered`: keep the master centered with only one other window |
 | `reorder_ratio` | `0.3` | [How far to drag before windows swap](#reorder_ratio) |
@@ -66,12 +66,19 @@ sweets.layout({ cycle = { "tile", "centered", "monocle" } })
 
 ### `master_position`
 
+Set `master_position = "auto"` to put the master at the top of a tall work
+area and on the left of a wide or square one. The master turns when you rotate
+the monitor or move the workspace to a differently shaped screen.
+
 Move the master area to another side of the screen:
 
 ```lua
 sweets.bind("MOD+I", "cycle_master_position")
 sweets.bind("MOD+Shift+I", "cycle_master_position_reverse")
 ```
+
+Cycling fixes the side for that workspace. Use `reset_layout` to restore its
+configured setting.
 
 ### Master windows
 
@@ -235,7 +242,7 @@ sweets.scrolling({
 | `drag_edge_scroll` | `false` | Scroll while holding a window or Wayland data drag near the outer edge |
 | `single_column` | `"fill"` | A lone column: `"fill"`, `"center"`, or `"start"` |
 | `narrow_strip` | `"center"` | Columns narrower than the screen: `"center"` or `"start"` |
-| `direction` | `"right"` | Strip direction: `"right"`, `"left"`, `"down"`, or `"up"` |
+| `direction` | `"right"` | Strip direction: `"right"`, `"left"`, `"down"`, `"up"`, or `"auto"` |
 
 A new window opens as a column after the focused one. Clicking a partly hidden
 window scrolls it into view.
@@ -315,6 +322,10 @@ its own width.
 | Between columns | It becomes a new column there |
 
 ### Direction
+
+`"auto"` grows the strip down in a tall work area and right in a wide or
+square one. After turning it by hand, use `reset_layout` to restore the
+configured direction.
 
 `"down"` and `"up"` stack columns vertically. Then up and down move between
 columns, and left and right move within one. `cycle_master_position` turns the
