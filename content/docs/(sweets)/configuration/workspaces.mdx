@@ -111,6 +111,8 @@ sweets.workspace(3, {
   border = { width = 0 },
   window = { corner_radius = 0 },
 })
+sweets.workspace(2, { layout = "tile", master = 65, master_count = 2, master_position = "top" })
+sweets.workspace(5, { layout = "scrolling", direction = "down" })
 ```
 
 | Field | Default | Effect |
@@ -118,8 +120,15 @@ sweets.workspace(3, {
 | `name` | the number | Label shown in panels |
 | `monitor` | none | [Pin to a monitor](#pinning-a-workspace-to-a-monitor) |
 | `layout` | `layout.default` | Starting layout |
+| `master` | `layout.master` | Master area size in percent, `10`–`90` |
+| `master_count` | `layout.master_count` | Number of master windows, `1`–`16` |
+| `master_position` | `layout.master_position` | Master side: `"left"`, `"right"`, `"top"`, `"bottom"`, or [`"auto"`](/docs/configuration/layout#master_position) |
+| `direction` | `scrolling.direction` | Strip direction: `"right"`, `"left"`, `"down"`, `"up"`, or [`"auto"`](/docs/configuration/layout#direction) |
 | `open_as_floating` | `false` | New windows open floating |
 | `gaps`, `border`, `window` | global values | Same fields as [`sweets.layout_style`](/docs/configuration/layout#sweetslayout_style) |
+
+In `per_monitor` mode, each numbered rule applies on every monitor.
+`reset_layout` restores the active layout’s settings from the workspace rule.
 
 A window rule's `floating` setting wins over `open_as_floating`.
 
