@@ -307,7 +307,10 @@ sweets.bind("MOD+Shift+F9", "move_output", { make = "DEL", serial = "ABC123" })
 | `move_next`, `move_prev` | — | Swap the window with its neighbor |
 | `consume_or_expel_left`, `consume_or_expel_right` | — | Scrolling: join a column, or leave one |
 | `move_column_left`, `move_column_right` | — | Scrolling: move the column |
+| `move_column_first`, `move_column_last` | — | Scrolling: move the column to either end |
+| `move_column_to` | Positive integer | Scrolling: move the column to a one-based position |
 | `focus_column_first`, `focus_column_last` | — | Scrolling: focus the first or last column |
+| `focus_column` | Positive integer | Scrolling: focus the column at a one-based position |
 | `cycle_column_width`, `cycle_column_width_reverse` | — | Scrolling: change column width |
 | `cycle_member_size`, `cycle_member_size_reverse` | — | Scrolling: cycle window height, or width in vertical strips |
 | `reset_member_size` | — | Scrolling: reset the focused window’s size |

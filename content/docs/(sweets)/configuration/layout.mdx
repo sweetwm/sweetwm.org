@@ -251,9 +251,12 @@ A column can hold several windows stacked top to bottom.
 | `move_left`, `move_right` | Move the column, or take a stacked window out |
 | `move_up`, `move_down` | Reorder within the column |
 | `consume_or_expel_left`, `consume_or_expel_right` | Join the next column, or leave the current one |
-| `move_column_left`, `move_column_right` | Move the whole column |
+| `move_column_left`, `move_column_right` | Move the whole column one place |
+| `move_column_first`, `move_column_last` | Move the whole column to either end |
+| `move_column_to` | Move the whole column to the given position |
 | `workspace_move_column` | Move the whole column to the workspace number given as an argument |
 | `focus_column_first`, `focus_column_last` | Jump to the first or last column |
+| `focus_column` | Jump to the column at the given position |
 | `resize_grow`, `resize_shrink` | Change the column width |
 | `cycle_column_width`, `cycle_column_width_reverse` | Step through `column_widths` |
 | `cycle_member_size`, `cycle_member_size_reverse` | Cycle the focused window through `member_sizes` |
@@ -266,6 +269,8 @@ sweets.bind("MOD+Comma", "consume_or_expel_left")
 sweets.bind("MOD+Period", "consume_or_expel_right")
 sweets.bind("MOD+Home", "focus_column_first")
 sweets.bind("MOD+End", "focus_column_last")
+sweets.bind("MOD+Alt+Home", "move_column_first")
+sweets.bind("MOD+Ctrl+2", "focus_column", 2)
 sweets.bind("MOD+Ctrl+R", "cycle_column_width")
 sweets.bind("MOD+Ctrl+F", "toggle_full_width")
 ```
@@ -278,8 +283,8 @@ Cycling starts from the size closest to the current one. Sizes respect window
 minimums and leave room for neighbours. Reset restores the focused window’s
 default share.
 
-These actions do nothing for single-window columns, tabs, floating windows,
-or maximized/fullscreen windows.
+Member-size bindings do nothing for single-window columns, tabs, floating
+windows, or maximized/fullscreen windows.
 
 To turn a column into tabs, see [Tabs](/docs/configuration/tabs). The
 [`column_width` window rule](/docs/configuration/window-rules) opens an app at
