@@ -62,7 +62,7 @@ To skip hover focus for one window, use
 Run an action when the pointer hits a screen corner:
 
 ```lua
-sweets.hot_corner("top-left", "special_toggle", "notes")
+sweets.hot_corner("top-left", "toggle_overview", nil, { delay = 300 })
 sweets.hot_corner("bottom-right", "spawn", { "fuzzel" }, { size = 4 })
 sweets.hot_corner("top-right", "workspace_relative_next", nil, { monitor = "DP-1" })
 ```
@@ -74,10 +74,11 @@ action takes no argument, pass `nil` before the options.
 | Option | Default | Effect |
 | --- | --- | --- |
 | `size` | `8` | Corner size in pixels, `1`–`256` |
+| `delay` | `0` | Milliseconds to stay inside the corner, `0`–`5000` |
 | `monitor` | every monitor | Only this [monitor](/docs/configuration/monitors#naming-a-monitor) |
 | `fullscreen` | `false` | Also trigger over fullscreen windows |
 
-A corner triggers once each time the pointer enters it.
+A corner triggers once per entry. With a delay, leaving early cancels the action.
 During a native Wayland file drag, a corner set directly to `toggle_overview`
 can open [Overview](/docs/configuration/overview#drag-files-between-workspaces).
 Other corner actions wait until the drag ends and you enter the corner again.
