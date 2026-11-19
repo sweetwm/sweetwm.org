@@ -210,6 +210,21 @@ sweets msg window 42 | jq .data.parent
 A dialog's `parent` is the ID of its parent window. It is `null` when
 there is no open parent. The `window` event fires when the ID changes.
 
+### Window focus history
+
+`windows`, `window ID`, and batch window results include `focus_recency`.
+
+```bash
+sweets msg window 42 | jq .data.focus_recency
+```
+
+Higher numbers mean more recent focus. Windows without a settled focus mark
+show `null`. For a recent-window list, put the active window first and then
+sort by `focus_recency` within the current session.
+
+Sweets checks the debounce when it next records a focus change. A committed
+change sends a `window` event. Use the `focus` event to track the active window.
+
 ### Window geometry
 
 `window ID` and `windows` include the intended position and size:
@@ -481,7 +496,7 @@ If Sweets returns `too_old`, query the full state again.
 
 ## Wire protocol
 
-Protocol 88 adds the `set_window_urgent` action.
+Protocol 89 adds `focus_recency` to window results.
 Earlier protocol frames are refused. Check `sweets msg version` for capabilities.
 
 To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
@@ -490,17 +505,17 @@ Keep the write side open while waiting, the newline completes the request.
 Subscriptions keep the same connection open for events.
 
 ```json
-{"version":88,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":88,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":88,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
-{"version":88,"id":11,"request":{"action":{"set_window_urgent":{"window":42,"urgent":true}}}}
-{"version":88,"id":9,"request":"pointer"}
+{"version":89,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":89,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":89,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
+{"version":89,"id":11,"request":{"action":{"set_window_urgent":{"window":42,"urgent":true}}}}
+{"version":89,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":88,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":89,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
