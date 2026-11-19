@@ -257,6 +257,7 @@ A column can hold several windows stacked top to bottom.
 | `workspace_move_column` | Move the whole column to the workspace number given as an argument |
 | `focus_column_first`, `focus_column_last` | Jump to the first or last column |
 | `focus_column` | Jump to the column at the given position |
+| `center_visible_columns` | Center the fully visible columns as a group |
 | `resize_grow`, `resize_shrink` | Change the column width |
 | `cycle_column_width`, `cycle_column_width_reverse` | Step through `column_widths` |
 | `cycle_member_size`, `cycle_member_size_reverse` | Cycle the focused window through `member_sizes` |
@@ -271,9 +272,13 @@ sweets.bind("MOD+Home", "focus_column_first")
 sweets.bind("MOD+End", "focus_column_last")
 sweets.bind("MOD+Alt+Home", "move_column_first")
 sweets.bind("MOD+Ctrl+2", "focus_column", 2)
+sweets.bind("MOD+Alt+C", "center_visible_columns")
 sweets.bind("MOD+Ctrl+R", "cycle_column_width")
 sweets.bind("MOD+Ctrl+F", "toggle_full_width")
 ```
+
+`center_visible_columns` keeps the same focus and column widths. If the
+focused column is clipped or offscreen, it centers just that column.
 
 `member_sizes` takes 1–8 different sizes. Use `0.05`–`1` for a share of the
 space, or `2`–`16384` for pixels, borders included.
