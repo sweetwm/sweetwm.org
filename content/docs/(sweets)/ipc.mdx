@@ -339,6 +339,7 @@ sweets msg move-window-to-workspace 42 3 DP-2
 sweets msg move-window-to-output-id 42 DP-2
 sweets msg set-window-floating 42 on
 sweets msg set-window-pinned 42 on
+sweets msg set-window-urgent 42 on
 sweets msg window-keep-awake 42 on
 sweets msg set-window-minimized 42 off
 sweets msg set-window-maximized 42 on
@@ -352,6 +353,9 @@ that family.
 
 `set-window-pinned 42 on` keeps a floating window on screen across workspace
 switches. Use `off` to unpin it. The window stays on its current workspace.
+
+`set-window-urgent 42 on` marks a window for attention without focusing it.
+Use `off` to clear the mark. Focusing the window also clears it.
 
 `window-keep-awake 42 on` keeps the session awake while that window is visible.
 Use `reset` to remove this temporary choice. The window query reports it as
@@ -477,7 +481,7 @@ If Sweets returns `too_old`, query the full state again.
 
 ## Wire protocol
 
-Protocol 87 adds plane assignments and a direct-scanout count to frame queries.
+Protocol 88 adds the `set_window_urgent` action.
 Earlier protocol frames are refused. Check `sweets msg version` for capabilities.
 
 To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
@@ -486,16 +490,17 @@ Keep the write side open while waiting, the newline completes the request.
 Subscriptions keep the same connection open for events.
 
 ```json
-{"version":87,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":87,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":87,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
-{"version":87,"id":9,"request":"pointer"}
+{"version":88,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":88,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":88,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
+{"version":88,"id":11,"request":{"action":{"set_window_urgent":{"window":42,"urgent":true}}}}
+{"version":88,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":87,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":88,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
