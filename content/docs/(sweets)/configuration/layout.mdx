@@ -247,6 +247,24 @@ sweets.scrolling({
 A new window opens as a column after the focused one. Clicking a partly hidden
 window scrolls it into view.
 
+### Defaults by monitor and workspace
+
+```lua
+sweets.monitor("DP-1", {
+  scrolling = { column_width = 0.333, column_widths = { 0.25, 0.333, 0.5 } },
+})
+sweets.workspace(8, { layout = "scrolling", scrolling = { focus = "center" } })
+```
+
+You can set `column_width`, `column_widths`, `focus`, `single_column`, and
+`narrow_strip` here. Each field uses the workspace value first, then the monitor
+value, then `sweets.scrolling`. A special workspace uses its host monitor's
+settings.
+
+Columns that follow the default width pick up the new width when their workspace
+moves to another monitor. Columns you resized keep their chosen share or logical
+pixel width.
+
 ### Columns
 
 A column can hold several windows stacked top to bottom.
