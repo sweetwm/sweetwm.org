@@ -60,7 +60,7 @@ Every matching rule applies, top to bottom. The later one wins.
 | `animation` | `false` turns off its [animations](#animations) |
 | `animation_direction` | `"auto"`, `"left"`, `"right"`, `"up"`, or `"down"` |
 | `animation_distance` | `"auto"` or pixels |
-| `block_out_from` | [Hide from screen captures](/docs/configuration/window-rules#hiding-a-window-from-captures) |
+| `block_out_from`, `block_out_style` | [Hide from screen captures](/docs/configuration/window-rules#hiding-a-window-from-captures) |
 | `popups` | Style its menus: `opacity`, `blur`, `blur_mode`, `corner_radius` |
 
 ## Blur
@@ -111,6 +111,19 @@ Direction and distance only matter for slide animations.
 
 Menu blur follows the surface as it slides and fades.
 Closing surfaces keep their position among other surfaces on the same layer.
+
+## Hiding notifications from captures
+
+```lua
+sweets.layer_rule({
+  namespace = "mako",
+  block_out_from = "screen_capture",
+  block_out_style = "hide",
+})
+```
+
+The notification and its popups stay visible on your screen. The capture
+shows what is behind them. Use `"black"` for a black box.
 
 ## Wallpapers
 

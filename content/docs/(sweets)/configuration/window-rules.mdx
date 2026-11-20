@@ -277,7 +277,7 @@ These update on reload, no reopening needed.
 | `popups` | [Style its menus](#popups) |
 | `idle_inhibit` | [Keep the screen awake](#keeping-the-screen-awake) |
 | `render_unfocused` | [Keep drawing while hidden](#keeping-a-hidden-window-drawing) |
-| `block_out_from` | [Hide from screen captures](#hiding-a-window-from-captures) |
+| `block_out_from`, `block_out_style` | [Hide from screen captures](#hiding-a-window-from-captures) |
 
 `blur` and `shadow` also need [`sweets.blur`](/docs/configuration/visuals#backdrop-blur)
 and [`sweets.shadow`](/docs/configuration/visuals#window-shadows) turned on.
@@ -341,12 +341,19 @@ Set it on the window you share, not on the recording app. The frame rate is
 
 ### Hiding a window from captures
 
-`block_out_from` shows a window as a black box in screen captures. Your screen
-is unchanged.
+`block_out_from` chooses which screen captures block the window and its popups.
+The window stays visible on your screen.
 
 ```lua
-sweets.window_rule({ app_id = "org.keepassxc.KeePassXC", block_out_from = "screen_capture" })
+sweets.window_rule({
+  app_id = "org.keepassxc.KeePassXC",
+  block_out_from = "screen_capture",
+  block_out_style = "hide",
+})
 ```
+
+The default style, `"black"`, draws a black box. `"hide"` shows what is behind
+the window. Capturing that window by itself gives a transparent image.
 
 | Value | Hidden from |
 | --- | --- |
