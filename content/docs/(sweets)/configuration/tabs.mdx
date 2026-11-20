@@ -5,8 +5,8 @@ description: Group tiled windows into one slot and switch between them
 icon: PanelsTopLeft
 ---
 
-A group puts several windows in one tile, with a tab bar on top. One window
-shows at a time.
+A group puts several windows in one tile. One window shows at a time. The
+tab bar sits above the window by default.
 
 ## Bindings
 
@@ -121,6 +121,7 @@ sweets.tabs({
 | `new_tab_position` | `"next"` | Insert after the shown tab, or use `"end"` to append |
 | `middle_click_close` | `true` | Middle-click a tab to close it; `false` ignores the click |
 | `scroll_to_switch` | `true` | Wheel over a tab to switch tabs; `false` ignores scrolling |
+| `position` | `"top"` | Put the bar above (`"top"`) or below (`"bottom"`) the window |
 | `height` | `24` | Bar height, `1`–`128` |
 | `gap` | `4` | Space between the bar and the window, `0`–`64` |
 | `spacing` | `0` | Space between neighboring tabs, `0`–`64` |
@@ -137,9 +138,12 @@ sweets.tabs({
 | `colors.urgent` | `"#f7768e"` | Tab asking for attention |
 | `text.focused`, `text.active`, `text.inactive`, `text.urgent` | `"#ffffff"` | Title colors |
 
-Set `spacing = 6` in your tabs table for six pixels between tabs.
-`gap` controls the space below the bar. Clicking the spaces does nothing;
-dropping a window there still joins the group.
+Set `position = "bottom"` in your tabs table to move the bar below the window.
+Reloading applies the position to existing groups.
+
+`gap` controls the space between the window and the bar. Set `spacing = 6`
+for six pixels between tabs. Clicking between tabs does nothing. Dropping a
+window there joins the group.
 
 Set `border.width` to `1` for a one-pixel outline.
 The outline follows `corner_radius` and fits inside the existing tab height.
