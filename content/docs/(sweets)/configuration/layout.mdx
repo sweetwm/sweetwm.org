@@ -19,6 +19,7 @@ sweets.layout({
 | Field | Default | Effect |
 | --- | --- | --- |
 | `default` | `"tile"` | Layout for new workspaces |
+| `maximize` | `"gaps"` | [Choose how far a maximized window extends](#maximize) |
 | `master` | `50` | Master area size in percent, `10`–`90` |
 | `master_count` | `1` | Windows in the master area, `1`–`16` |
 | `master_position` | `"left"` | `"left"`, `"right"`, `"top"`, `"bottom"`, or `"auto"` |
@@ -32,6 +33,16 @@ sweets.layout({
 | `struts` | `0` | [Screen margin no window can use](#struts) |
 
 Each workspace keeps its own layout.
+
+### `maximize`
+
+By default, maximizing keeps the outer gaps and window decorations. Set
+`maximize = "edges"` in your `sweets.layout` table to fill the work area with
+square corners and no border or shadow.
+
+```lua
+sweets.layout({ maximize = "edges" })
+```
 
 ## Layouts
 
