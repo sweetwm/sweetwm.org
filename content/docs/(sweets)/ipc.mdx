@@ -37,6 +37,7 @@ Add `--json` for compact output with the full response.
 | `layers` | Panels, launchers, and other layer surfaces |
 | `special-workspace` | Special workspaces and their windows |
 | `scratchpads`, `scratchpad NAME` | Named tools: active/retired state, startup, family IDs, shown host and visibility intent |
+| `captures` | [Live screen and window captures](#live-screen-and-window-captures) |
 | `keyboard` | Keyboard layouts and the active one |
 | `pointer` | Pointer position |
 | `status` | Selected monitor, Overview, lock, gaming mode, binding mode, shortcut inhibition |
@@ -164,6 +165,21 @@ Sweets prints the device ID and name. Use the name with an
 [input selector](/docs/configuration/input). Press Ctrl+C to stop.
 
 Requires a native Sweets session. Unplugging a device prints nothing.
+
+### Live screen and window captures
+
+```bash
+sweets msg captures
+sweets msg subscribe capture
+```
+
+Each entry shows a capture ID, the monitor or window being shared, and the
+Wayland client's PID when available. Browser screen shares through a portal
+show the portal's PID.
+
+A modern capture session can appear even for one screenshot. For those
+sessions, `continuing` is `null`. Legacy damage streams report `true`.
+Ordinary legacy screenshots stay out of the list. Locking clears the list.
 
 ### Window capture identifiers
 
@@ -451,6 +467,7 @@ sweets msg subscribe all
 | `window` | A window opens, closes, or moves |
 | `window_metadata` | A title or icon changes |
 | `scratchpad` | Named tool inspection changes, including pending startup and retired definitions |
+| `capture` | The live capture list changes |
 | `layer` | A panel or launcher appears, disappears, or changes |
 | `workspace` | Workspaces change |
 | `output` | Monitors change |
@@ -496,7 +513,7 @@ If Sweets returns `too_old`, query the full state again.
 
 ## Wire protocol
 
-Protocol 89 adds `focus_recency` to window results.
+Protocol 90 adds the `captures` query and `capture` event.
 Earlier protocol frames are refused. Check `sweets msg version` for capabilities.
 
 To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
@@ -505,17 +522,17 @@ Keep the write side open while waiting, the newline completes the request.
 Subscriptions keep the same connection open for events.
 
 ```json
-{"version":89,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":89,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":89,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
-{"version":89,"id":11,"request":{"action":{"set_window_urgent":{"window":42,"urgent":true}}}}
-{"version":89,"id":9,"request":"pointer"}
+{"version":90,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":90,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":90,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
+{"version":90,"id":11,"request":{"action":{"set_window_urgent":{"window":42,"urgent":true}}}}
+{"version":90,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":89,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":90,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
