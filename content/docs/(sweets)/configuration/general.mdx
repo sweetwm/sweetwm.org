@@ -33,6 +33,7 @@ sweets.general({
 | <Field name="workspace_skip_empty">With this on, stepping to the next or previous workspace jumps straight to the next one that has windows, so you never land on an empty screen. Minimized windows count, so their workspace isn't skipped. Works with `workspace_relative_next`, `workspace_relative_prev` and touchpad swipes. If no other workspace has windows, nothing happens. [Next and previous](/docs/configuration/workspaces#switching-and-moving)</Field> | `false` | Next/previous workspace skips empty ones |
 | <Field name="focus_cross_monitor">`MOD+Left`, `MOD+Right`, `MOD+Up` and `MOD+Down` move focus to the next window in that direction. When there's no window further that way on this monitor, focus continues to the next monitor. Set `false` to keep these keys on the current monitor. `MOD+Ctrl` with an arrow key still moves focus between monitors. [Focus actions](/docs/configuration/key-bindings#focus-and-workspaces)</Field> | `true` | Directional focus continues onto the next monitor |
 | <Field name="focus_direction_only_overlap">`MOD+Right` looks for a window to the right that is at least partly level with the focused one. The other arrows work the same way. If there is none, focus goes to the next monitor when `focus_cross_monitor` allows it. Failing that, Sweets picks the closest window off to the side, such as one lower down. Set `true` to skip that last step, so focus stays where it is. The scrolling layout keeps its own order either way. [Focus actions](/docs/configuration/key-bindings#focus-and-workspaces)</Field> | `false` | Keep directional focus aligned instead of falling back diagonally |
+| `exit_cover_on_open` | both `false` | [Let a new window leave maximize or fullscreen](#exit_cover_on_open) |
 | <Field name="move_cross_monitor">`MOD+Shift` with an arrow key swaps the focused window with its neighbour in that direction. When there's no neighbour that way, the window moves to the next monitor and stays focused. Set `false` to keep these keys on the current monitor. `MOD+Ctrl+Shift` with an arrow key still moves a window between monitors. Only tiled windows move this way. [Move actions](/docs/configuration/key-bindings#focus-and-workspaces)</Field> | `true` | Directional moves continue onto the next monitor |
 | <Field name="drag_center_cursor">Hold `MOD` and drag a tiled window with the left mouse button to move it to a new spot. When the drag starts, the window slides so its center sits under the pointer. A big window grabbed near one edge then doesn't hang far off to the side while you look for a place to drop it. Set `false` to keep the spot you grabbed. Floating windows, and windows dragged by their own title bar, always keep the spot you grabbed. [More](#drag_center_cursor)</Field> | `true` | [Center a dragged tiled window](#drag_center_cursor) under the pointer |
 | <Field name="drag_toggle_floating">Lets you change a window between tiled and floating while you move it. Start a `MOD`+left drag, then right-click while still holding the left button. Each right-click flips the choice. A tiled drop shows the usual preview of where the window will go. A floating drop shows none, and the window lands where you let go at its current size. [More](#drag_toggle_floating)</Field> | `false` | [Right-click during a move](#drag_toggle_floating) to choose tiled or floating placement |
@@ -252,6 +253,17 @@ sweets.general({ insert_hint = false })
 ```
 
 It takes the same colors as a [border](/docs/configuration/layout#sweetsborder).
+
+## `exit_cover_on_open`
+
+Set `maximized = true` to return a maximized window to the normal layout when
+a new window opens and takes focus on that workspace.
+
+```lua
+sweets.general({ exit_cover_on_open = { maximized = true } })
+```
+
+Set `fullscreen = true` to enable the same behavior for fullscreen windows.
 
 ## `spawn_origin_placement`
 
