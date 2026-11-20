@@ -443,6 +443,7 @@ sweets msg gaming-mode toggle
 sweets msg output-power DP-1 off
 sweets msg set-binding-mode resize
 sweets msg reset-binding-mode
+sweets msg quit --close-windows
 sweets msg quit
 ```
 
@@ -463,9 +464,14 @@ Successful changes remain applied.
 Use `default` or `reset-binding-mode` to return to normal bindings.
 Mode changes are refused while the screen is locked.
 
+`quit --close-windows` asks applications to close and waits while you save
+your work. A notice counts the windows still open. If the wait expires, Sweets
+stays open. Run the same command again to quit immediately. Locking the
+screen cancels the wait.
+
 `quit` starts shutdown immediately, with no confirmation.
 Sweets releases window and graphics resources before ending the session.
-While the screen is locked, `output-power` and `quit` remain available.
+While the screen is locked, `output-power` and plain `quit` remain available.
 
 ## Events
 
@@ -537,17 +543,17 @@ Keep the write side open while waiting, the newline completes the request.
 Subscriptions keep the same connection open for events.
 
 ```json
-{"version":91,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":91,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":91,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
-{"version":91,"id":11,"request":{"action":{"set_window_urgent":{"window":42,"urgent":true}}}}
-{"version":91,"id":9,"request":"pointer"}
+{"version":92,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":92,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":92,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
+{"version":92,"id":11,"request":{"action":{"set_window_urgent":{"window":42,"urgent":true}}}}
+{"version":92,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":91,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":92,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
