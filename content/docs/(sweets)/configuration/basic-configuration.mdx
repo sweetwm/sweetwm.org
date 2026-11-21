@@ -71,6 +71,15 @@ sweets --check-config
 
 This checks your config without touching the running session.
 
+## Export settings metadata
+
+```bash
+sweets --dump-config-schema
+```
+
+This prints versioned JSON with the types, limits, and built-in defaults for
+`sweets.gaps`. It works without reading your config or starting Sweets.
+
 ## Sandbox
 
 Your config can use normal Lua: variables, functions, loops, tables, and the
