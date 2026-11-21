@@ -1,0 +1,48 @@
+---
+version: v0.13.0-beta.4
+date: 2026-11-21
+title: v0.13.0-beta.4
+highlights:
+  - title: Named scratchpads
+    description: Floating scratchpads that launch on demand, with bindings, IPC commands and optional dismissal on focus loss.
+    icon: SquareDashed
+  - title: Per-workspace layouts
+    description: Per-workspace layout defaults, scrolling settings and a toggle for opening new windows as floating.
+    icon: LayoutDashboard
+  - title: Richer IPC and diagnostics
+    description: Live capture reporting, window PIDs and urgency over IPC, plus system reports and a damage overlay for troubleshooting.
+    icon: Terminal
+---
+
+## Features
+
+- Added named floating scratchpads that launch on demand
+- Added optional scratchpad dismissal on focus loss, plus bindings and IPC commands
+- Added bindings to focus or move scrolling columns by position
+- Added per-workspace layout defaults, per-monitor and per-workspace scrolling settings
+- Added a per-workspace toggle for opening new windows as floating
+- Added options to maximize windows to the work-area edges and to exit maximize or fullscreen when a new window opens
+- Added bottom tab bars and an option to open new tabs at the end of a group
+- Added rounded corners and a horizontal icon layout to the recent-window switcher
+- Added configurable SVG desktop artwork, hot-corner dwell times and per-window touchpad scroll speed
+- Added monitor power bindings for one or all monitors and allowed IPC output power controls while locked
+- Added `sweets --socket` to choose the Wayland socket name
+- Added `sweets msg quit --close-windows` to ask applications to close before ending the session
+- Added an option to omit protected windows and layers from captures instead of blacking them out
+- Added system information reports for troubleshooting, a display damage overlay and direct scanout details
+- Expanded IPC with live capture reporting, Wayland window PIDs, dialog parent IDs, focus recency and window urgency
+
+## Fixes
+
+- Fixed animation overshoot in workspace slides, window movement, zoom, minimize and restore and layer slides
+- Fixed floating windows losing their close animation at monitor edges
+- Fixed stale resize animations after rapid minimization and missing tile animations
+- Fixed gradient border alignment at fractional scales and removed seams inside rounded window borders
+- Fixed the cursor staying hidden on the lock screen
+- Fixed monitor routing at startup and direct scanout when hardware cursor planes are disabled
+- Fixed pending GPU waits for destroyed surfaces and improved cleanup during compositor and XWayland shutdown
+
+## Other
+
+- Updated Smithay and minimum Rust version to 1.88
+- Updated the IPC protocol to version 92
