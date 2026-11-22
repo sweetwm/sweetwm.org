@@ -37,6 +37,7 @@
     "---System---",
     "configuration/permissions",
     "configuration/portals",
+    "configuration/settings-tools",
     "session-lock",
     "ipc",
     "troubleshooting"
