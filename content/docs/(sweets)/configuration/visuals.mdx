@@ -107,7 +107,7 @@ sweets.shadow({
 | `sharp` | `false` | A hard edge instead of a soft fade |
 | `floating_only` | `false` | Only floating windows get shadows |
 | `color` | `"#000000B0"` | Shadow color |
-| `color_inactive` | unset | Color for unfocused windows |
+| `color_inactive` | unset | Color for unfocused windows, falls back to `color` |
 
 Tiled windows next to each other can darken the gap between them twice. Set
 `floating_only = true` to avoid that.
