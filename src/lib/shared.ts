@@ -26,7 +26,7 @@ export const siteUrl = productionHost
   : "http://localhost:3000";
 
 export const siteDescription =
-  "Sweets is a dynamic Wayland compositor, scripted in Lua and smooth to the last frame. We aim to be memory-safe and reliable, thanks to Rust.";
+  "Sweets is a dynamic Wayland compositor, scripted in Lua and smooth to the last frame. Built in Rust, stays solid under pressure.";
 
 // Next.js replaces nested metadata objects instead of merging them, so every
 // page that sets `openGraph` has to spread these back in.

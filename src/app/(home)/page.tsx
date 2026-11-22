@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import type { IconType } from "react-icons";
+import {
+  MdOutlineBedtime,
+  MdOutlineLock,
+  MdOutlinePhotoSizeSelectActual,
+  MdOutlineScreenshotMonitor,
+} from "react-icons/md";
 import { JsonLd } from "@/components/json-ld";
 import {
   appName,
@@ -46,6 +53,38 @@ const jsonLd = {
   sameAs: githubUrl,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
+
+const companionApps: {
+  name: string;
+  description: string;
+  href: string;
+  icon: IconType;
+}[] = [
+  {
+    name: "sweetbg",
+    description: "Wallpaper daemon for JPEG, PNG, and WebP.",
+    href: "/docs/sweetbg",
+    icon: MdOutlinePhotoSizeSelectActual,
+  },
+  {
+    name: "sweetidle",
+    description: "Idle daemon with timeouts, lock before suspend, and resume hooks.",
+    href: "/docs/sweetidle",
+    icon: MdOutlineBedtime,
+  },
+  {
+    name: "sweetlock",
+    description: "Small, fast screen locker with PAM authentication.",
+    href: "/docs/sweetlock",
+    icon: MdOutlineLock,
+  },
+  {
+    name: "sweetshot",
+    description: "Screenshot tool with a built-in region selector and editor.",
+    href: "/docs/sweetshot",
+    icon: MdOutlineScreenshotMonitor,
+  },
+];
 
 function GitHubIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -106,6 +145,50 @@ export default function HomePage() {
       </div>
 
       <DemoVideo />
+
+      {/* companion apps */}
+      <section className="mt-16 flex w-full max-w-4xl flex-col items-center gap-8">
+        <div className="flex flex-col items-center gap-2">
+          <h2 className="font-display text-3xl font-bold tracking-tight">
+            More <span className="text-gradient">sweets</span>
+          </h2>
+          <p className="text-fd-muted-foreground">
+            Small companion apps that round out the desktop.
+          </p>
+        </div>
+        <ul className="grid w-full gap-4 text-left sm:grid-cols-2">
+          {companionApps.map(({ name, description, href, icon: Icon }) => (
+            <li key={name}>
+              <Link
+                href={href}
+                className="group flex h-full items-start gap-4 rounded-2xl
+                  border border-fd-border bg-fd-foreground/[0.02] p-5
+                  transition-colors hover:border-fd-foreground/15
+                  hover:bg-fd-foreground/[0.05]"
+              >
+                <span
+                  className="accent-grad grid size-11 shrink-0 place-items-center
+                    rounded-xl text-[#16101a]"
+                >
+                  <Icon className="size-6" aria-hidden />
+                </span>
+                <span className="flex flex-col gap-1">
+                  <span className="flex items-center gap-1.5 font-mono font-semibold">
+                    {name}
+                    <ArrowRight
+                      className="size-3.5 opacity-0 transition-opacity
+                        group-hover:opacity-55"
+                    />
+                  </span>
+                  <span className="text-sm text-fd-muted-foreground">
+                    {description}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </main>
   );
 }
