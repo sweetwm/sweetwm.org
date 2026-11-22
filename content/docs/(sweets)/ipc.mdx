@@ -153,13 +153,13 @@ sweets msg config
 If a reload fails, Sweets keeps the last working config. To find the cause in
 the logs, see [Troubleshooting](/docs/troubleshooting).
 
-### Accepted gap settings
+### Accepted settings
 
 ```bash
 sweets msg --json config-settings
 ```
 
-Each gap field includes its configured value, the layer that supplied it, and
+Each gap or border field includes its configured value, the layer that supplied it, and
 any explicit value from `managed.lua`. The managed value is included even when
 your personal Lua overrides it.
 
@@ -553,17 +553,17 @@ Keep the write side open while waiting, the newline completes the request.
 Subscriptions keep the same connection open for events.
 
 ```json
-{"version":93,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":93,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":93,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
-{"version":93,"id":11,"request":{"action":{"set_window_urgent":{"window":42,"urgent":true}}}}
-{"version":93,"id":9,"request":"pointer"}
+{"version":94,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":94,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":94,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
+{"version":94,"id":11,"request":{"action":{"set_window_urgent":{"window":42,"urgent":true}}}}
+{"version":94,"id":9,"request":"pointer"}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":93,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":94,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
