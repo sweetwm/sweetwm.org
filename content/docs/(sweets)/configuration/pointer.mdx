@@ -18,6 +18,7 @@ sweets.pointer({
 | --- | --- | --- |
 | `focus_follows_mouse` | `true` | Moving the pointer into a window focuses it |
 | `focus_follows_mouse_threshold` | `0` | Pixels to move inside a window before it gets focus, `0`–`100` |
+| `focus_under_pointer_on_close` | `false` | Prefer the window under the pointer when the focused window closes |
 | `swallow_focus_click` | `false` | The first click only focuses an unfocused window |
 | `follow_focus` | `true` | The pointer jumps to a window you focus with the keyboard |
 | `follow_focus_restore` | `true` | Return to where the pointer was in that window. `false` centers it |
@@ -34,7 +35,7 @@ These defaults come from the installed config.
 sweets.pointer({ focus_follows_mouse = false })
 ```
 
-Now only a click focuses a window.
+Now moving the pointer over a window won’t focus it. You can still click to focus.
 
 To focus without also clicking the window’s content:
 
