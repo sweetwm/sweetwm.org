@@ -240,8 +240,8 @@ limit launches while an app starts.
 | --- | --- | --- |
 | `focus_left/right/up/down` | — | Focus in a direction |
 | `focus_next`, `focus_prev` | — | Cycle focus in layout order |
-| `focus_last` | — | Go back to the previous window; press again to return |
-| `focus_urgent` | — | Focus the window asking for attention |
+| `focus_last` | optional scope or table | [Go back to the previous window](#return-to-a-previous-window) |
+| `focus_urgent` | `"or_last"` (optional) | Focus the window waiting longest for attention |
 | `focus_window` | matcher table | [Focus an app, or launch it](#focus-or-launch-an-app) |
 | `focus_or_workspace_left/right/up/down` | — | Focus in a direction, or switch workspace at the edge |
 | `recent_next`, `recent_previous` | scope (optional) | [Alt+Tab switcher](/docs/configuration/recent-windows) |
@@ -272,6 +272,25 @@ off with `focus_cross_monitor` and `move_cross_monitor` in
 [General](/docs/configuration/general).
 
 On three or more monitors, `_next` and `_prev` are easier than directions.
+
+#### Return to a previous window
+
+`focus_last` goes back to the previous window without opening the switcher.
+Press it again to return. It skips minimized windows.
+
+| Scope | Where it looks |
+| --- | --- |
+| `"workspace"` (default) | The current workspace. A fullscreen or maximized window keeps focus. |
+| `"monitor"` | Workspaces on the current monitor |
+| `"all"` | Workspaces on every monitor |
+
+Use `filter = "app_id"` to stay within the same app. This needs an app ID on
+the focused window. A table with no `scope` uses `"workspace"`.
+
+```lua
+sweets.bind("MOD+F6", "focus_last", "all")
+sweets.bind("MOD+Shift+F6", "focus_last", { scope = "all", filter = "app_id" })
+```
 
 #### Focus a named monitor
 
@@ -315,6 +334,7 @@ sweets.bind("MOD+Shift+F9", "move_output", { make = "DEL", serial = "ABC123" })
 | `center_visible_columns` | — | Scrolling: center the fully visible columns as a group |
 | `strip_step` | `"next"` or `"prev"` | Pan the scrolling strip while keeping focus |
 | `cycle_column_width`, `cycle_column_width_reverse` | — | Scrolling: change column width |
+| `set_column_width` | Share `0.05`–`1` or whole logical pixels `2`–`16384` | Scrolling: set the focused column’s width |
 | `cycle_member_size`, `cycle_member_size_reverse` | — | Scrolling: cycle window height, or width in vertical strips |
 | `reset_member_size` | — | Scrolling: reset the focused window’s size |
 | `toggle_full_width` | — | Scrolling: make the column full width |
