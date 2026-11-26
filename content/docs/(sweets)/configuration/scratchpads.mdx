@@ -14,6 +14,7 @@ sweets.scratchpad("terminal", {
   match = { app_id = "sweets-scratch-terminal" },
   size = { 0.8, 0.5 },
   position = "center",
+  exclusive = true,
 })
 sweets.bind("MOD+Alt+F12", "scratchpad_toggle", "terminal")
 sweets.bind("MOD+Alt+Shift+F12", "scratchpad_release", "terminal")
@@ -39,6 +40,7 @@ sweets.bind("MOD+Shift+N", "scratchpad_release", "nautilus")
 | `size` | `{ 0.8, 0.5 }` | Initial width and height; fractions use the available monitor area |
 | `position` | `"center"` | Initial floating position, using the [window-rule positions](/docs/configuration/window-rules) |
 | `hide_on_focus_loss` | `false` | Hide when keyboard focus moves to another desktop window |
+| `exclusive` | `false` | Show this tool by itself on its monitor |
 
 Give the tool a dedicated app ID so `match` can't grab another window.
 
@@ -53,8 +55,9 @@ Each action takes the scratchpad's name.
 | `scratchpad_hide` | Hide without closing or starting it |
 | `scratchpad_release` | Keep the window as an ordinary floating window |
 
-Hiding restores the previous focus. Several tools can be visible at once, and
-their dialogs and menus follow them.
+Hiding restores the previous focus. Dialogs and menus follow their tool.
+Set `exclusive = true` to hide other tools when this one appears. Showing
+another tool on the same monitor hides the exclusive one.
 
 ## Behavior
 
@@ -64,9 +67,12 @@ their dialogs and menus follow them.
 - Minimizing hides the whole tool. Fullscreen and maximize work normally.
 - Leaving the host workspace, showing a special workspace, opening Overview,
   locking, or losing the monitor hides visible tools.
-- Config changes apply to the next window, except `hide_on_focus_loss`, which
-  applies on reload. Removing a definition hides its tool. Keep a show or release
-  binding so you can get it back.
+- Changes to opening settings apply to the next window. Changes to
+  `hide_on_focus_loss` apply on reload.
+- Changing `exclusive` takes effect the next time you show or move a tool to
+  another monitor.
+- Removing a definition hides its tool. Keep a show or release binding so you
+  can get it back.
 
 ## IPC
 
