@@ -266,6 +266,18 @@ During a resize or animation, the visible window may still be elsewhere.
 The field is `null` when the window has no target, including while minimized.
 Hidden tabs can share a target. Query again when a `window` event arrives.
 
+### Scrolling position
+
+`windows`, `window ID`, and batch window results include `scrolling`.
+
+```json
+"scrolling": { "column": 3, "row": 1 }
+```
+
+Columns and rows start at 1. Columns count from the start of the workspace's
+strip, even when it scrolls off screen or changes direction. Tabs in a group
+share a row. Use `group.index` to order the tabs.
+
 ### Tab groups
 
 A window in a [tab group](/docs/configuration/tabs) has a `group` field:
@@ -544,9 +556,8 @@ If Sweets returns `too_old`, query the full state again.
 
 ## Wire protocol
 
-Protocol 97 reports the `window_rule` override in `policy.group` as
-`"never"`, `"join"`, `"new"`, or null. Version 96 and earlier frames are
-refused. Check `sweets msg version` for capabilities.
+Protocol 98 adds `scrolling` to window results. Version 97 and earlier frames
+are refused. Check `sweets msg version` for capabilities.
 
 To talk to the socket without `sweets msg`, connect to `$SWEETS_SOCKET`. Send
 one newline-terminated JSON request per connection, then read its response.
@@ -554,18 +565,18 @@ Keep the write side open while waiting, the newline completes the request.
 Subscriptions keep the same connection open for events.
 
 ```json
-{"version":97,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":97,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":97,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
-{"version":97,"id":11,"request":{"action":{"set_window_urgent":{"window":42,"urgent":true}}}}
-{"version":97,"id":9,"request":"pointer"}
-{"version":97,"id":13,"request":{"window_rule":42}}
+{"version":98,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":98,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":98,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
+{"version":98,"id":11,"request":{"action":{"set_window_urgent":{"window":42,"urgent":true}}}}
+{"version":98,"id":9,"request":"pointer"}
+{"version":98,"id":13,"request":{"window_rule":42}}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":97,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":98,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with
