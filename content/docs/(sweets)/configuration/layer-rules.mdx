@@ -57,7 +57,7 @@ Every matching rule applies, top to bottom. The later one wins.
 | `shadow` | Cast a [shadow](#shadows) |
 | `corner_radius` | Corner shape for blur and shadow |
 | `dim_around` | Darken the screen behind it, or `false` |
-| `animation` | `false` turns off its [animations](#animations) |
+| `animation` | Set [open and close effects](#animations), or turn them off with `false` |
 | `animation_direction` | `"auto"`, `"left"`, `"right"`, `"up"`, or `"down"` |
 | `animation_distance` | `"auto"` or pixels |
 | `block_out_from`, `block_out_style` | [Hide from screen captures](/docs/configuration/window-rules#hiding-a-window-from-captures) |
@@ -105,9 +105,19 @@ one surface:
 sweets.layer_rule({ namespace = "swaync", animation = false })
 sweets.layer_rule({ namespace = "sweetwall", animation_direction = "left" })
 sweets.layer_rule({ namespace = "mako", animation_distance = 60 })
+sweets.layer_rule({ namespace = "rofi", animation = {
+    open = { type = "fade", duration = 120 },
+    close = false,
+} })
 ```
 
-Direction and distance only matter for slide animations.
+Use `open` or `close` to set `type`, `duration`, `curve`, `direction`, or
+`distance`. Choose `"fade"`, `"slide"`, or `"slide_fade"` for the type.
+Omitted fields inherit from earlier matching rules or the global settings.
+Set a phase to `false` to skip it.
+
+`animation_direction` and `animation_distance` apply to both phases. Set
+each field in one place per rule. They only affect slides.
 
 Menu blur follows the surface as it slides and fades.
 Closing surfaces keep their position among other surfaces on the same layer.
