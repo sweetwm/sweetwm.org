@@ -191,12 +191,19 @@ Reopen the window after changing the rule.
 ### Placement
 
 ```lua
-sweets.window_rule({ app_id = "steam", monitor = "DP-1" })
+sweets.window_rule({
+    app_id = "steam",
+    monitor = { { make = "DEL", serial = "HOME1" }, "DP-1", "eDP-1" },
+})
 sweets.window_rule({ app_id = "spotify", special = "music" })
 ```
 
-- `monitor` takes a connector name, or `make`, `model`, and `serial` from
-  `sweets msg outputs`.
+- `monitor` takes one connector name, one description, or an ordered list of
+  up to eight choices. Use `make`, `model`, and `serial` from `sweets msg outputs`.
+- The first choice that matches a connected, enabled monitor wins. If none
+  matches, Sweets uses the normal opening destination.
+- A later matching rule replaces the list. Reconnecting a monitor affects
+  windows opened afterward.
 - Use only one of `workspace`, `monitor`, or `special` per rule.
 - Dialogs stay with their parent window unless the rule matches `dialog` or
   `transient`.
