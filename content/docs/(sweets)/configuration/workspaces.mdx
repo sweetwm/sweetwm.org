@@ -35,6 +35,11 @@ sweets.bind("MOD+Shift+N", "workspace_move_empty")
 | `workspace_move_empty` | Move the window to the first empty workspace |
 | `workspace_previous` | Go back to the last workspace |
 
+With [`workspace_wrap`](/docs/configuration/general#workspace_wrap) on, next
+and previous keep sliding in the same direction when they wrap. This applies
+to workspace swipes and followed relative moves too. Numbered switches and
+workspace history slide by workspace number.
+
 ### Follow a moved window
 
 Use `follow = true` to go with the window, or `follow = false` to stay put.
