@@ -148,7 +148,9 @@ With `direction = "auto"`, a surface slides in from the edge it is anchored to.
 Change it for one app with a [layer rule](/docs/configuration/layer-rules#animations):
 
 ```lua
-sweets.layer_rule({ namespace = "mako", animation_direction = "right" })
+sweets.layer_rule({ namespace = "mako", animation = {
+    open = { type = "slide", direction = "right", curve = "ease_out" },
+} })
 sweets.layer_rule({ namespace = "swaync", animation = false })
 ```
 
