@@ -65,11 +65,25 @@ sweets.tabs({ new_window = "group", new_tab_position = "end" })
 New windows join the focused group. By default they open after the shown tab.
 Use `"end"` to put them at the end of the group.
 
-Use a window rule to keep one app out.
+Use a window rule to keep an app separate with `group = false` or to join
+with `group = true`, regardless of the global setting.
 
 ```lua
 sweets.window_rule({ app_id = "mpv", group = false })
 ```
+
+## Start a new tab group
+
+```lua
+sweets.window_rule({ app_id = "org.mozilla.firefox", group = "new" })
+```
+
+Each matching tiled window opens as its own one-tab group. In the scrolling
+layout it gets its own tabbed column. Later windows can join it under the usual
+tab rules or by dragging. Set `hide_when_single = true` to show the bar only
+once the group has more than one non-minimized tab. Workspace and monitor rules
+still choose where the window opens. Floating windows, dialogs, transients,
+and windows opening maximized or fullscreen skip grouping.
 
 ## Lock incoming tabs
 
