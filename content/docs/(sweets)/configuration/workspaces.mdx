@@ -49,6 +49,21 @@ move bindings. A binding without it uses
 [`workspace_move_follow`](/docs/configuration/general#workspace_move_follow).
 For a [tap-and-hold binding](/docs/configuration/key-bindings), it applies to the tap action.
 
+### Move a window past the edge
+
+```lua
+sweets.bind("MOD+Shift+H", "move_or_workspace_left")
+sweets.bind("MOD+Shift+L", "move_or_workspace_right")
+```
+
+These bindings move a tiled window in a direction, including across monitors
+when `move_cross_monitor` allows it. At the edge they carry the window or tab
+group to another workspace. Left and up go back. Right and down go forward.
+
+The workspace step respects `workspace_wrap` and `workspace_skip_empty`.
+Focus follows by default. Use `{ follow = false }` to stay on the source
+workspace during that step. Fullscreen and maximized windows stay in place.
+
 ### Move a scrolling column
 
 ```lua
