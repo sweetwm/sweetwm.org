@@ -301,14 +301,18 @@ sweets.bind("XF86PowerOff", "spawn", { "veila", "lock" })
 | Value | Effect |
 | --- | --- |
 | `"system"` | The system handles the key and powers off |
-| `"compositor"` | Only your binding runs |
+| `"compositor"` | Sweets runs your power-key binding |
+
+With `"compositor"` set on Linux, Sweets ignores the power key for three seconds
+after resume.
+This lets you wake the machine with the button without running your binding.
 
 <Callout type="warn">
   With `"compositor"` and no `XF86PowerOff` binding, the power key does
   nothing.
 </Callout>
 
-This needs systemd-logind.
+Taking over the system’s power key needs systemd-logind.
 
 ## Application icons
 
