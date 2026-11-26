@@ -23,7 +23,7 @@ sweets.layout({
 | `master` | `50` | Master area size in percent, `10`–`90` |
 | `master_count` | `1` | Windows in the master area, `1`–`16` |
 | `master_position` | `"left"` | `"left"`, `"right"`, `"top"`, `"bottom"`, or `"auto"` |
-| `new_window` | `"master"` | Where new windows go: `"master"`, `"stack"`, or `"after_focused"` |
+| `new_window` | `"master"` | Where new windows go. Choose `"master"`, `"stack"`, `"stack_top"`, or `"after_focused"`. |
 | `center_when_single_stack` | `false` | `centered`: keep the master centered with only one other window |
 | `reorder_ratio` | `0.3` | [How far to drag before windows swap](#reorder_ratio) |
 | `floating_placement` | `"center"` | `"center"` or `"cascade"` for newly opened floating windows |
@@ -117,7 +117,20 @@ sweets.bind("MOD+bracketleft", "remove_master")
 | --- | --- |
 | `"master"` | As the master |
 | `"stack"` | At the end of the stack |
+| `"stack_top"` | At the start of the stack, after the master area |
 | `"after_focused"` | Right after the focused window |
+
+With `"stack_top"`, new windows fill any spare master slots first. A tab
+group counts as one slot. Layouts without a configurable master area insert
+after the first tile. [Scrolling](#scrolling) uses its
+own column placement.
+
+```lua
+sweets.layout({ new_window = "stack_top" })
+```
+
+If you already have a `sweets.layout({ ... })` block, set `new_window` in that
+block. Reloading applies the option to later openings.
 
 ### Floating placement
 
@@ -297,6 +310,7 @@ A column can hold several windows stacked top to bottom.
 | `strip_step` | Pan toward the next or previous column |
 | `resize_grow`, `resize_shrink` | Change the column width |
 | `cycle_column_width`, `cycle_column_width_reverse` | Step through `column_widths` |
+| `set_column_width` | Set the focused column to a specific width |
 | `cycle_member_size`, `cycle_member_size_reverse` | Cycle the focused window through `member_sizes` |
 | `reset_member_size` | Reset the focused window’s size |
 | `toggle_full_width` | Make the column full width, or undo |
@@ -311,11 +325,21 @@ sweets.bind("MOD+Alt+Home", "move_column_first")
 sweets.bind("MOD+Ctrl+2", "focus_column", 2)
 sweets.bind("MOD+Alt+C", "center_visible_columns")
 sweets.bind("MOD+Ctrl+R", "cycle_column_width")
+sweets.bind("MOD+Alt+4", "set_column_width", 0.333)
+sweets.bind("MOD+Alt+5", "set_column_width", 0.5)
+sweets.bind("MOD+Alt+6", "set_column_width", 1200)
 sweets.bind("MOD+Ctrl+F", "toggle_full_width")
 ```
 
 `center_visible_columns` keeps the same focus and column widths. If the
 focused column is clipped or offscreen, it centers just that column.
+
+`set_column_width` takes a share from `0.05` to `1` or `2` to `16384` whole
+logical pixels, including borders. It sizes the whole column, including tabs.
+In a vertical strip it sets the column’s height.
+
+Sizes respect the available space and window size limits. The binding requires
+at least two columns when `single_column = "fill"`.
 
 Use `strip_step` to look along the strip without moving keyboard focus.
 It works in strip order and stops at either end.
