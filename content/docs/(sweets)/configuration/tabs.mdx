@@ -131,11 +131,13 @@ sweets.tabs({
 | `hide_when_single` | `false` | Hide the bar when a group has one tab |
 | `font` | `"Sans 10"` | Tab font |
 | `align` | `"left"` | `"left"` or `"center"` titles |
+| `titles` | `true` | Show window titles |
 | `icons` | `true` | Show app icons |
 | `colors.focused` | `"#c27aff"` | Shown tab in the focused group |
 | `colors.active` | `"#333338"` | Shown tab in other groups |
 | `colors.inactive` | `"#282828"` | Hidden tabs |
 | `colors.urgent` | `"#f7768e"` | Tab asking for attention |
+| `locked.focused`, `locked.active`, `locked.inactive` | matching `colors` | Background colors for locked groups |
 | `text.focused`, `text.active`, `text.inactive`, `text.urgent` | `"#ffffff"` | Title colors |
 
 Set `position = "bottom"` in your tabs table to move the bar below the window.
@@ -152,8 +154,22 @@ Titles and icons stay inside it. Tab spacing and click areas stay the same.
 Icons use published pixels first, then the theme or desktop entry.
 Choose the shared theme with `general.icon_theme`.
 
+Set `titles = false` to hide titles and center the icons. Turn off icons
+too for a thin color strip.
+
+```lua
+sweets.tabs({ titles = false, icons = false, height = 6, gap = 4, spacing = 2 })
+```
+
+You can still click, scroll, and drag the tabs. Use the `locked` colors
+to show when a group is locked without its title.
+
 Colors work like [border colors](/docs/configuration/layout#sweetsborder),
 gradients included.
+
+Add `locked = { focused = "#F7768E", active = "#7D0D2D" }` to your tabs table
+to give locked groups different colors. Omitted colors use the regular palette.
+Tabs asking for attention still use `colors.urgent`.
 
 ## Scrolling layout
 
