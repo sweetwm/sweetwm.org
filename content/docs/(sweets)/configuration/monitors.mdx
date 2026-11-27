@@ -70,7 +70,7 @@ Some X11 apps ignore this setting. Changing `enabled` requires restarting Sweets
 | `mode` | `"preferred"` | `{ width, height }`, `"preferred"`, `"highest"`, or `"highest_refresh"` |
 | `refresh_hz` | best for the mode | Refresh rate. Needs a `{ width, height }` mode |
 | `scale` | `"auto"` | [Scale](#scale), like `1.5`, or `"auto"` |
-| `position` | automatic | [Position](#position), `{ x, y }` |
+| `position` | automatic | [Position](#position), by coordinates or relative to another monitor |
 | `transform` | `"normal"` | Rotation: `"90"`, `"180"`, `"270"`, or `"flipped"`, `"flipped-90"`, … |
 | `enabled` | `true` | `false` turns the monitor off |
 | `max_render_time` | off | Native render budget in integer milliseconds; see [Render deadline](#render-deadline) |
@@ -114,21 +114,27 @@ write it.
 
 ## Position
 
-Positions are in scaled pixels. A 4K monitor at scale `1.5` is 2560 wide, so
-the next one starts at `2560`:
+Place a monitor beside another by name. It follows the reference monitor when
+its mode, scale, or rotation changes.
 
 ```lua
-sweets.monitor("DP-1", { position = { 0, 0 }, mode = { 3840, 2160 }, scale = 1.5 })
-sweets.monitor("DP-2", { position = { 2560, 0 }, mode = { 2560, 1440 }, scale = 1 })
+sweets.monitor("DP-1", { scale = "auto", position = { 0, 0 } })
+sweets.monitor("DP-2", { position = { right_of = "DP-1", align = "center" } })
 ```
 
-Monitors can't overlap. If they do, the error shows each monitor's size so you
-can fix the numbers.
+Use `left_of`, `right_of`, `above`, or `below`. The optional `align` sets
+where the two edges line up. `"start"` is the default and aligns the top or
+left edges. `"center"` lines up the centers and `"end"` aligns the bottom or
+right edges.
 
-<Callout type="info">
-  With `scale = "auto"`, check the size in `sweets msg outputs` before writing
-  positions. Or leave `position` out and let Sweets place them.
-</Callout>
+You can use a [monitor description](#naming-a-monitor) as the reference, such
+as `{ below = { make = "DEL", model = "U2723QE" } }`. If the reference is
+unplugged or disabled, Sweets places the dependent monitor automatically until
+the reference returns.
+
+For an absolute position, use `{ x, y }` in scaled pixels. A 4K monitor at
+scale `1.5` is 2560 pixels wide in these coordinates. If two monitors overlap,
+Sweets reports the positions and sizes involved.
 
 ## Turning a monitor off
 
