@@ -433,12 +433,11 @@ sweets.border({
 
 Colors use `#RRGGBB` or `#RRGGBBAA`. The installed config uses `width = 4`.
 
-For a gradient, list up to eight colors. Set `angle` in degrees and choose
-how the colors blend with `space`.
+For a gradient, list up to eight colors.
 
 ```lua
 sweets.border({
-  focused = { "#C27AFF", "#7AA2F7", angle = 45, space = "oklab" },
+  focused = { "#C27AFF", "#7AA2F7", angle = 45, space = "oklab", span = "monitor" },
 })
 ```
 
@@ -446,6 +445,10 @@ sweets.border({
 | --- | --- | --- |
 | `angle` | `0` | Direction clockwise from left to right, from `0` to `359` |
 | `space` | `"srgb"` | Blend in sRGB, `"linear"` (linear sRGB), or `"oklab"` (a more even-looking blend) |
+| `span` | `"window"` | Blend across each window, or use `"monitor"` to share one gradient across its monitor |
+
+With `"monitor"`, a border changes color as you move the window. A window
+that straddles two monitors follows the gradient of the monitor that owns it.
 
 The same gradient options work for tab colors, shadows, and insertion hints.
 
