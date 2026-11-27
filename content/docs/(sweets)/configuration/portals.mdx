@@ -18,6 +18,9 @@ for you when you start it with `sweets-session`.
 To pick a window when sharing a single window, `xdg-desktop-portal-wlr` needs a
 chooser such as `slurp` or `rofi`. See its documentation for `chooser_cmd`.
 
+A shared window keeps updating when you switch workspaces. Minimizing the
+window ends the share.
+
 <Callout type="info">
   On systems without systemd, make sure your session starts the portal
   services.
@@ -28,7 +31,6 @@ chooser such as `slurp` or `rofi`. See its documentation for `chooser_cmd`.
 | Problem | Fix |
 | --- | --- |
 | Save dialog fails with `Could not activate ... portal.Desktop` | Log out and start Sweets again with `sweets-session` |
-| A shared window freezes when you switch workspaces | Add [`render_unfocused`](/docs/configuration/window-rules#keeping-a-hidden-window-drawing) to the shared app's window rule |
 
 ## Keyring (optional)
 

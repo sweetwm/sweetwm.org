@@ -335,15 +335,14 @@ sweets.window_rule({ backend = "xwayland", app_id = "vlc", idle_inhibit = "fulls
 
 ### Keeping a hidden window drawing
 
-Some apps stop drawing when they're not on screen. If you share one in a call
-and switch workspaces, the call sees a frozen image. `render_unfocused` keeps
-it drawing.
+A shared window keeps drawing when you switch workspaces. Use
+`render_unfocused` to keep an app drawing while hidden even outside a share.
 
 ```lua
 sweets.window_rule({ app_id = "org.mozilla.firefox", render_unfocused = true })
 ```
 
-Set it on the window you share, not on the recording app. The frame rate is
+Set the rule on the app you want to keep drawing. The frame rate is capped by
 [`render_unfocused_fps`](/docs/configuration/general).
 
 ### Hiding a window from captures
