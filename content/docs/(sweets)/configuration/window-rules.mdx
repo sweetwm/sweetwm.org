@@ -250,8 +250,11 @@ sweets.window_rule({
 sweets.bind("MOD+P", "toggle_pin")
 ```
 
-Only floating windows can be pinned. Maximizing, fullscreening, or tiling the
-window unpins it. You can also pin a window by ID with
+Only floating windows can be pinned. Fullscreen and maximize suspend the
+pin. When the window returns to floating, it rejoins the workspace its monitor
+currently shows. Tiling or moving it to a special workspace clears the pin.
+
+You can also pin a window by ID with
 [`sweets msg set-window-pinned 42 on`](/docs/ipc#by-window-id).
 
 ### Focus requests
