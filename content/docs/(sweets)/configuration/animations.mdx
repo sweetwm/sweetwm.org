@@ -1,6 +1,6 @@
 ---
 title: Animations
-description: Window, layer, and workspace transitions
+description: Window, layer, workspace, and panel animations
 icon: Clapperboard
 ---
 
@@ -15,6 +15,7 @@ sweets.animations({
   window_move = { duration = 220 },
   workspace_switch = { duration = 220 },
   overview = { duration = 220 },
+  overlay = { duration = 120 },
   layer_open = { type = "slide", duration = 160 },
 })
 ```
@@ -31,6 +32,7 @@ sweets.animations({
 | `border` | 160 ms | Border color changes |
 | `workspace_switch` | 220 ms | Switching workspaces |
 | `overview` | 220 ms | Zooming into and out of [Overview](/docs/configuration/overview) |
+| `overlay` | fade, 120 ms | The recent-windows panel, bindings list, mode indicator, quit notice, and config-error bar |
 | `special_workspace` | fade, 220 ms | Showing and hiding a special workspace |
 | `layer_open` | fade, 160 ms | A launcher or notification appearing |
 | `layer_close` | fade, 160 ms | A launcher or notification closing |
@@ -55,6 +57,10 @@ sweets.animations({
 `overview` is always a zoom and takes only `enabled`, `duration`, and `curve`.
 Turn it off, or set `duration = 0`, to open and close Overview instantly. The
 same timing drives wheel scrolling in the scrolling Overview.
+
+`overlay` fades the panel around the switcher preview. The live preview
+follows the selection and disappears as soon as you close the switcher.
+Locking the session hides panels immediately.
 
 ## Effects
 
