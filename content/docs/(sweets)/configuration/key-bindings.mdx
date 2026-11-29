@@ -93,6 +93,7 @@ sweets.bind("Super_L", "spawn", { "fuzzel" }, { on = "release" })
 | `repeating` | `false` | Repeat while the key is held |
 | `on` | `"press"` | `"release"` runs it when you tap and release the key alone |
 | `hold` | none | Choose a different action after holding the key; see below |
+| `release` | none | Run a second action when you let go |
 | `cooldown` | `0` | Minimum milliseconds between runs, up to `5000` |
 | `description` | none | Label in the [bindings list](#listing-your-bindings) |
 | `show_in_overlay` | `true` | `false` hides the row while keeping the binding active |
@@ -131,6 +132,28 @@ Releasing after a hold does nothing more. The application receives neither key e
 Use one key with optional modifiers. Hold bindings can't use a sequence,
 `repeating`, `on = "release"`, `allow_when_locked`, or a mouse action.
 A cooldown applies to both actions.
+
+## Run actions on press and release
+
+Use `release` to run a second action when you let go of the key.
+
+```lua
+sweets.bind("MOD+Alt+F8", "spawn", { "notify-send", "Key pressed" }, {
+    release = { action = "spawn", argument = { "notify-send", "Key released" } },
+})
+```
+
+Use a single key with optional modifiers. The release takes one
+`action` and its optional `argument`. Both key edges are consumed, and
+the release still runs if you change focus or binding mode while holding the key.
+
+You can set `repeating = true` to repeat the press. Use `release` on its
+own when choosing between it, `hold`, and `on = "release"`.
+
+Only a `spawn` release can run after the session locks. If the pair also
+needs to start while locked, use `spawn` on both edges and
+`allow_when_locked = true`. Spawned programs run independently. For
+push-to-talk, use a helper that orders its mute changes.
 
 ## Several actions at once
 
