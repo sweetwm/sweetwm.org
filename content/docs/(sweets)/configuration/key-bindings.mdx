@@ -401,7 +401,7 @@ Program errors go to the session log.
 
 ### Open one window differently
 
-Use a named command to launch one floating window without a permanent window rule:
+Use a named command to set a workspace, size, or position for one launch.
 
 ```lua
 sweets.bind("MOD+Alt+Return", "spawn", {
@@ -415,12 +415,13 @@ sweets.bind("MOD+Alt+Return", "spawn", {
 | Field | Default | Effect |
 | --- | --- | --- |
 | `command` | required | Program and arguments, as separate strings |
+| `workspace` | usual placement | Open on numbered workspace `1`–`10` without switching to it |
 | `floating` | window rules | Choose floating or tiled for this launch |
 | `size` | window rules | Content width and height; fractions use the available screen area |
 | `position` | window rules | A [window-rule position](/docs/configuration/window-rules#size-and-position) |
 
 Size or position makes the window floating. To request tiling, remove both
-fields and keep only the command and `floating = false`:
+fields and set `floating = false`:
 
 ```lua
 sweets.bind("MOD+Alt+Return", "spawn", {
@@ -429,11 +430,21 @@ sweets.bind("MOD+Alt+Return", "spawn", {
 })
 ```
 
-Window size limits, destination rules, pinning and fullscreen still apply.
+To open a new terminal on workspace 2 while you stay where you are:
+
+```lua
+sweets.bind("MOD+Ctrl+B", "spawn", { command = { "foot" }, workspace = 2 })
+```
+
+`workspace` overrides the usual launch location and a window rule's workspace
+or monitor. In per-monitor mode, the number belongs to the monitor you launch
+from. If the workspace is unavailable, the app opens in its usual place.
+Dialogs with a parent, special workspaces, pinned windows and scratchpads
+keep their own placement.
 
 This works with Wayland apps that return the launch token before opening,
 such as foot and GTK 4 apps. Apps that ignore it keep their usual behavior.
-An existing window is never changed. XWayland apps are not supported here.
+Existing windows keep their workspace and geometry.
 
 The override also works with `spawn_origin_placement = false`.
 
