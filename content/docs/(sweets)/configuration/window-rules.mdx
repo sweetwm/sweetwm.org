@@ -338,6 +338,10 @@ sweets.window_rule({ backend = "xwayland", app_id = "vlc", idle_inhibit = "fulls
 
 ### Keeping a hidden window drawing
 
+Sweets asks supported Wayland apps to pause drawing when their windows are
+minimized, in a hidden tab, or on a hidden workspace. It asks them to resume
+when the window is about to appear. Windows shown in Overview keep drawing.
+
 A shared window keeps drawing when you switch workspaces. Use
 `render_unfocused` to keep an app drawing while hidden even outside a share.
 
