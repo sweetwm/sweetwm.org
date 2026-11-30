@@ -5,19 +5,19 @@ icon: MousePointerClick
 ---
 
 `sweets.bind_mouse` binds a mouse button. `sweets.bind_scroll` binds a wheel
-direction. Both take the same actions as
-[key bindings](/docs/configuration/key-bindings), plus `cooldown`,
-`description`, `allow_when_locked`, `all_modes`, and `context`.
+direction. Use the actions listed in [Key Bindings](/docs/configuration/key-bindings)
+or the mouse-only actions below. Set options such as `cooldown`, `description`,
+`allow_when_locked`, `all_modes`, or `context` on the binding.
 
 ```lua
 sweets.bind_mouse("MOD+BTN_LEFT", "move_window")
 sweets.bind_mouse("MOD+BTN_RIGHT", "resize_window")
-sweets.bind_mouse("MOD+BTN_MIDDLE", "close")
+sweets.bind_mouse("MOD+BTN_MIDDLE", "pan_strip")
 sweets.bind_scroll("MOD+ScrollDown", "focus_next", { cooldown = 150 })
 sweets.bind_scroll("MOD+ScrollUp", "focus_prev", { cooldown = 150 })
 ```
 
-A bound button acts on the window under the pointer. The app never sees the
+A window action targets the window under the pointer. Sweets consumes the
 click.
 
 ## Names
@@ -100,6 +100,12 @@ the nearest layout edge.
 
 To resize by grabbing a window's border without a modifier, turn on
 [`resize_on_border`](/docs/configuration/general#resize_on_border).
+
+## Pan the scrolling strip
+
+Bind `pan_strip` as shown above. Hold the button and drag along the strip.
+The strip stays where you release it, and keyboard focus stays put.
+If you cross onto another monitor, the drag still pans the strip where it began.
 
 ## Dragging windows
 
