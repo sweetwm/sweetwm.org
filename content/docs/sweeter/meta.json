@@ -1,0 +1,7 @@
+{
+  "title": "sweeter",
+  "description": "login screen",
+  "icon": "MdOutlineLogin",
+  "root": true,
+  "pages": ["index", "installation", "configuration", "usage", "troubleshooting"]
+}

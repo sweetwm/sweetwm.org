@@ -1,0 +1,39 @@
+---
+title: Introduction
+description: A modern, lightweight login screen for greetd
+icon: BookOpen
+---
+
+![sweeter login screen](/sweeter.webp)
+
+**sweeter** is a graphical greeter for [greetd](https://sr.ht/~kennylevinsen/greetd/),
+built for Sweets. It runs inside a Wayland compositor such as `cage` and starts
+Wayland sessions. One C binary, one TOML config file.
+
+- Clock, avatar, session picker, user switcher, and power buttons
+- Solid, gradient, radial, layered, or image backgrounds with dim and blur
+- Sharp text at every scale. The UI grows with large screens
+- Survives hotplug and lid changes
+- Battery, Wi-Fi, and keyboard layout read straight from the kernel, no daemons
+- Fully usable by keyboard
+- Remembers each user's last session
+- A Console session to get in when a compositor config breaks
+
+<Callout type="info">
+  sweeter is Wayland only. X11 sessions are not supported.
+</Callout>
+
+<Cards>
+  <Card title="Installation" href="/docs/sweeter/installation">
+    Install sweeter and point greetd at it.
+  </Card>
+  <Card title="Configuration" href="/docs/sweeter/configuration">
+    The TOML config file and its keys.
+  </Card>
+  <Card title="Usage" href="/docs/sweeter/usage">
+    Logging in, keys, sessions, users, and options.
+  </Card>
+  <Card title="Troubleshooting" href="/docs/sweeter/troubleshooting">
+    Black screen, keyring, fingerprint, and locked accounts.
+  </Card>
+</Cards>

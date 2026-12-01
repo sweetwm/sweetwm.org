@@ -1,0 +1,137 @@
+---
+title: Troubleshooting
+description: Black screen, keyring, fingerprint, and locked accounts
+icon: Wrench
+---
+
+## Logs
+
+```bash
+journalctl -b -t sweeter   # sweeter
+journalctl -b -u greetd    # greetd and PAM
+```
+
+This needs `systemd-cat -t sweeter` in greetd's command, as the Arch setup and
+NixOS module have. For more detail, put `env SWEETER_LOG=debug` before `cage`,
+or on NixOS:
+
+```nix
+services.sweeter.environment.SWEETER_LOG = "debug";
+```
+
+sweeter never logs what was typed.
+
+## Black screen
+
+Switch to `Ctrl+Alt+F2` or SSH in, then check `systemctl status greetd` and the
+logs.
+
+- **greetd gave up.** It stops after too many fast restarts. Fix the cause, then
+  `systemctl reset-failed greetd` and `systemctl restart greetd`.
+- **Wrong command.** Check every path in `/etc/greetd/config.toml`.
+  `/usr/bin/sweeter` for the package, `/usr/local/bin/sweeter` for a source build.
+- **cage can't draw.** In a VM, set `WLR_RENDERER=pixman` before `cage`. On
+  NVIDIA, an invisible pointer needs `WLR_NO_HARDWARE_CURSORS=1`.
+
+A bad config never causes it. It is ignored and the status line says so.
+
+`Could not connect to socket /run/seatd.sock` on the console before the login
+screen is cage probing for seatd. It's harmless. `LIBSEAT_BACKEND=logind` before
+`cage` skips it.
+
+## Background image doesn't show
+
+The greeter user can't read `/home`. Copy the image somewhere readable:
+
+```bash
+sudo install -Dm644 ~/Pictures/wall.jpg /usr/share/backgrounds/sweeter/wall.jpg
+```
+
+Also set `background.mode = "image"`. `sudo -u greeter sweeter --check` reports
+images it can't read. The same goes for `accounts.avatar_dir`.
+
+## Password refused
+
+- **Keyboard layout.** The pill in the top right shows the layout in use. See
+  [Keyboard layout](/docs/sweeter/installation#keyboard-layout).
+- **Expired password.** greetd can't change it. Run `passwd` from a text console
+  or SSH.
+- **Locked account.** See below.
+
+## Locked account
+
+After too many wrong passwords, PAM locks the account for a while. Every
+password then fails with `Login failed`. Wait, or reset it as root:
+
+```bash
+faillock --user alice
+faillock --user alice --reset
+```
+
+## Keyring stays locked
+
+greetd runs PAM, so the keyring module goes in greetd's PAM stack.
+
+**Arch Linux.** Add to `/etc/pam.d/greetd`, after the other `auth` and `session`
+lines:
+
+```
+auth       optional     pam_gnome_keyring.so
+session    optional     pam_gnome_keyring.so auto_start
+```
+
+For KWallet, install `kwallet-pam` and use `pam_kwallet5.so` the same way.
+
+**NixOS.** greetd uses the `login` stack:
+
+```nix
+services.gnome.gnome-keyring.enable = true;          # GNOME Keyring
+security.pam.services.login.kwallet.enable = true;   # KWallet
+```
+
+The keyring unlocks only with a typed password matching your login password.
+Auto-login and fingerprint leave it locked.
+
+## Fingerprint
+
+Enroll a finger with `fprintd-enroll`.
+
+**Arch Linux.** Install `fprintd` and add this as the first `auth` line of
+`/etc/pam.d/greetd`:
+
+```
+auth       sufficient   pam_fprintd.so
+```
+
+**NixOS:**
+
+```nix
+services.fprintd.enable = true;
+```
+
+Press `Enter` on the empty field and touch the reader. A typed password waits
+until the reader gives up (up to 30 s).
+
+## Auto-login
+
+greetd logs one user in once per boot with `initial_session` in
+`/etc/greetd/config.toml`:
+
+```toml
+[initial_session]
+command = "sweets"
+user = "alice"
+```
+
+When that session ends, sweeter appears. On NixOS, set
+`services.greetd.settings.initial_session`. Anyone at the machine gets the
+session, and the keyring stays locked.
+
+## Session variables
+
+sweeter only sets the `XDG_SESSION_*` variables. For more:
+
+- **Every user:** `/etc/environment` on Arch, `environment.sessionVariables` on
+  NixOS.
+- **One user:** `export NAME=value` in `~/.profile`. greetd reads it with `sh`,
+  so `~/.bash_profile`, `~/.zprofile`, and fish config are not read.

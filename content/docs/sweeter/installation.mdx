@@ -1,0 +1,141 @@
+---
+title: Installation
+description: Install sweeter and point greetd at it
+icon: Download
+---
+
+<Callout type="warn">
+  Before switching your login screen, keep a second way in: SSH, or a text
+  console (`Ctrl+Alt+F2`) with a working login.
+</Callout>
+
+## Arch Linux
+
+```bash
+yay -S sweeter-bin
+```
+
+Use `sweeter-git` for the development branch. The package pulls in greetd and
+cage, and installs `/etc/sweeter/config.toml`. Your edits to it survive
+upgrades.
+
+Set greetd's default session in `/etc/greetd/config.toml`:
+
+```toml
+[default_session]
+command = "cage -s -- systemd-cat -t sweeter /usr/bin/sweeter"
+user = "greeter"
+```
+
+Then swap your display manager for greetd and reboot:
+
+```bash
+sudo systemctl disable sddm
+sudo systemctl enable greetd
+```
+
+cage uses the `us` layout unless told otherwise. See
+[Keyboard layout](#keyboard-layout).
+
+---
+
+## NixOS
+
+The repository is a flake with a NixOS module. Add it as an input:
+
+```nix
+inputs.sweeter = {
+  url = "github:sweetwm/sweeter";
+  inputs.nixpkgs.follows = "nixpkgs";
+};
+```
+
+Import `sweeter.nixosModules.default` and enable it:
+
+```nix
+services.sweeter = {
+  enable = true;
+  settings.session.default = "sweets";
+};
+```
+
+The module sets up greetd with cage, writes `/etc/sweeter/config.toml` from
+`settings`, adds the Inter font, and turns on polkit for the power buttons.
+Turn off any other display manager (SDDM, GDM, LightDM).
+
+The config is checked at build time. An unknown key, a missing default session,
+or a missing power command stops the build with the reason.
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `settings` | `{ }` | The [config](/docs/sweeter/configuration) as a Nix attrset |
+| `extraArgs` | `[ ]` | Extra command-line arguments |
+| `environment` | `{ }` | Variables for cage and sweeter, like `WLR_NO_HARDWARE_CURSORS = "1"` |
+| `fontPackages` | Inter | Fonts to install. `[ ]` adds none |
+| `package` | the flake's | The sweeter package |
+
+The keyboard layout comes from `services.xserver.xkb`. Nothing else to set.
+
+A system switch never restarts greetd, since that would end your session. A new
+sweeter, `environment`, `extraArgs`, or keyboard change shows at the next boot.
+
+---
+
+## Build from source
+
+Requirements:
+
+- Meson, Ninja, and a C compiler
+- `wayland-client`, `wayland-protocols` 1.32+, `wayland-scanner`
+- `xkbcommon`, `cairo`, `pango`
+- `libjpeg-turbo`. Plain IJG libjpeg is refused
+
+```bash
+git clone https://github.com/sweetwm/sweeter.git
+cd sweeter
+meson setup build --buildtype=release
+meson compile -C build
+sudo meson install -C build
+```
+
+A source build installs to `/usr/local/bin/sweeter`. Use that path in greetd's
+`command`.
+
+---
+
+## Keyboard layout
+
+The compositor picks the layout, not sweeter. Type your password in the layout
+shown in the top right pill.
+
+Set it in greetd's command, before `cage`:
+
+```toml
+command = "env XKB_DEFAULT_LAYOUT=de cage -s -- systemd-cat -t sweeter /usr/bin/sweeter"
+```
+
+| Variable | Example | Description |
+| --- | --- | --- |
+| `XKB_DEFAULT_LAYOUT` | `de`, `lv,us` | One layout, or several separated by commas |
+| `XKB_DEFAULT_VARIANT` | `nodeadkeys` | A variant for each layout |
+| `XKB_DEFAULT_OPTIONS` | `grp:alt_shift_toggle` | XKB options, like the keys that switch layouts |
+| `XKB_DEFAULT_MODEL` | `pc105` | Keyboard model |
+
+`localectl status` shows your X11 layout. The console keymap (`VC Keymap`) is a
+different format and does not apply.
+
+---
+
+## Check it
+
+```bash
+sweeter --check
+```
+
+Reports problems with the config, sessions, users, images, and power commands,
+and lists the sessions and users it found. Run it as the greeter user to catch
+files it can't read:
+
+```bash
+sudo -u greeter sweeter --check
+```

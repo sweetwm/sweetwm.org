@@ -1,0 +1,256 @@
+---
+title: Configuration
+description: The sweeter config file
+icon: Cog
+---
+
+sweeter reads `/etc/sweeter/config.toml`, or another file with
+`--config <path>`. `--no-config` skips it. The file is optional. Without it,
+the defaults apply.
+
+There is no per-user config. The greeter runs before anyone logs in, as the
+greeter user, which must be able to read the file.
+
+```toml
+[background]
+mode = "image"
+
+[background.image]
+path = "/usr/share/backgrounds/sweeter/wall.jpg"
+dim = 35
+blur = 24
+
+[session]
+default = "sweets"
+```
+
+The [example config](https://github.com/sweetwm/sweeter/blob/main/config/sweeter.toml)
+lists every key at its default.
+
+Check it, and draw the screen to a PNG to see how it looks:
+
+```bash
+sweeter --check
+sweeter --preview out.png
+```
+
+A bad config is ignored as a whole. The greeter still starts with the defaults
+and flags, and says so on the status line.
+
+### Values
+
+| Type | Form |
+| --- | --- |
+| Color | `"#rrggbb"` or `"#rrggbbaa"` |
+| String | Up to 127 bytes, no control characters |
+| Path | Empty or absolute, up to 255 bytes. `~` does not work, the greeter has no home |
+
+## Examples
+
+### Wallpaper
+
+```toml
+[background]
+mode = "image"
+
+[background.image]
+path = "/usr/share/backgrounds/sweeter/wall.jpg"
+fit = "fill"
+```
+
+The image must be readable by the greeter user, so keep it outside `/home`:
+
+```bash
+sudo install -Dm644 ~/Pictures/wall.jpg /usr/share/backgrounds/sweeter/wall.jpg
+```
+
+### Soft blobs
+
+```toml
+[background]
+mode = "layered"
+
+[[background.layered.blob]]
+color = "#7aa2f740"
+x = 20
+y = 30
+size = 40
+```
+
+Up to four blobs. A blob list replaces the default three. File only.
+
+| Blob key | Default | Description |
+| --- | --- | --- |
+| `color` | `"#3b4a6b"` | Color. Alpha included, it fades to nothing |
+| `x` | `50` | Center, 0 to 100 percent of the width |
+| `y` | `50` | Center, 0 to 100 percent of the height |
+| `size` | `30` | Reach, 1 to 100 percent |
+
+### Shared machine
+
+```toml
+[accounts]
+list = false
+```
+
+No user switcher. The login name is typed first, and nothing names a user
+before then.
+
+### High contrast, larger text
+
+```toml
+[output]
+zoom = 150
+
+[theme]
+text = "#ffffff"
+muted = "#ffffff"
+dim = "#e0e0e0"
+panel = "#000000f0"
+menu = "#000000"
+border = "#a0a0a0"
+field = "#000000"
+accent = "#ffd400"
+accent2 = "#ffd400"
+```
+
+## `[background]`
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `mode` | `"layered"` | `solid`, `gradient`, `radial`, `layered`, or `image` |
+| `color` | `"#23262e"` | Solid color, the first frame, and what shows around an image |
+| `gradient.top_left` | `"#262a35"` | Corner color |
+| `gradient.top_right` | `"#2a2d3a"` | Corner color |
+| `gradient.bottom_left` | `"#2a2d3a"` | Corner color |
+| `gradient.bottom_right` | `"#24262f"` | Corner color |
+| `radial.center` | `"#262935"` | Center color |
+| `radial.edge` | `"#1f222b"` | Edge color |
+| `radial.center_x` | `50` | Center, 0 to 100 percent of the width |
+| `radial.center_y` | `50` | Center, 0 to 100 percent of the height |
+| `radial.radius` | `100` | 1 to 200, percent of the distance to the farthest corner |
+| `layered.base` | `"radial"` | `solid`, `gradient`, or `radial` |
+| `image.path` | `""` | PNG or JPEG the greeter user can read |
+| `image.fit` | `"fill"` | `fill`, `fit`, `center`, or `stretch` |
+| `image.dim` | `35` | Darken, 0 to 100 percent |
+| `image.blur` | `24` | Blur in logical pixels, 0 to 100 |
+
+Backgrounds are drawn once per screen size and cached in `state.dir`.
+
+## `[clock]` and `[date]`
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `clock.enabled` | `true` | Show the time |
+| `clock.format` | `"%H:%M"` | `strftime(3)` format. Seconds make it tick every second |
+| `date.enabled` | `true` | Show the date |
+| `date.format` | `"%A, %B %-d"` | `strftime(3)` format. Names follow `LC_TIME` |
+
+## `[accounts]`
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `list` | `true` | Show the user switcher |
+| `default` | `""` | Login shown at start when none is remembered. Empty uses the first user |
+| `hide` | `[]` | Logins left out of the switcher, up to 16. They can still log in as Other user. File only |
+| `avatar_dir` | `""` | Directory of PNG or JPEG pictures named after each login |
+
+Avatars come from `/var/lib/AccountsService/icons/<login>`, then `avatar_dir`.
+Without one, the card shows the full name's first letter.
+
+## `[input]`
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `reveal_toggle` | `true` | Show the eye that reveals the typed text |
+
+## `[output]`
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `main` | `""` | Output that shows the clock, card, and corners, like `HDMI-A-1`. Empty picks the largest, then leftmost |
+| `zoom` | `0` | UI size in percent, `0` to `300`. `0` scales from 1920x1080. `100` stops it growing |
+
+A closed laptop lid skips its panel (`eDP-*`, `LVDS-*`) for any other output.
+`zoom` is rounded to the nearest third or quarter so text stays sharp.
+
+## `[status]`
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `battery` | `true` | Show the battery level, on a machine with one |
+| `wifi` | `true` | Show the Wi-Fi link and strength, on a machine with one |
+
+Read from the kernel, no daemon needed. The network name is not shown.
+
+## `[session]`
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `default` | `""` | Session chosen at start: a file name without `.desktop`, like `sway`, or its `Name`. Empty picks the first |
+| `command` | `""` | Session to start when no session file is found |
+| `console` | `true` | List Console last in the session menu |
+
+`command` is a desktop entry `Exec` line, up to 1023 bytes. It starts with
+`XDG_SESSION_TYPE=wayland`.
+
+## `[power]`
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `suspend` | `"systemctl suspend"` | Suspend button command |
+| `reboot` | `"systemctl reboot"` | Reboot button command |
+| `shutdown` | `"systemctl poweroff"` | Shut down button command |
+| `idle_suspend_battery` | `20` | Minutes idle on battery before suspend, up to 1440. `0` never |
+| `idle_suspend_ac` | `0` | Minutes idle on mains power before suspend, up to 1440. `0` never |
+
+Commands run without a shell, looked up on `PATH`. An empty command, or one not
+found, hides its button. With elogind, use `loginctl suspend` and so on.
+
+## `[state]`
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `dir` | `"/var/cache/sweeter"` | Holds the last login, each login's last session, and the background cache |
+
+Empty, or a directory the greeter can't use, means nothing is remembered.
+
+## `[theme]`
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `font` | `"Inter, sans-serif"` | Pango font description. Sizes come from the layout |
+| `clock_font` | `"Inter, sans-serif Light"` | Font for the time |
+| `text` | `"#e6e8ee"` | Time, names, and typed text |
+| `muted` | `"#9aa1b0"` | Date, field icons, and info texts |
+| `dim` | `"#6c7385"` | Login name and placeholder |
+| `panel` | `"#282c369e"` | Tint over the card's frosted glass |
+| `menu` | `"#282c36ff"` | Session menu and power button tooltip |
+| `border` | `"#ffffff14"` | Edges of the card, session selector, and menu |
+| `field` | `"#1f2229"` | Field fill, and the arrow on its button |
+| `accent` | `"#7aa2f7"` | Avatar ring and button gradient start, field ring, and caret |
+| `accent2` | `"#9d8cf5"` | Gradient end |
+| `ok` | `"#9ece6a"` | Battery level and its bolt |
+| `warning` | `"#e0af68"` | Caps Lock, ignored config, battery at 20% or less |
+| `error` | `"#f7768e"` | Refused answer, greetd errors, battery at 10% or less |
+
+## Flags
+
+Every key except the arrays (`accounts.hide` and blobs) can be set from the
+command line. Flags win over the file.
+
+```bash
+sweeter --set background.mode=radial --set clock.format=%H:%M:%S
+sweeter --image /usr/share/backgrounds/wall.jpg --blur 20 --zoom 150
+```
+
+| Flag | Same as |
+| --- | --- |
+| `--color <hex>` | `--set background.color=<hex>` |
+| `--image <path>` | `--set background.image.path=<path>` |
+| `--dim <percent>` | `--set background.image.dim=<percent>` |
+| `--blur <pixels>` | `--set background.image.blur=<pixels>` |
+| `--user <login>` | `--set accounts.default=<login>` |
+| `--session <name>` | `--set session.default=<name>` |
+| `--output <name>` | `--set output.main=<name>` |
+| `--zoom <percent>` | `--set output.zoom=<percent>` |
