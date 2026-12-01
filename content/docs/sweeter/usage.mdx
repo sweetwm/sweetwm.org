@@ -12,6 +12,16 @@ sweeter --set clock.format=%H:%M   # override any config key for one run
 
 `man sweeter` and `man 5 sweeter` have the same reference offline.
 
+## The screen
+
+- Clock and date
+- A frosted card with the picture, name, field, session selector, and status line
+- Hostname top left; keyboard layout, Wi-Fi, and battery top right
+- User switcher bottom left, power buttons bottom right
+
+The layout is made for 1920x1080 and grows on larger screens. `output.zoom` sets
+the size by hand.
+
 ## Logging in
 
 Pick a user, type the password, and press `Enter` or click the arrow.
@@ -41,8 +51,9 @@ Sessions are the `.desktop` files in `wayland-sessions/` under each
 `XDG_DATA_DIRS` directory (`/usr/local/share:/usr/share` when unset). Up to 16
 show, sorted by name.
 
-- Entries with `Hidden` or `NoDisplay`, or a missing `TryExec` program, are left out.
+- Entries with `Hidden`, `NoDisplay`, or a missing `TryExec` program are left out.
 - Each starts with `XDG_SESSION_TYPE`, `XDG_SESSION_DESKTOP`, and `XDG_CURRENT_DESKTOP`.
+- `session.default` picks the one shown first.
 - **Console** is last in the menu. It logs in to your shell on the text console,
   and the login screen comes back when it exits. Use it when a compositor
   config breaks.
@@ -53,7 +64,10 @@ The switcher lists users with a uid in `UID_MIN` to `UID_MAX` of
 `/etc/login.defs` (1000 to 60000 by default) or systemd-homed's range, and a
 real shell. Up to 8 show. Anyone else logs in as **Other user**.
 
-Each user's last session is remembered in `state.dir`.
+- `accounts.hide` leaves users out, `accounts.list = false` hides the switcher.
+- Each user's last session is remembered in `state.dir`.
+- The picture comes from `/var/lib/AccountsService/icons/<login>` or
+  `accounts.avatar_dir`, else the name's first letter.
 
 ## Power
 
@@ -133,7 +147,7 @@ A missing greetd never ends the greeter. It stays up and shows the error.
 
 | Variable | Description |
 | --- | --- |
-| `SWEETER_LOG` | `error`, `warn`, `info` (default), or `debug` |
+| `SWEETER_LOG` | `error`, `warn`, `info` (default), or `debug`. `debug` also prints every config key |
 | `WAYLAND_DISPLAY` | Compositor to connect to |
 | `GREETD_SOCK` | greetd socket, set by greetd. Without it nobody can log in |
 

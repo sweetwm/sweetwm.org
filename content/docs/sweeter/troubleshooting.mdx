@@ -19,7 +19,8 @@ or on NixOS:
 services.sweeter.environment.SWEETER_LOG = "debug";
 ```
 
-sweeter never logs what was typed.
+`lost the connection to greetd` after a greetd restart is expected. sweeter
+never logs what was typed.
 
 ## Black screen
 
@@ -31,13 +32,14 @@ logs.
 - **Wrong command.** Check every path in `/etc/greetd/config.toml`.
   `/usr/bin/sweeter` for the package, `/usr/local/bin/sweeter` for a source build.
 - **cage can't draw.** In a VM, set `WLR_RENDERER=pixman` before `cage`. On
-  NVIDIA, an invisible pointer needs `WLR_NO_HARDWARE_CURSORS=1`.
+  NVIDIA, an invisible pointer needs `WLR_NO_HARDWARE_CURSORS=1`. On NixOS, set
+  them in `services.sweeter.environment`.
 
 A bad config never causes it. It is ignored and the status line says so.
 
 `Could not connect to socket /run/seatd.sock` on the console before the login
 screen is cage probing for seatd. It's harmless. `LIBSEAT_BACKEND=logind` before
-`cage` skips it.
+`cage` skips it. The NixOS module does this for you.
 
 ## Background image doesn't show
 
@@ -60,13 +62,16 @@ images it can't read. The same goes for `accounts.avatar_dir`.
 
 ## Locked account
 
-After too many wrong passwords, PAM locks the account for a while. Every
-password then fails with `Login failed`. Wait, or reset it as root:
+After too many wrong passwords, PAM locks the account for a while (on Arch, 3
+tries lock it for 10 minutes). Every password then fails with `Login failed`.
+Wait, or reset it as root:
 
 ```bash
 faillock --user alice
 faillock --user alice --reset
 ```
+
+`Esc` or a user switch during a login, after `Enter`, also counts as a try.
 
 ## Keyring stays locked
 
@@ -80,9 +85,14 @@ auth       optional     pam_gnome_keyring.so
 session    optional     pam_gnome_keyring.so auto_start
 ```
 
-For KWallet, install `kwallet-pam` and use `pam_kwallet5.so` the same way.
+For KWallet, install `kwallet-pam` and add, the same way:
 
-**NixOS.** greetd uses the `login` stack:
+```
+auth       optional     pam_kwallet5.so
+session    optional     pam_kwallet5.so auto_start
+```
+
+**NixOS.** greetd uses the `login` stack, not `security.pam.services.greetd`:
 
 ```nix
 services.gnome.gnome-keyring.enable = true;          # GNOME Keyring
@@ -90,7 +100,8 @@ security.pam.services.login.kwallet.enable = true;   # KWallet
 ```
 
 The keyring unlocks only with a typed password matching your login password.
-Auto-login and fingerprint leave it locked.
+Auto-login and fingerprint leave it locked. If you changed your login password,
+change the keyring's to match.
 
 ## Fingerprint
 
@@ -129,9 +140,14 @@ session, and the keyring stays locked.
 
 ## Session variables
 
-sweeter only sets the `XDG_SESSION_*` variables. For more:
+sweeter only sets `XDG_SESSION_*` and `XDG_CURRENT_DESKTOP`. For more:
 
 - **Every user:** `/etc/environment` on Arch, `environment.sessionVariables` on
   NixOS.
 - **One user:** `export NAME=value` in `~/.profile`. greetd reads it with `sh`,
   so `~/.bash_profile`, `~/.zprofile`, and fish config are not read.
+
+## PAM messages are in English
+
+PAM's prompts, like `Password:`, stay English whatever the system's language,
+because greetd runs PAM without loading one.
