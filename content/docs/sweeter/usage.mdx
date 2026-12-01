@@ -1,0 +1,147 @@
+---
+title: Usage
+description: Log in, switch sessions and users, and preview
+icon: Terminal
+---
+
+```bash
+sweeter --check                    # check the config, sessions, users, and images
+sweeter --preview out.png          # draw the login screen to a PNG
+sweeter --set clock.format=%H:%M   # override any config key for one run
+```
+
+`man sweeter` and `man 5 sweeter` have the same reference offline.
+
+## Logging in
+
+Pick a user, type the password, and press `Enter` or click the arrow.
+
+- The last login is shown at start, else `accounts.default`, else the first user.
+- greetd is asked only on `Enter`. Typing, switching users, or `Esc` before that
+  never counts as a failed login.
+- Extra prompts, like a one-time code, show in the field.
+- After greetd accepts, sweeter exits and the session starts.
+
+## Keys
+
+| Key | Action |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Move between field, session selector, user switcher, and power buttons |
+| `Enter` | Log in, or open, pick, or press what has focus |
+| Arrow keys | Move in the session menu, user switcher, or power buttons |
+| `Esc` | Cancel a login in progress, close a menu, or clear the field |
+| `Ctrl+U`, `Ctrl+Backspace` | Clear the field |
+| Click the eye | Show or hide the typed text |
+
+Typing on the session selector or user switcher goes back to the field.
+
+## Sessions
+
+Sessions are the `.desktop` files in `wayland-sessions/` under each
+`XDG_DATA_DIRS` directory (`/usr/local/share:/usr/share` when unset). Up to 16
+show, sorted by name.
+
+- Entries with `Hidden` or `NoDisplay`, or a missing `TryExec` program, are left out.
+- Each starts with `XDG_SESSION_TYPE`, `XDG_SESSION_DESKTOP`, and `XDG_CURRENT_DESKTOP`.
+- **Console** is last in the menu. It logs in to your shell on the text console,
+  and the login screen comes back when it exits. Use it when a compositor
+  config breaks.
+
+## Users
+
+The switcher lists users with a uid in `UID_MIN` to `UID_MAX` of
+`/etc/login.defs` (1000 to 60000 by default) or systemd-homed's range, and a
+real shell. Up to 8 show. Anyone else logs in as **Other user**.
+
+Each user's last session is remembered in `state.dir`.
+
+## Power
+
+- **Suspend** runs at once.
+- **Reboot** and **Shut down** need a second press within 4 s. `Esc` cancels.
+- A failed command shows on the status line.
+- Left idle on battery for 20 minutes, the greeter suspends the machine. See
+  [`[power]`](/docs/sweeter/configuration#power).
+
+## Status line
+
+Shows the first of: a failed power command, greetd's messages, Caps Lock, an
+ignored config, greetd unreachable, or no session found.
+
+| Text | When |
+| --- | --- |
+| `Wrong password`, `Wrong code` | One answer was refused |
+| `Wrong password or code` | Several answers were given |
+| `Too many attempts` | The account hit its attempt limit |
+| `Account expired` | The account has expired |
+| `Password expired` | The password must be changed |
+| `Access denied` | The account may not log in |
+| `Login failed` | Anything else |
+
+## Preview
+
+Draw the screen to a PNG, no compositor or greetd needed:
+
+```bash
+sweeter --preview out.png --size 2560x1440 --scale 1.5
+sweeter --preview menu.png --preview-state menu --preview-sessions Sweets,Niri,Sway
+sweeter --preview laptop.png --preview-battery 64,charging --preview-wifi 2
+```
+
+| Option | Does |
+| --- | --- |
+| `--size <W>x<H>` | Output size. Default `1920x1080` |
+| `--scale <s>` | Output scale, like `1.5`. Default `1` |
+| `--preview-state <state>` | What the screen shows. Default `idle` |
+| `--preview-battery <value>` | `0` to `100`, add `,charging`, or `none` |
+| `--preview-wifi <value>` | `1` to `3` arcs, `0` disconnected, or `none` |
+| `--preview-sessions <names>` | Sample sessions, comma-separated, up to 16 |
+| `--preview-avatar <file>` | PNG or JPEG avatar for the user |
+
+States: `idle`, `typing`, `revealed`, `visible`, `checking`, `failed`, `caps`,
+`info`, `error`, `offline`, `menu`, `users`, `power`, `confirm`.
+
+## Reference
+
+| Option | Does |
+| --- | --- |
+| `--config <path>` | Use another config file |
+| `--no-config` | Ignore the config file |
+| `--set <key>=<value>` | Set any [config key](/docs/sweeter/configuration#flags) |
+| `--check` | Report config, session, user, image, and power problems, then exit |
+| `--preview <file>` | Draw the screen to a PNG and exit |
+| `-h`, `--help` | Show usage |
+| `-v`, `--version` | Show the version |
+
+A bad or unknown flag is logged and ignored. It never stops the greeter.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Session accepted, preview written, `SIGTERM`/`SIGINT`, or `--check` passed |
+| non-zero | Wayland connection failed or lost, missing compositor global, or `--check` found a problem |
+
+A missing greetd never ends the greeter. It stays up and shows the error.
+
+## Signals
+
+| Signal | Does |
+| --- | --- |
+| `SIGTERM`, `SIGINT` | Exit with `0` |
+| `SIGHUP` | Ignored |
+
+## Environment
+
+| Variable | Description |
+| --- | --- |
+| `SWEETER_LOG` | `error`, `warn`, `info` (default), or `debug` |
+| `WAYLAND_DISPLAY` | Compositor to connect to |
+| `GREETD_SOCK` | greetd socket, set by greetd. Without it nobody can log in |
+
+## Files
+
+| Path | Purpose |
+| --- | --- |
+| `/etc/sweeter/config.toml` | Config file |
+| `/var/cache/sweeter/state` | Last login and each login's last session |
+| `/var/cache/sweeter/cache/` | Drawn backgrounds, up to four |
+| `/etc/login.defs` | `UID_MIN` and `UID_MAX` for the user switcher |

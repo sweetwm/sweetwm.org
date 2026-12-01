@@ -6,6 +6,7 @@ import type { IconType } from "react-icons";
 import {
   MdOutlineBedtime,
   MdOutlineLock,
+  MdOutlineLogin,
   MdOutlinePhotoSizeSelectActual,
   MdOutlineScreenshotMonitor,
 } from "react-icons/md";
@@ -37,6 +38,7 @@ const reactIcons: Record<string, IconType> = {
   SiVoidlinux: SiVoidlinux,
   MdOutlineBedtime,
   MdOutlineLock,
+  MdOutlineLogin,
   MdOutlinePhotoSizeSelectActual,
   MdOutlineScreenshotMonitor,
   LuLayoutGrid,
@@ -49,6 +51,7 @@ const iconClassNames: Record<string, string> = {
   MdOutlineBedtime: "text-amber-500 dark:text-amber-300",
   MdOutlineLock: "text-rose-500 dark:text-rose-300",
   MdOutlineScreenshotMonitor: "text-emerald-500 dark:text-emerald-300",
+  MdOutlineLogin: "text-indigo-500 dark:text-indigo-300",
 };
 
 export function resolveIcon(icon?: string) {

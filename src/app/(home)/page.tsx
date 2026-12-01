@@ -5,6 +5,7 @@ import type { IconType } from "react-icons";
 import {
   MdOutlineBedtime,
   MdOutlineLock,
+  MdOutlineLogin,
   MdOutlinePhotoSizeSelectActual,
   MdOutlineScreenshotMonitor,
 } from "react-icons/md";
@@ -84,6 +85,12 @@ const companionApps: {
     href: "/docs/sweetshot",
     icon: MdOutlineScreenshotMonitor,
   },
+  {
+    name: "sweeter",
+    description: "Login screen for greetd with sessions, users, and power buttons.",
+    href: "/docs/sweeter",
+    icon: MdOutlineLogin,
+  },
 ];
 
 function GitHubIcon(props: React.SVGProps<SVGSVGElement>) {
@@ -158,7 +165,7 @@ export default function HomePage() {
         </div>
         <ul className="grid w-full gap-4 text-left sm:grid-cols-2">
           {companionApps.map(({ name, description, href, icon: Icon }) => (
-            <li key={name}>
+            <li key={name} className="sm:last:odd:col-span-2">
               <Link
                 href={href}
                 className="group flex h-full items-start gap-4 rounded-2xl

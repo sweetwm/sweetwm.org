@@ -4,7 +4,7 @@ export const docsImageRoute = "/og/docs";
 export const docsContentRoute = "/llms.mdx/docs";
 
 // Docs sections other than Sweets; also used to scope search.
-const docsSubprojects = ["sweetbg", "sweetidle", "sweetlock", "sweetshot"];
+const docsSubprojects = ["sweetbg", "sweetidle", "sweetlock", "sweetshot", "sweeter"];
 
 export function docsSearchTag(firstSlug: string | undefined): string {
   return firstSlug && docsSubprojects.includes(firstSlug)
