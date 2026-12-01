@@ -76,8 +76,9 @@ or a missing power command stops the build with the reason.
 
 The keyboard layout comes from `services.xserver.xkb`. Nothing else to set.
 
-A system switch never restarts greetd, since that would end your session. A new
-sweeter, `environment`, `extraArgs`, or keyboard change shows at the next boot.
+A system switch never restarts greetd, since that would end your session. New
+sessions show at the next login. A new sweeter, `environment`, `extraArgs`, or
+keyboard change shows at the next boot.
 
 ---
 
@@ -123,6 +124,8 @@ command = "env XKB_DEFAULT_LAYOUT=de cage -s -- systemd-cat -t sweeter /usr/bin/
 
 `localectl status` shows your X11 layout. The console keymap (`VC Keymap`) is a
 different format and does not apply.
+
+With several layouts, an option like `grp:alt_shift_toggle` switches them.
 
 ---
 

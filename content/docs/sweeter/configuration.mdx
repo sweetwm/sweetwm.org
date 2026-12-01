@@ -150,7 +150,7 @@ Backgrounds are drawn once per screen size and cached in `state.dir`.
 
 | Key | Default | Description |
 | --- | --- | --- |
-| `list` | `true` | Show the user switcher |
+| `list` | `true` | Show the user switcher. `false` asks for the login name first |
 | `default` | `""` | Login shown at start when none is remembered. Empty uses the first user |
 | `hide` | `[]` | Logins left out of the switcher, up to 16. They can still log in as Other user. File only |
 | `avatar_dir` | `""` | Directory of PNG or JPEG pictures named after each login |
@@ -164,6 +164,8 @@ Without one, the card shows the full name's first letter.
 | --- | --- | --- |
 | `reveal_toggle` | `true` | Show the eye that reveals the typed text |
 
+Revealed text may stay in memory. Set `false` where that matters.
+
 ## `[output]`
 
 | Key | Default | Description |
@@ -172,7 +174,8 @@ Without one, the card shows the full name's first letter.
 | `zoom` | `0` | UI size in percent, `0` to `300`. `0` scales from 1920x1080. `100` stops it growing |
 
 A closed laptop lid skips its panel (`eDP-*`, `LVDS-*`) for any other output.
-`zoom` is rounded to the nearest third or quarter so text stays sharp.
+`zoom` is rounded to the nearest third or quarter so text stays sharp, and
+shrinks when the screen has no room.
 
 ## `[status]`
 
@@ -181,7 +184,8 @@ A closed laptop lid skips its panel (`eDP-*`, `LVDS-*`) for any other output.
 | `battery` | `true` | Show the battery level, on a machine with one |
 | `wifi` | `true` | Show the Wi-Fi link and strength, on a machine with one |
 
-Read from the kernel, no daemon needed. The network name is not shown.
+Read from the kernel, no daemon needed. The network name is not shown, and a
+wireless mouse's battery never counts.
 
 ## `[session]`
 
@@ -191,8 +195,8 @@ Read from the kernel, no daemon needed. The network name is not shown.
 | `command` | `""` | Session to start when no session file is found |
 | `console` | `true` | List Console last in the session menu |
 
-`command` is a desktop entry `Exec` line, up to 1023 bytes. It starts with
-`XDG_SESSION_TYPE=wayland`.
+`command` is a desktop entry `Exec` line, up to 1023 bytes. Double quotes keep
+an argument with spaces together, and field codes like `%U` are dropped.
 
 ## `[power]`
 
@@ -207,13 +211,17 @@ Read from the kernel, no daemon needed. The network name is not shown.
 Commands run without a shell, looked up on `PATH`. An empty command, or one not
 found, hides its button. With elogind, use `loginctl suspend` and so on.
 
+Idle suspend needs the suspend button. `idle_suspend_ac` also covers machines
+without a battery.
+
 ## `[state]`
 
 | Key | Default | Description |
 | --- | --- | --- |
 | `dir` | `"/var/cache/sweeter"` | Holds the last login, each login's last session, and the background cache |
 
-Empty, or a directory the greeter can't use, means nothing is remembered.
+It must belong to the greeter user. Empty, or a directory the greeter can't
+use, means nothing is remembered.
 
 ## `[theme]`
 
