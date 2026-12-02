@@ -4,39 +4,73 @@ description: Keyboard-driven dynamic Wayland compositor written in Rust
 icon: BookOpen
 ---
 
-**Sweets** is a keyboard-driven Wayland compositor with automatic tiling. It is
+import {
+  AppWindow,
+  Clapperboard,
+  Cog,
+  EyeOff,
+  Grid2x2,
+  LayoutGrid,
+  Monitor,
+  PanelsTopLeft,
+  RotateCcwClock,
+  SquareTerminal,
+  Sparkles,
+  Terminal,
+} from 'lucide-react';
+
+**Sweets** is a dynamic Wayland compositor with eight layouts including scrolling and dwindle, floating windows, scratchpads, special workspaces, blur, shadows, fluid animations and more. It is
 written in Rust, built on [Smithay](https://github.com/Smithay/smithay), and
 configured in Lua.
 
 <Callout type="warn">
-  Sweets is pre-release software. Expect rough edges.
+    Sweets is in beta, so expect bugs and rough edges. It will stay in beta until it has been tested on a wide range of hardware and setups
 </Callout>
 
 ## Features
 
 <Cards>
-  <Card title="Tiling and floating">
-    Eight layouts, including tile, monocle, grid, dwindle, and scrolling. Mix
-    tiled and floating windows on any workspace.
+  <Card icon={<LayoutGrid />} title="Eight layouts" href="/docs/configuration/layout#layouts">
+    Tile, scrolling, dwindle, monocle, deck, grid, and more. Float any window
+    on top.
   </Card>
-  <Card title="Multiple monitors">
-    Shared or per-monitor workspaces, mixed scaling, and automatic window
-    migration when you plug in or unplug a screen.
+  <Card icon={<PanelsTopLeft />} title="Groups and tabs" href="/docs/configuration/tabs">
+    Stack windows into tabbed groups, with an optional Waybar module.
   </Card>
-  <Card title="Lua configuration">
-    Edit and save to reload. A mistake shows an error and keeps your last
-    working config.
+  <Card icon={<SquareTerminal />} title="Scratchpads" href="/docs/configuration/scratchpads">
+    Summon named tools with one key, or park windows on special workspaces.
   </Card>
-  <Card title="Looks">
-    Rounded corners, borders, gradients, blur, shadows, and animations.
+  <Card icon={<Grid2x2 />} title="Workspace overview" href="/docs/configuration/overview">
+    See every workspace at a glance and drag windows between them.
   </Card>
-  <Card title="Wayland and X11 apps">
-    Native Wayland apps, panels and launchers, and X11 apps through XWayland.
+  <Card icon={<RotateCcwClock />} title="Window switcher" href="/docs/configuration/recent-windows">
+    Alt+Tab through your recent windows.
   </Card>
-  <Card title="Scriptable">
-    Query and control Sweets with `sweets msg`.
+  <Card icon={<Sparkles />} title="Window effects" href="/docs/configuration/visuals">
+    Blur, shadows, rounded corners, gradient borders, and opacity.
+  </Card>
+  <Card icon={<Clapperboard />} title="Animations" href="/docs/configuration/animations">
+    Custom curves and your own GLSL shader animations.
+  </Card>
+  <Card icon={<Cog />} title="Lua config" href="/docs/configuration/basic-configuration">
+    Save to reload, no restart. A mistake keeps your last working config.
+  </Card>
+  <Card icon={<Monitor />} title="Multiple monitors" href="/docs/configuration/monitors">
+    Hotplug, mixed scaling, rotation, and VRR.
+  </Card>
+  <Card icon={<EyeOff />} title="Screen sharing" href="/docs/configuration/window-rules#hiding-a-window-from-captures">
+    Share one window or a whole screen, and hide private apps from captures.
+  </Card>
+  <Card icon={<AppWindow />} title="X11 apps" href="/docs/first-launch#x11-apps">
+    Run X11 apps and games next to Wayland ones through XWayland.
+  </Card>
+  <Card icon={<Terminal />} title="IPC" href="/docs/ipc">
+    Control Sweets and subscribe to events from scripts and bars with
+    `sweets msg`.
   </Card>
 </Cards>
+
+Sweets runs without systemd.
 
 ## Get started
 

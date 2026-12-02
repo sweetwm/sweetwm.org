@@ -1,4 +1,5 @@
 import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
+import { Card } from 'fumadocs-ui/components/card';
 import { ImageZoom } from 'fumadocs-ui/components/image-zoom';
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 import defaultMdxComponents from 'fumadocs-ui/mdx';
@@ -18,11 +19,28 @@ export function MdxImage({ src, ...props }: ComponentProps<'img'>): ReactNode {
   return <ImageZoom src={src} {...props} />;
 }
 
+// Put the icon on the title line instead of above it.
+export function MdxCard({ icon, title, ...props }: ComponentProps<typeof Card>): ReactNode {
+  if (!icon) return <Card title={title} {...props} />;
+  return (
+    <Card
+      title={
+        <span className="flex items-center gap-2">
+          <span className="text-fd-muted-foreground [&_svg]:size-4">{icon}</span>
+          {title}
+        </span>
+      }
+      {...props}
+    />
+  );
+}
+
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
     a: MdxLink,
     img: MdxImage,
+    Card: MdxCard,
     Accordion,
     Accordions,
     Field,
