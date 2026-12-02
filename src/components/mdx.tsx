@@ -1,3 +1,4 @@
+import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
 import { ImageZoom } from 'fumadocs-ui/components/image-zoom';
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 import defaultMdxComponents from 'fumadocs-ui/mdx';
@@ -22,6 +23,8 @@ export function getMDXComponents(components?: MDXComponents) {
     ...defaultMdxComponents,
     a: MdxLink,
     img: MdxImage,
+    Accordion,
+    Accordions,
     Field,
     Step,
     Steps,
