@@ -50,7 +50,8 @@ works.
 
 ## X11 apps
 
-XWayland is off by default. To run X11 apps, add this and restart Sweets:
+XWayland is off by default. To run X11 apps, add this (or uncomment the
+XWayland block near the top of a file from `--init-config`) and restart Sweets:
 
 ```lua
 sweets.xwayland({ enabled = true }) -- Restart Sweets session (logout/login) is required!

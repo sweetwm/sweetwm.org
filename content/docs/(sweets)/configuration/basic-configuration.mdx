@@ -7,7 +7,7 @@ icon: Cog
 
 Sweets is configured in Lua.
 
-Your file is `~/.config/sweets/sweets.lua`. Create it with:
+Your config file is `~/.config/sweets/sweets.lua`. Create it with:
 
 ```bash
 sweets --init-config
@@ -20,20 +20,37 @@ sweets --init-config
 
 It never overwrites an existing file.
 
-Put only what you want to change:
+The new file is all comments, so every default stays active. Each section is
+an example block. To use one, remove the leading `-- ` and keep only the fields
+you want to change:
 
 ```lua
-sweets.general({
-    mod_key = "SUPER",
-})
+-- Before (as generated)
+-- sweets.gaps({
+--     inner = 8,
+--     outer = 8,
+--     smart = false,
+-- })
 
+-- After
 sweets.gaps({
     inner = 12,
-    outer = 12,
 })
+```
 
+Fields you leave out keep following the installed defaults, including future
+changes to them. A field you set stays fixed at your value.
+
+You can also skip the template and write only the lines you need:
+
+```lua
 sweets.bind("MOD+D", "spawn", { "fuzzel" })
 ```
+
+<Callout type="warn">
+  If you uncomment the color palette (`local colors = { ... }`), keep it above
+  the blocks that use `colors.*`. Lua needs it declared first.
+</Callout>
 
 <Callout type="info">
   Don't edit the installed `.../share/sweets/sweets.lua`. Updates replace it.
@@ -51,7 +68,8 @@ personal file. Your file wins wherever it sets a value.
 | `sweets.unbind("MOD+Q")` | Removes a default binding. |
 | Window rules, layer rules, `exec_once` | Added after the defaults. |
 
-Each section, like `sweets.general`, can appear only once in your file.
+Each section, like `sweets.general`, can appear only once in your file. Each
+key can be bound only once.
 
 A settings app may also write `managed.lua` next to your file. Sweets loads it
 automatically, and your own file still wins.
@@ -59,7 +77,7 @@ automatically, and your own file still wins.
 
 ## Reload
 
-Sweets reloads when you save. To reload by hand, press `Super+Shift+R` or run:
+Sweets reloads when you save. To force reload, press `Super+Shift+R` or run:
 
 ```bash
 sweets msg reload
