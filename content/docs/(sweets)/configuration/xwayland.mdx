@@ -1,0 +1,84 @@
+---
+title: XWayland
+description: Run X11 apps and games through XWayland
+icon: AppWindow
+---
+
+XWayland runs X11 apps inside Sweets. Each Sweets session starts its own
+private, rootless XWayland server.
+
+It's off by default. It needs the `Xwayland` executable, version 24.1.0 or
+newer. Most distros package it as `xwayland` or `xorg-xwayland`.
+
+## Enable it
+
+```lua
+sweets.xwayland({
+    enabled = true,
+})
+```
+
+A file from `sweets --init-config` already has this block near the top. Remove
+the leading `-- ` to use it.
+
+<Callout type="warn">
+  Changing `enabled` takes effect the next time Sweets starts. Log out and back
+  in after saving.
+</Callout>
+
+## Options
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `false` | Start XWayland with Sweets |
+| `primary_output` | connector, monitor description, or `false` | `false` | Primary monitor for X11 apps. See [XWayland primary output](/docs/configuration/monitors#xwayland-primary-output) |
+
+`primary_output` reloads live. `enabled` needs a restart.
+
+## Check status
+
+```bash
+sweets msg xwayland
+```
+
+This shows whether XWayland is running, its X display, and how many X11
+windows it manages.
+
+If `Xwayland` is missing or keeps failing, Sweets logs a warning. Your Wayland
+session keeps working without it.
+
+## DISPLAY
+
+Sweets sets `DISPLAY` to its own XWayland server for programs it starts. When
+XWayland is off or unavailable, Sweets removes `DISPLAY`. An inherited value
+can't send apps to some other X server.
+
+Toolkits that prefer Wayland can fall back to X11 through XWayland. See
+[Environment](/docs/configuration/environment).
+
+## Window rules for X11 apps
+
+Rules match X11 apps like any other window. `app_id` matches the X11 class.
+
+```lua
+sweets.window_rule({ backend = "xwayland", app_id = "steam", idle_inhibit = "fullscreen" })
+```
+
+| Field | Matches |
+| --- | --- |
+| `backend = "xwayland"` | Only X11 windows |
+| `app_id` | The X11 class |
+| `instance` | The X11 instance. See [X11 instances](/docs/configuration/window-rules#x11-instances) |
+
+Two options work differently for X11 apps:
+
+- `stacking_requests = false` stops an app, often a Wine game, from keeping
+  itself above every window. See
+  [Blocking app requests](/docs/configuration/window-rules#blocking-app-requests).
+- `decorations` has no effect. X11 apps choose their own title bars.
+
+## Notes
+
+- Pinch zoom gestures don't reach X11 apps. XWayland doesn't support them.
+- Primary selection (middle-click paste) is shared with X11 apps while
+  `primary_selection` is on in [`sweets.general`](/docs/configuration/general).
