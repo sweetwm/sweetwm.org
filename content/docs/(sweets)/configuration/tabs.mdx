@@ -195,12 +195,259 @@ In the [scrolling layout](/docs/configuration/layout#scrolling),
 
 Show the focused group's tabs in Waybar. You need Python 3.
 
-From the Sweets source directory:
+Save this script as `~/.config/waybar/sweets-waybar-tabs`:
 
-```bash
-mkdir -p ~/.config/waybar
-cp scripts/sweets-waybar-tabs ~/.config/waybar/
+<Accordions type="single">
+<Accordion title="sweets-waybar-tabs">
+
+```python title="~/.config/waybar/sweets-waybar-tabs"
+#!/usr/bin/env python3
+"""Waybar custom module for the focused Sweets tab group."""
+
+import argparse
+import html
+import json
+import os
+from pathlib import Path
+import select
+import socket
+import sys
+
+VERSION = 82
+RESPONSE_LIMIT = 256 * 1024
+EVENT_LIMIT = 64 * 1024
+FILTERS = ["focus", "window", "window_metadata", "lock", "shutdown"]
+
+
+class ProtocolError(Exception):
+    pass
+
+
+class ServerError(Exception):
+    def __init__(self, error):
+        self.code = error["code"]
+        super().__init__(error["message"])
+
+
+class Connection:
+    def __init__(self, path):
+        self.socket = socket.socket(socket.AF_UNIX)
+        self.socket.settimeout(2)
+        self.pending = bytearray()
+        try:
+            self.socket.connect(str(path))
+        except OSError:
+            self.socket.close()
+            raise
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_args):
+        self.socket.close()
+
+    def request(self, request):
+        frame = {"version": VERSION, "id": 1, "request": request}
+        self.socket.sendall((json.dumps(frame) + "\n").encode())
+        response = self.read(RESPONSE_LIMIT)
+        if response.get("version") != VERSION or response.get("id") != 1:
+            raise ProtocolError("response version or request ID does not match")
+        outcome = response["outcome"]
+        if outcome["status"] == "error":
+            raise ServerError(outcome["value"])
+        if outcome["status"] != "success":
+            raise ProtocolError("unknown response outcome")
+        return outcome["value"]
+
+    def read(self, limit):
+        while True:
+            newline = self.pending.find(b"\n")
+            if newline >= 0:
+                if newline + 1 > limit:
+                    raise ProtocolError("incoming frame exceeds its limit")
+                line = self.pending[:newline]
+                del self.pending[:newline + 1]
+                value = json.loads(line)
+                if not isinstance(value, dict):
+                    raise ProtocolError("incoming frame is not an object")
+                return value
+            if len(self.pending) >= limit:
+                raise ProtocolError("incoming frame exceeds its limit")
+            data = self.socket.recv(min(4096, limit - len(self.pending)))
+            if not data:
+                raise ProtocolError("IPC stream ended")
+            self.pending.extend(data)
+
+    def ready(self):
+        return b"\n" in self.pending or bool(select.select([self.socket], [], [], 0)[0])
+
+
+def socket_path(explicit):
+    path = explicit or os.environ.get("SWEETS_SOCKET")
+    if path:
+        if not Path(path).is_absolute():
+            raise ProtocolError("SWEETS_SOCKET must be absolute")
+        return Path(path)
+    runtime = os.environ.get("XDG_RUNTIME_DIR", "")
+    display = os.environ.get("WAYLAND_DISPLAY", "")
+    if not Path(runtime).is_absolute() or not display or display in (".", "..") or "/" in display:
+        raise ProtocolError("set SWEETS_SOCKET or XDG_RUNTIME_DIR and WAYLAND_DISPLAY")
+    return Path(runtime) / f"sweets-{display}.sock"
+
+
+def query(path, request, kind):
+    with Connection(path) as connection:
+        value = connection.request(request)
+    if value["type"] != kind:
+        raise ProtocolError("unexpected response type")
+    return value["data"]
+
+
+def focused_group(windows):
+    if len(windows) > 256:
+        raise ProtocolError("window collection exceeds its limit")
+    focused = next((window for window in windows if window["active"]), None)
+    if focused is None or focused["group"] is None:
+        return []
+    group = focused["group"]["id"]
+    return sorted((window for window in windows
+                   if window["group"] is not None and window["group"]["id"] == group),
+                  key=lambda window: window["group"]["index"])
+
+
+def title(window, limit):
+    source = window["title"] or window["app_id"] or window["class"] or f"Window {window['id']}"
+    # A client must not inject Pango markup, lines, or control characters.
+    source = " ".join("".join(char if char.isprintable() else " " for char in source).split())
+    if len(source) > limit:
+        source = source[:limit - 1] + "…"
+    return html.escape(source, quote=False)
+
+
+def render(windows):
+    members = focused_group(windows)
+    if not members:
+        return {"text": "", "tooltip": "", "class": []}
+    labels, tooltip = [], []
+    for member in members:
+        label = title(member, 32)
+        if member["minimized"]:
+            label = f"<s>{label}</s>"
+        if member["group"]["shown"]:
+            label = f"<b>[{label}]</b>"
+        labels.append(label)
+        state = "minimized" if member["minimized"] else "shown" if member["group"]["shown"] else "hidden"
+        tooltip.append(f"{member['group']['index'] + 1}. {title(member, 512)} ({state})")
+    classes = ["grouped"]
+    if members[0]["group"]["locked"]:
+        labels.insert(0, "[locked]")
+        classes.append("group-locked")
+        tooltip.insert(0, "Group locked: incoming members refused")
+    if any(member["urgent"] for member in members):
+        classes.append("urgent")
+    return {"text": " | ".join(labels), "tooltip": "\n".join(tooltip), "class": classes}
+
+
+def emit(value):
+    print(json.dumps(value, ensure_ascii=False), flush=True)
+
+
+def cycle(path, direction):
+    if query(path, "status", "status")["locked"]["active"]:
+        return
+    members = focused_group(query(path, "windows", "windows"))
+    available = [member for member in members if not member["minimized"]]
+    # Match the compositor's tab action: a cover refuses cycling.
+    focused = next((member for member in available if member["active"]), None)
+    if focused is None or focused["maximized"] or focused["fullscreen"] or len(available) < 2:
+        return
+    index = available.index(focused)
+    target = available[(index + direction) % len(available)]["id"]
+    query(path, {"action": {"focus_window": target}}, "action")
+
+
+def snapshot(path, locked=None):
+    if locked is None:
+        locked = query(path, "status", "status")["locked"]["active"]
+    if locked:
+        return {"text": "", "tooltip": "", "class": ["locked"]}
+    try:
+        return render(query(path, "windows", "windows"))
+    except ServerError as error:
+        if error.code != "locked":
+            raise
+        return {"text": "", "tooltip": "", "class": ["locked"]}
+
+
+def watch(path):
+    with Connection(path) as connection:
+        ack = connection.request({"subscribe": {"filters": FILTERS}})
+        if ack["type"] != "subscribed" or ack["data"]["filters"] != FILTERS:
+            raise ProtocolError("subscription acknowledgment does not match")
+        sequence = ack["data"]["sequence"]
+        connection.socket.settimeout(None)
+        # Subscribe before querying. Events only trigger fresh, complete queries;
+        # buffered signals never overwrite query state and need no replay fence.
+        previous = snapshot(path)
+        locked = previous["class"] == ["locked"]
+        emit(previous)
+        while True:
+            for _ in range(64):
+                event = connection.read(EVENT_LIMIT)
+                if event.get("version") != VERSION or event["sequence"] <= sequence:
+                    raise ProtocolError("event version or sequence does not match")
+                sequence = event["sequence"]
+                kind = event["event"]["type"]
+                if kind not in FILTERS:
+                    raise ProtocolError("event is outside the subscription")
+                if kind == "shutdown":
+                    emit({"text": "", "tooltip": "", "class": ["disconnected"]})
+                    return
+                if kind == "lock":
+                    locked = event["event"]["data"]["active"]
+                    if locked:
+                        previous = {"text": "", "tooltip": "", "class": ["locked"]}
+                        emit(previous)
+                if not connection.ready():
+                    break
+            current = snapshot(path, locked)
+            if current != previous:
+                emit(current)
+                previous = current
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--socket", help="absolute Sweets IPC socket path")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--once", action="store_true", help="print one Waybar JSON snapshot")
+    mode.add_argument("--next", action="store_true", help="focus the next available tab")
+    mode.add_argument("--previous", action="store_true", help="focus the previous available tab")
+    args = parser.parse_args()
+    try:
+        path = socket_path(args.socket)
+        if args.next or args.previous:
+            cycle(path, 1 if args.next else -1)
+        elif args.once:
+            emit(snapshot(path))
+        else:
+            watch(path)
+        return 0
+    except (KeyboardInterrupt, BrokenPipeError):
+        return 0
+    except (OSError, ValueError, KeyError, TypeError, ProtocolError, ServerError) as error:
+        if not (args.next or args.previous):
+            emit({"text": "", "tooltip": "", "class": ["disconnected"]})
+        print(f"sweets-waybar-tabs: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
 ```
+
+</Accordion>
+</Accordions>
 
 Add the module to your Waybar config and restart Waybar:
 
@@ -218,7 +465,17 @@ Add the module to your Waybar config and restart Waybar:
 }
 ```
 
-Then add `"custom/sweets-tabs"` to a module list. Optional styles are in
-`config/waybar/tabs.css`.
+Then add `"custom/sweets-tabs"` to a module list. Optional styles for your
+Waybar `style.css`:
+
+```css
+#custom-sweets-tabs {
+  padding: 0 8px;
+}
+
+#custom-sweets-tabs.urgent {
+  color: #f7768e;
+}
+```
 
 Keep `"escape": false`. The helper already escapes window titles.
