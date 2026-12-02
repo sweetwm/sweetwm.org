@@ -1,0 +1,59 @@
+---
+title: Input Methods
+description: Type in Chinese, Japanese, Korean, and other languages with Fcitx5
+icon: Languages
+---
+
+Sweets supports Wayland input methods like Fcitx5. Apps get native Wayland text
+input, and the candidate window appears next to your text cursor.
+
+## Fcitx5
+
+Install Fcitx5 and an input engine from your distro, then start it with Sweets:
+
+```lua
+sweets.exec_once({ "fcitx5", "-d", "--replace" })
+-- Qt apps may still need the Fcitx Qt module.
+sweets.env("QT_IM_MODULE", "fcitx")
+-- X11 apps through XWayland.
+sweets.env("XMODIFIERS", "@im=fcitx")
+```
+
+<Callout type="warn">
+  Don't set `GTK_IM_MODULE`. Without it, GTK apps use native Wayland input,
+  which works with Fcitx5 directly.
+</Callout>
+
+`XMODIFIERS` only matters with [XWayland](/docs/configuration/xwayland) on.
+
+Chromium and Electron apps need their own flags. See the
+[Fcitx5 Wayland guide](https://fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland/en).
+
+## How it works
+
+- Only one input method can be active. A second one started later is refused.
+- The candidate window opens below the text cursor, flips above it when
+  there's no room, and stays on the same monitor.
+- Clicking a candidate doesn't move focus away from the field you're typing in.
+- Sweets key bindings run before the input method sees the key.
+- While the screen is locked, keys never reach the input method.
+
+## Check support
+
+```bash
+wayland-info | grep -E 'zwp_text_input_manager_v3|zwp_input_method_manager_v2|zwp_virtual_keyboard_manager_v1'
+```
+
+All three should be listed.
+
+## A removed variable is still set
+
+Removing a `sweets.env` line unsets it for programs started later. Running
+programs keep their old environment, so restart them.
+
+If an old `GTK_IM_MODULE` still shows up after an upgrade, clear it from the
+systemd user manager once and log in again:
+
+```bash
+systemctl --user unset-environment GTK_IM_MODULE QT_IM_MODULE SDL_IM_MODULE
+```

@@ -34,6 +34,7 @@
     "configuration/binding-modes",
     "configuration/input-devices",
     "configuration/input",
+    "configuration/input-methods",
     "configuration/pointer",
     "---System---",
     "configuration/permissions",
