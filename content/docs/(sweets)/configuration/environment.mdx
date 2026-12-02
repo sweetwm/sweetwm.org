@@ -8,11 +8,26 @@ icon: Variable
 bindings, `exec_once`, and anything they launch.
 
 ```lua
+-- Run Firefox natively on Wayland. Newer Firefox does this by default.
 sweets.env("MOZ_ENABLE_WAYLAND", "1")
-sweets.env("GTK_IM_MODULE", "fcitx")
+-- Theme Qt apps (style, fonts, icons) with qt5ct. Needs qt5ct installed.
+sweets.env("QT_QPA_PLATFORMTHEME", "qt5ct")
+-- Run Qt apps on Wayland, falling back to X11.
 sweets.env("QT_QPA_PLATFORM", "wayland;xcb")
-sweets.unset_env("QT_QPA_PLATFORMTHEME")
+-- Hide Qt's own title bars. Tiled windows don't need them.
+sweets.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
+-- Run GTK apps on Wayland, then X11, then any other backend.
+sweets.env("GDK_BACKEND", "wayland,x11,*")
+-- Run SDL apps and games on Wayland, falling back to X11.
+sweets.env("SDL_VIDEODRIVER", "wayland,x11")
+-- Fix blank or gray windows in Java (AWT/Swing) apps.
+sweets.env("_JAVA_AWT_WM_NONREPARENTING", "1")
 ```
+
+<Callout type="info">
+  The X11 fallbacks and Java apps need XWayland, which is off by default. See
+  [X11 apps](/docs/first-launch#x11-apps).
+</Callout>
 
 Names and values are strings. `unset_env` removes an inherited variable;
 `sweets.env("NAME", "")` keeps it present with an empty value.
