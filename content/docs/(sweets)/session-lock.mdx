@@ -4,11 +4,19 @@ description: Lock your screen and recover from a crashed locker
 icon: Lock
 ---
 
-Sweets works with screen lockers like swaylock, Veila, and gtklock. Bind one to
-a key:
+Sweets works with any locker that uses `ext-session-lock-v1`. Use
+[sweetlock](/docs/sweetlock), the Sweets locker, or
+[Veila](https://github.com/naurissteins/Veila). Bind one to a key:
 
 ```lua
-sweets.bind("MOD+Alt+L", "spawn", { "swaylock" })
+sweets.bind("MOD+Alt+L", "spawn", { "sweetlock" })
+```
+
+For Veila, use `--daemonize --wait-ready` so the command returns once the
+screen is locked:
+
+```lua
+sweets.bind("MOD+Alt+L", "spawn", { "veila", "lock", "--daemonize", "--wait-ready" })
 ```
 
 While locked, nothing on your desktop is visible or captured. Only the locker
@@ -33,15 +41,17 @@ The screen stays locked and black. After a second, a notice appears.
 To restart the locker automatically, set `lock_restart`:
 
 ```lua
-sweets.general({ lock_restart = { "swaylock" } })
+sweets.general({ lock_restart = { "sweetlock" } })
 ```
 
 Sweets tries up to three times. Leave it unset if your locker restarts itself.
+Veila does: it replaces a crashed lock screen on its own, so don't set
+`lock_restart` for it.
 
 To restart it by hand, log in from another TTY or over SSH and run:
 
 ```bash
-XDG_RUNTIME_DIR=/run/user/$(id -u) WAYLAND_DISPLAY=wayland-1 swaylock
+XDG_RUNTIME_DIR=/run/user/$(id -u) WAYLAND_DISPLAY=wayland-1 sweetlock
 ```
 
 Find the right `wayland-N` name in the session log:
