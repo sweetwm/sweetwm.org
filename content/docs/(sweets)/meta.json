@@ -13,6 +13,7 @@
     "configuration/general",
     "configuration/environment",
     "configuration/startup",
+    "configuration/xwayland",
     "---Windows & Workspaces---",
     "configuration/layout",
     "configuration/workspaces",
