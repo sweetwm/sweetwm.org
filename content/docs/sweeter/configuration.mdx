@@ -64,6 +64,32 @@ The image must be readable by the greeter user, so keep it outside `/home`:
 sudo install -Dm644 ~/Pictures/wall.jpg /usr/share/backgrounds/sweeter/wall.jpg
 ```
 
+### Wallpaper and avatar on NixOS
+
+Keep the files next to your config:
+
+```text
+assets/
+  wallpaper.jpg
+  avatars/
+    alice
+```
+
+Each avatar is a PNG or JPEG named after the login, with no extension.
+
+```nix
+services.sweeter.settings = {
+  background = {
+    mode = "image";
+    image.path = "${./assets/wallpaper.jpg}";
+  };
+  accounts.avatar_dir = "${./assets/avatars}";
+};
+```
+
+Nix copies them to the store, where the greeter user can read them. A missing
+file stops the build.
+
 ### Soft blobs
 
 ```toml
