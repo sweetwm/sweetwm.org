@@ -75,7 +75,8 @@ sweets --check-config
 ```
 
 `--init-config` refuses to replace an existing user configuration. To enable
-X11 applications, add this to your user `sweets.lua` and check it again:
+X11 applications, uncomment the XWayland block near the top of your user
+`sweets.lua`, or add this, and check it again:
 
 ```lua
 sweets.xwayland({ enabled = true })
