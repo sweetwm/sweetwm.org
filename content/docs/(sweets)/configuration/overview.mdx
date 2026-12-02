@@ -4,11 +4,21 @@ description: See and select your live numbered workspaces
 icon: Grid2x2
 ---
 
-Press `MOD+O` to see your workspaces in a live grid on each monitor.
+Press `MOD+O` to see your live workspaces on each monitor. The default style is a grid.
 
 ```lua
 sweets.bind("MOD+O", "toggle_overview")
 ```
+
+Pass a style to choose it when a shortcut opens Overview.
+
+```lua
+sweets.bind("MOD+O", "toggle_overview", "scrolling")
+sweets.bind("MOD+Shift+O", "toggle_overview", "grid")
+```
+
+Either shortcut closes an already open Overview. Omit the argument to use
+`sweets.overview.style`.
 
 | Control | Action |
 | --- | --- |
