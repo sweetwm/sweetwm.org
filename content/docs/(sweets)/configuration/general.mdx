@@ -296,7 +296,7 @@ By default, the power key turns the computer off. To bind it yourself:
 
 ```lua
 sweets.general({ power_key = "compositor" })
-sweets.bind("XF86PowerOff", "spawn", { "veila", "lock" })
+sweets.bind("XF86PowerOff", "spawn", { "veila", "lock", "--daemonize", "--wait-ready" })
 ```
 
 | Value | Effect |
