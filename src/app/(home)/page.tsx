@@ -69,7 +69,8 @@ const companionApps: {
   },
   {
     name: "sweetidle",
-    description: "Idle daemon with timeouts, lock before suspend, and resume hooks.",
+    description:
+      "Idle daemon with timeouts, lock before suspend, and resume hooks.",
     href: "/docs/sweetidle",
     icon: MdOutlineBedtime,
   },
@@ -87,7 +88,8 @@ const companionApps: {
   },
   {
     name: "sweeter",
-    description: "Login screen for greetd with sessions, users, and power buttons.",
+    description:
+      "Login screen for greetd with sessions, users, and power buttons.",
     href: "/docs/sweeter",
     icon: MdOutlineLogin,
   },
@@ -115,7 +117,7 @@ export default function HomePage() {
           className="size-[7px] rounded-full bg-brand-purple"
           style={{ boxShadow: "0 0 8px var(--color-brand-purple)" }}
         />
-        v0.13.0-beta.4
+        v0.14.0-beta.5
         <ArrowRight className="size-3.5 opacity-55" />
       </Link>
 

@@ -1,0 +1,48 @@
+---
+version: v0.14.0-beta.5
+date: 2026-12-04
+title: v0.14.0-beta.5
+highlights:
+  - title: Managed config layer
+    description: A generated managed.lua for gaps, borders and shadows, with JSON schema export, validation and an IPC query.
+    icon: FileCog
+  - title: Smoother scrolling layouts
+    description: Mouse-drag panning, column-width bindings, whole-column moves between monitors and edge moves to the next workspace.
+    icon: Columns3
+  - title: Gradients and animations
+    description: Oklab and linear sRGB gradients, monitor-spanning gradients, and separate open and close animations for layer surfaces.
+    icon: Blend
+---
+
+## Features
+
+- Added  `managed.lua` layer for generated gap, border and shadow settings
+- Added JSON schema export, validation for candidate managed files, and an IPC query
+- Added focus under the pointer when closing the focused window
+- Added bindings to focus tiled or floating windows, filter previous-window focus by scope or app
+- Added options to launch windows on a chosen workspace, open tiled windows at the top of the stack
+- Added directional bindings that carry tiled windows to the next or previous workspace at a layout edge
+- Added mouse-drag panning, column-width bindings and whole column moves between monitors for scrolling layouts
+- Added sticky scratchpads that stay visible across workspace switches and exclusive scratchpads
+- Added locked-tab colors, optional tab titles, and window rules that start a new tab group
+- Added relative monitor positioning with edge and alignment options
+- Added Oklab and linear sRGB gradient interpolation, plus gradients that span a whole monitor
+- Added separate opening and closing animation settings for layer surfaces, plus fade animations for compositor overlays
+- Added separate actions for key press and release, and per-binding selection of grid or scrolling Overview
+- Added categories to the bindings overlay and descriptions to the shipped shortcuts
+- Added scrolling column and row positions to IPC window reports
+- Added suspension for hidden Wayland windows while keeping active window shares updating across workspace switches
+
+## Fixes
+
+- Fixed rounded borders during resize animations and rapid window openings
+- Fixed wrapped workspace switches sliding in the wrong direction
+- Fixed the power-key press used to wake a Linux system also triggering a compositor binding
+- Fixed scrolling windows being restored offscreen after minimization
+- Fixed tiled windows failing to drop from a special workspace onto another monitor
+- Fixed the configuration error bar overlapping windows by reserving space for it
+- Restored window pins when returning from fullscreen or maximize to floating mode
+
+## Other
+
+- Updated the IPC protocol to version 100
