@@ -96,6 +96,7 @@ sweets.bind("Super_L", "spawn", { "fuzzel" }, { on = "release" })
 | `release` | none | Run a second action when you let go |
 | `cooldown` | `0` | Minimum milliseconds between runs, up to `5000` |
 | `description` | none | Label in the [bindings list](#listing-your-bindings) |
+| `category` | none | Group heading in the [bindings list](#listing-your-bindings) |
 | `show_in_overlay` | `true` | `false` hides the row while keeping the binding active |
 | `layout_dependent` | `false` | Match the base symbol in the active keyboard layout |
 | `allow_extra_modifiers` | `false` | Still match when other modifiers are held |
@@ -175,42 +176,42 @@ They run in order. `quit` and `mode` must come last. `move_window`,
 
 | Action | Argument | Result |
 | --- | --- | --- |
-| `launch_terminal` | — | Open an installed terminal automatically |
+| `launch_terminal` | - | Open an installed terminal automatically |
 | `spawn` | command table | Launch a program |
-| `close` | — | Close the focused window |
-| `force_close` | — | [Kill the focused app](#force-close) |
-| `quit` | —, `"now"`, or `"close_windows"` | Confirm and quit, quit immediately, or wait for applications to close |
-| `reload` | — | Reload the config |
-| `dismiss_error` | — | Hide the config error bar |
-| `show_bindings` | — | [List your bindings](#listing-your-bindings) |
-| `hide_cursor`, `show_cursor` | — | [Hide or show the cursor](/docs/configuration/input-devices#hiding-the-cursor) |
-| `noop` | — | Swallow the key and do nothing |
+| `close` | - | Close the focused window |
+| `force_close` | - | [Kill the focused app](#force-close) |
+| `quit` | -, `"now"`, or `"close_windows"` | Confirm and quit, quit immediately, or wait for applications to close |
+| `reload` | - | Reload the config |
+| `dismiss_error` | - | Hide the config error bar |
+| `show_bindings` | - | [List your bindings](#listing-your-bindings) |
+| `hide_cursor`, `show_cursor` | - | [Hide or show the cursor](/docs/configuration/input-devices#hiding-the-cursor) |
+| `noop` | - | Swallow the key and do nothing |
 | `mode` | mode name | Enter a [binding mode](/docs/configuration/binding-modes), or `"default"` to leave |
-| `toggle_shortcuts_inhibit` | — | Let the focused window grab shortcuts, or stop it |
+| `toggle_shortcuts_inhibit` | - | Let the focused window grab shortcuts, or stop it |
 | `toggle_input` | input selector | [Turn a device off or on](/docs/configuration/input#turning-a-device-off) |
 | `keyboard_layout` | `next`, `prev`, or `1`–`4` | [Switch keyboard layout](/docs/configuration/input-devices#switching-layout) |
-| `toggle_floating` | — | Float or tile the window |
-| `toggle_all_floating` | — | Float every window on the workspace, or tile them all |
-| `toggle_open_as_floating` | — | Toggle the opening preference for new windows on the current numbered workspace |
-| `raise_floating`, `lower_floating` | — | Bring a floating window to the front or back |
-| `toggle_above`, `toggle_below` | — | Keep the window above or below others until reload |
-| `toggle_opacity` | — | Make the window fully opaque until pressed again |
+| `toggle_floating` | - | Float or tile the window |
+| `toggle_all_floating` | - | Float every window on the workspace, or tile them all |
+| `toggle_open_as_floating` | - | Toggle the opening preference for new windows on the current numbered workspace |
+| `raise_floating`, `lower_floating` | - | Bring a floating window to the front or back |
+| `toggle_above`, `toggle_below` | - | Keep the window above or below others until reload |
+| `toggle_opacity` | - | Make the window fully opaque until pressed again |
 | `toggle_overview` | Optional `grid` or `scrolling` | Open [Overview](/docs/configuration/overview) in the chosen style or close it if already open |
-| `toggle_debug_damage` | — | Toggle the [red redraw overlay](/docs/ipc#show-what-the-display-redraws) |
-| `toggle_gaming_mode` | — | Turn off shadows, blur, transparency, and animations |
-| `toggle_pin` | — | Show a floating window on every workspace |
+| `toggle_debug_damage` | - | Toggle the [red redraw overlay](/docs/ipc#show-what-the-display-redraws) |
+| `toggle_gaming_mode` | - | Turn off shadows, blur, transparency, and animations |
+| `toggle_pin` | - | Show a floating window on every workspace |
 | `monitor_power` | `on`, `off`, or `toggle` | [Turn monitors on or off temporarily](/docs/configuration/monitors#turning-a-monitor-off) |
-| `toggle_fullscreen` | — | Fullscreen |
-| `toggle_windowed_fullscreen` | — | Fullscreen inside the window's own slot |
-| `toggle_maximize` | — | Maximize |
-| `minimize` | — | Hide the window |
-| `restore_minimized` | — | Bring back the last hidden window |
+| `toggle_fullscreen` | - | Fullscreen |
+| `toggle_windowed_fullscreen` | - | Fullscreen inside the window's own slot |
+| `toggle_maximize` | - | Maximize |
+| `minimize` | - | Hide the window |
+| `restore_minimized` | - | Bring back the last hidden window |
 | `set_floating_geometry` | `{ width?, height?, position? }` | Set floating content size and position; see [floating presets](/docs/configuration/layout#set-floating-size-and-position) |
-| `center_window` | — | Center a floating window or the focused scrolling column |
+| `center_window` | - | Center a floating window or the focused scrolling column |
 | `move_floating_left/right/up/down` | `"edge"` (optional) | Nudge a floating window, or move to the next edge |
 | `grow_floating_left/right/up/down` | `"edge"` | Grow one side to the next edge |
-| `resize_floating_grow`, `resize_floating_shrink` | — | Resize a floating window horizontally |
-| `resize_floating_grow_vertical`, `resize_floating_shrink_vertical` | — | Resize a floating window vertically |
+| `resize_floating_grow`, `resize_floating_shrink` | - | Resize a floating window horizontally |
+| `resize_floating_grow_vertical`, `resize_floating_shrink_vertical` | - | Resize a floating window vertically |
 | `scratchpad_toggle` | name | Show, focus or hide a [named tool](/docs/configuration/scratchpads) |
 | `scratchpad_show`, `scratchpad_hide` | name | Ensure a named tool is shown or hidden |
 | `scratchpad_release` | name | Detach a tool as an ordinary floating window |
@@ -261,36 +262,36 @@ limit launches while an app starts.
 
 | Action | Argument | Result |
 | --- | --- | --- |
-| `focus_left/right/up/down` | — | Focus in a direction |
-| `focus_next`, `focus_prev` | — | Cycle focus in layout order |
+| `focus_left/right/up/down` | - | Focus in a direction |
+| `focus_next`, `focus_prev` | - | Cycle focus in layout order |
 | `focus_last` | optional scope or table | [Go back to the previous window](#return-to-a-previous-window) |
-| `focus_floating`, `focus_tiled` | — | Focus the last used floating or tiled window |
-| `focus_floating_toggle` | — | [Switch focus between floating and tiled windows](#switch-between-floating-and-tiled-windows) |
+| `focus_floating`, `focus_tiled` | - | Focus the last used floating or tiled window |
+| `focus_floating_toggle` | - | [Switch focus between floating and tiled windows](#switch-between-floating-and-tiled-windows) |
 | `focus_urgent` | `"or_last"` (optional) | Focus the window waiting longest for attention |
 | `focus_window` | matcher table | [Focus an app, or launch it](#focus-or-launch-an-app) |
-| `focus_or_workspace_left/right/up/down` | — | Focus in a direction, or switch workspace at the edge |
+| `focus_or_workspace_left/right/up/down` | - | Focus in a direction, or switch workspace at the edge |
 | `recent_next`, `recent_previous` | scope (optional) | [Alt+Tab switcher](/docs/configuration/recent-windows) |
-| `close_recent_selection` | — | Close the highlighted window in the [open switcher](/docs/configuration/recent-windows#close-the-highlighted-window) |
-| `move_left/right/up/down` | — | Move the window in a direction |
-| `move_or_workspace_left/right/up/down` | — | [Move the window or carry it to the next workspace](/docs/configuration/workspaces#move-a-window-past-the-edge) |
-| `focus_output_left/right/up/down` | — | Focus the next monitor in a direction |
-| `focus_output_next`, `focus_output_prev` | — | Cycle through monitors |
+| `close_recent_selection` | - | Close the highlighted window in the [open switcher](/docs/configuration/recent-windows#close-the-highlighted-window) |
+| `move_left/right/up/down` | - | Move the window in a direction |
+| `move_or_workspace_left/right/up/down` | - | [Move the window or carry it to the next workspace](/docs/configuration/workspaces#move-a-window-past-the-edge) |
+| `focus_output_left/right/up/down` | - | Focus the next monitor in a direction |
+| `focus_output_next`, `focus_output_prev` | - | Cycle through monitors |
 | `focus_output` | monitor | Focus a [named monitor](#focus-a-named-monitor) |
-| `move_output_left/right/up/down` | — | Move the window to another monitor |
-| `move_output_next`, `move_output_prev` | — | Move the window to the next monitor |
+| `move_output_left/right/up/down` | - | Move the window to another monitor |
+| `move_output_next`, `move_output_prev` | - | Move the window to the next monitor |
 | `move_output` | monitor | Move the window to a [named monitor](#focus-a-named-monitor) |
-| `move_column_output_left/right/up/down`, `move_column_output_next/prev` | — | Move the [whole scrolling column](/docs/configuration/layout#move-a-column-to-another-monitor) to another monitor |
+| `move_column_output_left/right/up/down`, `move_column_output_next/prev` | - | Move the [whole scrolling column](/docs/configuration/layout#move-a-column-to-another-monitor) to another monitor |
 | `move_column_output` | monitor | Move the whole scrolling column to a [named monitor](#focus-a-named-monitor) |
-| `move_output_keep_number_left/right/up/down`, `_next`, `_prev` | — | `per_monitor` mode: move to the same workspace number on another monitor |
-| `workspace_swap_output_left/right/up/down`, `_next`, `_prev` | — | Swap workspaces with another monitor |
+| `move_output_keep_number_left/right/up/down`, `_next`, `_prev` | - | `per_monitor` mode: move to the same workspace number on another monitor |
+| `workspace_swap_output_left/right/up/down`, `_next`, `_prev` | - | Swap workspaces with another monitor |
 | `workspace` | `1`–`10` | Switch workspace |
 | `workspace_move` | `1`–`10` | Move the window to a workspace |
 | `workspace_move_column` | `1`–`10` | Move the whole scrolling column to a workspace |
-| `workspace_previous` | — | Go back to the last workspace on this monitor |
-| `workspace_relative_next`, `workspace_relative_prev` | — | Next or previous workspace |
-| `workspace_move_relative_next`, `workspace_move_relative_prev` | — | Move the window to the next or previous workspace |
-| `workspace_empty` | — | Switch to the first empty workspace |
-| `workspace_move_empty` | — | Move the window to the first empty workspace |
+| `workspace_previous` | - | Go back to the last workspace on this monitor |
+| `workspace_relative_next`, `workspace_relative_prev` | - | Next or previous workspace |
+| `workspace_move_relative_next`, `workspace_move_relative_prev` | - | Move the window to the next or previous workspace |
+| `workspace_empty` | - | Switch to the first empty workspace |
+| `workspace_move_empty` | - | Move the window to the first empty workspace |
 
 To choose whether a move binding switches to the destination, see
 [Follow a moved window](/docs/configuration/workspaces#follow-a-moved-window).
@@ -353,32 +354,32 @@ sweets.bind("MOD+Shift+F9", "move_output", { make = "DEL", serial = "ABC123" })
 | Action | Argument | Result |
 | --- | --- | --- |
 | `layout` | layout name | `tile`, `monocle`, `centered`, `grid`, `columns`, `deck`, `dwindle`, or `scrolling` |
-| `cycle_layout`, `cycle_layout_reverse` | — | Next or previous layout |
-| `reset_layout`, `reset_all_layouts` | — | Reset sizes and gaps |
-| `resize_grow`, `resize_shrink` | — | Resize horizontally |
-| `resize_grow_vertical`, `resize_shrink_vertical` | — | Resize vertically |
+| `cycle_layout`, `cycle_layout_reverse` | - | Next or previous layout |
+| `reset_layout`, `reset_all_layouts` | - | Reset sizes and gaps |
+| `resize_grow`, `resize_shrink` | - | Resize horizontally |
+| `resize_grow_vertical`, `resize_shrink_vertical` | - | Resize vertically |
 | `gaps_grow`, `gaps_shrink` | `inner` or `outer` (optional) | Change gaps on this workspace |
-| `toggle_gaps` | — | Hide or show gaps |
-| `cycle_master_position`, `cycle_master_position_reverse` | — | Move the master area to another side |
-| `swap_with_master` | — | Swap the window with the master; press again to swap back |
-| `focus_master` | — | Focus the master; press again to go back |
-| `add_master`, `remove_master` | — | More or fewer windows in the master area |
-| `rotate_next`, `rotate_prev` | — | Rotate all windows by one slot |
-| `move_next`, `move_prev` | — | Swap the window with its neighbor |
-| `consume_or_expel_left`, `consume_or_expel_right` | — | Scrolling: join a column, or leave one |
-| `move_column_left`, `move_column_right` | — | Scrolling: move the column |
-| `move_column_first`, `move_column_last` | — | Scrolling: move the column to either end |
+| `toggle_gaps` | - | Hide or show gaps |
+| `cycle_master_position`, `cycle_master_position_reverse` | - | Move the master area to another side |
+| `swap_with_master` | - | Swap the window with the master; press again to swap back |
+| `focus_master` | - | Focus the master; press again to go back |
+| `add_master`, `remove_master` | - | More or fewer windows in the master area |
+| `rotate_next`, `rotate_prev` | - | Rotate all windows by one slot |
+| `move_next`, `move_prev` | - | Swap the window with its neighbor |
+| `consume_or_expel_left`, `consume_or_expel_right` | - | Scrolling: join a column, or leave one |
+| `move_column_left`, `move_column_right` | - | Scrolling: move the column |
+| `move_column_first`, `move_column_last` | - | Scrolling: move the column to either end |
 | `move_column_to` | Positive integer | Scrolling: move the column to a one-based position |
-| `focus_column_first`, `focus_column_last` | — | Scrolling: focus the first or last column |
+| `focus_column_first`, `focus_column_last` | - | Scrolling: focus the first or last column |
 | `focus_column` | Positive integer | Scrolling: focus the column at a one-based position |
-| `center_visible_columns` | — | Scrolling: center the fully visible columns as a group |
+| `center_visible_columns` | - | Scrolling: center the fully visible columns as a group |
 | `strip_step` | `"next"` or `"prev"` | Pan the scrolling strip while keeping focus |
-| `cycle_column_width`, `cycle_column_width_reverse` | — | Scrolling: change column width |
+| `cycle_column_width`, `cycle_column_width_reverse` | - | Scrolling: change column width |
 | `set_column_width` | Share `0.05`–`1` or whole logical pixels `2`–`16384` | Scrolling: set the focused column’s width |
-| `cycle_member_size`, `cycle_member_size_reverse` | — | Scrolling: cycle window height, or width in vertical strips |
-| `reset_member_size` | — | Scrolling: reset the focused window’s size |
-| `toggle_full_width` | — | Scrolling: make the column full width |
-| `expand_column` | — | Scrolling: fill the free space |
+| `cycle_member_size`, `cycle_member_size_reverse` | - | Scrolling: cycle window height, or width in vertical strips |
+| `reset_member_size` | - | Scrolling: reset the focused window’s size |
+| `toggle_full_width` | - | Scrolling: make the column full width |
+| `expand_column` | - | Scrolling: fill the free space |
 
 See [Layout](/docs/configuration/layout) for how each layout resizes.
 
@@ -559,7 +560,7 @@ The installed config adds:
 | `XF86MonBrightnessUp`, `XF86MonBrightnessDown` | Brightness ±5% | brightnessctl |
 | `XF86AudioPlay`, `XF86AudioPause` | Play / pause | playerctl |
 | `XF86AudioNext`, `XF86AudioPrev`, `XF86AudioStop` | Next, previous, stop | playerctl |
-| `XF86TouchpadToggle` | [Turn the touchpad off or on](/docs/configuration/input#turning-a-device-off) | — |
+| `XF86TouchpadToggle` | [Turn the touchpad off or on](/docs/configuration/input#turning-a-device-off) | - |
 
 Media keys also work on the lock screen. Sweets doesn't install the tools. On
 PulseAudio, use the `pactl` lines from the installed `sweets.lua`.
@@ -576,7 +577,17 @@ first. Otherwise the system powers off on its own.
 ## Listing your bindings
 
 `MOD+Shift+slash` shows your active bindings. Any key, click, or scroll closes
-it. Bindings with a `description` are listed first.
+it. The bindings in the shipped Lua config include descriptions and categories.
+The starter config from `sweets --init-config` shows how to set both.
+
+Use `category` to group your own keyboard, mouse, and scroll bindings.
+
+```lua
+sweets.bind("MOD+Ctrl+F12", "layout", "tile", {
+    category = "Layout",
+    description = "Switch to the tiled layout",
+})
+```
 
 Hide a row without disabling its shortcut:
 
@@ -603,7 +614,7 @@ sweets.bindings_overlay({
 | --- | --- | --- |
 | `columns` | `2` | `1`–`4` columns |
 | `background` | `"#1C1F26F2"` | Panel color |
-| `text` | `"#E6E9F0"` | Label color |
+| `text` | `"#E6E9F0"` | Label and category heading color |
 | `accent` | `"#7AA2F7"` | Title and key color |
 | `font` | `"Monospace 10"` | Font |
 
