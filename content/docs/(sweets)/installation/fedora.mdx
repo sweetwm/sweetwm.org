@@ -1,20 +1,27 @@
 ---
 title: Fedora
-description: Install Sweets from the prebuilt RPM package
+description: Install Sweets from the Sweets dnf repository on Fedora
 icon: Fedora
 ---
 
-## RPM
+Sweets has its own dnf repository for Fedora 44 and 45, on x86_64 and
+aarch64. New releases arrive with your normal system updates.
 
-Download the RPM for your architecture from the
-[releases page](https://github.com/naurissteins/Sweets/releases). Use the
-`x86_64` file on x86_64 and the `aarch64` file on aarch64.
-
-Install it:
+## Add the repository
 
 ```bash
-sudo dnf install ./sweets-<version>.x86_64.rpm
+sudo curl -fsSLo /etc/yum.repos.d/sweets.repo https://pkg.sweetwm.org/rpm/sweets.repo
 ```
+
+## Install
+
+```bash
+sudo dnf install sweets
+```
+
+The first time, dnf asks you to import the Sweets signing key. Answer `y`.
+
+Log out and choose Sweets in your login manager.
 
 ## Verify
 
