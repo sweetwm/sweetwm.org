@@ -58,6 +58,11 @@ module. Check it with `pkg-config --atleast-version=1.23 libinput`.
 
 ## Build
 
+For a tagged version, look for `sweets-<version>.tar.xz` on the
+[GitHub Releases page](https://github.com/naurissteins/Sweets/releases).
+Verify the archive with `sha256sum --check` and the matching `.sha256sum`
+file. Extract the archive and run the Cargo command below from that directory.
+
 ```bash
 git clone -b main https://github.com/naurissteins/Sweets.git
 cd Sweets
@@ -83,7 +88,6 @@ SWEETS_BACKEND=nested ./target/release/sweets
 sudo install -Dm755 target/release/sweets /usr/local/bin/sweets
 sudo install -Dm755 target/release/sweets-session /usr/local/bin/sweets-session
 sudo install -Dm644 config/sweets.lua /usr/local/share/sweets/sweets.lua
-sudo install -Dm644 config/shaders/*.glsl -t /usr/local/share/sweets/shaders
 sudo install -Dm644 packaging/man/sweets.1 packaging/man/sweets-session.1 \
   -t /usr/local/share/man/man1
 sudo install -Dm644 packaging/sweets.desktop /usr/share/wayland-sessions/sweets.desktop

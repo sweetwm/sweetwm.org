@@ -1,20 +1,43 @@
 ---
 title: Debian
-description: Install Sweets from the prebuilt Debian package
+description: Install Sweets from the Sweets apt repository on Debian
 icon: Debian
 ---
 
-## DEB
+Sweets has its own apt repository for Debian 13 (Trixie) and Debian Sid, on
+x86_64 and arm64. New releases arrive with your normal system updates.
 
-Download the package for your architecture from the
-[releases page](https://github.com/naurissteins/Sweets/releases). Use the
-`amd64` file on x86_64 and the `arm64` file on aarch64.
+## Add the repository
 
-Install it:
+Install the key apt uses to check Sweets packages:
 
 ```bash
-sudo apt install ./sweets_<version>_amd64.deb
+wget https://pkg.sweetwm.org/deb/sweets-archive-keyring.deb
+sudo dpkg -i sweets-archive-keyring.deb
 ```
+
+Add the repository for your release. On Debian 13 (Trixie):
+
+```bash
+sudo wget -O /etc/apt/sources.list.d/sweets.sources \
+  https://pkg.sweetwm.org/deb/sweets-trixie.sources
+```
+
+On Debian Sid:
+
+```bash
+sudo wget -O /etc/apt/sources.list.d/sweets.sources \
+  https://pkg.sweetwm.org/deb/sweets-sid.sources
+```
+
+## Install
+
+```bash
+sudo apt update
+sudo apt install sweets
+```
+
+Log out and choose Sweets in your login manager.
 
 ## Verify
 
