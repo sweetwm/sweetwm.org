@@ -15,11 +15,26 @@ echo 'repository=https://pkg.sweetwm.org/void' | sudo tee /etc/xbps.d/20-sweets.
 
 ## Install
 
+Void can't install new packages on an out-of-date system, so update it first.
+A fresh install always needs this:
+
 ```bash
-sudo xbps-install -S sweets
+sudo xbps-install -Su xbps
+sudo xbps-install -Su
 ```
 
-The first time, xbps asks you to import the Sweets signing key. Answer `y`.
+Then install Sweets:
+
+```bash
+sudo xbps-install sweets
+```
+
+During the update, xbps asks you to import the Sweets signing key. Answer `y`
+only if it shows this fingerprint:
+
+```text
+74:66:53:d5:36:ef:97:37:cd:25:48:11:4b:2d:c7:20
+```
 
 For X11 apps and screen sharing, also install these:
 
@@ -29,17 +44,16 @@ sudo xbps-install xorg-server-xwayland xdg-desktop-portal-gtk xdg-desktop-portal
 
 ## Seat access
 
-Sweets needs a seat manager to open your screen and input devices. If you
-don't already run elogind, enable seatd and join its group:
+Sweets needs elogind to open your screen and input devices. Install it with
+dbus, and turn dbus on:
 
 ```bash
-sudo xbps-install seatd
-sudo ln -s /etc/sv/seatd /var/service/
-sudo usermod -aG _seat "$USER"
+sudo xbps-install dbus elogind
+sudo ln -s /etc/sv/dbus /var/service/
 ```
 
-Log out and back in for the group to apply. Then choose Sweets in your login
-manager.
+Reboot, then choose Sweets in your login manager. Without one, log in on a
+console and run `sweets-session`.
 
 ## Verify
 
