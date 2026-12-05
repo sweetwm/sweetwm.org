@@ -1,7 +1,49 @@
 ---
 title: Void Linux
-description: Install Sweets from the prebuilt Void Linux package
+description: Install Sweets from the Sweets xbps repository on Void Linux
 icon: Voidlinux
 ---
 
-## xbps
+Sweets has its own xbps repository for Void Linux (glibc), on x86_64 and
+aarch64. New releases arrive with your normal system updates.
+
+## Add the repository
+
+```bash
+echo 'repository=https://pkg.sweetwm.org/void' | sudo tee /etc/xbps.d/20-sweets.conf
+```
+
+## Install
+
+```bash
+sudo xbps-install -S sweets
+```
+
+The first time, xbps asks you to import the Sweets signing key. Answer `y`.
+
+For X11 apps and screen sharing, also install these:
+
+```bash
+sudo xbps-install xorg-server-xwayland xdg-desktop-portal-gtk xdg-desktop-portal-wlr
+```
+
+## Seat access
+
+Sweets needs a seat manager to open your screen and input devices. If you
+don't already run elogind, enable seatd and join its group:
+
+```bash
+sudo xbps-install seatd
+sudo ln -s /etc/sv/seatd /var/service/
+sudo usermod -aG _seat "$USER"
+```
+
+Log out and back in for the group to apply. Then choose Sweets in your login
+manager.
+
+## Verify
+
+```bash
+sweets --version
+sweets --check-config
+```
