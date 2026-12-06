@@ -605,6 +605,7 @@ sweets.bindings_overlay({
     columns = 2,
     background = "#1C1F26F2",
     text = "#E6E9F0",
+    category_color = "#CBA6F7",
     accent = "#7AA2F7",
     font = "Monospace 10",
 })
@@ -612,10 +613,14 @@ sweets.bindings_overlay({
 
 | Field | Default | Effect |
 | --- | --- | --- |
-| `columns` | `2` | `1`–`4` columns |
-| `background` | `"#1C1F26F2"` | Panel color |
-| `text` | `"#E6E9F0"` | Label and category heading color |
-| `accent` | `"#7AA2F7"` | Title and key color |
-| `font` | `"Monospace 10"` | Font |
+| `columns` | `3` | `1`–`4` columns |
+| `background` | `"#181825"` | Panel color |
+| `text` | `"#E6E9F0"` | Label and footer color |
+| `category_color` | `"#E6E9F0"` | Category heading color. Accepts `#RRGGBB` or `#RRGGBBAA`. |
+| `accent` | `"#CBA6F7"` | Title and key color |
+| `font` | `"Monospace 12"` | Font |
+
+The defaults in the table come from the installed config. Category headings are
+bold and 10% larger than the configured font.
 
 To print all bindings in a terminal, run `sweets msg binds`.
