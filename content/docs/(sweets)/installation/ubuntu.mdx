@@ -4,38 +4,40 @@ description: Install Sweets from the Sweets apt repository on Ubuntu
 icon: Ubuntu
 ---
 
-Sweets has its own apt repository for Ubuntu 24.04 LTS and 26.04 LTS, on
+Sweets has its own apt repository for Ubuntu `24.04 LTS` and `26.04 LTS`, on
 x86_64 and arm64. New releases arrive with your normal system updates.
 
-## Add the repository
-
+<Steps>
+<Step>
 Install the key apt uses to check Sweets packages:
-
 ```bash
 wget https://pkg.sweetwm.org/deb/sweets-archive-keyring.deb
 sudo dpkg -i sweets-archive-keyring.deb
 ```
-
-Add the repository for your release. On Ubuntu 24.04:
+</Step>
+<Step>
+Add the repository for your release. On `Ubuntu 24.04`:
 
 ```bash
 sudo wget -O /etc/apt/sources.list.d/sweets.sources \
   https://pkg.sweetwm.org/deb/sweets-noble.sources
 ```
 
-On Ubuntu 26.04:
+On `Ubuntu 26.04`:
 
 ```bash
 sudo wget -O /etc/apt/sources.list.d/sweets.sources \
   https://pkg.sweetwm.org/deb/sweets-resolute.sources
 ```
-
-## Install
-
+</Step>
+<Step>
+Install Sweets
 ```bash
 sudo apt update
 sudo apt install sweets
 ```
+</Step>
+</Steps>
 
 Log out and choose Sweets in your login manager.
 
