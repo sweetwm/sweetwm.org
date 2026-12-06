@@ -7,14 +7,14 @@ icon: Voidlinux
 Sweets has its own xbps repository for Void Linux (glibc), on x86_64 and
 aarch64. New releases arrive with your normal system updates.
 
-## Add the repository
-
+<Steps>
+<Step>
+Add the repository
 ```bash
 echo 'repository=https://pkg.sweetwm.org/void' | sudo tee /etc/xbps.d/20-sweets.conf
 ```
-
-## Install
-
+</Step>
+<Step>
 Void can't install new packages on an out-of-date system, so update it first.
 A fresh install always needs this:
 
@@ -22,12 +22,14 @@ A fresh install always needs this:
 sudo xbps-install -Su xbps
 sudo xbps-install -Su
 ```
-
+</Step>
+<Step>
 Then install Sweets:
-
 ```bash
 sudo xbps-install sweets
 ```
+</Step>
+</Steps>
 
 During the update, xbps asks you to import the Sweets signing key. Answer `y`
 only if it shows this fingerprint:
@@ -41,7 +43,6 @@ For X11 apps and screen sharing, also install these:
 ```bash
 sudo xbps-install xorg-server-xwayland xdg-desktop-portal-gtk xdg-desktop-portal-wlr
 ```
-
 ## Seat access
 
 Sweets needs elogind to open your screen and input devices. Install it with
