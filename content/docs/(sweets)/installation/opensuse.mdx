@@ -1,0 +1,45 @@
+---
+title: openSUSE
+description: Install Sweets from the Sweets zypper repository on openSUSE
+icon: Opensuse
+---
+
+Sweets has its own zypper repository for openSUSE Tumbleweed and Leap 16.0,
+on x86_64 and aarch64. New releases arrive with your normal system updates.
+
+## Add the repository
+
+On Tumbleweed:
+
+```bash
+sudo zypper addrepo https://pkg.sweetwm.org/opensuse/sweets-tumbleweed.repo
+```
+
+On Leap 16.0:
+
+```bash
+sudo zypper addrepo https://pkg.sweetwm.org/opensuse/sweets-leap.repo
+```
+
+## Install
+
+```bash
+sudo zypper refresh
+sudo zypper install sweets
+```
+
+During the refresh, zypper asks whether to trust the Sweets signing key.
+Answer `a` (always) only if it shows this fingerprint:
+
+```text
+DE5169E81B7121730489AC7D35F38A943D16FD0A
+```
+
+Log out and choose Sweets in your login manager.
+
+## Verify
+
+```bash
+sweets --version
+sweets --check-config
+```
