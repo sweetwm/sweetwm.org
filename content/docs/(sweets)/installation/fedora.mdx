@@ -7,17 +7,23 @@ icon: Fedora
 Sweets has its own dnf repository for Fedora 44 and 45, on x86_64 and
 aarch64. New releases arrive with your normal system updates.
 
-## Add the repository
+## Install
 
+<Steps>
+<Step>
+Add the repository
 ```bash
 sudo curl -fsSLo /etc/yum.repos.d/sweets.repo https://pkg.sweetwm.org/rpm/sweets.repo
 ```
+</Step>
 
-## Install
-
+<Step>
+Install sweets
 ```bash
 sudo dnf install sweets
 ```
+</Step>
+</Steps>
 
 The first time, dnf asks you to import the Sweets signing key. Answer `y`.
 
