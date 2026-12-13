@@ -144,7 +144,7 @@ export default async function ReleasesPage(): Promise<ReactNode> {
           </p>
         </div>
         <a
-          href={`https://github.com/${gitConfig.user}/${gitConfig.repo}/releases/tag/${latest.version}`}
+          href={`https://github.com/${gitConfig.repoOwner}/${gitConfig.repo}/releases/tag/${latest.version}`}
           className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-pink px-4 text-sm font-semibold text-neutral-950 transition-colors hover:bg-brand-pink/90"
         >
           <Download className="size-4" />
