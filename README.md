@@ -1,45 +1,64 @@
 # sweetwm.org
 
-This is a Next.js application generated with
-[Create Fumadocs](https://github.com/fuma-nama/fumadocs).
+Website and documentation for [Sweets](https://github.com/sweetwm/Sweets) Wayland compositor.
 
-Run development server:
+The site also documents the companion tools:
+
+| Project   | What it is                                |
+| --------- | ----------------------------------------- |
+| Sweets    | Dynamic tiling Wayland compositor         |
+| sweetbg   | Wayland wallpaper daemon                  |
+| sweetidle | Wayland idle daemon                       |
+| sweetlock | Screen locker for Wayland                 |
+| sweetshot | Screenshot tool for Sweets                |
+| sweeter   | Login screen for greetd                   |
+
+## Development
+
+Requires Node.js and [pnpm](https://pnpm.io/).
 
 ```bash
-npm run dev
-# or
-pnpm dev
-# or
-yarn dev
+pnpm install
 ```
 
-Open http://localhost:3000 with your browser to see the result.
+```bash
+pnpm dev
+```
 
-## Explore
+Then open http://localhost:3000.
 
-In the project, you can see:
+Before sending changes, make sure these pass:
 
-- `lib/source.ts`: Code for content source adapter, [`loader()`](https://fumadocs.dev/docs/headless/source-api) provides the interface to access your content.
-- `lib/layout.shared.tsx`: Shared options for layouts, optional but preferred to keep.
+```bash
+pnpm lint
+```
 
-| Route                     | Description                                            |
-| ------------------------- | ------------------------------------------------------ |
-| `app/(home)`              | The route group for your landing page and other pages. |
-| `app/docs`                | The documentation layout and pages.                    |
-| `app/api/search/route.ts` | The Route Handler for search.                          |
+```bash
+pnpm types:check
+```
 
-### Fumadocs MDX
+```bash
+pnpm build
+```
 
-A `source.config.ts` config file has been included, you can customise different options like frontmatter schema.
+The site is a static export; `pnpm build` writes it to `out/`.
 
-Read the [Introduction](https://fumadocs.dev/docs/mdx) for further details.
+## Where things live
 
-## Learn More
+| Path                     | Contents                                                   |
+| ------------------------ | ---------------------------------------------------------- |
+| `content/docs/(sweets)/` | Sweets compositor docs                                     |
+| `content/docs/<tool>/`   | Docs for sweetbg, sweetidle, sweetlock, sweetshot, sweeter |
+| `content/releases/`      | Sweets release notes                                       |
+| `src/app/(home)/`        | Landing page and releases page                             |
+| `src/lib/shared.ts`      | Site name, routes and GitHub repo links                    |
+| `public/`                | Images and video used by the site                          |
 
-To learn more about Next.js and Fumadocs, take a look at the following
-resources:
+Docs pages are MDX. To add a page, create an `.mdx` file in the matching folder and list it in
+that folder's `meta.json`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js
-  features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [Fumadocs](https://fumadocs.dev) - learn about Fumadocs
+## Contributing
+
+Docs fixes are welcome. Describe only what Sweets actually does: behavior should match the
+[Sweets repository](https://github.com/sweetwm/Sweets). Bugs in the compositor itself belong in
+that repository's issue tracker.
