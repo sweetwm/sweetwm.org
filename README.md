@@ -62,3 +62,11 @@ that folder's `meta.json`.
 Docs fixes are welcome. Describe only what Sweets actually does: behavior should match the
 [Sweets repository](https://github.com/sweetwm/Sweets). Bugs in the compositor itself belong in
 that repository's issue tracker.
+
+## License
+
+- Site code is licensed under the [MIT License](LICENSE).
+- Documentation and release notes in `content/` are licensed under
+  [CC BY 4.0](content/LICENSE).
+
+Sweets itself is licensed separately under GPL-3.0-or-later; see its repository.
