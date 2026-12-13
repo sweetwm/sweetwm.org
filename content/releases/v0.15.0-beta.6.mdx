@@ -1,0 +1,42 @@
+---
+version: v0.15.0-beta.6
+date: 2026-12-13
+title: v0.15.0-beta.6
+# highlights:
+#   - title: Managed config layer
+#     description: A generated managed.lua for gaps, borders and shadows, with JSON schema export, validation and an IPC query.
+#     icon: FileCog
+#   - title: Smoother scrolling layouts
+#     description: Mouse-drag panning, column-width bindings, whole-column moves between monitors and edge moves to the next workspace.
+#     icon: Columns3
+#   - title: Gradients and animations
+#     description: Oklab and linear sRGB gradients, monitor-spanning gradients, and separate open and close animations for layer surfaces.
+#     icon: Blend
+---
+
+## Features
+
+- Added window open and close animations to both Grid and Scrolling Overview
+- Added animated reflow for existing windows when a new window opens in Overview
+- Added `category_color` to `sweets.bindings_overlay` and made category headings larger and bold
+
+## Fixes
+
+- Fixed Overview drag previews disappearing while crossing between monitors
+- Fixed windows briefly disappearing from screen recordings while the layout resizes
+- Fixed interrupted animations when moving several windows or a whole scrolling column between monitors
+- Fixed closing windows disappearing during a pending workspace move
+- Fixed windows briefly vanishing when a monitor disconnects during a resize
+- Fixed unmaximizing briefly revealing tiles before their contents fill the available space
+- Fixed the desktop staying frozen after reapplying unchanged monitor settings
+- Fixed layer backdrop blur spilling onto neighboring monitors during slide animations
+- Fixed layer close animations disappearing when their monitor changes refresh rate
+- Fixed active fades continuing after a config reload disables animations
+- Fixed apps launched by Sweets using the wrong file creation permissions
+- Fixed cursor themes under `$XDG_DATA_HOME/icons` being missed
+- Fixed FreeBSD sessions logging out when no displays are detected immediately after wake or the first DRM modeset is rejected
+
+## Other
+
+- Added signed package repositories for Debian, Ubuntu, Fedora, openSUSE, and Void Linux (glibc)
+- Updated Smithay with a FreeBSD XWayland compatibility patch
