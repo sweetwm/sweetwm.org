@@ -16,7 +16,7 @@ export function docsSearchTag(firstSlug: string | undefined): string {
 export const gitConfig = {
   repoOwner: "sweetwm",
   repo: "Sweets",
-  docsOwner: "naurissteins",
+  docsOwner: "sweetwm",
   docsRepo: "sweetwm.org",
   branch: "main",
 };
