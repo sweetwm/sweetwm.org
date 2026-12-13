@@ -74,6 +74,10 @@ sweets.cursor({
 
 Moving the mouse, clicking, or scrolling shows the cursor again.
 
+Sweets looks for per-user themes in `$XDG_DATA_HOME/icons`, or in
+`~/.local/share/icons` when `XDG_DATA_HOME` is unset. `XCURSOR_PATH` overrides
+the theme search path.
+
 Some apps read the cursor theme from GSettings. If one shows the wrong cursor,
 set it there too:
 

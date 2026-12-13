@@ -19,7 +19,7 @@ import {
 } from "@/lib/shared";
 import { DemoVideo } from "./demo-video";
 
-const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
+const githubUrl = `https://github.com/${gitConfig.repoOwner}/${gitConfig.repo}`;
 const title = `${appName}: Dynamic Tiling Wayland Compositor`;
 const previewImage = {
   url: "/thumb.jpg",

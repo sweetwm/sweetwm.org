@@ -22,6 +22,6 @@ export function baseOptions(): BaseLayoutProps {
       { text: "Releases", url: "/releases" },
       { text: "Docs", url: "/docs" },
     ],
-    githubUrl: `https://github.com/${gitConfig.user}/${gitConfig.repo}`,
+    githubUrl: `https://github.com/${gitConfig.repoOwner}/${gitConfig.repo}`,
   };
 }

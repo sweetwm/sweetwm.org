@@ -14,8 +14,9 @@ export function docsSearchTag(firstSlug: string | undefined): string {
 
 // `repo` is the compositor; `docsRepo` holds this site's content/docs.
 export const gitConfig = {
-  user: "naurissteins",
+  repoOwner: "sweetwm",
   repo: "Sweets",
+  docsOwner: "naurissteins",
   docsRepo: "sweetwm.org",
   branch: "main",
 };
