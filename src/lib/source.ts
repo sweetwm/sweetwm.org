@@ -1,6 +1,7 @@
 import { createElement } from "react";
-import { docs } from "collections/server";
+import { defineDocs } from "fumadocs-mdx/macro";
 import { loader } from "fumadocs-core/source";
+import { metaSchema, pageSchema } from "fumadocs-core/source/schema";
 import { icons } from "lucide-react";
 import type { IconType } from "react-icons";
 import {
@@ -73,7 +74,20 @@ export function resolveIcon(icon?: string) {
   return createElement(LucideIcon);
 }
 
-// See https://fumadocs.dev/docs/headless/source-api for more info
+// `async: false` keeps body/toc/structuredData available without `page.data.load()`.
+const docs = defineDocs({
+  dir: "content/docs",
+  docs: {
+    async: false,
+    schema: pageSchema.extend({
+      sidebarTitle: pageSchema.shape.title.optional(),
+    }),
+  },
+  meta: {
+    schema: metaSchema,
+  },
+});
+
 export const source = loader({
   baseUrl: docsRoute,
   source: docs.toFumadocsSource(),

@@ -1,4 +1,26 @@
-import { releases } from "collections/server";
+import { defineCollections } from "fumadocs-mdx/macro";
+import { z } from "zod";
+
+const releases = defineCollections({
+  type: "doc",
+  dir: "content/releases",
+  async: false,
+  schema: z.object({
+    version: z.string(),
+    date: z.coerce.date(),
+    title: z.string().optional(),
+    // cards shown above the change list, `icon` is a docs icon name
+    highlights: z
+      .array(
+        z.object({
+          title: z.string(),
+          description: z.string(),
+          icon: z.string(),
+        }),
+      )
+      .optional(),
+  }),
+});
 
 export const releasesDescription =
   "Release notes for Sweets, the dynamic tiling Wayland compositor: new features, fixes and changes in every version.";
@@ -28,7 +50,7 @@ export interface ReleaseData {
   sections: ReleaseSection[];
 }
 
-export type ReleaseEntry = (typeof releases)[number];
+export type ReleaseEntry = (typeof releases.entries)[number];
 
 const dateFormat = new Intl.DateTimeFormat("en", {
   year: "numeric",
@@ -79,7 +101,7 @@ function findIpcVersion(sections: ReleaseSection[]): number | undefined {
 export async function getReleases(): Promise<
   { entry: ReleaseEntry; data: ReleaseData }[]
 > {
-  const sorted = [...releases].sort(
+  const sorted = [...releases.entries].sort(
     (a, b) => b.date.getTime() - a.date.getTime(),
   );
 
