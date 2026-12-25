@@ -181,6 +181,13 @@ Running Sweets in a window inside another desktop? Set
 
 To pin a workspace to a monitor, see [Workspaces](/docs/configuration/workspaces).
 
+If a reload moves a window to another monitor, Sweets keeps its floating
+position relative to the work area as much as possible. This also applies
+to the position a tiled window returns to when you make it float again.
+
+If you lower `workspace_count`, the focused window on a removed workspace
+keeps focus if it can still receive input on its new workspace.
+
 If you lower `workspace_count`, keep your workspace bindings in range:
 
 ```lua
@@ -206,6 +213,11 @@ sweets.general({ drag_toggle_floating = true })
 
 While holding `MOD`+left-drag, right-click to switch between tiled and floating.
 Release the left button to place the window. Off by default.
+Scratchpads stay floating while you drag them. Release a tool from its
+scratchpad before tiling it.
+
+If you drop a floating window into a tile or tab group on another monitor,
+making it float again brings it back to where you let go.
 
 ## `snap`
 

@@ -220,6 +220,9 @@ They run in order. `quit` and `mode` must come last. `move_window`,
 | `special_next`, `special_prev` | name (optional) | Cycle window families in a [special workspace](/docs/configuration/workspaces#cycle-windows-in-a-special-workspace) |
 | `special_all` | name (optional) | Show every window in the special workspace |
 
+`toggle_fullscreen` switches the window and affected panels together when the
+app's new frame is ready. This applies when entering or leaving fullscreen.
+
 `toggle_windowed_fullscreen` tells the app it is fullscreen but keeps it in its
 tile. It's handy for sharing a presentation next to your notes. Some apps
 ignore it, and X11 apps aren't supported.

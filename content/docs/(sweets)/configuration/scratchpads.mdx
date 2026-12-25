@@ -63,9 +63,14 @@ another tool on the same monitor hides the exclusive one.
 ## Behavior
 
 - Move and resize tools freely. Placement is remembered per monitor until Sweets exits.
+- If you switch monitors while a tool is starting, show it again to open it on
+  the new monitor. Without another show, the tool opens hidden.
 - Moving a tool to a numbered workspace releases it. Release it before tiling,
   grouping or pinning it.
 - Minimizing hides the whole tool. Fullscreen and maximize work normally.
+- Closing a hidden tool leaves any surviving dialogs minimized. A dialog that
+  detaches from a hidden tool also stays minimized. Restore Minimized brings
+  those windows back on an enabled workspace.
 - Set `sticky = true` to keep a shown tool in place and keep its focus during workspace switches on the same monitor.
 - Showing a special workspace, opening Overview, locking, losing the monitor,
   or moving the workspace to another monitor hides even sticky tools.
