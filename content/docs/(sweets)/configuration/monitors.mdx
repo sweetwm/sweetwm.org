@@ -89,6 +89,10 @@ Some X11 apps ignore this setting. Changing `enabled` requires restarting Sweets
   any installed fields you want to keep.
 </Callout>
 
+If a connected monitor does not offer the configured `mode` or `refresh_hz`, Sweets
+logs a warning and picks one it does offer. Your setting applies again when a monitor
+that offers it returns. A live reload with an unsupported mode is rejected.
+
 
 ## Render deadline
 
