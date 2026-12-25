@@ -167,6 +167,9 @@ sweets.bind("MOD+Shift+U", "reset_all_layouts")
 | `dwindle` | The nearest split |
 | `monocle` | Nothing |
 
+When you resize a tiled window with the pointer, the divider moves the same
+distance whether the tab bar is shown or hidden.
+
 `reset_layout` puts sizes, gaps, and the master area back to your config.
 `reset_all_layouts` does that on every workspace.
 
@@ -182,6 +185,7 @@ sweets.bind("MOD+Ctrl+minus", "resize_floating_shrink")
 ```
 
 Each press moves or resizes by `floating_step` pixels.
+Sweets ignores these shortcuts while you drag or resize a window with the pointer.
 
 Add `"edge"` to move to the next window or screen edge.
 `grow_floating_*` grows one side instead.
@@ -372,7 +376,9 @@ its own width.
 
 | Drop the window | Result |
 | --- | --- |
-| Over the middle of a column | It joins that column |
+| Over the middle of an ordinary column | It joins that column |
+| Over the middle of a tabbed column's body | It becomes a new column after the group |
+| Onto a tab bar that accepts new tabs | It joins that tab group |
 | Near a column's left or right edge | It becomes a new column on that side |
 | Between columns | It becomes a new column there |
 

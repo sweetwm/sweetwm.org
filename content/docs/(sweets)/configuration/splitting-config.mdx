@@ -80,8 +80,9 @@ sweets.border({ focused = palette.accent })
 
 ## Reload and errors
 
-Saving any included file reloads the whole config. Errors name the file and the
-line.
+Saving any included file reloads the whole config. If you save an include while
+Sweets is setting up its file watch, Sweets picks up the later save too. Errors
+name the file and the line.
 
 ```bash
 sweets --check-config

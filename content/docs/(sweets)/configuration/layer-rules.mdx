@@ -63,6 +63,9 @@ Every matching rule applies, top to bottom. The later one wins.
 | `block_out_from`, `block_out_style` | [Hide from screen captures](/docs/configuration/window-rules#hiding-a-window-from-captures) |
 | `popups` | Style its menus: `opacity`, `blur`, `blur_mode`, `corner_radius` |
 
+A panel menu is clipped to the panel's monitor, including where two monitors
+with different scales meet.
+
 ## Blur
 
 Blur also needs [`sweets.blur`](/docs/configuration/visuals#backdrop-blur)
@@ -76,6 +79,8 @@ sweets.layer_rule({ namespace = "rofi", blur = true, blur_ignore_alpha = 0.35 })
 ```
 
 Higher values ignore more faint pixels, like soft shadows.
+The blur follows the panel's visible edges at fractional monitor scales.
+The same blur shape follows the panel as it closes, even if the app has exited.
 
 ## Shadows
 

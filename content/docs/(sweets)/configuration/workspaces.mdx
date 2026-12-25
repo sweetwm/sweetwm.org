@@ -40,6 +40,14 @@ and previous keep sliding in the same direction when they wrap. This applies
 to workspace swipes and followed relative moves too. Numbered switches and
 workspace history slide by workspace number.
 
+A fullscreen window stays fullscreen when you switch away and back.
+Disconnecting another monitor leaves it fullscreen while its workspace
+stays on the same monitor.
+
+Relative switches and moves follow monitor pins just like numbered actions.
+With `workspace_skip_empty` on, Sweets checks for windows on the monitor where
+that workspace belongs.
+
 ### Follow a moved window
 
 Use `follow = true` to go with the window, or `follow = false` to stay put.
@@ -120,6 +128,9 @@ sweets.workspace(1, { monitor = {
 The first connected, enabled monitor wins. The workspace returns when a preferred monitor reconnects.
 Use one to eight choices, without duplicates.
 
+If several shared workspaces are pinned to one connected monitor, only one
+is shown there at a time. Select another by number to show it on that monitor.
+
 `name` is the label panels show. Bindings still use the number.
 
 ## Layout and appearance
@@ -183,6 +194,9 @@ sweets.bind("MOD+Ctrl+Shift+M", "special_move", "music")
 - Drag a tiled window to another monitor to place it on that monitor’s active workspace.
 - Drag within the special workspace to rearrange its tiles.
 
+Names from your configuration stay available even when empty. An empty special
+workspace created on demand disappears when you hide it or show another one.
+
 ### Cycle windows in a special workspace
 
 Keep several utilities together and show one at a time:
@@ -193,6 +207,7 @@ sweets.bind("MOD+Ctrl+F10", "special_prev", "tools")
 sweets.bind("MOD+Ctrl+F11", "special_all", "tools")
 ```
 
+Eligible dialogs follow their root window through up to 16 parent links.
 New independent windows join without replacing the selected family.
 If its root closes, moves away or is minimized, Sweets selects the next eligible family.
 

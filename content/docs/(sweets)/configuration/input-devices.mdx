@@ -30,7 +30,10 @@ sweets.keyboard({
 | `numlock` | `true` | Turn Num Lock on at start |
 | `track_layout` | `"global"` | `"window"` remembers the layout per window |
 
-A layout with a typo is rejected, and your current keyboard keeps working.
+`sweets --check-config` checks whether XKB can compile your keyboard settings.
+If they are invalid at startup, Sweets starts with safe defaults and shows the
+error. You can fix the file without restarting. If an edit fails after login,
+your keyboard layout, repeat settings, and Num Lock state stay as they were.
 
 ### Switching layout
 

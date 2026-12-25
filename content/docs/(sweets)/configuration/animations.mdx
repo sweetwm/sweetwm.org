@@ -85,6 +85,11 @@ Locking the session hides panels immediately.
 
 `layer_open` and `layer_close` don't support `zoom`.
 
+Window fades and zooms start from the edges you see before closing, even at
+fractional monitor scales.
+If a window snaps into place because an animation cannot finish, its next
+animation starts from the position you just saw.
+
 With `direction = "auto"`, each window slides in from the screen edge nearest
 its spot in the layout. `distance = "auto"` moves it just far enough to start
 off screen.
@@ -131,7 +136,8 @@ premultiplied color.
 
 The file can be up to 64 KiB. Don't add `#version`; Sweets adds it. Saving the
 file reloads it. If it doesn't compile, Sweets keeps the last working one and
-shows the error bar. The full GL error is in the session log.
+shows the error bar. If it already fails when Sweets starts, windows fade and
+the bar stays until you fix the shader. The full GL error is in the session log.
 
 Use the same file for opening and closing. A window closed while it is still
 opening then turns around smoothly, because both run on `sweets_visibility`.

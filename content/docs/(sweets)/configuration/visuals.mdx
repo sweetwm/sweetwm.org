@@ -151,5 +151,6 @@ glass instead of fog.
 The window itself must be see-through for blur to show. Set `opacity` below `1`,
 or use an app with a transparent background.
 
-Some apps ask for blur on their own. That works too, as long as `enabled` is
-on.
+Some apps request their own blur areas. With `enabled` on, those areas update
+or clear with the app frame that requests the change.
+Optimized blur stays visible along exposed edges at fractional monitor scales.
