@@ -1,0 +1,92 @@
+---
+version: v0.16.0-beta.7
+date: 2026-12-25
+title: v0.16.0-beta.7
+highlights:
+  - title: Fullscreen tearing
+    description: Opt in to experimental fullscreen tearing on compatible fixed-refresh SDR displays on Linux. IPC diagnostics report tearing support and presentation modes.
+    icon: Zap
+---
+
+## Features
+
+- Added experimental, opt-in fullscreen tearing on compatible fixed-refresh SDR outputs on Linux
+- Added IPC diagnostics for tearing support, submitted and completed presentation modes
+
+## Fixes
+
+- Fixed panels and dimming changing before the fullscreen transition was ready
+- Fixed clipped layer popups receiving frame callbacks from neighboring monitors
+- Fixed backdrop blur region changes taking effect on the wrong surface commit
+- Fixed optimized blur dropping visible pixels along opaque edges at fractional scales
+- Fixed layer blur masks shifting away from subsurfaces at fractional scales
+- Fixed closing windows growing by a pixel or sampling the wrong part of a rotated buffer during fade and zoom animations
+- Fixed fallback frames leaving behind stale animation images or retaining a resize texture that was never drawn
+- Fixed closing layers losing their original blur mask when clipped offscreen or remapped
+- Fixed partially drawn blur frames leaving artifacts after a rendering failure
+- Fixed rotated Wayland buffers sampling the wrong part of a viewport crop
+- Fixed single-pixel Wayland surfaces ignoring their color descriptions
+- Fixed visible overlays disappearing when rendering their replacements fails
+- Fixed visibility fades briefly running backward after a refresh-rate change
+- Fixed timed Wayland commits missing their intended refresh on mixed-refresh setups and submitting redundant page flips
+- Fixed frame diagnostics reporting the wrong buffer or commit timestamp when commits are queued
+- Fixed native screen capture reporting full-frame damage while the desktop was idle
+- Fixed queued captures using stale geometry after an output changes mode, scale, or rotation
+- Fixed capture streams missing changes to a solid desktop background
+- Fixed capture streams losing pending damage after a failed frame copy
+- Fixed monitor position overlaps blocking hotplug or resume recovery
+- Fixed DRM devices failing to release their session handles after unplugging a GPU with explicit-sync clients
+- Fixed a rejected resume modeset discarding frames already accepted on other monitors
+- Fixed transient DRM page-flip retries running on another monitor's refresh schedule
+- Fixed out-of-range `max_render_time` settings being silently clamped at startup
+- Fixed pending explicit-sync acquires on destroyed subsurfaces blocking surviving surfaces from committing
+- Fixed cached explicit-sync buffers missing their release signal during teardown
+- Fixed Wayland resize transactions accepting an older buffer against a newer configure acknowledgement
+- Fixed Wayland apps waiting indefinitely for a reply when Monocle declines their maximize request
+- Fixed unmapped Wayland windows and layer popups retaining stale output membership
+- Fixed Wayland windows receiving their remap configure before they start remapping
+- Fixed legacy XWayland surface association being affected by unrelated Wayland clients
+- Fixed X11 state and activation requests being lost before a window finishes mapping
+- Fixed legacy XWayland menus disappearing on remap or failing to receive clicks
+- Fixed layer popups keeping the keyboard after their layer gives up keyboard focus
+- Fixed hidden special workspaces intercepting clicks while fading out
+- Fixed unbound swipes delivering the same movement twice when crossing the gesture threshold
+- Fixed extra mouse button presses escaping an active window move or resize grab
+- Fixed held buttons sticking when a virtual pointer disconnects and duplicate button-release
+- Fixed fractional wheel scrolling losing movement when switching between horizontal and vertical axes
+- Fixed drag-and-drop cancelling when the source removes its drag icon
+- Fixed cursor shapes getting stuck on the default when many theme images load at once
+- Fixed scratchpads being tiled and detached from their group by a drag-to-tile drop
+- Fixed shared workspaces remaining visible on the wrong monitor when several are pinned to the same monitor
+- Fixed next and previous workspace actions overlooking monitor pins when resolving targets and skipping empty workspaces
+- Fixed floating windows losing their position when workspaces are removed, merged, or moved by monitor pins
+- Fixed windows losing keyboard focus when the per-monitor workspace count shrinks
+- Fixed windows on hidden workspaces losing fullscreen when an unrelated monitor changes
+- Fixed windows losing their saved floating position and size after being dragged into tiling on another monitor
+- Fixed keyboard move and resize shortcuts cancelling an active pointer drag
+- Fixed tiled pointer resizing using the wrong slot sizes when tab bars reserve space
+- Fixed the insertion marker appearing in the wrong place when dropping beside a tabbed scrolling column
+- Fixed group drops pulling in tabs that had already left the source group
+- Fixed Overview accepting drops onto the wrong monitor's copy of a pinned workspace
+- Fixed empty, unconfigured special workspaces lingering after being replaced
+- Fixed deeply nested child windows disappearing from special workspaces at the supported nesting limit
+- Fixed slow-starting scratchpads opening on the old monitor after being summoned on another one
+- Fixed released scratchpad children being sent to a workspace that had been disabled
+- Fixed invalid keyboard layouts preventing startup. Sweets now starts with its configuration fallback
+- Fixed rejected config reloads changing the icon theme and resetting partial tab scroll
+- Fixed failed monitor reloads leaving desktop state out of sync with the displays that are still active
+- Fixed config edits being missed during watcher setup and delayed reloads when a symlink's missing target appears
+- Fixed startup shader errors disappearing from the error bar after an unrelated reload
+- Fixed binding modes rejecting a config when a later layer removes a shared key that the mode already opts out of
+- Fixed unsupported input settings leaving a previous override active. Sweets now falls back to the device default
+- Fixed config errors pointing to the top-level file when the problem was declared in an included file
+- Fixed concurrent `--init-config` runs interfering with each other's temporary files
+- Fixed Lua numbers being silently accepted as scratchpad names. Names must now be quoted strings.
+- Fixed out-of-range scrolling values being accepted after rounding
+- Fixed reloads failing to report visible changes when clearing runtime opacity, gap, or stacking overrides
+
+## Other
+
+- Updated the IPC protocol to version 101.
+- Updated Smithay with atomic asynchronous page flips, DRM mode cleanup fixes and corrected XWayland workspace
+- Improved debug logging for skipped animations and declined floating move and resize actions
