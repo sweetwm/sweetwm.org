@@ -75,6 +75,7 @@ Some X11 apps ignore this setting. Changing `enabled` requires restarting Sweets
 | `enabled` | `true` | `false` turns the monitor off |
 | `max_render_time` | off | Native render budget in integer milliseconds; see [Render deadline](#render-deadline) |
 | `adaptive_sync` | `false` | [VRR](#adaptive-sync-vrr): `true`, `false`, or `"on_demand"` |
+| `allow_tearing` | `false` | Allow eligible fullscreen games to present with [tearing](#fullscreen-tearing-experimental) |
 | `rgb_range` | `"auto"` | [Color range](#rgb-range): `"auto"`, `"full"`, or `"limited"` |
 | `hdr` | `false` | [HDR](#hdr-experimental): `true` turns on the monitor's HDR mode |
 | `sdr_brightness` | `203` | How bright white is with `hdr` on, `50` to `1000` |
@@ -99,8 +100,14 @@ Delays rendering to include later input. Start with 6 ms and check
 `sweets msg frame DP-1`. If `render_deadline_misses` rises, increase the budget
 or remove it for immediate rendering.
 
-Accepts 1–1000 ms within the refresh interval. Ignored in nested and
-headless sessions, or while adaptive sync is active.
+The budget must be 1–1000 ms and fit the selected refresh interval.
+At startup or hotplug, an oversized budget logs a warning and the monitor
+renders immediately. A live reload rejects the edit and keeps the previous
+configuration. If the mode changes later, Sweets keeps an accepted request
+and caps the effective budget at the new refresh interval.
+
+Render deadlines are inactive in nested and headless sessions and while
+adaptive sync is active.
 
 ## Scale
 
@@ -133,8 +140,11 @@ unplugged or disabled, Sweets places the dependent monitor automatically until
 the reference returns.
 
 For an absolute position, use `{ x, y }` in scaled pixels. A 4K monitor at
-scale `1.5` is 2560 pixels wide in these coordinates. If two monitors overlap,
-Sweets reports the positions and sizes involved.
+scale `1.5` is 2560 pixels wide in these coordinates. If connecting or
+unplugging a monitor creates an overlap, Sweets temporarily places the affected
+monitor automatically. It tries your positions again when the connected
+monitors change. A reload that would overlap connected monitors is rejected,
+and the error shows both positions and sizes.
 
 ## Turning a monitor off
 
@@ -203,6 +213,18 @@ sweets.monitor("DP-1", { rgb_range = "full" })
 Check the monitor's own "Black level" setting first. This option needs driver
 support, such as Intel's.
 
+## Fullscreen tearing (experimental)
+
+```lua
+sweets.monitor("DP-1", { allow_tearing = true })
+```
+
+Tearing can reduce the wait for the next refresh and can show a visible tear line. Use this on a fixed-refresh SDR monitor with a compatible Linux DRM driver.
+
+Sweets looks for display buffers that support tearing on each monitor where you turn it on. The monitor can still use synchronized updates when no compatible buffers are available.
+
+The game must request tearing, or you can set a [window rule](/docs/configuration/window-rules#fullscreen-tearing). Overlays, screen capture, and active VRR can restore synchronized updates. A visible hardware cursor can also prevent tearing.
+
 ## HDR (experimental)
 
 ```lua
@@ -229,7 +251,9 @@ sweets msg output-transform DP-2 rotate90
 
 Find its ID and original transform with `sweets msg outputs`.
 Use the original transform to restore it afterward.
-A config reload puts your monitor rules back.
+A successful config reload puts your monitor rules back.
+If a monitor change fails and a connected display cannot be restored,
+`sweets msg outputs` lists that display as disabled.
 
 Tools like `wlr-randr` and `kanshi` also work with Sweets.
 Their changes are temporary too.

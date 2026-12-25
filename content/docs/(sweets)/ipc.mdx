@@ -80,6 +80,15 @@ All three fields are `null` on nested and headless backends and until a native
 monitor presents its first frame. A powered-off monitor keeps its last
 assignments and count while it remains registered.
 
+### Check fullscreen tearing
+
+```sh
+sweets msg output DP-1
+sweets msg frame DP-1
+```
+
+The output shows whether tearing is allowed and whether the driver advertises support. The frame report shows which mode was submitted and why it may have fallen back to synchronized updates. An accepted async flip can still look tear-free.
+
 ### Named Scratchpads
 
 Scratchpad queries, actions and events are covered in
@@ -567,18 +576,18 @@ Keep the write side open while waiting, the newline completes the request.
 Subscriptions keep the same connection open for events.
 
 ```json
-{"version":100,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
-{"version":100,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
-{"version":100,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
-{"version":100,"id":11,"request":{"action":{"set_window_urgent":{"window":42,"urgent":true}}}}
-{"version":100,"id":9,"request":"pointer"}
-{"version":100,"id":13,"request":{"window_rule":42}}
+{"version":101,"id":7,"request":{"workspace":{"number":3,"output":"DP-2"}}}
+{"version":101,"id":8,"request":{"action":{"move_window_to_output_id":{"window":42,"output":"DP-2"}}}}
+{"version":101,"id":10,"request":{"action":{"move_window_to_workspace":{"window":42,"workspace":3,"output":"DP-2"}}}}
+{"version":101,"id":11,"request":{"action":{"set_window_urgent":{"window":42,"urgent":true}}}}
+{"version":101,"id":9,"request":"pointer"}
+{"version":101,"id":13,"request":{"window_rule":42}}
 ```
 
 Responses use the same `id`:
 
 ```json
-{"version":100,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
+{"version":101,"id":9,"outcome":{"status":"success","value":{"type":"pointer","data":{"x":640.0,"y":360.0,"output":"DP-2"}}}}
 ```
 
 `version` must match the running compositor exactly. Check it with

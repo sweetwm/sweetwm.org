@@ -271,6 +271,14 @@ You can also pin a window by ID with
 sweets.window_rule({ title = "Picture-in-Picture", on_xdg_activate = "set_urgent" })
 ```
 
+## Fullscreen tearing
+
+```lua
+sweets.window_rule({ app_id = "example-game", tearing = true })
+```
+
+Set `tearing = true` to request tearing for this game, or `false` to keep its updates synchronized. Leave it out to follow the game's preference. The monitor must [allow tearing](/docs/configuration/monitors#fullscreen-tearing-experimental).
+
 ## Appearance properties
 
 These update on reload, no reopening needed.
