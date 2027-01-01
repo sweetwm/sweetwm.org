@@ -1,0 +1,58 @@
+---
+version: v0.17.0-beta.8
+date: 2026-12-31
+title: v0.17.0-beta.8
+---
+
+## Features
+
+- Screen sharing now sends the first frame immediately and waits for changes before copying subsequent frames
+- Screen recordings now check for changes once per refresh of the captured monitor, reducing CPU use during frequent pointer movement
+- Cursor movement and ordinary window redraws now repaint only the monitors they affect
+
+## Fixes
+
+- Fixed screen shares ending when a monitor is rotated, rescaled, or switched off and back on
+- Fixed waiting screen shares using up the queue reserved for screenshots
+- Fixed hidden windows being suspended while they are still being shared
+- Fixed windows in Overview freezing when their previews were displayed away from their normal desktop positions
+- Fixed queued frames stalling for hidden windows or while the screens are powered off
+- Fixed clock rounding making timed frames miss their intended refresh while the pointer or another window was drawing
+- Fixed windows jumping and closing panels appearing in the wrong place when a monitor moves
+- Fixed sessions ending when a monitor changes while Sweets is on another virtual terminal
+- Fixed new monitors staying dark after the driver temporarily rejects their first frame
+- Fixed switching away from Sweets during display recovery sometimes ending the session
+- Fixed monitor changes arriving during a virtual-terminal switch being handled before Sweets regains control of the displays
+- Fixed laptop panels showing only the background after a failed lid-triggered display change
+- Fixed closed-lid panels and disabled monitors lighting up at startup or after returning from a virtual terminal
+- Fixed startup failing when two monitor positions overlap and another monitor fails to initialize
+- Fixed removed outputs being kept in memory after clients release them
+- Fixed pinned workspaces appearing on other monitors in per-monitor mode
+- Fixed workspace urgency indicators sticking after the urgent Wayland window exits
+- Fixed a swipe entering the wrong binding mode when a config reload reorders modes mid-gesture
+- Fixed large IPC replies and event-resume acknowledgements being cut short
+- Fixed monitors with long mode lists breaking IPC event delivery
+- Fixed IPC actions reporting `changed: false` when they switch the selected monitor or toggle windowed fullscreen
+- Fixed `sweets msg version` omitting the floating-window stacking and gaming-mode actions
+- Fixed unclear IPC version mismatch errors. `sweets msg` now names both versions and tells you to log out and back in
+- Fixed `sweets` commands panicking when their output pipe closes early, such as when piped to `head`
+- Fixed file descriptor exhaustion spinning the compositor or ending the session
+- Fixed repeated sandboxed app launches exhausting the listener limit even after earlier listeners had closed
+- Fixed held mouse buttons continuing to send input to a window behind the lock screen
+- Fixed replacement lockers being told the session was locked before every output had shown a secure frame
+- Fixed stalled gamma-table, virtual-keyboard, shared-memory, and clipboard files freezing the desktop
+- Fixed startup apps being cut off too early at logout. They now get up to five seconds to exit
+- Fixed logout waiting indefinitely for workers blocked on a stalled filesystem
+- Fixed leftover temporary files blocking session environment saves
+- Fixed failed window geometry saves leaving temporary files behind
+- Fixed slow file reads or scheduler delays causing valid Lua configs to hit the evaluation time limit at startup
+- Fixed XWayland windows sometimes staying on screen after their apps exit
+- Fixed stale output surface entries, DMA-BUF feedback objects, and frame callbacks being retained after clients or surfaces disappear
+
+## Other
+
+- Reduced CPU work with large tab groups, in Scrolling Overview and when checking which surfaces are visible
+- Reduced IPC subscription overhead by rebuilding public state only when it may have changed
+- Reduced background artwork memory use by sharing one prepared logo across all monitors
+---
+Known issue with `xdg-desktop-portal-wlr` 0.8.4. The portal can crash if one viewer leaves a share and another joins while the shared screen stays still. The upstream fix is included in `0.9.0`.
