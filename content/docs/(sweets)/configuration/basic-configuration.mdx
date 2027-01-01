@@ -100,6 +100,9 @@ This checks your config without touching the running session.
 Your config can use normal Lua: variables, functions, loops, tables, and the
 `string`, `table`, `math`, and `utf8` libraries.
 
+Sweets stops runaway config scripts. Waiting for files during boot does not
+use up the script's time limit.
+
 It can't read files or run commands. Use these instead:
 
 | Instead of | Use |
